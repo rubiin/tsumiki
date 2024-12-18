@@ -1,12 +1,12 @@
 /* ---------------------------- */
 /* Base Colors                  */
 /* ---------------------------- */
-$background: #191724; // Main background (dark purple with a hint of brown)
-$background-alt: #1f1a2d; // Secondary background (dark rose with a touch of purple)
-$background-dark: #16121d; // Darkest background (deep rose-purple)
+$background: #2f2a4a; // Main background (dark purple with a hint of brown)
+$background-alt: #3a314e; // Secondary background (dark rose with a touch of purple)
+$background-dark: #26233a; // Darkest background (deep rose-purple)
 
 /* Text Colors */
-$text-main: #e0def4; // Primary text color (soft off-white with a hint of lavender)
+$text-main: #ebbcba; // Primary text color (soft off-white with a hint of lavender)
 $text-secondary: #c4b8e3; // Secondary text color (light lavender-gray)
 $text-muted: #a89bb9; // Tertiary text, muted (soft grayish lavender)
 
@@ -35,9 +35,9 @@ $text-muted-dark: #6e5a80; // Dark-muted text (soft purple-gray)
 
 /* Additional UI Elements */
 $bar-background: rgba(
-  25,
-  23,
-  36,
-  0.8
+  0,
+  0,
+  0,
+  0.2
 ); // Panel background (semi-transparent dark purple)
 $shadow-color: rgba(0, 0, 0, 0.6); // Shadow color (soft, dark shadows)

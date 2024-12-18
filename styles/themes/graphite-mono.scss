@@ -1,9 +1,9 @@
 /* ---------------------------- */
 /* Base Colors                  */
 /* ---------------------------- */
-$background: #2e343d; // Main background (dark graphite gray)
-$background-alt: #3e434b; // Secondary background (lighter graphite gray)
-$background-dark: #1e252a; // Darkest background (charcoal gray)
+$background: #333333; // Main background (dark graphite gray)
+$background-alt: #1f1f1f; // Secondary background (lighter graphite gray)
+$background-dark: #262626; // Darkest background (charcoal gray)
 
 /* Text Colors */
 $text-main: #e1e5e8; // Primary text color (light gray, near white)
@@ -34,8 +34,9 @@ $text-muted-light: #717b7d; // Light-muted text for hints (light gray)
 $text-muted-dark: #1e252a; // Dark-muted text (very dark gray)
 
 /* Additional UI Elements */
-$bar-background: rgba(46,
-        52,
-        61,
-        0.9); // Panel background (semi-transparent dark graphite gray)
+$bar-background: rgb(
+  38,
+  38,
+  38
+); // Panel background (semi-transparent dark graphite gray)
 $shadow-color: rgba(0, 0, 0, 0.5); // Shadow color (soft dark gray shadows)
