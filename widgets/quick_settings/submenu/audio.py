@@ -55,12 +55,13 @@ class AudioSubMenu(QuickSubMenu):
             max_content_size=(-1, 100),
             propagate_width=True,
             propagate_height=True,
+            h_scrollbar_policy=Gtk.PolicyType.NEVER,
             child=self.app_list,
         )
 
         # Initialize parent with our components
         super().__init__(
-            title="Application Audio",
+            title="Applications",
             title_icon=icons["audio"]["volume"]["high"],
             scan_button=self.scan_button,
             child=Box(orientation="v", children=[self.child]),
@@ -86,6 +87,7 @@ class AudioSubMenu(QuickSubMenu):
 
             # Main container
             box = Box(
+                name="list-box-row",
                 orientation="v",
                 spacing=10,
                 margin_start=6,
