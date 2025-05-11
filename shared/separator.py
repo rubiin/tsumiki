@@ -1,6 +1,7 @@
 from collections.abc import Iterable
 from typing import Literal
 
+from fabric.utils.helpers import get_enum_member
 from fabric.widgets.widget import Widget
 from gi.repository import Gtk
 
@@ -35,7 +36,7 @@ class Separator(Gtk.Separator, Widget):
         size: Iterable[int] | int | None = None,
         **kwargs,
     ):
-        Gtk.Box.__init__(self, orientation=orientation)
+        Gtk.Separator.__init__(self)
         Widget.__init__(
             self,
             name,
@@ -51,4 +52,9 @@ class Separator(Gtk.Separator, Widget):
             v_expand,
             size,
             **kwargs,
+        )
+        self.set_orientation(
+            get_enum_member(
+                Gtk.Orientation, orientation, default=Gtk.Orientation.HORIZONTAL
+            )
         )
