@@ -49,7 +49,7 @@ class LauncherConfig:
     DEFAULT_LAYOUT = "list"
 
     def __init__(self, config: BarConfig):
-        self.raw_config = config.get("modules", {}).get("app_launcher", {})
+        self.raw_config = config.get("modules", {}).get("launcher", {})
         self._validate_and_set_defaults()
 
     def _validate_and_set_defaults(self):
@@ -465,7 +465,7 @@ class AppLauncher(PopupWindow):
                     # Plugins are disabled in config — show a helpful hint.
                     self._render_plugin_hint(
                         "Slash commands are disabled",
-                        "Enable modules.app_launcher.plugins_enabled in config.toml",
+                        "Enable modules.launcher.plugins_enabled in config.toml",
                     )
                     handler_id = 0
                 else:
