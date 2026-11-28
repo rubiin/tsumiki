@@ -5,6 +5,7 @@ from fabric.utils import GLib, get_relative_path, re
 # constants
 
 HOME_DIR = GLib.get_home_dir()
+USER_NAME = GLib.get_user_name()
 
 NOTIFICATION_WIDTH = 400
 NOTIFICATION_IMAGE_SIZE = 78
@@ -18,7 +19,6 @@ APPLICATION_NAME = "tsumiki"
 SYSTEM_CACHE_DIR = GLib.get_user_data_dir()
 APP_DATA_DIRECTORY = f"{SYSTEM_CACHE_DIR}/{APPLICATION_NAME}"
 
-
 NOTIFICATION_CACHE_FILE = f"{APP_DATA_DIRECTORY}/notifications.json"
 WEATHER_CACHE_FILE = f"{APP_DATA_DIRECTORY}/weather.json"
 FX_RATES_CACHE_FILE = f"{APP_DATA_DIRECTORY}/fx_rates.json"
@@ -29,7 +29,6 @@ LAUNCHER_USAGE_FILE = f"{APP_DATA_DIRECTORY}/launcher_usage.json"
 KANBAN_FILE = f"{APP_DATA_DIRECTORY}/kanban.json"
 DESKTOP_NOTES_FILE = f"{APP_DATA_DIRECTORY}/desktop_notes.json"
 CSS_PATH = f"{APP_DATA_DIRECTORY}/main.css"
-
 
 ASSETS_DIR = get_relative_path("../assets/")
 
@@ -45,8 +44,7 @@ CAVA_CONFIG = f"{APP_DATA_DIRECTORY}/cava.conf"
 
 NOTE_COLORS = ("yellow", "pink", "blue", "green", "purple")
 
-
-_DEFAULT_TOGGLES = [
+DEFAULT_TOGGLES = [
     "wifi",
     "bluetooth",
     "power_profiles",
@@ -56,7 +54,6 @@ _DEFAULT_TOGGLES = [
     "recorder",
     "screenshot",
 ]
-
 
 BAR_GLYPHS = "▁▂▃▄▅▆▇█"
 
@@ -68,7 +65,6 @@ DEFAULT_PROVIDERS = [
     {"label": "AdGuard", "primary": "94.140.14.14", "secondary": "94.140.15.15"},
     {"label": "Quad9", "primary": "9.9.9.9", "secondary": "149.112.112.112"},
 ]
-
 
 # Default configuration values. ``widget_groups``/``collapsible_groups`` are
 # user-supplied: the schema puts them at the top level and neither has a default.
@@ -539,6 +535,23 @@ DEFAULT_CONFIG = {
             "plugins_enabled": True,
             "plugins": [],
             "plugins_dir": "",
+        },
+        "screenkey": {
+            "enabled": False,
+            "visualizer_enabled": True,
+            "fade_timeout": 1500,
+            "position": "bottom_center",
+            "char_limit": 20,
+            "history_limit": 1,
+            "custom_separator": "+",
+            "show_shortcuts": True,
+            "show_normal_keys": False,
+            "show_mouse_clicks": False,
+            "show_modifier_status": False,
+            "show_only_modifiers": False,
+            "ignore_filter_keys": True,
+            "mac_symbols": False,
+            "selected_device": "all",
         },
         "notification": {
             "enabled": True,
@@ -1138,6 +1151,13 @@ DEFAULT_CONFIG = {
                 },
                 "sliders": {"height": "7px", "knob": False, "knob_height": "8px"},
                 "widget_style": "default",
+            },
+            "screenkey": {
+                "font_size": 24,
+                "keycap_style": "default",
+                "margin_size": 24,
+                "overlay_opacity": 90,
+                "rounded_keycaps": True,
             },
         },
         "padding": "7pt",

@@ -20,7 +20,7 @@ from shared.buttons import HoverButton
 from shared.popup import PopupWindow
 from shared.rounded_image import RoundedCoverImage
 from utils.decorators import run_in_thread
-from utils.functions import ensure_directory, spawn_detached
+from utils.functions import ensure_directory, expand_env, spawn_detached
 from utils.pixbuf import load_file_pixbuf
 from utils.wallpaper import (
     THUMB_SIZE,
@@ -43,7 +43,7 @@ GRID_COLUMNS = 3
 
 
 def _display_path(path: str) -> str:
-    return path.replace(GLib.get_home_dir(), "~")
+    return expand_env(path)
 
 
 def _build_thumbnail(source: str, target: str) -> bool:
