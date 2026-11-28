@@ -1,0 +1,101 @@
+@use "theme";
+@use "variable";
+
+#screenkey-layer {
+  background-color: transparent;
+}
+
+#screenkey-card {
+  padding: 12px 18px;
+  margin: variable.$modules-screenkey-margin_size * 1px;
+  border-radius: 14px;
+  background-color: rgba(30, 35, 38, variable.$modules-screenkey-overlay_opacity * 0.0085);
+  border: 1px solid rgba(theme.$accent-blue, 0.18);
+}
+
+#screenkey-history {
+  margin: 0;
+}
+
+#screenkey-row {
+  margin: 0;
+}
+
+.screenkey-text {
+  color: theme.$text-main;
+  font-size: variable.$modules-screenkey-font_size * 1px;
+  font-weight: 700;
+}
+
+#screenkey-separator {
+  color: theme.$text-muted;
+  font-weight: 700;
+  margin: 0 2px;
+}
+
+#screenkey-divider {
+  min-height: 1px;
+  background-color: rgba(theme.$text-muted, 0.2);
+  margin: 2px 0;
+}
+
+.screenkey-keycap {
+  padding: 2px 10px;
+  border-radius: 8px;
+  background-color: rgba(theme.$surface-highlight, 0.9);
+  border: 1px solid rgba(theme.$text-muted, 0.25);
+
+  @if variable.$modules-screenkey-keycap_style == laptop {
+    border-radius: 6px;
+    border-bottom-width: 3px;
+    border-bottom-style: solid;
+    border-bottom-color: rgba(0, 0, 0, 0.45);
+    background-image: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.06),
+      rgba(0, 0, 0, 0.12)
+    );
+  } @else if variable.$modules-screenkey-keycap_style == lowprofile {
+    border-radius: 4px;
+    padding: 0 9px;
+    border-bottom-width: 1px;
+    background-color: rgba(theme.$surface-highlight, 0.75);
+  } @else if variable.$modules-screenkey-keycap_style == pbt {
+    background-image: linear-gradient(
+      to bottom,
+      rgba(theme.$text-muted, 0.12),
+      rgba(0, 0, 0, 0.18)
+    );
+  } @else if variable.$modules-screenkey-keycap_style == minimal {
+    padding: 0 4px;
+    background-color: transparent;
+    border: none;
+  }
+
+  @if variable.$modules-screenkey-rounded_keycaps == false {
+    border-radius: 0;
+  }
+}
+
+.screenkey-keycap-label {
+  color: theme.$text-main;
+  font-size: variable.$modules-screenkey-font_size * 1px;
+  font-weight: 700;
+}
+
+.screenkey-modifier-pill {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background-color: rgba(theme.$accent-blue, 0.22);
+  border: 1px solid rgba(theme.$accent-blue, 0.4);
+}
+
+.screenkey-modifier-label {
+  color: theme.$text-main;
+  font-size: (variable.$modules-screenkey-font_size - 4) * 1px;
+  font-weight: 700;
+}
+
+.screenkey-mouse-fill {
+  color: theme.$accent-blue;
+}

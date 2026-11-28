@@ -14,7 +14,7 @@ from fabric.utils import (
 )
 
 import utils.functions as helpers
-from utils.constants import APPLICATION_NAME, ASSETS_DIR
+from utils.constants import APPLICATION_NAME, ASSETS_DIR, HOME_DIR
 from utils.decorators import blocking_thread
 from utils.icons import get_symbolic_icon
 
@@ -29,7 +29,6 @@ class ScreenRecorderService(SingletonService):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.home_dir = GLib.get_home_dir()
         self.shutter_sound = f"{ASSETS_DIR}/sounds/camera-shutter.mp3"
         self._start_recording_timer_id = None
         self._screenshot_timer_id = None
@@ -51,7 +50,7 @@ class ScreenRecorderService(SingletonService):
             logger.exception("[SCREENRECORD] No path provided for screen recording.")
             return
 
-        self.screenrecord_path = os.path.join(self.home_dir, path)
+        self.screenrecord_path = os.path.join(HOME_DIR, path)
 
         if self.is_recording:
             logger.exception(
@@ -200,7 +199,7 @@ class ScreenRecorderService(SingletonService):
             logger.exception("[SCREENSHOT] No path provided for screenshot.")
             return
 
-        self.screenshot_path = os.path.join(self.home_dir, path)
+        self.screenshot_path = os.path.join(HOME_DIR, path)
         timestamp = datetime.today().strftime("%Y-%m-%d_%H-%M-%S")
         file_path = os.path.join(self.screenshot_path, f"{timestamp}.png")
 

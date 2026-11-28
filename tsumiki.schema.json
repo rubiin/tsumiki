@@ -3531,6 +3531,100 @@
               "default": 12
             }
           }
+        },
+        "screenkey": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Determines whether the keystroke visualizer is enabled.",
+              "default": false
+            },
+            "visualizer_enabled": {
+              "type": "boolean",
+              "description": "Whether keystrokes are shown; toggled at runtime with the IPC toggle.",
+              "default": true
+            },
+            "fade_timeout": {
+              "type": "integer",
+              "minimum": 500,
+              "maximum": 5000,
+              "description": "Inactivity in milliseconds before the card clears.",
+              "default": 1500
+            },
+            "position": {
+              "type": "string",
+              "enum": [
+                "top_left",
+                "top_center",
+                "top_right",
+                "bottom_left",
+                "bottom_center",
+                "bottom_right"
+              ],
+              "description": "Screen corner the card is placed in.",
+              "default": "bottom_center"
+            },
+            "char_limit": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 50,
+              "description": "Maximum characters kept in the typing buffer.",
+              "default": 20
+            },
+            "history_limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "Number of keystroke lines kept on screen.",
+              "default": 1
+            },
+            "custom_separator": {
+              "type": "string",
+              "description": "Text shown between keys of a shortcut.",
+              "default": "+"
+            },
+            "show_shortcuts": {
+              "type": "boolean",
+              "description": "Show modifier combinations such as Ctrl + A.",
+              "default": true
+            },
+            "show_normal_keys": {
+              "type": "boolean",
+              "description": "Show normal typing, not just shortcuts.",
+              "default": false
+            },
+            "show_mouse_clicks": {
+              "type": "boolean",
+              "description": "Show left, right and middle mouse clicks.",
+              "default": false
+            },
+            "show_modifier_status": {
+              "type": "boolean",
+              "description": "Show a live row of currently held modifiers.",
+              "default": false
+            },
+            "show_only_modifiers": {
+              "type": "boolean",
+              "description": "Show modifiers pressed on their own.",
+              "default": false
+            },
+            "ignore_filter_keys": {
+              "type": "boolean",
+              "description": "Ignore Caps Lock, Num Lock and Scroll Lock.",
+              "default": true
+            },
+            "mac_symbols": {
+              "type": "boolean",
+              "description": "Render modifiers with macOS glyphs (⌃⌥⇧⌘).",
+              "default": false
+            },
+            "selected_device": {
+              "type": "string",
+              "description": "Keyboard event path (e.g. /dev/input/event3) or 'all' for every keyboard.",
+              "default": "all"
+            }
+          }
         }
       }
     },
@@ -3692,6 +3786,50 @@
                       "type": "string"
                     }
                   ]
+                }
+              }
+            }
+          }
+        },
+        "modules": {
+          "type": "object",
+          "description": "Per-module styling.",
+          "properties": {
+            "screenkey": {
+              "type": "object",
+              "description": "Appearance of the keystroke card.",
+              "properties": {
+                "font_size": {
+                  "type": "integer",
+                  "minimum": 10,
+                  "maximum": 64,
+                  "description": "Font size of keycaps and text in pixels.",
+                  "default": 24
+                },
+                "margin_size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 200,
+                  "description": "Distance in pixels between the card and the screen edge.",
+                  "default": 24
+                },
+                "overlay_opacity": {
+                  "type": "integer",
+                  "minimum": 10,
+                  "maximum": 100,
+                  "description": "Card background opacity in percent.",
+                  "default": 90
+                },
+                "keycap_style": {
+                  "type": "string",
+                  "enum": ["default", "laptop", "lowprofile", "pbt", "minimal"],
+                  "description": "Visual style of rendered keycaps.",
+                  "default": "default"
+                },
+                "rounded_keycaps": {
+                  "type": "boolean",
+                  "description": "Round the keycap corners.",
+                  "default": true
                 }
               }
             }

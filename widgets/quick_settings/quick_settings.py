@@ -1,6 +1,6 @@
 import os
 
-from fabric.utils import GLib, Gtk, logger
+from fabric.utils import Gtk, logger
 from fabric.widgets.box import Box
 from fabric.widgets.centerbox import CenterBox
 from fabric.widgets.grid import Grid
@@ -17,7 +17,7 @@ from shared.circle_image import CircularImage
 from shared.dialog import Dialog
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
-from utils.constants import ASSETS_DIR
+from utils.constants import ASSETS_DIR, DEFAULT_TOGGLES, USER_NAME
 from utils.functions import expand_env, lazy_load_class, safe_disconnect
 from utils.i18n import _
 from utils.icons import get_text_icon, network_icon_to_text_icons
@@ -42,17 +42,6 @@ _BRIGHTNESS_MEDIUM_ICON = get_text_icon("brightness.medium", "󰃟")
 _HOURGLASS_ICON = get_text_icon("hourglass", "")
 
 _UPTIME_TIMER = "uptime"
-
-_DEFAULT_TOGGLES = [
-    "wifi",
-    "bluetooth",
-    "power_profiles",
-    "nightlight",
-    "hypridle",
-    "notification",
-    "recorder",
-    "screenshot",
-]
 
 
 class QuickSettingsButtonBox(Box):
@@ -158,7 +147,7 @@ class QuickSettingsButtonBox(Box):
         )
 
         self.popup = popup
-        self.toggles = _DEFAULT_TOGGLES if toggles is None else toggles
+        self.toggles = DEFAULT_TOGGLES if toggles is None else toggles
         self.footer_toggles = list(footer_toggles or ())
 
         self.grid = Grid(
@@ -250,11 +239,13 @@ class QuickSettingsMenu(Box, TeardownMixin):
         avatar_path = expand_env(raw_avatar_path)
         default_image = f"{ASSETS_DIR}/images/banner.jpg"
         user_image = avatar_path if os.path.exists(avatar_path) else default_image
+
+
         if user_image == default_image:
             logger.warning(f"Avatar not found: {avatar_path}")
 
         username = user_config.get("name", "system")
-        username_label = GLib.get_user_name() if username == "system" else username
+        username_label = USER_NAME if username == "system" else username
 
         if user_config.get("distro_icon", True):
             username_label = f"{helpers.get_distro_icon()} {username_label}"
@@ -390,7 +381,7 @@ class QuickSettingsMenu(Box, TeardownMixin):
         )
         main_box.add(sliders_box)
 
-        toggles = self.config.get("toggles", _DEFAULT_TOGGLES)
+        toggles = self.config.get("toggles", DEFAULT_TOGGLES)
 
         # The displays row always shows; an empty toggles list only hides the grid.
         start_children = [

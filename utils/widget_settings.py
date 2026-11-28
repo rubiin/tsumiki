@@ -382,6 +382,29 @@ Bar = TypedDict(
 )
 
 
+# Screenkey configuration
+Screenkey = TypedDict(
+    "Screenkey",
+    {
+        "enabled": bool,
+        "visualizer_enabled": bool,
+        "fade_timeout": int,
+        "position": str,
+        "char_limit": int,
+        "history_limit": int,
+        "custom_separator": str,
+        "show_shortcuts": bool,
+        "show_normal_keys": bool,
+        "show_mouse_clicks": bool,
+        "show_modifier_status": bool,
+        "show_only_modifiers": bool,
+        "ignore_filter_keys": bool,
+        "mac_symbols": bool,
+        "selected_device": str,
+    },
+)
+
+
 # Modules configuration
 Modules = TypedDict(
     "Modules",
@@ -396,6 +419,7 @@ Modules = TypedDict(
         "screen_corners": ScreenCorners,
         "notification": Notification,
         "launcher": Launcher,
+        "screenkey": Screenkey,
         "activate_linux": ActivateLinux,
         "overview": Overview,
         "cheatsheet": CheatsheetModule,

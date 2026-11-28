@@ -20,7 +20,7 @@ from fabric.widgets.label import Label
 import utils.functions as helpers
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
-from utils.constants import APP_DATA_DIRECTORY
+from utils.constants import APP_DATA_DIRECTORY, HOME_DIR
 from utils.functions import get_http_client, send_notification
 from utils.i18n import _
 
@@ -650,7 +650,7 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
         return tray_state.mapped_path(
             mappings,
             str(repo.get("full_name") or ""),
-            GLib.get_home_dir(),
+            HOME_DIR,
         )
 
     def editor_command(self) -> str:

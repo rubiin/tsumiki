@@ -154,6 +154,8 @@ install_packages() {
 		brightnessctl
 		pkgconf
 		wf-recorder
+		libinput-tools
+		evtest
 		kitty
 		python
 		uv

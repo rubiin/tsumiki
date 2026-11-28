@@ -839,6 +839,25 @@ transition_type = "slide-up"
 transition_duration = 500
 osds = ["brightness", "volume"]
 
+# Keystroke visualizer. Needs `libinput` (all keyboards) or `evtest` (one
+# device), plus membership in the 'input' group: sudo usermod -aG input $USER
+[modules.screenkey]
+enabled = true
+visualizer_enabled = true
+fade_timeout = 1500
+position = "bottom_center"     # top_left | top_center | top_right | bottom_left | bottom_center | bottom_right
+char_limit = 20
+history_limit = 1
+custom_separator = "+"
+show_shortcuts = true
+show_normal_keys = false
+show_mouse_clicks = false
+show_modifier_status = false
+show_only_modifiers = false
+ignore_filter_keys = true
+mac_symbols = false
+selected_device = "all"        # all keyboards (libinput) or /dev/input/eventN (evtest)
+
 [modules.launcher]
 enabled = true
 tooltip = true
@@ -1748,3 +1767,10 @@ spread = 0
 height = "7px"
 knob = false
 knob_height = "8px"
+
+[styling.modules.screenkey]
+font_size = 24
+margin_size = 24
+overlay_opacity = 90
+keycap_style = "default"       # default | laptop | lowprofile | pbt | minimal
+rounded_keycaps = true

@@ -392,6 +392,63 @@ Configured under `[widgets.cheatsheet]` — see the [Widgets Reference](/en/feat
 
 ---
 
+## Screenkey
+
+An always-on-top keystroke and mouse-click visualizer for screencasts, tutorials, and presentations. Shortcuts render as keycaps (for example `Ctrl + C`), with optional typing history, mouse buttons, held-modifier pills, and macOS symbols.
+
+```toml
+[modules.screenkey]
+enabled = true
+visualizer_enabled = true
+fade_timeout = 1500 # milliseconds of inactivity before the card clears
+position = "bottom_center" # top_left | top_center | top_right | bottom_left | bottom_center | bottom_right
+char_limit = 20 # characters kept while typing normally
+history_limit = 1 # lines kept on screen (1-5)
+custom_separator = "+"
+show_shortcuts = true
+show_normal_keys = false # privacy mode: keep normal typing hidden
+show_mouse_clicks = false
+show_modifier_status = false
+show_only_modifiers = false
+ignore_filter_keys = true # ignore Caps Lock, Num Lock, Scroll Lock
+mac_symbols = false
+selected_device = "all" # "all" or /dev/input/eventN
+
+[styling.modules.screenkey]
+font_size = 24
+margin_size = 24
+overlay_opacity = 90 # percent
+keycap_style = "default" # default | laptop | lowprofile | pbt | minimal
+rounded_keycaps = true
+```
+
+- **`enabled`**: Creates the overlay window. It stays click-through and transparent until a keystroke arrives.
+- **`visualizer_enabled`**: Starts the input listener. Toggle it at runtime with `./tsumiki.sh -ipc toggle screenkey`; the toggle state is saved to `screenkey.json` in the Tsumiki data directory and overrides this option on restart.
+- **`show_shortcuts`**: Renders modifier combinations. `show_normal_keys` additionally renders ordinary typing in a rolling buffer.
+- **`show_modifier_status`**: Shows a live row of held modifiers; `show_only_modifiers` also renders modifiers pressed on their own.
+- **`selected_device`**: `all` monitors every keyboard through `libinput debug-events`; an event path monitors one device through `evtest`.
+
+### Requirements
+
+The visualizer reads input devices directly. On Arch the `libinput` CLI is packaged separately as `libinput-tools`; `evtest` covers a single device and is used automatically when the CLI is absent. Both need permission to read input devices:
+
+```bash
+# Arch
+sudo pacman -S libinput-tools evtest
+sudo usermod -aG input $USER
+```
+
+Log out and back in after adding the group. If the tool is missing or the group is not active, Tsumiki logs a warning and shows nothing.
+
+### Keybindings
+
+| Action            | Command                                         |
+| ----------------- | ----------------------------------------------- |
+| Toggle visualizer | `./tsumiki.sh -ipc toggle screenkey`            |
+| Enable on startup | `[modules.screenkey] visualizer_enabled = true` |
+
+---
+
 ## Settings GUI
 
 An in-app GUI for editing Tsumiki configuration.
