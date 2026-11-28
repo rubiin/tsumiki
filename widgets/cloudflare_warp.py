@@ -7,9 +7,11 @@ from services import cloudflare_warp_service
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
 from utils.exceptions import ExecutableNotFoundError
-from utils.functions import check_executable_exists
+from utils.functions import check_executable_exists, get_defaults
 from utils.i18n import _
 from utils.widget_utils import nerd_font_icon
+
+_CLOUDFLARE_WARP_DEFAULTS = get_defaults("widgets.cloudflare_warp", {})
 
 
 class CloudflareWarpPopover(Box):
@@ -65,9 +67,7 @@ class CloudflareWarpPopover(Box):
         self._on_status_changed()
 
     def _on_status_changed(self, *_args):
-        connected = self._service.connected
-
-        if connected:
+        if self._service.connected:
             self._status_icon.set_label("")
             self._status_icon.set_style_classes(["warp-status-icon", "warp-connected"])
             self._status_label.set_label(_("widget.cloudflare_warp.connected"))

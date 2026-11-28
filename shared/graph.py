@@ -140,8 +140,7 @@ class Graph(Gtk.DrawingArea, BaseWidget):
         if max_val - min_val == 0:
             max_val = min_val + 1
 
-        num_stable = len(self._display_data)
-        x_step = width / (num_stable - 1)
+        x_step = width / (len(self._display_data) - 1)
         scroll_offset = x_step * scroll_frac
 
         def value_to_y(value: float) -> float:

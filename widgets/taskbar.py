@@ -6,15 +6,15 @@ from fabric.widgets.image import Image
 
 from shared.buttons import HoverButton
 from shared.widget_container import BoxWidget
-from utils.functions import normalize_address
+from utils.functions import get_defaults, normalize_address
 from utils.hyprland import HyprlandClient, hyprland_service
 from utils.icon_resolver import IconResolver
 
-SYNC_DEBOUNCE_MS = 60
 _FADE_FRAME_MS = 16
 _FADE_MS = 150
 
 _BUTTON_BASE_CLASSES = ["buttons-basic", "buttons-transition"]
+_TASKBAR_DEFAULTS = get_defaults("widgets.taskbar", {})
 
 
 class TaskBarWidget(BoxWidget):
@@ -28,10 +28,12 @@ class TaskBarWidget(BoxWidget):
         self._service = hyprland_service
         self._hyprland_connection = self._service.connection
         self._show_current_workspace_only = self.config.get(
-            "show_current_workspace_only", False
+            "show_current_workspace_only",
+            _TASKBAR_DEFAULTS["show_current_workspace_only"],
         )
         self._hide_special_workspace_apps = self.config.get(
-            "hide_special_workspace_apps", False
+            "hide_special_workspace_apps",
+            _TASKBAR_DEFAULTS["hide_special_workspace_apps"],
         )
 
         self._clients_by_address: dict[str, HyprlandClient] = {}
@@ -122,7 +124,7 @@ class TaskBarWidget(BoxWidget):
 
     # ── Debounced sync ────────────────────────────────────────────
 
-    def _schedule_sync(self, delay_ms: int = SYNC_DEBOUNCE_MS):
+    def _schedule_sync(self, delay_ms: int = 60):
         if self._sync_scheduled_id is not None:
             return
         if delay_ms <= 0:

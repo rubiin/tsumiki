@@ -13,7 +13,12 @@ from shared.widget_container import BaseWindow, BoxWidget, tooltips_enabled
 from utils.app import AppUtils
 from utils.config import tsumiki_config
 from utils.constants import PINNED_APPS_FILE
-from utils.functions import normalize_address, read_json_file, write_json_file
+from utils.functions import (
+    get_defaults,
+    normalize_address,
+    read_json_file,
+    write_json_file,
+)
 from utils.hyprland import HyprlandClient, hyprland_service
 from utils.icon_resolver import IconResolver
 from utils.widget_settings import BarConfig
@@ -22,6 +27,7 @@ from utils.widget_settings import BarConfig
 DOCK_DND_TARGET = [Gtk.TargetEntry.new("dock-app", Gtk.TargetFlags.SAME_APP, 0)]
 DOCK_SYNC_DEBOUNCE_MS = 60
 DOCK_BEZEL_SIZE = 20
+_DOCK_DEFAULTS = get_defaults("modules.dock", {})
 
 
 class MultiDotIndicator(Gtk.DrawingArea):
@@ -167,13 +173,19 @@ class AppBar(BoxWidget):
         self.config = parent.config
         self.menu = None
         self.launcher = None
-        self.icon_size = self.config.get("icon_size", 30)
-        self.orientation = self.config.get("orientation", "horizontal")
-        self._group_apps = self.config.get("group_apps", True)
-        self.show_launcher = self.config.get("show_launcher", True)
-        self.launcher_position = self.config.get("launcher_position", "first")
+        self.icon_size = self.config.get("icon_size", _DOCK_DEFAULTS["icon_size"])
+        self.orientation = self.config.get("orientation", _DOCK_DEFAULTS["orientation"])
+        self._group_apps = self.config.get("group_apps", _DOCK_DEFAULTS["group_apps"])
+        self.show_launcher = self.config.get(
+            "show_launcher", _DOCK_DEFAULTS["show_launcher"]
+        )
+        self.launcher_position = self.config.get(
+            "launcher_position", _DOCK_DEFAULTS["launcher_position"]
+        )
 
-        self.truncation_size = self.config.get("truncation_size", 20)
+        self.truncation_size = self.config.get(
+            "truncation_size", _DOCK_DEFAULTS["truncation_size"]
+        )
 
         # Track grouped apps: app_id -> {box, button, indicator, clients: []}
         self._app_groups = {}
@@ -224,9 +236,10 @@ class AppBar(BoxWidget):
         self._service = hyprland_service
         self._hyprland_connection = self._service.connection
 
-        pinned_align = "h_align" if is_vertical else "v_align"
         self.pinned_apps_container = Box(
-            spacing=7, orientation=box_orientation, **{pinned_align: "center"}
+            spacing=7,
+            orientation=box_orientation,
+            **{"h_align" if is_vertical else "v_align": "center"},
         )
         self.add(self.pinned_apps_container)
 
@@ -882,9 +895,8 @@ class AppBar(BoxWidget):
 
     def _get_child_position(self, widget):
         """Get the position of a widget in the box."""
-        children = self.get_children()
         try:
-            return children.index(widget)
+            return self.get_children().index(widget)
         except ValueError:
             return -1
 
@@ -902,9 +914,11 @@ class Dock(BaseWindow):
         self.bezels = self.config.get("bezels", False)
 
         transition_type = "slide-right" if is_vertical else "slide-up"
-        padding_style = dock_padding(is_vertical=is_vertical, bezels=self.bezels)
 
-        dock_box = Box(children=[self._app_bar], style=padding_style)
+        dock_box = Box(
+            children=[self._app_bar],
+            style=dock_padding(is_vertical=is_vertical, bezels=self.bezels),
+        )
         if self.bezels:
             dock_box = build_bezel_row(
                 dock_box,
@@ -955,12 +969,11 @@ class Dock(BaseWindow):
             self._check_for_windows()
 
         # Determine anchor based on config or default based on orientation
-        default_anchor = "center-left" if is_vertical else "bottom-center"
-        anchor = self.config.get("anchor", default_anchor)
-
         super().__init__(
             layer=self.config.get("layer", "top"),
-            anchor=anchor,
+            anchor=self.config.get(
+                "anchor", "center-left" if is_vertical else "bottom-center"
+            ),
             child=child,
             name="dock",
             title="dock",

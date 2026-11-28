@@ -1,8 +1,11 @@
 from fabric.bluetooth import BluetoothClient
 
 from shared.widget_container import ButtonWidget
+from utils.functions import get_defaults
 from utils.i18n import _
 from utils.icons import get_text_icon
+
+_BLUETOOTH_DEFAULTS = get_defaults("widgets.bluetooth", {})
 
 
 class BlueToothWidget(ButtonWidget):
@@ -36,8 +39,9 @@ class BlueToothWidget(ButtonWidget):
     def update_bluetooth_status(self, *_args):
         bt_status = "on" if self.bluetooth_client.enabled else "off"
 
-        icon = self.icons["enabled"] if bt_status == "on" else self.icons["disabled"]
-
-        self.refresh_formatted_label(icon, state=bt_status)
+        self.refresh_formatted_label(
+            self.icons["enabled"] if bt_status == "on" else self.icons["disabled"],
+            state=bt_status,
+        )
 
         self.set_tooltip_if_enabled(_("widget.bluetooth.tooltip"))

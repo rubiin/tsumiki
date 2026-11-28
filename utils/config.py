@@ -36,9 +36,7 @@ class TsumikiConfig(SingletonMixin):
 
     def _load_config(self) -> BarConfig:
         """Load and merge configuration from JSON or TOML file."""
-        check_toml = os.path.exists(self.toml_config_file)
-
-        if not check_toml:
+        if not os.path.exists(self.toml_config_file):
             raise FileNotFoundError("Please provide toml config.")
 
         parsed_data = read_toml_file(file_path=self.toml_config_file)

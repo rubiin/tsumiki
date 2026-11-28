@@ -11,6 +11,7 @@ from fabric.widgets.overlay import Overlay
 
 from shared.popup import PopupWindow
 from shared.widget_container import TeardownMixin
+from utils.functions import get_defaults
 from utils.hyprland import HyprlandClient, hyprland_service
 from utils.icon_resolver import IconResolver
 from utils.widget_settings import BarConfig
@@ -18,6 +19,7 @@ from utils.widget_utils import create_surface_from_widget
 
 SCALE = 0.14
 TARGET = [Gtk.TargetEntry.new("text/plain", Gtk.TargetFlags.SAME_APP, 0)]
+_OVERVIEW_DEFAULTS = get_defaults("modules.overview", {})
 
 
 class HyprlandWindowButton(Button):
@@ -370,14 +372,18 @@ class OverViewOverlay(PopupWindow):
         self.config = config.get("modules", {}).get("overview", {})
         super().__init__(
             name="overview",
-            layer=self.config.get("layer", "top"),
+            layer=self.config.get("layer", _OVERVIEW_DEFAULTS["layer"]),
             child=Box(
                 orientation="v",
                 children=[OverviewMenu()],
             ),
-            transition_duration=self.config.get("transition_duration", 350),
-            transition_type=self.config.get("transition_type", "crossfade"),
-            anchor=self.config.get("anchor", "center"),
+            transition_duration=self.config.get(
+                "transition_duration", _OVERVIEW_DEFAULTS["transition_duration"]
+            ),
+            transition_type=self.config.get(
+                "transition_type", _OVERVIEW_DEFAULTS["transition_type"]
+            ),
+            anchor=self.config.get("anchor", _OVERVIEW_DEFAULTS["anchor"]),
             enable_inhibitor=True,
             keyboard_mode="exclusive",
         )

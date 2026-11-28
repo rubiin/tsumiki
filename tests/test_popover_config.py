@@ -15,9 +15,7 @@ class PopoverOptionsTest(unittest.TestCase):
             return popover.popover_options()
 
     def test_missing_section_uses_defaults(self):
-        self.assertEqual(
-            popover.POPOVER_OPTION_DEFAULTS, self._options({"tooltips": True})
-        )
+        self.assertEqual(popover.POPOVER_DEFAULTS, self._options({"tooltips": True}))
 
     def test_partial_section_keeps_other_defaults(self):
         options = self._options({"popover": {"animation": False, "close_delay": 350}})
@@ -33,7 +31,7 @@ class PopoverOptionsTest(unittest.TestCase):
         self.assertNotIn("nonsense", options)
 
     def test_non_dict_section_falls_back(self):
-        self.assertEqual(popover.POPOVER_OPTION_DEFAULTS, self._options({"popover": 3}))
+        self.assertEqual(popover.POPOVER_DEFAULTS, self._options({"popover": 3}))
 
 
 class ResolveTransitionTest(unittest.TestCase):
@@ -72,7 +70,7 @@ class PopoverWiringTest(unittest.TestCase):
     """The options must reach the instance, not just the helper."""
 
     def _make(self, **overrides):
-        options = {**popover.POPOVER_OPTION_DEFAULTS, **overrides}
+        options = {**popover.POPOVER_DEFAULTS, **overrides}
         with patch.object(popover, "popover_options", return_value=options):
             return popover.Popover(point_to=None)
 

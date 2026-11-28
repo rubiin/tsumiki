@@ -3,10 +3,12 @@ from fabric.utils import FormattedString, logger, re, truncate
 
 from shared.widget_container import BaseWidget
 from utils.constants import WINDOW_TITLE_MAP
+from utils.functions import get_defaults
 
 # Pre-compile WINDOW_TITLE_MAP at module load, capped to bound custom patterns.
 _COMPILED_PATTERNS: dict[str, re.Pattern | None] = {}
 _MAX_COMPILED_PATTERNS = 50
+_WINDOW_TITLE_DEFAULTS = get_defaults("widgets.window_title", {})
 
 
 class WindowTitleWidget(HyprlandActiveWindow, BaseWidget):
@@ -58,11 +60,10 @@ class WindowTitleWidget(HyprlandActiveWindow, BaseWidget):
             self._set_tooltip(None)
             return ""
 
-        mappings_enabled = self.config.get("mappings", True)
         trunc = self.config.get("truncation", True)
         trunc_size = self.config.get("truncation_size", 50)
 
-        if not mappings_enabled:
+        if not self.config.get("mappings", True):
             self._set_tooltip(win_title)
             return truncate(win_title, trunc_size) if trunc else win_title
 

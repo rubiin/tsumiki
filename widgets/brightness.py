@@ -1,9 +1,13 @@
 from fabric.utils import cooldown
 
 import utils.functions as helpers
+
+from utils.functions import get_defaults
 from services import brightness_service
 from shared.scrollable_progress import ScrollableProgressWidget
 from utils.widget_utils import get_brightness_icon_name, get_level_icon
+
+_BRIGHTNESS_DEFAULTS = get_defaults("widgets.brightness", {})
 
 
 class BrightnessWidget(ScrollableProgressWidget):
@@ -47,7 +51,7 @@ class BrightnessWidget(ScrollableProgressWidget):
     def on_scroll(self, _, event):
         # Adjust the brightness based on the scroll direction
         val_y = event.delta_y
-        step_pct = self.config.get("step_size", 5)
+        step_pct = self.config.get("step_size", _BRIGHTNESS_DEFAULTS["step_size"])
         max_screen = self._brightness_service.max_screen
         raw_step = int((step_pct / 100) * max_screen) if max_screen > 0 else 0
 

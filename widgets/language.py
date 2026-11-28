@@ -3,6 +3,7 @@ from fabric.utils import FormattedString, truncate
 from fabric.widgets.label import Label
 
 from shared.widget_container import ButtonWidget
+from utils.functions import get_defaults
 
 
 class LanguageWidget(ButtonWidget):

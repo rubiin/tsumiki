@@ -32,8 +32,7 @@ def main():
     helpers.ensure_directory(APP_DATA_DIRECTORY, sync=True)
 
     language = general_options.get("language", "en")
-    i18n = get_i18n()
-    i18n.load(language)
+    get_i18n().load(language)
 
     from services import style_service
 

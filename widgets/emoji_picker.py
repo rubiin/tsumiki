@@ -9,11 +9,12 @@ from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
 from utils.constants import ASSETS_DIR
 from utils.decorators import run_in_thread
-from utils.functions import ensure_file, read_json_file
+from utils.functions import ensure_file, get_defaults, read_json_file
 from utils.i18n import _
 
 # Module-level cache for emoji data — parsed once, reused across picker opens
 _emoji_data_cache: dict | None = None
+_EMOJI_PICKER_DEFAULTS = get_defaults("widgets.emoji_picker", {})
 
 
 class EmojiPickerMenu(Box):
@@ -30,8 +31,10 @@ class EmojiPickerMenu(Box):
         self._parent = parent
 
         self.selected_index = -1
-        self._per_row = config.get("per_row", 5)
-        self.emojis_per_page = self._per_row * config.get("per_column", 5)
+        self._per_row = config.get("per_row", _EMOJI_PICKER_DEFAULTS["per_row"])
+        self.emojis_per_page = self._per_row * config.get(
+            "per_column", _EMOJI_PICKER_DEFAULTS["per_column"]
+        )
         self.current_page_index = 0
         self.filtered_emojis = []
         self.total_pages = 0

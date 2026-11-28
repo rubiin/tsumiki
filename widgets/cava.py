@@ -6,7 +6,9 @@ import utils.functions as helpers
 from services import cava_service
 from shared.widget_container import ButtonWidget
 from utils.constants import BAR_GLYPHS
-from utils.functions import safe_disconnect
+
+_CAVA_DEFAULTS = get_defaults("widgets.cava", {})
+from utils.functions import get_defaults, safe_disconnect
 
 
 def bars_to_glyphs(values, glyphs: str = BAR_GLYPHS) -> str:

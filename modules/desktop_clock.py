@@ -8,10 +8,12 @@ from fabric.widgets.box import Box
 from fabric.widgets.datetime import DateTime
 
 from shared.widget_container import BaseWindow, TeardownMixin
+from utils.functions import get_defaults
 from utils.widget_settings import BarConfig
 
 BADGE_FADE_MS = 240
 BADGE_FADE_FRAME_MS = 16
+_DESKTOP_CLOCK_DEFAULTS = get_defaults("modules.desktop_clock", {})
 
 
 class CookieClockFace(Gtk.DrawingArea, TeardownMixin):
@@ -19,17 +21,62 @@ class CookieClockFace(Gtk.DrawingArea, TeardownMixin):
 
     def __init__(self, config: dict):
         super().__init__(name="desktop-clock-cookie-face", visible=True)
-        self.sides = int(config.get("cookie_sides", 9))
-        self.dial_style = str(config.get("cookie_dial_style", "dots"))
-        self.hour_hand_style = str(config.get("cookie_hour_hand_style", "fill"))
-        self.minute_hand_style = str(config.get("cookie_minute_hand_style", "medium"))
-        self.second_hand_style = str(config.get("cookie_second_hand_style", "dot"))
-        self.date_style = str(config.get("cookie_date_style", "bubble"))
-        self.show_seconds = bool(config.get("cookie_show_seconds", True))
-        self.show_hour_marks = bool(config.get("cookie_show_hour_marks", False))
-        self.background_opacity = float(config.get("cookie_background_opacity", 1.0))
-        self.widget_scale = float(config.get("cookie_widget_scale", 1.0))
-        self.clock_size = int(config.get("cookie_size", 230))
+        self.sides = int(
+            config.get("cookie_sides", _DESKTOP_CLOCK_DEFAULTS["cookie_sides"])
+        )
+        self.dial_style = str(
+            config.get(
+                "cookie_dial_style", _DESKTOP_CLOCK_DEFAULTS["cookie_dial_style"]
+            )
+        )
+        self.hour_hand_style = str(
+            config.get(
+                "cookie_hour_hand_style",
+                _DESKTOP_CLOCK_DEFAULTS["cookie_hour_hand_style"],
+            )
+        )
+        self.minute_hand_style = str(
+            config.get(
+                "cookie_minute_hand_style",
+                _DESKTOP_CLOCK_DEFAULTS["cookie_minute_hand_style"],
+            )
+        )
+        self.second_hand_style = str(
+            config.get(
+                "cookie_second_hand_style",
+                _DESKTOP_CLOCK_DEFAULTS["cookie_second_hand_style"],
+            )
+        )
+        self.date_style = str(
+            config.get(
+                "cookie_date_style", _DESKTOP_CLOCK_DEFAULTS["cookie_date_style"]
+            )
+        )
+        self.show_seconds = bool(
+            config.get(
+                "cookie_show_seconds", _DESKTOP_CLOCK_DEFAULTS["cookie_show_seconds"]
+            )
+        )
+        self.show_hour_marks = bool(
+            config.get(
+                "cookie_show_hour_marks",
+                _DESKTOP_CLOCK_DEFAULTS["cookie_show_hour_marks"],
+            )
+        )
+        self.background_opacity = float(
+            config.get(
+                "cookie_background_opacity",
+                _DESKTOP_CLOCK_DEFAULTS["cookie_background_opacity"],
+            )
+        )
+        self.widget_scale = float(
+            config.get(
+                "cookie_widget_scale", _DESKTOP_CLOCK_DEFAULTS["cookie_widget_scale"]
+            )
+        )
+        self.clock_size = int(
+            config.get("cookie_size", _DESKTOP_CLOCK_DEFAULTS["cookie_size"])
+        )
 
         self._pad = round(30 * self.widget_scale)
         self._scaled_clock_size = round(self.clock_size * self.widget_scale)
@@ -330,14 +377,13 @@ class CookieClockFace(Gtk.DrawingArea, TeardownMixin):
             "thin": round(5 * self.widget_scale),
             "classic": round(5 * self.widget_scale),
         }
-        width = width_map.get(self.minute_hand_style, round(12 * self.widget_scale))
         self._draw_rotated_hand(
             cr,
             cx,
             cy,
             angle,
             round(95 * self.widget_scale),
-            width,
+            width_map.get(self.minute_hand_style, round(12 * self.widget_scale)),
             self.col_minute_hand,
             classic=self.minute_hand_style == "classic",
         )
@@ -474,9 +520,7 @@ class DesktopClock(BaseWindow):
 
     def __init__(self, config: BarConfig, **kwargs):
         self.config = config.get("modules", {}).get("desktop_clock", {})
-        clock_type = self.config.get("type", "default")
-
-        if clock_type == "cookie":
+        if self.config.get("type", "default") == "cookie":
             child = Box(
                 name="desktop-clock-cookie",
                 orientation="v",

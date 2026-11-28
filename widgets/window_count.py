@@ -2,7 +2,10 @@ from fabric.utils import logger
 from fabric.widgets.label import Label
 
 from shared.widget_container import ButtonWidget
+from utils.functions import get_defaults
 from utils.hyprland import hyprland_service
+
+_WINDOW_COUNT_DEFAULTS = get_defaults("widgets.window_count", {})
 
 
 class WindowCountWidget(ButtonWidget):
@@ -37,13 +40,15 @@ class WindowCountWidget(ButtonWidget):
     def _handle_workspace_response(self, data, *_):
         try:
             count = data.get("windows", 0)
-            label_format = self.config.get("label_format", "[{count}]")
+            label_format = self.config.get(
+                "label_format", _WINDOW_COUNT_DEFAULTS["label_format"]
+            )
             self.count_label.set_label(label_format.format(count=count))
 
             ws_id = data.get("id")
             self.set_tooltip_if_enabled(f"Workspace: {ws_id}, Windows: {count}")
 
-            if self.config.get("hide_when_zero", False):
+            if self.config.get("hide_when_zero", _WINDOW_COUNT_DEFAULTS["hide_when_zero"]):
                 self.set_visible(count != 0)
 
             logger.info(f"[WindowCount] Workspace: {data.get('id')} | Windows: {count}")

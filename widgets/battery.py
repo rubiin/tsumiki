@@ -4,10 +4,16 @@ from fabric.utils import bulk_connect
 
 from services import battery_service
 from shared.widget_container import ButtonWidget, format_panel_label
-from utils.functions import format_seconds_to_hours_minutes, send_notification
+from utils.functions import (
+    format_seconds_to_hours_minutes,
+    get_defaults,
+    send_notification,
+)
 from utils.i18n import _
 from utils.icons import get_text_icon
 from utils.widget_utils import nerd_font_icon
+
+_BATTERY_DEFAULTS = get_defaults("widgets.battery", {})
 
 
 class BatteryWidget(ButtonWidget):
@@ -23,9 +29,15 @@ class BatteryWidget(ButtonWidget):
             **kwargs,
         )
 
-        self.full_battery_level = self.config.get("full_battery_level", 100)
-        self.hide_percent_when_full = self.config.get("hide_percent_when_full", True)
-        self.label_format = self.config.get("label_format", "{percent}")
+        self.full_battery_level = self.config.get(
+            "full_battery_level", _BATTERY_DEFAULTS["full_battery_level"]
+        )
+        self.hide_percent_when_full = self.config.get(
+            "hide_percent_when_full", _BATTERY_DEFAULTS["hide_percent_when_full"]
+        )
+        self.label_format = self.config.get(
+            "label_format", _BATTERY_DEFAULTS["label_format"]
+        )
 
         # Battery levels (empty -> full)
         self.battery_icons = [
@@ -229,8 +241,7 @@ class BatteryWidget(ButtonWidget):
 
     def _get_notification_message(self, event_type, percentage):
         """Battery notification body: config message if set, else i18n."""
-        notifications = self.config.get("notifications", {})
-        event_config = notifications.get(event_type, {})
+        event_config = self.config.get("notifications", {}).get(event_type, {})
         if isinstance(event_config, dict):
             custom = event_config.get("message", "")
         else:
@@ -369,8 +380,7 @@ class BatteryWidget(ButtonWidget):
         h = h1 + (h2 - h1) * percent
         h %= 1.0
         sat = s1 + (s2 - s1) * percent
-        lit = l1 + (l2 - l1) * percent
 
-        r, g, b = colorsys.hls_to_rgb(h, lit, sat)
+        r, g, b = colorsys.hls_to_rgb(h, l1 + (l2 - l1) * percent, sat)
 
         return f"#{int(r * 255):02x}{int(g * 255):02x}{int(b * 255):02x}"

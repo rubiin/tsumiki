@@ -280,8 +280,11 @@ def sort_repos(
     repos: list[dict], sort_by: str, sort_order: str, max_repos: int | None = None
 ) -> list[dict]:
     """Sort repos like the reference: default 'updated' descending."""
-    key = _SORT_KEYS.get(str(sort_by).lower(), _SORT_KEYS["updated"])
-    sorted_repos = sorted(repos, key=key, reverse=str(sort_order) != "asc")
+    sorted_repos = sorted(
+        repos,
+        key=_SORT_KEYS.get(str(sort_by).lower(), _SORT_KEYS["updated"]),
+        reverse=str(sort_order) != "asc",
+    )
     if max_repos:
         return sorted_repos[:max_repos]
     return sorted_repos

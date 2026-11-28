@@ -116,7 +116,6 @@ class ScreenkeyOverlay(BaseWindow):
         self.service.connect("updated", self._on_updated)
         self._on_updated()
 
-
     # ── rendering ─────────────────────────────────────────────
 
     def _on_updated(self, *_):

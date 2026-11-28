@@ -13,8 +13,15 @@ from shared.scrollable_text import ScrollingLabel
 from shared.widget_container import ButtonWidget
 from utils.colors import Colors
 from utils.constants import ASSETS_DIR, NEWLINE_RE
-from utils.functions import char_limit_to_px, get_http_client, safe_disconnect
+from utils.functions import (
+    char_limit_to_px,
+    get_defaults,
+    get_http_client,
+    safe_disconnect,
+)
 from utils.i18n import _
+
+_MPRIS_DEFAULTS = get_defaults("widgets.mpris", {})
 
 
 class MprisWidget(ButtonWidget, PopoverMixin):
@@ -34,7 +41,10 @@ class MprisWidget(ButtonWidget, PopoverMixin):
             name="mpris-label",
             style_classes=["panel-text"],
             scroll_on_hover=True,
-            max_width=char_limit_to_px(self, self.config.get("truncation_size", 30)),
+            max_width=char_limit_to_px(
+                self,
+                self.config.get("truncation_size", _MPRIS_DEFAULTS["truncation_size"]),
+            ),
         )
 
         # Cover art thumbnail

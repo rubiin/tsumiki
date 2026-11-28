@@ -122,8 +122,7 @@ class Bgselector(BaseWindow):
             + (THUMBNAIL_SIZE[0] / 2)
             - (SCREEN_SIZE[0] / 2)
         )
-        current_value = self.carousel_adjustment.get_value()
-        self.animator.min_value = current_value
+        self.animator.min_value = self.carousel_adjustment.get_value()
         self.animator.max_value = y_position
         self.animator.play()
 
