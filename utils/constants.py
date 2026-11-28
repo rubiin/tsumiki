@@ -275,6 +275,7 @@ DEFAULT_CONFIG = {
         },
         "hyprsunset": {
             "temperature": "2800k",
+            "gamma": 100,
             "enabled_icon": "󱩌",
             "label_format": "{state}",
             "disabled_icon": "󰛨",
@@ -283,6 +284,7 @@ DEFAULT_CONFIG = {
         "keyboard": {
             "tooltip": True,
             "label_format": "󰌌 {layout}",
+            "language_name_map": {},
         },
         "window_count": {
             "label_format": " [{count}]",
@@ -304,6 +306,8 @@ DEFAULT_CONFIG = {
         "network_usage": {
             "tooltip": True,
             "label_format": " {upload}  {download}",
+            "upload": True,
+            "download": True,
             "upload_threshold": 100,
             "download_threshold": 1024,
             "kb_digits": 0,
@@ -475,6 +479,7 @@ DEFAULT_CONFIG = {
         },
         "bar": {
             "layer": "top",
+            "exclusive": True,
             "auto_hide": False,
             "auto_hide_timeout": 3000,
             "location": "top",
@@ -506,6 +511,7 @@ DEFAULT_CONFIG = {
         "osd": {
             "enabled": False,
             "timeout": 1500,
+            "layer": "overlay",
             "anchor": "bottom-center",
             "orientation": "horizontal",
             "style": "default",
@@ -552,6 +558,7 @@ DEFAULT_CONFIG = {
             "enabled": True,
             "anchor": "top-right",
             "auto_dismiss": True,
+            "layer": "overlay",
             "ignored": [],
             "respect_expire": True,  # Whether to respect the expire timeout sent by the notification
             "timeout": {"low": 3000, "normal": 8000, "critical": 15000},
@@ -590,6 +597,8 @@ DEFAULT_CONFIG = {
             "group_apps": True,
             "truncation_size": 20,
             "orientation": "horizontal",
+            "bezels": False,
+            "bezel_size": 20,
             "show_launcher": True,
             "launcher_position": "first",
         },

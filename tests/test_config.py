@@ -27,6 +27,16 @@ class ExcludedKeysTest(unittest.TestCase):
         self.assertNotIn("widget_groups", DEFAULT_CONFIG["widgets"])
         self.assertNotIn("collapsible_groups", DEFAULT_CONFIG["widgets"])
 
+    def test_schema_defaults_are_present(self):
+        widgets = DEFAULT_CONFIG["widgets"]
+        self.assertEqual(widgets["hyprsunset"]["gamma"], 100)
+        self.assertEqual(widgets["keyboard"]["language_name_map"], {})
+        self.assertTrue(widgets["network_usage"]["upload"])
+        self.assertTrue(widgets["network_usage"]["download"])
+        self.assertTrue(DEFAULT_CONFIG["modules"]["bar"]["exclusive"])
+        self.assertFalse(DEFAULT_CONFIG["modules"]["dock"]["bezels"])
+        self.assertEqual(DEFAULT_CONFIG["modules"]["dock"]["bezel_size"], 20)
+
 
 class TsumikiConfigSingletonTest(unittest.TestCase):
     """Test singleton behaviour of TsumikiConfig."""
