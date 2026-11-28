@@ -11,6 +11,8 @@ from fabric.widgets.label import Label
 
 from services.screenkey import mac_symbol, screenkey_service
 from shared.widget_container import BaseWindow
+from utils.constants import APP_DATA_DIRECTORY
+from utils.functions import ensure_directory
 
 
 def _rounded_rect(ctx, x, y, width, height, radius):
@@ -64,18 +66,15 @@ class ScreenkeyOverlay(BaseWindow):
     """Keystroke visualizer card on a click-through full-screen surface."""
 
     def __init__(self, config, **kwargs):
+        ensure_directory(APP_DATA_DIRECTORY, sync=True)
         self.config = (config.get("modules") or {}).get("screenkey", {})
-        self.styling = ((config.get("styling") or {}).get("modules") or {}).get(
-            "screenkey", {}
-        )
         self.service = screenkey_service
-        self.service.configure(self.config, self.styling)
-        self.settings = self.service.settings
+        self.service.configure(self.config)
 
         super().__init__(
             name="screenkey",
             title="tsumiki",
-            layer="overlay",
+            layer=self.config.get("layer", "overlay"),
             anchor="left top right bottom",
             margin="0px 0px 0px 0px",
             exclusivity="none",
@@ -114,23 +113,9 @@ class ScreenkeyOverlay(BaseWindow):
         self.show_all()
         self.card.set_visible(False)
 
-        self._apply_position()
         self.service.connect("updated", self._on_updated)
         self._on_updated()
 
-    # ── appearance ────────────────────────────────────────────
-
-    def _apply_position(self):
-        position = str(self.settings.get("position", "bottom_center"))
-        vertical = Gtk.Align.START if position.startswith("top") else Gtk.Align.END
-        if position.endswith("left"):
-            horizontal = Gtk.Align.START
-        elif position.endswith("right"):
-            horizontal = Gtk.Align.END
-        else:
-            horizontal = Gtk.Align.CENTER
-        self.card.set_halign(horizontal)
-        self.card.set_valign(vertical)
 
     # ── rendering ─────────────────────────────────────────────
 
@@ -140,15 +125,15 @@ class ScreenkeyOverlay(BaseWindow):
         self.card.set_visible(self.service.engine.visible)
 
     def _symbol(self, text):
-        if not self.settings.get("mac_symbols", False):
+        if not self.config.get("mac_symbols", False):
             return text
         return mac_symbol(text)
 
     def _alignment(self):
-        position = str(self.settings.get("position", "bottom_center"))
-        if position.endswith("left"):
+        anchor = str(self.config.get("anchor", "bottom-center"))
+        if anchor.endswith("left"):
             return Gtk.Align.START
-        if position.endswith("right"):
+        if anchor.endswith("right"):
             return Gtk.Align.END
         return Gtk.Align.CENTER
 
@@ -160,7 +145,7 @@ class ScreenkeyOverlay(BaseWindow):
     def _render_modifiers(self):
         engine = self.service.engine
         active = engine.active_modifiers()
-        shown = bool(active) and bool(self.settings.get("show_modifier_status"))
+        shown = bool(active) and bool(self.config.get("show_modifier_status"))
         pills = [self._modifier_pill(label) for label in active] if shown else []
         self.modifier_box.children = tuple(pills)
         self.modifier_box.set_visible(shown)
@@ -197,7 +182,7 @@ class ScreenkeyOverlay(BaseWindow):
                     children.append(
                         Label(
                             name="screenkey-separator",
-                            label=str(self.settings.get("custom_separator", "+")),
+                            label=str(self.config.get("custom_separator", "+")),
                         )
                     )
             row = Box(

@@ -3552,18 +3552,28 @@
               "description": "Inactivity in milliseconds before the card clears.",
               "default": 1500
             },
-            "position": {
+            "layer": {
+              "type": "string",
+              "enum": ["background", "bottom", "top", "overlay"],
+              "description": "Layer on which the keystroke card is displayed.",
+              "default": "overlay"
+            },
+            "anchor": {
               "type": "string",
               "enum": [
-                "top_left",
-                "top_center",
-                "top_right",
-                "bottom_left",
-                "bottom_center",
-                "bottom_right"
+                "center-left",
+                "center",
+                "center-right",
+                "top",
+                "top-right",
+                "top-center",
+                "top-left",
+                "bottom-left",
+                "bottom-center",
+                "bottom-right"
               ],
-              "description": "Screen corner the card is placed in.",
-              "default": "bottom_center"
+              "description": "Screen anchor the card is placed at.",
+              "default": "bottom-center"
             },
             "char_limit": {
               "type": "integer",

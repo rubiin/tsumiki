@@ -7,10 +7,8 @@ mouse clicks. The overlay module only renders the state kept here.
 
 import contextlib
 import grp
-import json
 import os
 import re
-import shutil
 import subprocess
 import threading
 
@@ -19,6 +17,7 @@ from fabric.utils import GLib, logger
 
 from services.base import SingletonService
 from utils.constants import APP_DATA_DIRECTORY
+from utils.functions import find_executable, read_json_file, write_json_file
 
 STATE_FILE = f"{APP_DATA_DIRECTORY}/screenkey.json"
 
@@ -148,10 +147,7 @@ BUTTON_NAMES = {
 DEFAULT_SETTINGS = {
     "visualizer_enabled": True,
     "fade_timeout": 1500,
-    "font_size": 24,
-    "position": "bottom_center",
-    "margin_size": 24,
-    "overlay_opacity": 90,
+    "anchor": "bottom-center",
     "char_limit": 20,
     "history_limit": 1,
     "custom_separator": "+",
@@ -162,18 +158,8 @@ DEFAULT_SETTINGS = {
     "show_only_modifiers": False,
     "ignore_filter_keys": True,
     "mac_symbols": False,
-    "keycap_style": "default",
-    "rounded_keycaps": True,
     "selected_device": "all",
 }
-
-
-def merge_settings(settings, styling=None):
-    """Overlay module and styling config onto the default settings."""
-    merged = dict(DEFAULT_SETTINGS)
-    for source in (settings, styling):
-        merged.update({k: v for k, v in (source or {}).items() if k in merged})
-    return merged
 
 
 _KEY_RE = re.compile(r"(KEY_[A-Z0-9_]+)")
@@ -457,13 +443,12 @@ class ScreenkeyService(SingletonService):
 
     # ── configuration ─────────────────────────────────────────
 
-    def configure(self, settings, styling=None):
-        merged = merge_settings(settings, styling)
+    def configure(self, settings):
         saved = self._load_state()
         if "visualizer_enabled" in saved:
-            merged["visualizer_enabled"] = bool(saved["visualizer_enabled"])
-        self.settings = merged
-        self.engine = ScreenkeyEngine(merged)
+            settings["visualizer_enabled"] = bool(saved["visualizer_enabled"])
+        self.settings = settings
+        self.engine = ScreenkeyEngine(settings)
         self.devices = self.scan_devices()
         self._configured = True
         if self.enabled and not _in_input_group():
@@ -475,24 +460,17 @@ class ScreenkeyService(SingletonService):
         self.emit("updated")
 
     def _load_state(self):
-        try:
-            with open(STATE_FILE, encoding="utf-8") as handle:
-                data = json.load(handle)
-        except (OSError, ValueError):
+        if not os.path.exists(STATE_FILE):
             return {}
+        data = read_json_file(STATE_FILE)
         return data if isinstance(data, dict) else {}
 
     def _save_state(self):
-        try:
-            os.makedirs(APP_DATA_DIRECTORY, exist_ok=True)
-            with open(STATE_FILE, "w", encoding="utf-8") as handle:
-                json.dump(
-                    {"visualizer_enabled": self.settings["visualizer_enabled"]},
-                    handle,
-                    indent=2,
-                )
-        except OSError as error:
-            logger.warning(f"[Screenkey] Could not save state: {error}")
+        write_json_file(
+            STATE_FILE,
+            {"visualizer_enabled": self.settings["visualizer_enabled"]},
+            sync=True,
+        )
 
     def scan_devices(self):
         try:
@@ -538,8 +516,8 @@ class ScreenkeyService(SingletonService):
             str(self.settings.get("selected_device", "all")),
             bool(self.settings.get("show_mouse_clicks", False)),
             self.devices,
-            shutil.which("libinput") is not None,
-            shutil.which("evtest") is not None,
+            find_executable("libinput") is not None,
+            find_executable("evtest") is not None,
         )
         if note:
             logger.warning(f"[Screenkey] {note}")
@@ -553,14 +531,14 @@ class ScreenkeyService(SingletonService):
     @staticmethod
     def _line_buffered(command):
         """Force line buffering; tools otherwise block output when piped."""
-        if shutil.which("stdbuf"):
+        if find_executable("stdbuf"):
             return ["stdbuf", "-oL", *command]
         return command
 
     def _spawn(self, command, mouse=False):
         binary = command[0]
         command = self._line_buffered(command)
-        if shutil.which(binary) is None:
+        if find_executable(binary) is None:
             logger.warning(
                 f"[Screenkey] '{binary}' is not installed; install libinput/evtest "
                 "and make sure your user is in the 'input' group"

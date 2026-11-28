@@ -8,7 +8,6 @@ from services.screenkey import (
     display_key,
     key_char,
     mac_symbol,
-    merge_settings,
     parse_input_line,
 )
 
@@ -35,21 +34,14 @@ H: Handlers=kbd event0
 
 
 class SettingsTest(unittest.TestCase):
-    """Module config merging, including the ``styling`` sub-table."""
+    """Engine defaults for settings omitted from the merged config."""
 
-    def test_styling_subtable_is_flattened_over_defaults(self):
-        merged = merge_settings(
-            {"fade_timeout": 900, "position": "top_left"},
-            {"font_size": 30},
+    def test_engine_fills_missing_settings_from_defaults(self):
+        state = ScreenkeyEngine({"anchor": "top-left"})
+        self.assertEqual(state.settings["anchor"], "top-left")
+        self.assertEqual(
+            state.settings["custom_separator"], DEFAULT_SETTINGS["custom_separator"]
         )
-        self.assertEqual(merged["font_size"], 30)
-        self.assertEqual(merged["position"], "top_left")
-        self.assertEqual(merged["fade_timeout"], 900)
-        self.assertEqual(merged["keycap_style"], DEFAULT_SETTINGS["keycap_style"])
-
-    def test_unknown_keys_are_ignored(self):
-        merged = merge_settings({"nope": 1, "styling": {"unknown": 2}})
-        self.assertEqual(merged, DEFAULT_SETTINGS)
 
 
 class ParseInputLineTest(unittest.TestCase):

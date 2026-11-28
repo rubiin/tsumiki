@@ -401,7 +401,8 @@ An always-on-top keystroke and mouse-click visualizer for screencasts, tutorials
 enabled = true
 visualizer_enabled = true
 fade_timeout = 1500 # milliseconds of inactivity before the card clears
-position = "bottom_center" # top_left | top_center | top_right | bottom_left | bottom_center | bottom_right
+layer = "overlay" # background | bottom | top | overlay
+anchor = "bottom-center" # center | top | top-left | top-center | top-right | bottom-left | bottom-center | bottom-right
 char_limit = 20 # characters kept while typing normally
 history_limit = 1 # lines kept on screen (1-5)
 custom_separator = "+"
