@@ -10,6 +10,7 @@ from fabric.widgets.label import Label
 from fabric.widgets.revealer import Revealer
 
 from shared.widget_container import BaseWidget, BaseWindow
+from utils.functions import get_defaults
 from utils.icons import get_symbolic_icon
 from utils.types import Keyboard_Mode
 from utils.widget_settings import BarConfig
@@ -19,6 +20,7 @@ from utils.widget_utils import (
 
 OSD_SWAP_MS = 150
 OSD_SWAP_FRAME_MS = 16
+_OSD_DEFAULTS = get_defaults("modules.osd", {})
 
 #: config ``osds`` entry -> (attribute name, module, container class, signal)
 _OSD_TYPES = (
@@ -48,16 +50,19 @@ def styled_children(style: str, *parts: tuple[str, object]) -> tuple:
     a detached part (a slider left out of ``bar``) stays usable by the code
     that updates it.
     """
-    hidden = _STYLE_HIDDEN.get(style, ())
-    return tuple(widget for role, widget in parts if role not in hidden)
+    return tuple(
+        widget for role, widget in parts if role not in _STYLE_HIDDEN.get(style, ())
+    )
 
 
 class GenericOSDContainer(Box, BaseWidget):
     """A generic OSD container to display the OSD for brightness and audio."""
 
     def __init__(self, config: dict, **kwargs):
-        is_vertical = config.get("orientation", "horizontal") == "vertical"
-        self.style = config.get("style", "default")
+        is_vertical = (
+            config.get("orientation", _OSD_DEFAULTS["orientation"]) == "vertical"
+        )
+        self.style = config.get("style", _OSD_DEFAULTS["style"])
 
         style_classes = [self.style]
         if is_vertical:
@@ -72,7 +77,7 @@ class GenericOSDContainer(Box, BaseWidget):
         )
         self.config = config
 
-        self.icon_size = config.get("icon_size", 28)
+        self.icon_size = config.get("icon_size", _OSD_DEFAULTS["icon_size"])
 
         self.icon = Image(
             icon_name=get_symbolic_icon("brightness.screen"),
@@ -98,7 +103,7 @@ class GenericOSDContainer(Box, BaseWidget):
             self.style, ("icon", self.icon), ("scale", self.scale)
         )
 
-        self.show_level = config.get("percentage", True)
+        self.show_level = config.get("percentage", _OSD_DEFAULTS["percentage"])
 
         if self.show_level:
             self.level = Label(name="osd-level", h_align="center", h_expand=True)
@@ -131,9 +136,9 @@ class OSDContainer(BaseWindow):
     ):
         self.config = config.get("modules", {}).get("osd", {})
 
-        self.timeout = self.config.get("timeout", 1500)
+        self.timeout = self.config.get("timeout", _OSD_DEFAULTS["timeout"])
 
-        osds = self.config.get("osds", ["brightness", "volume"])
+        osds = self.config.get("osds", _OSD_DEFAULTS["osds"])
 
         for config_name, attr, module_name, class_name, signal in _OSD_TYPES:
             if config_name not in osds:
@@ -145,14 +150,18 @@ class OSDContainer(BaseWindow):
 
         self.revealer = Revealer(
             name="osd-revealer",
-            transition_type=self.config.get("transition_type", "slide-up"),
-            transition_duration=self.config.get("transition_duration", 500),
+            transition_type=self.config.get(
+                "transition_type", _OSD_DEFAULTS["transition_type"]
+            ),
+            transition_duration=self.config.get(
+                "transition_duration", _OSD_DEFAULTS["transition_duration"]
+            ),
             child_revealed=False,
         )
 
         super().__init__(
-            layer=self.config.get("layer", "overlay"),
-            anchor=self.config.get("anchor", "center"),
+            layer=self.config.get("layer", _OSD_DEFAULTS["layer"]),
+            anchor=self.config.get("anchor", _OSD_DEFAULTS["anchor"]),
             child=self.revealer,
             visible=False,
             pass_through=True,
@@ -206,8 +215,11 @@ class OSDContainer(BaseWindow):
         self.revealer.set_reveal_child(False)  # Trigger hide animation
 
         # Wait for the animation to finish before hiding the window completely
-        duration = self.revealer.get_transition_duration()
-        self._schedule_timeout(self._FINALIZE_TIMER, duration, self._finalize_hide)
+        self._schedule_timeout(
+            self._FINALIZE_TIMER,
+            self.revealer.get_transition_duration(),
+            self._finalize_hide,
+        )
         return False
 
     def _finalize_hide(self):

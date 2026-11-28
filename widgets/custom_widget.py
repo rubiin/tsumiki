@@ -205,8 +205,7 @@ class CustomWidgetPresenter:
             self._handle_text_output(output)
 
     def _handle_text_output(self, output: str):
-        formatted = self._format_text(output)
-        self._text_label.set_label(formatted)
+        self._text_label.set_label(self._format_text(output))
         if self._tooltip_enabled:
             self._host_widget.set_tooltip_text(self._format_tooltip(str(output)))
 

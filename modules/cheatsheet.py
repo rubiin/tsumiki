@@ -14,12 +14,14 @@ from fabric.widgets.stack import Stack
 
 from shared.buttons import HoverButton
 from shared.popup import PopupWindow
+from utils.functions import get_defaults
 from utils.icons import get_text_icon
 from utils.widget_settings import BarConfig
 from utils.widget_utils import nerd_font_icon
 
-DEFAULT_TITLE = "Hyprland Keymap"
-DEFAULT_ICON = get_text_icon("ui.keyboard")
+_CHEATSHEET_DEFAULTS = get_defaults("modules.cheatsheet", {})
+DEFAULT_TITLE = _CHEATSHEET_DEFAULTS["title"]
+DEFAULT_ICON = _CHEATSHEET_DEFAULTS["icon"]
 
 # Layout constants, sized to the reference look: the key column takes about
 # two thirds of a column, the rest is left to the description.

@@ -5,10 +5,10 @@ from __future__ import annotations
 from fabric.widgets.box import Box
 
 from shared.circle_image import CircularImage
+from utils.icons import get_text_icon
 
 from .. import state as tray_state
 from ..components import (
-    BRAND_GLYPH,
     ActionIconButton,
     hbox,
     make_icon,
@@ -47,7 +47,7 @@ class HeroView:
                     v_align="center",
                     children=[
                         make_icon(
-                            BRAND_GLYPH,
+                            get_text_icon("github"),
                             style_classes="github-tray-avatar-fallback-icon",
                         )
                     ],

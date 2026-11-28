@@ -18,7 +18,7 @@ NETWORK_RECENCY_THRESHOLD_SECONDS = 300  # 5 minutes for WiFi network freshness
 APPLICATION_NAME = "tsumiki"
 SYSTEM_CACHE_DIR = GLib.get_user_data_dir()
 APP_DATA_DIRECTORY = f"{SYSTEM_CACHE_DIR}/{APPLICATION_NAME}"
-
+WALLPAPER_STATE_FILE = f"{APP_DATA_DIRECTORY}/wallpaper_picker.json"
 NOTIFICATION_CACHE_FILE = f"{APP_DATA_DIRECTORY}/notifications.json"
 WEATHER_CACHE_FILE = f"{APP_DATA_DIRECTORY}/weather.json"
 FX_RATES_CACHE_FILE = f"{APP_DATA_DIRECTORY}/fx_rates.json"
@@ -28,9 +28,14 @@ PINNED_APPS_FILE = f"{APP_DATA_DIRECTORY}/pinned_apps.json"
 LAUNCHER_USAGE_FILE = f"{APP_DATA_DIRECTORY}/launcher_usage.json"
 KANBAN_FILE = f"{APP_DATA_DIRECTORY}/kanban.json"
 DESKTOP_NOTES_FILE = f"{APP_DATA_DIRECTORY}/desktop_notes.json"
+SCREENKEY_STATE_FILE = f"{APP_DATA_DIRECTORY}/screenkey.json"
+GITHUB_STATE_FILE = f"{APP_DATA_DIRECTORY}/github_tray_state.json"
+GITHUB_MENU_CACHE_FILE = f"{APP_DATA_DIRECTORY}/github_tray_menu_cache.json"
+GITHUB_STATE_INFO_FILE = f"{APP_DATA_DIRECTORY}/github_tray_state_info.json"
 CSS_PATH = f"{APP_DATA_DIRECTORY}/main.css"
 
 ASSETS_DIR = get_relative_path("../assets/")
+
 
 WALLPAPER_DIR = f"{HOME_DIR}/Pictures/Wallpapers"
 WALLPAPER_THUMBS_DIR = f"{WALLPAPER_DIR}/.thumbs"
@@ -43,17 +48,6 @@ LOG_FORMAT = "{time:YYYY-MM-DD HH:mm:ss} [<level>{level}</level>] {message}"
 CAVA_CONFIG = f"{APP_DATA_DIRECTORY}/cava.conf"
 
 NOTE_COLORS = ("yellow", "pink", "blue", "green", "purple")
-
-DEFAULT_TOGGLES = [
-    "wifi",
-    "bluetooth",
-    "power_profiles",
-    "nightlight",
-    "hypridle",
-    "notification",
-    "recorder",
-    "screenshot",
-]
 
 BAR_GLYPHS = "▁▂▃▄▅▆▇█"
 

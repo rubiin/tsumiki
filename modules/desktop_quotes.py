@@ -4,9 +4,11 @@ from fabric.widgets.label import Label
 
 from services.quotes import QuotesService
 from shared.widget_container import BaseWindow
-from utils.functions import convert_seconds_to_milliseconds
+from utils.functions import convert_seconds_to_milliseconds, get_defaults
 from utils.i18n import _
 from utils.widget_settings import BarConfig
+
+_DESKTOP_QUOTES_DEFAULTS = get_defaults("modules.desktop_quotes", {})
 
 
 class DesktopQuote(BaseWindow):
@@ -37,8 +39,8 @@ class DesktopQuote(BaseWindow):
 
         super().__init__(
             name="desktop_quotes",
-            layer=self.config.get("layer", "top"),
-            anchor=self.config.get("anchor", "center"),
+            layer=self.config.get("layer", _DESKTOP_QUOTES_DEFAULTS["layer"]),
+            anchor=self.config.get("anchor", _DESKTOP_QUOTES_DEFAULTS["anchor"]),
             child=Box(
                 name="desktop_quotes-box",
                 orientation="v",
@@ -52,7 +54,9 @@ class DesktopQuote(BaseWindow):
 
         self._register_repeater(
             invoke_repeater(
-                convert_seconds_to_milliseconds(self.config.get("interval", 600)),
+                convert_seconds_to_milliseconds(
+                    self.config.get("interval", _DESKTOP_QUOTES_DEFAULTS["interval"])
+                ),
                 self.update_quote,
             )
         )

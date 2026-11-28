@@ -3,9 +3,11 @@ from fabric.hyprland.service import HyprlandEvent
 from fabric.hyprland.widgets import HyprlandWorkspaces
 
 from shared.widget_container import BoxWidget
-from utils.functions import unique_list
+from utils.functions import get_defaults, unique_list
 from utils.hyprland import hyprland_service
 from utils.widget_utils import setup_cursor_hover
+
+_WORKSPACES_DEFAULTS = get_defaults("widgets.workspaces", {})
 
 
 def _event_workspace_id(event: HyprlandEvent) -> int | None:

@@ -35,8 +35,7 @@ class LazyWidgetDict(dict):
             raise KeyError(f"Widget '{key}' not found")
 
         # Dynamically import the widget class
-        class_path = self._paths[key]
-        module_name, class_name = class_path.rsplit(".", 1)
+        module_name, class_name = self._paths[key].rsplit(".", 1)
         module = importlib.import_module(module_name)
         widget_class = getattr(module, class_name)
 

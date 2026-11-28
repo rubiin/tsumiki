@@ -52,6 +52,7 @@ BAR_COLOR = (1.0, 0.36, 0.36)  # RGB for the progress bar color
 # The progress bar is a 2px sliver, so a 60 Hz vsync tick bought nothing visible.
 _EXPIRY_TIMER = "expiry"
 _EXPIRY_INTERVAL_MS = 80  # ~12.5 Hz
+_NOTIFICATION_DEFAULTS = helpers.get_defaults("modules.notification", {})
 
 
 class NotificationPopup(BaseWindow):
@@ -65,13 +66,15 @@ class NotificationPopup(BaseWindow):
 
         self.config = widget_config.get("modules", {}).get("notification", {})
 
-        self.ignored_apps = helpers.unique_list(self.config.get("ignored", []))
+        self.ignored_apps = helpers.unique_list(
+            self.config.get("ignored", _NOTIFICATION_DEFAULTS["ignored"])
+        )
         self._ignored_patterns = self._compile_ignored_patterns()
 
-        self.persist = self.config.get("persist", {})
+        self.persist = self.config.get("persist", _NOTIFICATION_DEFAULTS["persist"])
 
-        if self.config.get("play_sound", False):
-            self.sound_file = f"{constants.ASSETS_DIR}/sounds/{self.config.get('sound_file', 'notification4')}.mp3"  # noqa: E501
+        if self.config.get("play_sound", _NOTIFICATION_DEFAULTS["play_sound"]):
+            self.sound_file = f"{constants.ASSETS_DIR}/sounds/{self.config.get('sound_file', _NOTIFICATION_DEFAULTS['sound_file'])}.mp3"  # noqa: E501
 
         self.notifications = Box(
             v_expand=True,
@@ -83,8 +86,8 @@ class NotificationPopup(BaseWindow):
         self._server.connect("notification-added", self.on_new_notification)
 
         super().__init__(
-            anchor=self.config.get("anchor", "center"),
-            layer=self.config.get("layer", "overlay"),
+            anchor=self.config.get("anchor", _NOTIFICATION_DEFAULTS["anchor"]),
+            layer=self.config.get("layer", _NOTIFICATION_DEFAULTS["layer"]),
             all_visible=True,
             visible=True,
             exclusive=False,
@@ -166,19 +169,29 @@ class NotificationPopup(BaseWindow):
             f"{Colors.OKGREEN}{notification.app_name}"
         )
 
-        if self.persist.get("enabled", True):
-            if notification.urgency == 0 and not self.persist.get("low", True):
+        if self.persist.get("enabled", _NOTIFICATION_DEFAULTS["persist"]["enabled"]):
+            if notification.urgency == 0 and not self.persist.get(
+                "low", _NOTIFICATION_DEFAULTS["persist"]["low"]
+            ):
                 return
-            if notification.urgency == 1 and not self.persist.get("normal", True):
+            if notification.urgency == 1 and not self.persist.get(
+                "normal", _NOTIFICATION_DEFAULTS["persist"]["normal"]
+            ):
                 return
-            if notification.urgency == 2 and not self.persist.get("critical", True):
+            if notification.urgency == 2 and not self.persist.get(
+                "critical", _NOTIFICATION_DEFAULTS["persist"]["critical"]
+            ):
                 return
 
             self._server.cache_notification(
-                self.widget_config, notification, self.persist.get("max_count", 100)
+                self.widget_config,
+                notification,
+                self.persist.get(
+                    "max_count", _NOTIFICATION_DEFAULTS["persist"]["max_count"]
+                ),
             )
 
-        if self.config.get("play_sound", False):
+        if self.config.get("play_sound", _NOTIFICATION_DEFAULTS["play_sound"]):
             helpers.play_sound(self.sound_file)
 
 
@@ -234,8 +247,12 @@ class NotificationWidget(EventBox, TeardownMixin):
         body_text, body_image_src = helpers.extract_body_image(
             self._notification.body or ""
         )
-        max_collapsed_lines = self.config.get("max_lines", 4)
-        max_expanded_lines = self.config.get("max_expanded_lines", 20)
+        max_collapsed_lines = self.config.get(
+            "max_lines", _NOTIFICATION_DEFAULTS["max_lines"]
+        )
+        max_expanded_lines = self.config.get(
+            "max_expanded_lines", _NOTIFICATION_DEFAULTS["max_expanded_lines"]
+        )
         is_long_content = (
             body_text.count("\n") + 1 > max_collapsed_lines or len(body_text) > 150
         )
@@ -308,7 +325,7 @@ class NotificationWidget(EventBox, TeardownMixin):
         """Build notification header: icon, summary, optional expand, close."""
         trailing = []
 
-        if self.config.get("show_timestamp", True):
+        if self.config.get("show_timestamp", _NOTIFICATION_DEFAULTS["show_timestamp"]):
             trailing.append(
                 timestamp_label(
                     helpers.format_relative_timestamp(self._notification.time)
@@ -426,11 +443,15 @@ class NotificationWidget(EventBox, TeardownMixin):
 
     def _build_actions(self, notification: Notification, body_text: str) -> Grid:
         """Build the actions grid; prepend COPY for a 2FA code in the body."""
-        max_actions = self.config.get("max_actions", 3)
+        max_actions = self.config.get(
+            "max_actions", _NOTIFICATION_DEFAULTS["max_actions"]
+        )
         actions = notification.actions[:max_actions]
 
         copy_code = None
-        if self.config.get("copy_code_action", True):
+        if self.config.get(
+            "copy_code_action", _NOTIFICATION_DEFAULTS["copy_code_action"]
+        ):
             copy_code = helpers.extract_one_time_code(body_text)
 
         copy_offset = 1 if copy_code else 0
@@ -473,7 +494,7 @@ class NotificationWidget(EventBox, TeardownMixin):
         while the flag is off cannot inherit a running countdown.
         """
         self.stop_timeout()
-        if not self.config.get("auto_dismiss", True):
+        if not self.config.get("auto_dismiss", _NOTIFICATION_DEFAULTS["auto_dismiss"]):
             return
         self._time_remaining = self.get_timeout()
         self._last_tick_time = GLib.get_monotonic_time()
@@ -568,7 +589,10 @@ class NotificationWidget(EventBox, TeardownMixin):
     _DEFAULT_TIMEOUTS: ClassVar[dict[int, int]] = {0: 3000, 1: 8000, 2: 15000}
 
     def get_timeout(self) -> int:
-        if self.config.get("respect_expire", True) and self._notification.timeout != -1:
+        if (
+            self.config.get("respect_expire", _NOTIFICATION_DEFAULTS["respect_expire"])
+            and self._notification.timeout != -1
+        ):
             return self._notification.timeout
 
         timeout_config = self.config.get("timeout")
@@ -600,7 +624,9 @@ class NotificationWidget(EventBox, TeardownMixin):
         self.pause_timeout()
         set_cursor(self, "hand2")
 
-        if self.config.get("dismiss_on_hover", False):
+        if self.config.get(
+            "dismiss_on_hover", _NOTIFICATION_DEFAULTS["dismiss_on_hover"]
+        ):
             self.close_notification()
 
     def on_unhover(self, *_):
@@ -621,8 +647,12 @@ class NotificationRevealer(Revealer, TeardownMixin):
         super().__init__(
             name="notification-revealer",
             child=self.notification_box,
-            transition_duration=config.get("transition_duration", 200),
-            transition_type=config.get("transition_type", "slide-up"),
+            transition_duration=config.get(
+                "transition_duration", _NOTIFICATION_DEFAULTS["transition_duration"]
+            ),
+            transition_type=config.get(
+                "transition_type", _NOTIFICATION_DEFAULTS["transition_type"]
+            ),
             **kwargs,
         )
 

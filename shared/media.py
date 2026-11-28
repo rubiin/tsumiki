@@ -139,8 +139,7 @@ class PlayerBoxStack(Box):
             child.update_dots(count, self.current_stack_pos)
 
     def switch_to_player(self, index):
-        count = len(self.player_stack.get_children())
-        if index < 0 or index >= count:
+        if index < 0 or index >= len(self.player_stack.get_children()):
             return
         self.current_stack_pos = index
         self.player_stack.set_visible_child(

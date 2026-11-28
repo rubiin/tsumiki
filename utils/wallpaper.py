@@ -13,15 +13,12 @@ from collections.abc import Callable, Sequence
 
 from fabric.utils import Gio, GLib, logger
 
-from utils.constants import APP_DATA_DIRECTORY, WALLPAPER_DIR
-from utils.functions import ensure_directory, write_json_file
+from utils.constants import WALLPAPER_DIR, WALLPAPER_STATE_FILE
+from utils.functions import ensure_directory, get_defaults, write_json_file
 
-WALLPAPER_STATE_FILE = f"{APP_DATA_DIRECTORY}/wallpaper_picker.json"
-
+_WALLPAPER_DEFAULTS = get_defaults("modules.wallpaper", {})
 BACKENDS = ("hyprpaper", "awww")
-DEFAULT_BACKEND = "hyprpaper"
 SORTS = ("date", "name")
-DEFAULT_SORT = "date"
 _AWWW_IMAGE_MARKER = "currently displaying: image: "
 _AWWW_MONITOR_RE = re.compile(r"([^:\s][^:]*): \d+x\d+,")
 
@@ -52,13 +49,14 @@ def _module_config() -> dict:
 
 def wallpaper_backend() -> str:
     """Configured wallpaper daemon, falling back to hyprpaper."""
-    backend = _module_config().get("backend")
-    return backend if backend in BACKENDS else DEFAULT_BACKEND
+    backend = _module_config().get("backend", _WALLPAPER_DEFAULTS["backend"])
+    return backend if backend in BACKENDS else _WALLPAPER_DEFAULTS["backend"]
 
 
 def wallpaper_directory() -> str:
     """Configured wallpaper folder with ``~`` and env vars expanded."""
-    directory = _module_config().get("directory") or WALLPAPER_DIR
+    directory = _module_config().get("directory", _WALLPAPER_DEFAULTS["directory"])
+    directory = directory or WALLPAPER_DIR
     if not isinstance(directory, str):
         directory = WALLPAPER_DIR
     return os.path.expandvars(os.path.expanduser(directory))
@@ -71,8 +69,8 @@ def wallpaper_thumbs_directory() -> str:
 
 def wallpaper_sort() -> str:
     """Configured grid order: ``date`` (newest first) or ``name``."""
-    sort = _module_config().get("sort")
-    return sort if sort in SORTS else DEFAULT_SORT
+    sort = _module_config().get("sort", _WALLPAPER_DEFAULTS["sort"])
+    return sort if sort in SORTS else _WALLPAPER_DEFAULTS["sort"]
 
 
 def _existing(path: str | None) -> str | None:

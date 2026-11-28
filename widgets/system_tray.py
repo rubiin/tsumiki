@@ -16,11 +16,13 @@ from fabric.widgets.image import Image
 from shared.buttons import HoverButton
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
-from utils.functions import path_exists_ttl
+from utils.functions import get_defaults, path_exists_ttl
 from utils.icon_resolver import IconResolver
 from utils.icons import get_symbolic_icon, get_text_icon
 from utils.pixbuf import load_file_pixbuf
 from utils.widget_utils import nerd_font_icon
+
+_SYSTEM_TRAY_DEFAULTS = get_defaults("widgets.system_tray", {})
 
 
 class BaseSystemTray:
@@ -95,7 +97,7 @@ class BaseSystemTray:
 
     def _override_icon_name(self, item: SystemTrayItemService) -> str | None:
         """Return the icon configured for the first matching glob, if any."""
-        overrides = self.config.get("overrides", {})
+        overrides = self.config.get("overrides", _SYSTEM_TRAY_DEFAULTS["overrides"])
         if not isinstance(overrides, dict) or not overrides:
             return None
 

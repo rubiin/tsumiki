@@ -174,8 +174,7 @@ class StyleService(SingletonService):
         except ValueError:
             idx = -1
 
-        next_idx = (idx + 1) % len(self._available_themes)
-        next_name = self._available_themes[next_idx]
+        next_name = self._available_themes[(idx + 1) % len(self._available_themes)]
         self.apply_theme(next_name)
         return next_name
 
@@ -189,8 +188,7 @@ class StyleService(SingletonService):
         except ValueError:
             idx = 0
 
-        prev_idx = (idx - 1) % len(self._available_themes)
-        prev_name = self._available_themes[prev_idx]
+        prev_name = self._available_themes[(idx - 1) % len(self._available_themes)]
         self.apply_theme(prev_name)
         return prev_name
 

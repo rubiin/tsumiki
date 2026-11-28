@@ -2,8 +2,11 @@ from fabric.widgets.box import Box
 from fabric.widgets.label import Label
 
 from shared.widget_container import BaseWindow
+from utils.functions import get_defaults
 from utils.i18n import _
 from utils.widget_settings import BarConfig
+
+_ACTIVATE_LINUX_DEFAULTS = get_defaults("modules.activate_linux", {})
 
 
 class ActivateLinux(BaseWindow):
@@ -31,8 +34,8 @@ class ActivateLinux(BaseWindow):
 
         super().__init__(
             name="activate_linux",
-            layer=self.config.get("layer", "top"),
-            anchor=self.config.get("anchor", "center"),
+            layer=self.config.get("layer", _ACTIVATE_LINUX_DEFAULTS["layer"]),
+            anchor=self.config.get("anchor", _ACTIVATE_LINUX_DEFAULTS["anchor"]),
             child=Box(
                 name="activate_linux-box",
                 orientation="v",

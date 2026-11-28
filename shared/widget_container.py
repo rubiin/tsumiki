@@ -519,16 +519,13 @@ class BoxWidget(Box, BaseWidget):
     """A container for box widgets."""
 
     def __init__(self, spacing=None, style_classes=None, **kwargs):
-        all_styles = self._merge_style_classes(["panel-box"], style_classes)
-
         super().__init__(
             spacing=4 if spacing is None else spacing,
-            style_classes=all_styles,
+            style_classes=self._merge_style_classes(["panel-box"], style_classes),
             **kwargs,
         )
 
-        widget_name = kwargs.get("name", "box")
-        self._init_widget_settings(widget_name)
+        self._init_widget_settings(kwargs.get("name", "box"))
 
 
 class EventBoxWidget(EventBox, BaseWidget):
@@ -540,8 +537,7 @@ class EventBoxWidget(EventBox, BaseWidget):
             **kwargs,
         )
 
-        widget_name = kwargs.get("name", "eventbox")
-        self._init_widget_settings(widget_name)
+        self._init_widget_settings(kwargs.get("name", "eventbox"))
         self.container_box = Box(name="widget-container", style_classes="panel-box")
         self.add(
             self.container_box,

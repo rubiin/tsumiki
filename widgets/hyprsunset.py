@@ -1,4 +1,7 @@
 from shared.button_toggle import CommandSwitcher
+from utils.functions import get_defaults
+
+_HYPRSUNSET_DEFAULTS = get_defaults("widgets.hyprsunset", {})
 
 
 def _command_args(temperature: str, gamma: int) -> str:

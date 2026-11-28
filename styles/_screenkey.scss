@@ -50,11 +50,7 @@
     border-bottom-width: 3px;
     border-bottom-style: solid;
     border-bottom-color: rgba(0, 0, 0, 0.45);
-    background-image: linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0.06),
-      rgba(0, 0, 0, 0.12)
-    );
+    background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.12));
   } @else if variable.$modules-screenkey-keycap_style == lowprofile {
     border-radius: 4px;
     padding: 0 9px;

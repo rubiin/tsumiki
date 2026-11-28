@@ -2,9 +2,11 @@ from fabric.utils import cooldown
 
 from services import audio_service
 from shared.scrollable_progress import ScrollableProgressWidget
-from utils.functions import safe_disconnect
+from utils.functions import get_defaults, safe_disconnect
 from utils.icons import get_text_icon
 from utils.widget_utils import get_audio_icon_name
+
+_VOLUME_DEFAULTS = get_defaults("widgets.volume", {})
 
 
 class VolumeWidget(ScrollableProgressWidget):
@@ -51,7 +53,7 @@ class VolumeWidget(ScrollableProgressWidget):
             return
 
         val_y = event.delta_y
-        step_size = self.config.get("step_size", 5)
+        step_size = self.config.get("step_size", _VOLUME_DEFAULTS["step_size"])
 
         if val_y > 0:
             self.audio.speaker.volume += step_size

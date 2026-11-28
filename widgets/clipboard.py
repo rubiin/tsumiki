@@ -25,8 +25,11 @@ from fabric.widgets.scrolledwindow import ScrolledWindow
 from shared.list import ListBox, near_list_end, next_batch_size
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
+from utils.functions import get_defaults
 from utils.i18n import _
 from utils.widget_utils import get_text_icon
+
+_CLIPBOARD_DEFAULTS = get_defaults("widgets.clipboard", {})
 
 
 class ClipHistoryMenu(Box, TeardownMixin):

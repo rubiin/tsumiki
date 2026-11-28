@@ -17,8 +17,13 @@ from shared.circle_image import CircularImage
 from shared.dialog import Dialog
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
-from utils.constants import ASSETS_DIR, DEFAULT_TOGGLES, USER_NAME
-from utils.functions import expand_env, lazy_load_class, safe_disconnect
+from utils.constants import ASSETS_DIR, USER_NAME
+from utils.functions import (
+    expand_env,
+    get_defaults,
+    lazy_load_class,
+    safe_disconnect,
+)
 from utils.i18n import _
 from utils.icons import get_text_icon, network_icon_to_text_icons
 from utils.widget_utils import (
@@ -42,6 +47,7 @@ _BRIGHTNESS_MEDIUM_ICON = get_text_icon("brightness.medium", "󰃟")
 _HOURGLASS_ICON = get_text_icon("hourglass", "")
 
 _UPTIME_TIMER = "uptime"
+_QUICK_SETTINGS_DEFAULTS = get_defaults("widgets.quick_settings", {})
 
 
 class QuickSettingsButtonBox(Box):
@@ -147,7 +153,9 @@ class QuickSettingsButtonBox(Box):
         )
 
         self.popup = popup
-        self.toggles = DEFAULT_TOGGLES if toggles is None else toggles
+        self.toggles = (
+            _QUICK_SETTINGS_DEFAULTS["toggles"] if toggles is None else toggles
+        )
         self.footer_toggles = list(footer_toggles or ())
 
         self.grid = Grid(
@@ -239,7 +247,6 @@ class QuickSettingsMenu(Box, TeardownMixin):
         avatar_path = expand_env(raw_avatar_path)
         default_image = f"{ASSETS_DIR}/images/banner.jpg"
         user_image = avatar_path if os.path.exists(avatar_path) else default_image
-
 
         if user_image == default_image:
             logger.warning(f"Avatar not found: {avatar_path}")
@@ -381,7 +388,7 @@ class QuickSettingsMenu(Box, TeardownMixin):
         )
         main_box.add(sliders_box)
 
-        toggles = self.config.get("toggles", DEFAULT_TOGGLES)
+        toggles = self.config.get("toggles", _QUICK_SETTINGS_DEFAULTS["toggles"])
 
         # The displays row always shows; an empty toggles list only hides the grid.
         start_children = [

@@ -15,12 +15,14 @@ from fabric.widgets.label import Label
 from services import note_service
 from shared.widget_container import BaseWindow, tooltips_enabled
 from utils.constants import NOTE_COLORS
+from utils.functions import get_defaults
 from utils.icons import get_text_icon
 from utils.widget_settings import BarConfig
 
 NOTE_HEIGHT = 180
 _FADE_FRAME_MS = 16
 _FADE_MS = 150
+_DESKTOP_NOTES_DEFAULTS = get_defaults("modules.desktop_notes", {})
 
 
 def _monitor_name(window: Gtk.Window | None = None) -> str:
@@ -325,10 +327,17 @@ class DesktopNotes(BaseWindow):
 
     def __init__(self, config: BarConfig, **kwargs):
         self.config = config.get("modules", {}).get("desktop_notes", {})
-        note_width = int(self.config.get("note_width", 240))
-        self.tooltips = bool(self.config.get("tooltip", True)) and tooltips_enabled()
+        note_width = int(
+            self.config.get("note_width", _DESKTOP_NOTES_DEFAULTS["note_width"])
+        )
+        self.tooltips = (
+            bool(self.config.get("tooltip", _DESKTOP_NOTES_DEFAULTS["tooltip"]))
+            and tooltips_enabled()
+        )
         self.store = note_service
-        self.store.save_delay_ms = int(self.config.get("save_delay", 800))
+        self.store.save_delay_ms = int(
+            self.config.get("save_delay", _DESKTOP_NOTES_DEFAULTS["save_delay"])
+        )
 
         # The bare desktop catches right-clicks; each note is its own overlay
         # child, so clicks on a note reach the note instead of the background.

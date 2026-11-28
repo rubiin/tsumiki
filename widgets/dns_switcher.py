@@ -215,10 +215,9 @@ class DnsSwitcherPopover(Box):
         self._update_active_state()
 
     def _update_active_state(self):
-        current = self._service.current
         for row in self._provider_rows:
             btn = row.get_child()
-            is_active = row._provider_id == current
+            is_active = row._provider_id == self._service.current
             if is_active:
                 btn.set_style_classes(["dns-provider-btn-active"])
                 row._radio.set_label("")

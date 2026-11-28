@@ -10,36 +10,14 @@ from fabric.widgets.widget import Widget
 from gi.repository import GtkLayerShell
 
 from shared.widget_container import BaseWindow
-from utils.functions import safe_disconnect
+from utils.functions import get_defaults, safe_disconnect
 from utils.hyprland import hyprland_service
 
 POPOVER_BAR_GAP = -70
 POPOVER_WINDOW_POOL_SIZE = 4
-POPOVER_CORNER_SIZE = 20
-POPOVER_FOCUS_OUT_DELAY = 200
-
-# Defaults for ``[general.popover]``; the loaded config merges over these.
-POPOVER_OPTION_DEFAULTS = {
-    "transition_type": "auto",
-    "animation": True,
-    "close_on_escape": True,
-    "close_delay": POPOVER_FOCUS_OUT_DELAY,
-    "bezel": True,
-    "bezel_size": POPOVER_CORNER_SIZE,
-}
 
 
-def popover_options() -> dict:
-    """Return ``[general.popover]`` merged over the built-in defaults."""
-    from utils.config import tsumiki_config
-
-    options = dict(POPOVER_OPTION_DEFAULTS)
-    configured = (tsumiki_config.get("general") or {}).get("popover")
-    if isinstance(configured, dict):
-        options.update(
-            {key: value for key, value in configured.items() if key in options}
-        )
-    return options
+POPOVER_DEFAULTS = get_defaults("general.popover", {})
 
 
 def resolve_transition(configured, animation: bool) -> str | None:
@@ -210,10 +188,13 @@ class Popover(Widget):
     ):
         super().__init__()
 
+        from utils.config import tsumiki_config
+
+        options = (tsumiki_config.get("general") or {}).get("popover")
+
         self._content_factory = content_factory
         self._point_to = point_to
         self._content_window = None
-        options = popover_options()
         self._content = content
         self._content_box = None
         self._enable_boundary_checking = enable_boundary_checking
@@ -225,10 +206,10 @@ class Popover(Widget):
         self._close_on_escape = bool(options["close_on_escape"])
         self._bezel = bool(options["bezel"])
         self._bezel_size = coerce_non_negative(
-            options["bezel_size"], POPOVER_CORNER_SIZE
+            options["bezel_size"], POPOVER_DEFAULTS["bezel_size"]
         )
         self._close_delay = coerce_non_negative(
-            options["close_delay"], POPOVER_FOCUS_OUT_DELAY
+            options["close_delay"], POPOVER_DEFAULTS["close_delay"]
         )
         self._corner_left = None
         self._corner_right = None

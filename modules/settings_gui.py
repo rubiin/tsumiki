@@ -348,9 +348,10 @@ class SettingsGUI(Window):
     def _create_modules_tab(self):
         """Create the modules settings tab."""
         scrolled, vbox = self._create_scrolled_container()
-        modules = self.config.get("modules", {})
 
-        for module_name, module_config in sorted(modules.items()):
+        for module_name, module_config in sorted(
+            self.config.get("modules", {}).items()
+        ):
             if isinstance(module_config, dict):
                 self._create_config_section(
                     vbox, module_name, module_config, "config.modules"
@@ -391,9 +392,8 @@ class SettingsGUI(Window):
     def _create_widgets_tab(self):
         """Create the widgets settings tab."""
         scrolled, vbox = self._create_scrolled_container()
-        widgets = self.config.get("widgets", {})
 
-        for widget_name, widget_cfg in sorted(widgets.items()):
+        for widget_name, widget_cfg in sorted(self.config.get("widgets", {}).items()):
             if isinstance(widget_cfg, dict):
                 self._create_config_section(
                     vbox, widget_name, widget_cfg, "config.widgets"

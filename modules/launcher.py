@@ -26,7 +26,12 @@ from shared.popup import PopupWindow
 from utils.app import AppUtils
 from utils.constants import LAUNCHER_USAGE_FILE, PINNED_APPS_FILE
 from utils.decorators import blocking_thread
-from utils.functions import read_json_file, ttl_lru_cache, write_json_file
+from utils.functions import (
+    get_defaults,
+    read_json_file,
+    ttl_lru_cache,
+    write_json_file,
+)
 from utils.icon_resolver import IconResolver
 from utils.plugin_manager import (
     PluginResult,
@@ -84,17 +89,14 @@ def _app_ignore_keys(app: DesktopApp) -> set[str]:
     return keys
 
 
+# Defaults come from the canonical config dict so there is one source of truth.
+_DEFAULTS = get_defaults("modules.launcher", {})
+
+
 class LauncherConfig:
     """Configuration validator and defaults for AppLauncher."""
 
-    DEFAULT_WIDTH = 280
-    DEFAULT_HEIGHT = 320
-    DEFAULT_ICON_SIZE = 32
-    DEFAULT_GRID_COLUMNS = 3
-    DEFAULT_GRID_SPACING = 12
     MIN_GRID_ITEM_SIZE = 84
-    DEFAULT_ANCHOR = "center"
-    DEFAULT_LAYOUT = "list"
     FREQUENT_LIMIT = 5
     PINNED_LIMIT = 6
 
@@ -104,30 +106,33 @@ class LauncherConfig:
 
     def _validate_and_set_defaults(self):
         """Validate configuration and set defaults."""
-        self.width = max(200, self.raw_config.get("width", self.DEFAULT_WIDTH))
-        self.height = max(200, self.raw_config.get("height", self.DEFAULT_HEIGHT))
+        self.width = max(200, self.raw_config.get("width", _DEFAULTS["width"]))
+        self.height = max(200, self.raw_config.get("height", _DEFAULTS["height"]))
         # Height may grow so tall plugin results are visible; width stays fixed.
         self.max_height = max(self.height, int(self.height * 1.5))
 
-        icon_size = self.raw_config.get("icon_size", self.DEFAULT_ICON_SIZE)
-        self.icon_size = max(16, min(128, icon_size))
+        self.icon_size = max(
+            16, min(128, self.raw_config.get("icon_size", _DEFAULTS["icon_size"]))
+        )
 
         # Desktop ids/names to keep out of search; matched case-insensitively.
-        raw_ignored = self.raw_config.get("ignored", [])
+        raw_ignored = self.raw_config.get("ignored", _DEFAULTS["ignored"])
         self.ignored = (
             {str(entry).casefold() for entry in raw_ignored}
             if isinstance(raw_ignored, list)
             else set()
         )
 
-        layout = self.raw_config.get("layout", self.DEFAULT_LAYOUT)
-        self.layout_mode = layout if layout in ["list", "grid"] else self.DEFAULT_LAYOUT
+        layout = self.raw_config.get("layout", _DEFAULTS["layout"])
+        self.layout_mode = layout if layout in ["list", "grid"] else _DEFAULTS["layout"]
 
-        grid_cols = self.raw_config.get("grid_columns", self.DEFAULT_GRID_COLUMNS)
-        self.grid_columns = max(1, min(10, grid_cols))
+        self.grid_columns = max(
+            1, min(10, self.raw_config.get("grid_columns", _DEFAULTS["grid_columns"]))
+        )
 
-        grid_spacing = self.raw_config.get("grid_spacing", self.DEFAULT_GRID_SPACING)
-        self.grid_spacing = max(0, int(grid_spacing))
+        self.grid_spacing = max(
+            0, int(self.raw_config.get("grid_spacing", _DEFAULTS["grid_spacing"]))
+        )
 
         # Account for launcher content horizontal padding (10px * 2).
         usable_width = max(0, self.width - 20)
@@ -137,16 +142,18 @@ class LauncherConfig:
             (usable_width - total_gaps) // self.grid_columns,
         )
 
-        self.anchor = self.raw_config.get("anchor", self.DEFAULT_ANCHOR)
-        self.show_tooltips = bool(self.raw_config.get("tooltip", False))
+        self.anchor = self.raw_config.get("anchor", _DEFAULTS["anchor"])
+        self.show_tooltips = bool(self.raw_config.get("tooltip", _DEFAULTS["tooltip"]))
 
-        self.plugins_enabled = bool(self.raw_config.get("plugins_enabled", True))
-        configured_dir = self.raw_config.get("plugins_dir", "")
+        self.plugins_enabled = bool(
+            self.raw_config.get("plugins_enabled", _DEFAULTS["plugins_enabled"])
+        )
         self.plugins_dir = os.path.expanduser(
-            configured_dir or get_relative_path("../plugins/")
+            self.raw_config.get("plugins_dir", _DEFAULTS["plugins_dir"])
+            or get_relative_path("../plugins/")
         )
         # Strict allowlist of plugin names to load — an empty list loads none.
-        raw_plugins = self.raw_config.get("plugins", [])
+        raw_plugins = self.raw_config.get("plugins", _DEFAULTS["plugins"])
         self.plugins = (
             [str(plugin) for plugin in raw_plugins]
             if isinstance(raw_plugins, list)

@@ -16,10 +16,13 @@ from fabric.core.service import Signal
 from fabric.utils import GLib, logger
 
 from services.base import SingletonService
-from utils.constants import APP_DATA_DIRECTORY
-from utils.functions import find_executable, read_json_file, write_json_file
-
-STATE_FILE = f"{APP_DATA_DIRECTORY}/screenkey.json"
+from utils.constants import SCREENKEY_STATE_FILE
+from utils.functions import (
+    find_executable,
+    get_defaults,
+    read_json_file,
+    write_json_file,
+)
 
 MODIFIER_ORDER = (
     ("ctrl", "Ctrl"),
@@ -144,22 +147,7 @@ BUTTON_NAMES = {
     274: "MMB Click",
 }
 
-DEFAULT_SETTINGS = {
-    "visualizer_enabled": True,
-    "fade_timeout": 1500,
-    "anchor": "bottom-center",
-    "char_limit": 20,
-    "history_limit": 1,
-    "custom_separator": "+",
-    "show_shortcuts": True,
-    "show_normal_keys": False,
-    "show_mouse_clicks": False,
-    "show_modifier_status": False,
-    "show_only_modifiers": False,
-    "ignore_filter_keys": True,
-    "mac_symbols": False,
-    "selected_device": "all",
-}
+DEFAULT_SETTINGS = get_defaults("modules.screenkey", {})
 
 
 _KEY_RE = re.compile(r"(KEY_[A-Z0-9_]+)")
@@ -342,8 +330,9 @@ class ScreenkeyEngine:
 
     @property
     def visible(self):
-        held = any(self.modifiers.values())
-        return bool(self.history) or (self.settings["show_modifier_status"] and held)
+        return bool(self.history) or (
+            self.settings["show_modifier_status"] and any(self.modifiers.values())
+        )
 
     def active_modifiers(self):
         return [label for key, label in MODIFIER_ORDER if self.modifiers[key]]
@@ -460,14 +449,14 @@ class ScreenkeyService(SingletonService):
         self.emit("updated")
 
     def _load_state(self):
-        if not os.path.exists(STATE_FILE):
+        if not os.path.exists(SCREENKEY_STATE_FILE):
             return {}
-        data = read_json_file(STATE_FILE)
+        data = read_json_file(SCREENKEY_STATE_FILE)
         return data if isinstance(data, dict) else {}
 
     def _save_state(self):
         write_json_file(
-            STATE_FILE,
+            SCREENKEY_STATE_FILE,
             {"visualizer_enabled": self.settings["visualizer_enabled"]},
             sync=True,
         )

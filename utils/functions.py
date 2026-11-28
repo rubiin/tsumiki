@@ -34,6 +34,7 @@ from fabric.utils import (
 from .colors import Colors
 from .constants import (
     BYTES_FACTORS,
+    DEFAULT_CONFIG,
     HEX_COLOR_RE,
     NAMED_COLORS,
     RGB_RE,
@@ -43,7 +44,6 @@ from .constants import (
 )
 from .decorators import run_in_thread, thread
 from .exceptions import ExecutableNotFoundError
-from .icons import get_text_icon
 from .ttl_cache import TTLCache
 
 gi.require_version("Pango", "1.0")
@@ -244,6 +244,18 @@ def _on_clipboard_copy_finished(proc: Gio.Subprocess, result: Gio.AsyncResult):
         proc.communicate_utf8_finish(result)
     except Exception as e:
         logger.warning(f"[CLIPBOARD] Copy failed: {e}")
+
+
+def get_path(d, path, sep=".", fallback=""):
+    for key in path.split(sep):
+        if not isinstance(d, dict):
+            return fallback
+        d = d.get(key, {})
+    return d or fallback
+
+
+def get_defaults(name: str, fallback):
+    return get_path(DEFAULT_CONFIG, name, fallback=fallback)
 
 
 def read_json_file(file_path: str) -> Optional[dict | list]:
@@ -630,6 +642,9 @@ def play_sound(file: str):
 
 @ttl_lru_cache(600, 10)
 def get_distro_icon() -> str:
+    # Local import: ``icons`` imports ``get_path`` from this module.
+    from .icons import get_text_icon
+
     distro_id = GLib.get_os_info("ID")
 
     return get_text_icon(f"distro.{distro_id}", "") or ""

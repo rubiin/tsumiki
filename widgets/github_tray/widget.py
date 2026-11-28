@@ -20,18 +20,20 @@ from fabric.widgets.label import Label
 import utils.functions as helpers
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
-from utils.constants import APP_DATA_DIRECTORY, HOME_DIR
+from utils.constants import (
+    GITHUB_MENU_CACHE_FILE,
+    GITHUB_STATE_FILE,
+    GITHUB_STATE_INFO_FILE,
+    HOME_DIR,
+)
 from utils.functions import get_http_client, send_notification
 from utils.i18n import _
+from utils.icons import get_text_icon
 
 from . import state as tray_state
 from .client import GitHubClient, GitHubClientError
-from .components import BRAND_GLYPH
 from .popover import GitHubTrayPopoverContent
 
-STATE_FILE = f"{APP_DATA_DIRECTORY}/github_tray_state.json"
-MENU_CACHE_FILE = f"{APP_DATA_DIRECTORY}/github_tray_menu_cache.json"
-STATE_INFO_FILE = f"{APP_DATA_DIRECTORY}/github_tray_state_info.json"
 # In-memory throttle used when the disk cache is disabled (``cache_ttl = 0``).
 REPOS_REFRESH_SECONDS = 300
 BADGE_APPEAR_MS = 260
@@ -116,7 +118,7 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
             spacing=0,
             style_classes="github-tray-bar-content",
         )
-        self.label_format = self.config.get("label_format", BRAND_GLYPH)
+        self.label_format = self.config.get("label_format", get_text_icon("github"))
         self.add_formatted_label(self.label_format)
         content.add(self.panel_label)
 
@@ -229,7 +231,7 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
             return
         # Serve the fresh disk cache; a manual refresh always bypasses it.
         if not manual:
-            cached = tray_state.read_menu_cache(MENU_CACHE_FILE, self.cache_ttl)
+            cached = tray_state.read_menu_cache(GITHUB_MENU_CACHE_FILE, self.cache_ttl)
             if cached is not None:
                 payload, age = cached
                 self._apply_cached_menu(payload, age)
@@ -268,14 +270,14 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
         flags = self._reason_flags()
         try:
             notifications = self._client.fetch_notifications()
-            cache = tray_state.load_state_info(STATE_INFO_FILE)
+            cache = tray_state.load_state_info(GITHUB_STATE_INFO_FILE)
             previous = dict(cache)
             notifications = self._client.enrich_notification_states(
                 notifications, cache, max_age=self._state_info_max_age()
             )
             # A cache hit on every entry must not cost an atomic write and fsync.
             if cache != previous:
-                tray_state.save_state_file(STATE_INFO_FILE, cache)
+                tray_state.save_state_file(GITHUB_STATE_INFO_FILE, cache)
             notifications = [n for n in notifications if self._reason_allowed(n, flags)]
             idle_add(self._apply_notifications, generation, notifications, None)
         except Exception as error:
@@ -410,7 +412,7 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
             return False
 
         self.error_message = ""
-        previous_state = tray_state.load_state_file(STATE_FILE)
+        previous_state = tray_state.load_state_file(GITHUB_STATE_FILE)
         self.user = payload.get("user", {}) or {}
         self.repos = self._visible_repos(
             payload.get("repos", []) or [], str(self.user.get("login") or "")
@@ -443,9 +445,9 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
                 "notifications": current["notifications"],
             }
         )
-        tray_state.save_state_file(STATE_FILE, merged)
+        tray_state.save_state_file(GITHUB_STATE_FILE, merged)
         # Disk cache keeps restarts inside the TTL window without a second API hit.
-        tray_state.save_menu_cache(MENU_CACHE_FILE, payload)
+        tray_state.save_menu_cache(GITHUB_MENU_CACHE_FILE, payload)
 
         self._load_avatar_async()
         self._update_badge()
