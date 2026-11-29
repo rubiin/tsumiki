@@ -642,7 +642,7 @@ class Launcher(PopupWindow):
                 self._match_score(
                     app,
                     query_lower,
-                    self.config("fuzzy_match_threshold", _FUZZY_MATCH_THRESHOLD),
+                    self.config.fuzzy_match_threshold,
                 )
                 <= 0
             ):
@@ -757,7 +757,7 @@ class Launcher(PopupWindow):
                     self._match_score(
                         app,
                         query_lower,
-                        self.config("fuzzy_match_threshold", _FUZZY_MATCH_THRESHOLD),
+                        self.config.fuzzy_match_threshold,
                     ),
                     app,
                 )
