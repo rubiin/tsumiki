@@ -75,10 +75,8 @@ class DisksService(SingletonService):
         self._recent_notified: dict[str, float] = {}
         self.last_inserted_disk: DiskMountInfo | None = None
         self.last_mounted_disk: tuple[DiskMountInfo, str] | None = None
-        self._min_size_bytes = MIN_MOUNTABLE_BYTES
-        self._ignored_fs_types = {s.lower() for s in IGNORED_FS_TYPES}
-        self._ignored_labels = {s.lower() for s in IGNORED_LABELS}
         self._ignored_devices: set[str] = set()
+        self.apply_config()
 
         self._bus: Gio.DBusConnection | None = None
         try:
@@ -98,6 +96,26 @@ class DisksService(SingletonService):
         )
 
     # ── Discovery ────────────────────────────────────────────────
+
+    def apply_config(self, config: dict | None = None) -> None:
+        """Refresh the filters from ``widgets.usb_manager`` (or *config*)."""
+        if config is None:
+            from utils.config import tsumiki_config
+
+            config = tsumiki_config.get("widgets", {}).get("usb_manager", {})
+
+        min_size_gb = max(
+            0.0,
+            float(config.get("min_size_gb", MIN_MOUNTABLE_BYTES / 1024**3)),
+        )
+        self._min_size_bytes = int(min_size_gb * 1024**3) if min_size_gb else 0
+        self._ignored_fs_types = {
+            str(value).lower()
+            for value in config.get("ignored_filesystems", IGNORED_FS_TYPES)
+        }
+        self._ignored_labels = {
+            str(value).lower() for value in config.get("ignored_labels", IGNORED_LABELS)
+        }
 
     @staticmethod
     def _decode_byte_array(raw: Any) -> str:

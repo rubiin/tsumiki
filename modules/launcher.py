@@ -52,7 +52,11 @@ _DEFAULTS = get_defaults("modules.launcher", {})
 # The dataclass is unhashable, so its text fields must be the cache key.
 @ttl_lru_cache(seconds_to_live=3600, maxsize=4096)
 def _score_app_match(
-    query_lower: str, display_name: str, name: str, generic_name: str
+    query_lower: str,
+    display_name: str,
+    name: str,
+    generic_name: str,
+    threshold: float = _FUZZY_MATCH_THRESHOLD,
 ) -> float:
     """Return a match score for an app's text fields; ``0.0`` means no match."""
     if not query_lower:
@@ -71,7 +75,7 @@ def _score_app_match(
         if not field:
             continue
         ratio = SequenceMatcher(None, query_lower, field.casefold()).ratio()
-        if ratio >= _FUZZY_MATCH_THRESHOLD:
+        if ratio >= threshold:
             best = max(best, ratio)
     return best * 100.0
 
@@ -94,10 +98,6 @@ def _app_ignore_keys(app: DesktopApp) -> set[str]:
 
 class LauncherConfig:
     """Configuration validator and defaults for AppLauncher."""
-
-    MIN_GRID_ITEM_SIZE = 84
-    FREQUENT_LIMIT = 5
-    PINNED_LIMIT = 6
 
     def __init__(self, config: BarConfig):
         self.raw_config = config.get("modules", {}).get("launcher", {})
@@ -131,6 +131,34 @@ class LauncherConfig:
 
         self.grid_spacing = max(
             0, int(self.raw_config.get("grid_spacing", _DEFAULTS["grid_spacing"]))
+        )
+        self.fuzzy_match_threshold = min(
+            1.0,
+            max(
+                0.0,
+                float(
+                    self.raw_config.get(
+                        "fuzzy_match_threshold",
+                        _DEFAULTS["fuzzy_match_threshold"],
+                    )
+                ),
+            ),
+        )
+        self.MIN_GRID_ITEM_SIZE = max(
+            0,
+            int(
+                self.raw_config.get(
+                    "min_grid_item_size", _DEFAULTS["min_grid_item_size"]
+                )
+            ),
+        )
+        self.FREQUENT_LIMIT = max(
+            0,
+            int(self.raw_config.get("frequent_limit", _DEFAULTS["frequent_limit"])),
+        )
+        self.PINNED_LIMIT = max(
+            0,
+            int(self.raw_config.get("pinned_limit", _DEFAULTS["pinned_limit"])),
         )
 
         # Account for launcher content horizontal padding (10px * 2).
@@ -610,7 +638,14 @@ class Launcher(PopupWindow):
         query_lower = text.casefold()
         candidates: list[str] = []
         for app in self._all_apps:
-            if self._match_score(app, query_lower) <= 0:
+            if (
+                self._match_score(
+                    app,
+                    query_lower,
+                    self.config("fuzzy_match_threshold", _FUZZY_MATCH_THRESHOLD),
+                )
+                <= 0
+            ):
                 continue
             name = app.display_name or app.name
             if name and name not in candidates:
@@ -686,13 +721,18 @@ class Launcher(PopupWindow):
         self._app_selected = -1
 
     @staticmethod
-    def _match_score(app: DesktopApp, query_lower: str) -> float:
+    def _match_score(
+        app: DesktopApp,
+        query_lower: str,
+        threshold: float = _FUZZY_MATCH_THRESHOLD,
+    ) -> float:
         """Return a match score for *app* against a lowercased query."""
         return _score_app_match(
             query_lower,
             app.display_name or "",
             app.name or "",
             app.generic_name or "",
+            threshold,
         )
 
     def _load_apps(self) -> list[DesktopApp]:
@@ -713,7 +753,15 @@ class Launcher(PopupWindow):
             filtered_apps = list(self._all_apps)
         else:
             scored = [
-                (self._match_score(app, query_lower), app) for app in self._all_apps
+                (
+                    self._match_score(
+                        app,
+                        query_lower,
+                        self.config("fuzzy_match_threshold", _FUZZY_MATCH_THRESHOLD),
+                    ),
+                    app,
+                )
+                for app in self._all_apps
             ]
             scored.sort(key=lambda pair: pair[0], reverse=True)
             filtered_apps = [app for score, app in scored if score > 0]

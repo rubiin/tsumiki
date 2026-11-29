@@ -42,7 +42,15 @@ WallPaper = TypedDict(
 # Wallpaper module configuration
 WallPaperModule = TypedDict(
     "WallPaperModule",
-    {"backend": str, "directory": str, "sort": str},
+    {
+        "backend": str,
+        "directory": str,
+        "sort": str,
+        "tile_width": int,
+        "tile_height": int,
+        "tile_radius": int,
+        "grid_columns": int,
+    },
 )
 
 # Settings button configuration
@@ -203,6 +211,8 @@ Notification = TypedDict(
         "per_app_limits": dict[str, int],
         "transition_type": Reveal_Animations,
         "transition_duration": int,
+        "swipe_dismiss_threshold": float,
+        "icon_size": int,
     },
 )
 
@@ -276,6 +286,7 @@ Overview = TypedDict(
         "layer": Layer,
         "transition_type": Reveal_Animations,
         "transition_duration": int,
+        "scale": float,
     },
 )
 
@@ -294,6 +305,10 @@ CheatsheetModule = TypedDict(
         "groups_per_page": int,
         "column_width": int,
         "key_width": int,
+        "column_spacing": int,
+        "section_spacing": int,
+        "key_spacing": int,
+        "entry_spacing": int,
         "accent_keys": list,
         "transition_type": Reveal_Animations,
         "transition_duration": int,
@@ -367,6 +382,10 @@ Launcher = TypedDict(
         "layout": str,
         "grid_columns": int,
         "grid_spacing": int,
+        "fuzzy_match_threshold": float,
+        "min_grid_item_size": int,
+        "frequent_limit": int,
+        "pinned_limit": int,
     },
 )
 
@@ -779,6 +798,9 @@ USBManager = TypedDict(
     {
         **BaseConfig.__annotations__,
         "label_format": str,
+        "min_size_gb": float,
+        "ignored_filesystems": list[str],
+        "ignored_labels": list[str],
     },
 )
 
@@ -863,6 +885,7 @@ QuickSettings = TypedDict(
     {
         "media": Media,
         "hover_reveal": bool,
+        "wifi_list_height": int,
         "user": UserConfig,
         "controls": ControlsConfig,
         "toggles": list[str],
@@ -971,6 +994,7 @@ GitHubTray = TypedDict(
         "cache_ttl": int,
         "notification_interval": int,
         "workflow_runs_max": int,
+        "notifications_per_page": int,
         "show_notifications": bool,
         "notify_reasons": dict,
         "alerts": dict,

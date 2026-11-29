@@ -143,6 +143,13 @@ def get_battery_service():
     return _get_service("battery", BatteryService)
 
 
+def get_screenkey_service():
+    """Get the screenkey service (lazy-loaded)."""
+    from .screenkey import ScreenkeyService
+
+    return _get_service("screenkey", ScreenkeyService)
+
+
 def get_recorder_service():
     """Get the recorder service (lazy-loaded)."""
     from .screen_record import ScreenRecorderService
@@ -192,6 +199,7 @@ disks_service = _LazyServiceProxy(get_disks_service)
 note_service = _LazyServiceProxy(get_note_service)
 matugen_service = _LazyServiceProxy(get_matugen_service)
 notification_service = _LazyServiceProxy(get_notification_service)
+screenkey_service = _LazyServiceProxy(get_screenkey_service)
 power_profile_service = _LazyServiceProxy(get_power_profiles_service)
 recorder_service = _LazyServiceProxy(get_recorder_service)
 style_service = _LazyServiceProxy(get_style_service)

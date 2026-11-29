@@ -16,6 +16,7 @@ from shared.list import (
     next_batch_size,
 )
 from shared.submenu import QuickSubMenu, scrolled_list_content
+from utils.config import tsumiki_config
 from utils.exceptions import NetworkManagerNotFoundError
 from utils.i18n import _
 from utils.icons import get_text_icon, network_icon_to_text_icons
@@ -49,6 +50,18 @@ class WifiSubMenu(QuickSubMenu):
         self.client = NetworkService()
         self.wifi_device = None
         self._wifi_connected = None
+        quick_settings_config = tsumiki_config.get("widgets", {}).get(
+            "quick_settings", {}
+        )
+        self._list_viewport_height = min(
+            1000,
+            max(
+                80,
+                int(
+                    quick_settings_config.get("wifi_list_height", _LIST_VIEWPORT_HEIGHT)
+                ),
+            ),
+        )
 
         self.available_networks_listbox = ListBox(
             visible=True,
@@ -65,8 +78,8 @@ class WifiSubMenu(QuickSubMenu):
 
         self.child = scrolled_list_content(
             self.available_networks_listbox,
-            min_height=_LIST_VIEWPORT_HEIGHT,
-            max_height=_LIST_VIEWPORT_HEIGHT,
+            min_height=self._list_viewport_height,
+            max_height=self._list_viewport_height,
             v_expand=True,
         )
 

@@ -45,8 +45,6 @@ from utils.widget_utils import (
     set_cursor,
 )
 
-# Swipe threshold for dismissing notifications (normalized: 0.0 to 1.0)
-_SWIPE_DISMISS_THRESHOLD = 0.35
 BAR_COLOR = (1.0, 0.36, 0.36)  # RGB for the progress bar color
 
 # The progress bar is a 2px sliver, so a 60 Hz vsync tick bought nothing visible.
@@ -212,6 +210,25 @@ class NotificationWidget(EventBox, TeardownMixin):
 
         self.config = config
         self._notification = notification
+        self._swipe_dismiss_threshold = min(
+            0.95,
+            max(
+                0.05,
+                float(
+                    self.config.get(
+                        "swipe_dismiss_threshold",
+                        _NOTIFICATION_DEFAULTS["swipe_dismiss_threshold"],
+                    )
+                ),
+            ),
+        )
+        self._icon_size = min(
+            64,
+            max(
+                8,
+                int(self.config.get("icon_size", _NOTIFICATION_DEFAULTS["icon_size"])),
+            ),
+        )
         self._time_remaining = 0
         self._last_tick_time = 0
 
@@ -356,7 +373,7 @@ class NotificationWidget(EventBox, TeardownMixin):
 
         return header(
             leading=[
-                app_icon(notification),
+                app_icon(notification, size=self._icon_size),
                 summary_label(
                     helpers.parse_markup(
                         self._notification.summary
@@ -567,7 +584,7 @@ class NotificationWidget(EventBox, TeardownMixin):
             return False
 
         if self._is_dragging:
-            if abs(self._swipe_offset) >= _SWIPE_DISMISS_THRESHOLD:
+            if abs(self._swipe_offset) >= self._swipe_dismiss_threshold:
                 self._notification.close("dismissed-by-user")
             else:
                 self._reset_swipe_position()

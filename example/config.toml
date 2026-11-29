@@ -67,6 +67,10 @@ backend = "hyprpaper"
 directory = "~/Pictures/Wallpapers"
 # Grid order: "date" (newest first) or "name" (A-Z)
 sort = "date"
+tile_width = 256                  # Thumbnail width in pixels
+tile_height = 144                 # Thumbnail height in pixels
+tile_radius = 10                  # Thumbnail corner radius
+grid_columns = 3                  # Thumbnails per row
 
 [modules.bar]
 layer = "top"                     # "top" | "overlay" | "bottom" | "background"
@@ -82,6 +86,8 @@ layer = "overlay"                 # "top" | "overlay" | "bottom" | "background"
 auto_dismiss = true
 transition_type = "slide-left"
 transition_duration = 350
+swipe_dismiss_threshold = 0.35    # Fraction of width to swipe before dismissing
+icon_size = 20                    # App icon edge length in pixels
 ignored = []                      # App names or regexes to drop, e.g. ["spotify", "discord.*"]
 respect_expire = true             # Honour the expire timeout sent by the app
 per_app_limits = {}               # Per-app caps, e.g. { "Spotify" = 3 }
@@ -129,6 +135,7 @@ layer = "top"
 anchor = "center"
 transition_type = "crossfade"
 transition_duration = 350
+scale = 0.14                      # Workspace preview scale
 
 [modules.osd]
 enabled = false
@@ -182,6 +189,10 @@ height = 320
 layout = "list"
 grid_columns = 3
 grid_spacing = 12
+fuzzy_match_threshold = 0.6       # Minimum fuzzy match ratio (0-1)
+min_grid_item_size = 84           # Minimum app tile size in grid layout
+frequent_limit = 5                # Apps in the Frequent section; 0 hides it
+pinned_limit = 6                  # Apps in the Pinned section; 0 hides it
 plugins_enabled = true
 plugins_dir = ""
 # Allowlist of slash-command plugins to load, by plugin name.
@@ -250,6 +261,10 @@ transition_type = "crossfade"
 transition_duration = 200
 column_width = 300   # Fixed column width in px
 key_width = 190       # Key badge column width in px, so descriptions line up
+column_spacing = 22   # Gap between columns in px
+section_spacing = 2   # Gap between sections in px
+key_spacing = 3       # Gap between key badges in px
+entry_spacing = 8     # Gap between keys and description in px
 accent_keys = ["super"]
 
 [[modules.cheatsheet.sections]]
@@ -394,6 +409,7 @@ logout = "loginctl terminate-user $USER"
 # --- Quick Settings ---
 [widgets.quick_settings]
 hover_reveal = false
+wifi_list_height = 200            # Height of the Wi-Fi list viewport
 toggles = ["wifi", "bluetooth", "power_profiles", "nightlight", "hypridle", "notification", "recorder", "screenshot"]
 
 [widgets.quick_settings.user]
@@ -596,6 +612,7 @@ tooltip = true
 username = ""                      # Fallback when the gh session user is unresolved
 hostname = ""                      # GitHub Enterprise Server host; empty uses github.com
 avatar_size = 44
+notifications_per_page = 8         # Unread notifications per inbox page
 default_tab = "inbox"              # "inbox" | "repositories"
 max_repos = 10
 sort_by = "updated"
@@ -640,6 +657,9 @@ tooltip = true
 [widgets.usb_manager]
 label_format = ""
 tooltip = true
+min_size_gb = 2                    # Ignore smaller filesystems; 0 disables the filter
+ignored_filesystems = ["swap", "vfat", "iso9660", "squashfs"]
+ignored_labels = ["system reserved", "recovery", "winre tools", "efi", "esp"]
 
 # --- Breathe (Breathing Timer) ---
 [widgets.breathe]

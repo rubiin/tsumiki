@@ -10,7 +10,8 @@ from fabric.widgets.box import Box
 from fabric.widgets.label import Label
 from fabric.widgets.revealer import Revealer
 
-from services.screenkey import mac_symbol, screenkey_service
+from services import screenkey_service
+from services.screenkey import mac_symbol
 from shared.widget_container import BaseWindow
 from utils.constants import APP_DATA_DIRECTORY
 from utils.functions import ensure_directory
