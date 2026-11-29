@@ -24,9 +24,17 @@ PAGE_SIZE = 8
 class InboxView:
     """Mixin: the UNREAD list, its cards and its pager."""
 
+    def _inbox_page_size(self) -> int:
+        widget = self.tray_widget
+        return min(
+            50,
+            max(1, int(widget.config.get("notifications_per_page", PAGE_SIZE))),
+        )
+
     def _build_inbox(self) -> Box:
         widget = self.tray_widget
         notifications = list(widget.notifications)
+        page_size = self._inbox_page_size()
         notification_key = tuple(str(n.get("id")) for n in notifications)
         if notification_key != self._last_notification_key:
             self._last_notification_key = notification_key
@@ -56,10 +64,10 @@ class InboxView:
                 )
             )
         else:
-            start = self._notify_page * PAGE_SIZE
-            page = notifications[start : start + PAGE_SIZE]
+            start = self._notify_page * page_size
+            page = notifications[start : start + page_size]
             pieces.extend(self._build_notification_cards(page))
-            pieces.append(self._build_pager(len(notifications)))
+            pieces.append(self._build_pager(len(notifications), page_size))
 
         return vbox(spacing=8, name="github-tray-inbox", children=pieces)
 
@@ -146,10 +154,10 @@ class InboxView:
             ],
         )
 
-    def _build_pager(self, total: int) -> Box:
-        if total <= PAGE_SIZE:
+    def _build_pager(self, total: int, page_size: int) -> Box:
+        if total <= page_size:
             return Box()
-        pages = (total + PAGE_SIZE - 1) // PAGE_SIZE
+        pages = (total + page_size - 1) // page_size
         page = self._notify_page
 
         def go(delta):

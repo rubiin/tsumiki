@@ -555,6 +555,9 @@ Manage USB drive mounting and ejection.
 [widgets.usb_manager]
 label_format = ""
 tooltip = true
+min_size_gb = 2 # ignore smaller filesystems; 0 disables the filter
+ignored_filesystems = ["swap", "vfat", "iso9660", "squashfs"]
+ignored_labels = ["system reserved", "recovery", "winre tools", "efi", "esp"]
 ```
 
 Supports the `{count}` field, which renders the number of mounted USB partitions.
@@ -636,6 +639,7 @@ connected outputs and focuses the one you click.
 ```toml
 [widgets.quick_settings]
 hover_reveal = false
+wifi_list_height = 200 # height of the Wi-Fi network list viewport
 toggles = [
   "wifi",
   "bluetooth",
@@ -694,6 +698,10 @@ tooltip = true
 backend = "hyprpaper" # or "awww"
 directory = "~/Pictures/Wallpapers" # ~ and env vars are expanded
 sort = "date" # or "name" (A-Z)
+tile_width = 256 # thumbnail width in pixels
+tile_height = 144 # thumbnail height in pixels
+tile_radius = 10 # thumbnail corner radius
+grid_columns = 3 # thumbnails per row
 ```
 
 ### Settings Button
@@ -783,6 +791,7 @@ username = ""
 # GitHub Enterprise Server host (must be added to gh), empty = github.com
 hostname = ""
 avatar_size = 44
+notifications_per_page = 8 # unread notifications per inbox page
 default_tab = "inbox" # "inbox" | "repos"
 max_repos = 10
 sort_by = "updated" # "updated" | "pushed" | "created" | "stars" | "name"

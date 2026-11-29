@@ -112,6 +112,7 @@ class WorkspaceEventBox(EventBox):
         workspace_id: int,
         fixed: Gtk.Fixed | None = None,
         hyprland_connection=None,
+        scale: float = SCALE,
     ):
         self.fixed = fixed
 
@@ -125,7 +126,7 @@ class WorkspaceEventBox(EventBox):
             name="overview-workspace-bg",
             h_expand=True,
             v_expand=True,
-            size=(int(current_width * SCALE), int(current_height * SCALE)),
+            size=(int(current_width * scale), int(current_height * scale)),
             child=fixed
             if fixed
             else Label(
@@ -154,9 +155,10 @@ class OverviewMenu(Box, TeardownMixin):
 
     _UPDATE_TIMER = "update"
 
-    def __init__(self, **kwargs):
+    def __init__(self, scale: float = SCALE, **kwargs):
         # Initialize as a Box instead of a PopupWindow.
         super().__init__(name="overview-menu", orientation="v", spacing=8, **kwargs)
+        self.scale = scale
         self.workspace_boxes: dict[int, Gtk.Fixed] = {}
         self.workspace_overlays: dict[int, WorkspaceEventBox] = {}
         self.clients: dict[str, HyprlandWindowButton] = {}
@@ -197,6 +199,7 @@ class OverviewMenu(Box, TeardownMixin):
             overlay = WorkspaceEventBox(
                 w_id,
                 fixed,
+                scale=self.scale,
             )
             self.workspace_overlays[w_id] = overlay
             overlays.append(overlay)
@@ -222,8 +225,8 @@ class OverviewMenu(Box, TeardownMixin):
             window=self,
             client=client,
             size=(
-                client.raw_data["size"][0] * SCALE,
-                client.raw_data["size"][1] * SCALE,
+                client.raw_data["size"][0] * self.scale,
+                client.raw_data["size"][1] * self.scale,
             ),
             transform=monitor_info[2],
         )
@@ -242,8 +245,8 @@ class OverviewMenu(Box, TeardownMixin):
         if not address:
             return None
 
-        x = abs(client["at"][0] - monitor_info[0]) * SCALE
-        y = abs(client["at"][1] - monitor_info[1]) * SCALE
+        x = abs(client["at"][0] - monitor_info[0]) * self.scale
+        y = abs(client["at"][1] - monitor_info[1]) * self.scale
 
         meta = (
             workspace_id,
@@ -370,12 +373,19 @@ class OverViewOverlay(PopupWindow):
 
     def __init__(self, config: BarConfig):
         self.config = config.get("modules", {}).get("overview", {})
+        self.scale = min(
+            1.0,
+            max(
+                0.02,
+                float(self.config.get("scale", _OVERVIEW_DEFAULTS["scale"])),
+            ),
+        )
         super().__init__(
             name="overview",
             layer=self.config.get("layer", _OVERVIEW_DEFAULTS["layer"]),
             child=Box(
                 orientation="v",
-                children=[OverviewMenu()],
+                children=[OverviewMenu(scale=self.scale)],
             ),
             transition_duration=self.config.get(
                 "transition_duration", _OVERVIEW_DEFAULTS["transition_duration"]

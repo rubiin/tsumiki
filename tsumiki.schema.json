@@ -92,6 +92,13 @@
               "default": 44,
               "description": "Avatar diameter in pixels."
             },
+            "notifications_per_page": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 8,
+              "description": "Unread notifications shown per inbox page."
+            },
             "default_tab": {
               "type": "string",
               "enum": ["inbox", "repos"],
@@ -387,6 +394,28 @@
               "type": "boolean",
               "default": true,
               "description": "Show tooltip with detected USB drive count."
+            },
+            "min_size_gb": {
+              "type": "number",
+              "minimum": 0,
+              "default": 2,
+              "description": "Ignore filesystems smaller than this many gigabytes. 0 disables the filter."
+            },
+            "ignored_filesystems": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": ["swap", "vfat", "iso9660", "squashfs"],
+              "description": "Filesystem types hidden from the removable-drive list."
+            },
+            "ignored_labels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": ["system reserved", "recovery", "winre tools", "efi", "esp"],
+              "description": "Volume labels hidden from the removable-drive list."
             }
           },
           "required": ["label_format", "tooltip"]
@@ -652,6 +681,13 @@
               "type": "boolean",
               "default": false,
               "description": "Determines whether to reveal the quick settings on hover."
+            },
+            "wifi_list_height": {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 1000,
+              "default": 200,
+              "description": "Height in pixels of the Wi-Fi network list viewport."
             },
             "toggles": {
               "type": "array",
@@ -2647,6 +2683,30 @@
               "enum": ["date", "name"],
               "default": "date",
               "description": "Grid order: date (newest first) or name (A-Z)."
+            },
+            "tile_width": {
+              "type": "integer",
+              "minimum": 64,
+              "default": 256,
+              "description": "Width of each wallpaper thumbnail in pixels."
+            },
+            "tile_height": {
+              "type": "integer",
+              "minimum": 36,
+              "default": 144,
+              "description": "Height of each wallpaper thumbnail in pixels."
+            },
+            "tile_radius": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 10,
+              "description": "Corner radius of wallpaper thumbnails in pixels."
+            },
+            "grid_columns": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 3,
+              "description": "Number of thumbnail columns in the wallpaper picker."
             }
           }
         },
@@ -2738,6 +2798,13 @@
               "minimum": 0,
               "description": "Specifies the duration of the transition effect in milliseconds.",
               "default": 350
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 1,
+              "default": 0.14,
+              "description": "Scale of the workspace previews relative to the monitor size."
             }
           }
         },
@@ -2815,6 +2882,30 @@
               "minimum": 0,
               "description": "Fixed width of the key badge area in pixels, so descriptions line up.",
               "default": 190
+            },
+            "column_spacing": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Gap in pixels between cheatsheet columns.",
+              "default": 22
+            },
+            "section_spacing": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Gap in pixels between sections within a column.",
+              "default": 2
+            },
+            "key_spacing": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Gap in pixels between key badges in a row.",
+              "default": 3
+            },
+            "entry_spacing": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Gap in pixels between a row's keys and its description.",
+              "default": 8
             },
             "accent_keys": {
               "type": "array",
@@ -3211,6 +3302,20 @@
               "description": "Specifies the duration of the transition effect in milliseconds.",
               "default": 350
             },
+            "swipe_dismiss_threshold": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 0.95,
+              "default": 0.35,
+              "description": "Fraction of the notification width a swipe must cover to dismiss it."
+            },
+            "icon_size": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 64,
+              "default": 20,
+              "description": "Edge length in pixels of the app icon in notification cards."
+            },
             "anchor": {
               "type": "string",
               "enum": [
@@ -3535,6 +3640,31 @@
               "description": "Gap in pixels between items in grid layout mode",
               "minimum": 0,
               "default": 12
+            },
+            "fuzzy_match_threshold": {
+              "type": "number",
+              "description": "Minimum similarity ratio for a fuzzy app match, from 0 to 1.",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.6
+            },
+            "min_grid_item_size": {
+              "type": "integer",
+              "description": "Minimum size in pixels of an app tile in grid layout.",
+              "minimum": 0,
+              "default": 84
+            },
+            "frequent_limit": {
+              "type": "integer",
+              "description": "Maximum apps in the Frequent section; 0 hides it.",
+              "minimum": 0,
+              "default": 5
+            },
+            "pinned_limit": {
+              "type": "integer",
+              "description": "Maximum apps in the Pinned section; 0 hides it.",
+              "minimum": 0,
+              "default": 6
             }
           }
         },

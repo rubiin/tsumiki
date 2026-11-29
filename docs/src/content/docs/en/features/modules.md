@@ -46,6 +46,8 @@ dnd_on_screencast = true
 ignored = []
 transition_type = "slide-left" # "slide-left" | "slide-right" | "slide-up" | "slide-down" | "crossfade"
 transition_duration = 350
+swipe_dismiss_threshold = 0.35 # fraction of card width a swipe must cover to dismiss
+icon_size = 20 # app icon edge length in pixels
 per_app_limits = {}
 play_sound = false
 max_actions = 3
@@ -137,6 +139,7 @@ layer = "top"
 anchor = "center"
 transition_type = "crossfade" # "crossfade" | "slide-left" | "slide-right" | "slide-up" | "slide-down"
 transition_duration = 350
+scale = 0.14 # workspace preview scale relative to the monitor
 ```
 
 Opens with a configurable keybinding (default: `Super+W`). Shows workspace thumbnails with click-to-focus.
@@ -159,6 +162,10 @@ height = 620
 layout = "list" # "grid" | "list"
 grid_columns = 3
 grid_spacing = 12
+fuzzy_match_threshold = 0.6 # minimum similarity ratio for a fuzzy match (0-1)
+min_grid_item_size = 84 # minimum app tile size in grid layout
+frequent_limit = 5 # apps in the Frequent section; 0 hides it
+pinned_limit = 6 # apps in the Pinned section; 0 hides it
 plugins_enabled = true # slash-command plugins (/calc, /translate)
 plugins_dir = "" # default: <config>/plugins
 plugins = ["calc", "emoji"] # allowlist of plugins to load (empty = none)
@@ -389,7 +396,19 @@ size = 20
 
 A searchable Hyprland keybinding cheatsheet.
 
-Configured under `[widgets.cheatsheet]` — see the [Widgets Reference](/en/features/widgets) for details.
+```toml
+[modules.cheatsheet]
+enabled = false
+columns = 4
+groups_per_page = 8
+column_width = 300
+key_width = 190
+column_spacing = 22 # gap between columns in pixels
+section_spacing = 2 # gap between sections in pixels
+key_spacing = 3 # gap between key badges in pixels
+entry_spacing = 8 # gap between keys and description in pixels
+accent_keys = ["super"]
+```
 
 ---
 

@@ -630,6 +630,3 @@ class ScreenkeyService(SingletonService):
         if self._fade_id:
             GLib.source_remove(self._fade_id)
             self._fade_id = 0
-
-
-screenkey_service = ScreenkeyService()

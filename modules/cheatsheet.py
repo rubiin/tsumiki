@@ -167,6 +167,22 @@ class CheatSheetWindow(PopupWindow):
         self.groups_per_page = max(1, int(self.module_config.get("groups_per_page", 8)))
         self.column_width = max(80, int(self.module_config.get("column_width", 300)))
         self.key_width = max(0, int(self.module_config.get("key_width", 190)))
+        self.column_spacing = max(
+            0,
+            int(self.module_config.get("column_spacing", _COLUMN_SPACING)),
+        )
+        self.section_spacing = max(
+            0,
+            int(self.module_config.get("section_spacing", _SECTION_SPACING)),
+        )
+        self.key_spacing = max(
+            0,
+            int(self.module_config.get("key_spacing", _KEY_SPACING)),
+        )
+        self.entry_spacing = max(
+            0,
+            int(self.module_config.get("entry_spacing", _ENTRY_SPACING)),
+        )
         self.accent_keys = {
             str(key).strip().lower()
             for key in self.module_config.get("accent_keys") or ("super",)
@@ -306,12 +322,12 @@ class CheatSheetWindow(PopupWindow):
         return Box(
             name="cheatsheet-section",
             orientation="v",
-            spacing=_SECTION_SPACING,
+            spacing=self.section_spacing,
             children=tuple(children),
         )
 
     def _build_entry(self, row: dict) -> Box:
-        keys = Box(name="cheatsheet-keys", orientation="h", spacing=_KEY_SPACING)
+        keys = Box(name="cheatsheet-keys", orientation="h", spacing=self.key_spacing)
         # Always present, even when a row has no keys, so descriptions in a
         # section all start at the same offset.
         keys.set_size_request(self.key_width, -1)
@@ -332,7 +348,7 @@ class CheatSheetWindow(PopupWindow):
         return Box(
             name="cheatsheet-entry",
             orientation="h",
-            spacing=_ENTRY_SPACING,
+            spacing=self.entry_spacing,
             children=(
                 keys,
                 Label(
@@ -367,7 +383,7 @@ class CheatSheetWindow(PopupWindow):
         page = Box(
             name="cheatsheet-page",
             orientation="h",
-            spacing=_COLUMN_SPACING,
+            spacing=self.column_spacing,
         )
 
         if not sections:
@@ -384,7 +400,7 @@ class CheatSheetWindow(PopupWindow):
             column_box = Box(
                 name="cheatsheet-column",
                 orientation="v",
-                spacing=_SECTION_SPACING + 14,
+                spacing=self.section_spacing + 14,
             )
             column_box.set_size_request(self.column_width, -1)
 

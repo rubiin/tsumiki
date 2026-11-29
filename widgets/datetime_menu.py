@@ -19,6 +19,7 @@ from shared.circle_image import CircularImage
 from shared.list import ListBox, near_list_end, next_batch_size
 from shared.mixins import PopoverMixin
 from shared.notification_card import (
+    APP_ICON_SIZE,
     app_icon,
     close_button,
     header,
@@ -26,6 +27,7 @@ from shared.notification_card import (
     timestamp_label,
 )
 from shared.widget_container import ButtonWidget
+from utils.config import tsumiki_config
 from utils.i18n import _
 from utils.icons import get_text_icon
 from utils.widget_utils import (
@@ -51,6 +53,7 @@ class DateMenuNotification(Box):
         id: int,
         notification: Notification,
         on_close=None,
+        icon_size: int = APP_ICON_SIZE,
         **kwargs,
     ):
         super().__init__(
@@ -82,7 +85,7 @@ class DateMenuNotification(Box):
 
         header_row = header(
             leading=[
-                app_icon(notification),
+                app_icon(notification, size=icon_size),
                 summary_label(
                     helpers.parse_markup(str(title)),
                     name="date-menu-notification-summary",
@@ -168,6 +171,11 @@ class DateNotificationMenu(Box):
         )
 
         self.config = config
+        notification_config = tsumiki_config.get("modules", {}).get("notification", {})
+        self.notification_icon_size = min(
+            64,
+            max(8, int(notification_config.get("icon_size", APP_ICON_SIZE))),
+        )
         self.pixel_size = 13
         self.notification_enabled = config.get("notification", {}).get("enabled", True)
         # Grouping toggle lives in this widget's notification sub-config.
@@ -469,6 +477,7 @@ class DateNotificationMenu(Box):
             single_notification = DateMenuNotification(
                 notification=notifications[0],
                 id=self._notification_id(notifications[0]) or 0,
+                icon_size=self.notification_icon_size,
             )
             return Gtk.ListBoxRow(
                 visible=True,
@@ -549,6 +558,7 @@ class DateNotificationMenu(Box):
             id=self._notification_id(notifications[0]) or 0,
             style_classes="notification-group-top",
             on_close=_close_group,
+            icon_size=self.notification_icon_size,
         )
 
         peek_layer_count = max(
@@ -588,6 +598,7 @@ class DateNotificationMenu(Box):
                 DateMenuNotification(
                     notification=notification,
                     id=self._notification_id(notification) or 0,
+                    icon_size=self.notification_icon_size,
                 )
                 for notification in notifications[1:]
             ),

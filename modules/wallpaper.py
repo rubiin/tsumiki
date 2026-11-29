@@ -19,8 +19,9 @@ from fabric.widgets.scrolledwindow import ScrolledWindow
 from shared.buttons import HoverButton
 from shared.popup import PopupWindow
 from shared.rounded_image import RoundedCoverImage
+from utils.config import tsumiki_config
 from utils.decorators import run_in_thread
-from utils.functions import ensure_directory, expand_env, spawn_detached
+from utils.functions import ensure_directory, expand_env, get_defaults, spawn_detached
 from utils.pixbuf import load_file_pixbuf
 from utils.wallpaper import (
     THUMB_SIZE,
@@ -40,6 +41,12 @@ TILE_WIDTH = 256
 TILE_HEIGHT = 144  # 16:9
 TILE_RADIUS = 10
 GRID_COLUMNS = 3
+_WALLPAPER_DEFAULTS = get_defaults("modules.wallpaper", {})
+
+
+def _config_int(config: dict, key: str, minimum: int) -> int:
+    value = config.get(key, _WALLPAPER_DEFAULTS.get(key, 0))
+    return max(minimum, int(value))
 
 
 def _display_path(path: str) -> str:
@@ -70,6 +77,9 @@ class WallpaperCard(HoverButton):
         wallpaper_name: str,
         on_set: Callable[[str, list[str] | None], None],
         get_monitors: Callable[[], list[dict]],
+        tile_width: int = TILE_WIDTH,
+        tile_height: int = TILE_HEIGHT,
+        tile_radius: int = TILE_RADIUS,
         **kwargs,
     ):
         self.wallpaper_name = wallpaper_name
@@ -78,7 +88,7 @@ class WallpaperCard(HoverButton):
         self._get_monitors = get_monitors
         self._monitors_using: list[str] = []
         self._menu: Gtk.Menu | None = None
-        self.tile = RoundedCoverImage(TILE_WIDTH, TILE_HEIGHT, TILE_RADIUS)
+        self.tile = RoundedCoverImage(tile_width, tile_height, tile_radius)
 
         self.chips = Box(
             name="wallpaper-monitor-chips",
@@ -180,20 +190,28 @@ class WallpaperGrid(ScrolledWindow):
     def __init__(
         self,
         on_wallpaper_set: Callable[[bool], None] | None = None,
+        columns: int = GRID_COLUMNS,
+        tile_width: int = TILE_WIDTH,
+        tile_height: int = TILE_HEIGHT,
+        tile_radius: int = TILE_RADIUS,
         **kwargs,
     ):
         self._on_wallpaper_set = on_wallpaper_set or (lambda _all_monitors: None)
         self._built = False
         self._cards: dict[str, WallpaperCard] = {}
         self._monitors: list[dict] = []
+        self._columns = max(1, columns)
+        self._tile_width = tile_width
+        self._tile_height = tile_height
+        self._tile_radius = tile_radius
         # move keyboard focus to the current wallpaper once hyprpaper says which it is
         self._focus_current = False
 
         self.flowbox = Gtk.FlowBox(
             homogeneous=True,
             selection_mode=Gtk.SelectionMode.NONE,
-            min_children_per_line=GRID_COLUMNS,
-            max_children_per_line=GRID_COLUMNS,
+            min_children_per_line=self._columns,
+            max_children_per_line=self._columns,
             row_spacing=6,
             column_spacing=6,
             valign=Gtk.Align.START,
@@ -261,6 +279,9 @@ class WallpaperGrid(ScrolledWindow):
                 name,
                 on_set=self._set_wallpaper,
                 get_monitors=lambda: self._monitors,
+                tile_width=self._tile_width,
+                tile_height=self._tile_height,
+                tile_radius=self._tile_radius,
             )
             self._cards[card.wp_path] = card
             self.flowbox.add(card)
@@ -322,7 +343,14 @@ class WallPaperPickerOverlay(PopupWindow):
     """The wallpaper picker popup."""
 
     def __init__(self):
-        self.wallpaper_grid = WallpaperGrid(on_wallpaper_set=self._on_wallpaper_set)
+        wallpaper_config = tsumiki_config.get("modules", {}).get("wallpaper", {})
+        self.wallpaper_grid = WallpaperGrid(
+            on_wallpaper_set=self._on_wallpaper_set,
+            columns=_config_int(wallpaper_config, "grid_columns", 1),
+            tile_width=_config_int(wallpaper_config, "tile_width", 64),
+            tile_height=_config_int(wallpaper_config, "tile_height", 36),
+            tile_radius=_config_int(wallpaper_config, "tile_radius", 0),
+        )
         self.count_label = Label(name="wallpaper-picker-subtitle", h_align="start")
         open_folder_button = Button(
             name="wallpaper-picker-folder",
