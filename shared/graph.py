@@ -1,14 +1,17 @@
-from typing import Iterable, Literal
+import math
+from typing import Callable, Iterable, Literal
 
 from fabric.core.service import Property
-from fabric.utils import GLib, Gtk, cairo
+from fabric.utils import Gdk, GLib, Gtk, cairo
 from fabric.widgets.widget import Widget
+from gi.repository import Pango, PangoCairo
 
 from .widget_container import BaseWidget
 
 _SCROLL_TICK = "scroll"
 _SCROLL_INTERVAL_MS = 16
 _SCROLL_STEP_MS = 1000
+_HOVER_RADIUS = 12.0
 
 
 class Graph(Gtk.DrawingArea, BaseWidget):
@@ -44,6 +47,7 @@ class Graph(Gtk.DrawingArea, BaseWidget):
         style_classes: Iterable[str] | str | None = None,
         tooltip_text: str | None = None,
         tooltip_markup: str | None = None,
+        value_formatter: Callable[[float, int], str] | None = None,
         h_align: Literal["fill", "start", "end", "center", "baseline"]
         | Gtk.Align
         | None = None,
@@ -81,9 +85,16 @@ class Graph(Gtk.DrawingArea, BaseWidget):
         self._dynamic = dynamic
         self._scroll_start_time = None
         self._pending: list[float] = []
+        self._value_formatter = value_formatter
+        self._hover: tuple[float, float] | None = None
 
         self.set_size_request(size[0], size[1])
+        self.add_events(
+            Gdk.EventMask.POINTER_MOTION_MASK | Gdk.EventMask.LEAVE_NOTIFY_MASK
+        )
         self.connect("draw", self._on_draw)
+        self.connect("motion-notify-event", self._on_motion)
+        self.connect("leave-notify-event", self._on_leave)
 
     def push(self, value: float) -> None:
         """Queue *value* to scroll in from the right edge."""
@@ -107,22 +118,119 @@ class Graph(Gtk.DrawingArea, BaseWidget):
             self.queue_draw()
         return True
 
-    def _on_draw(self, widget: Gtk.Widget, cr: cairo.Context) -> None:
-        width = self.get_allocated_width()
-        height = self.get_allocated_height()
-        color = self.get_style_context().get_color(Gtk.StateFlags.NORMAL)
-
-        if self._pending and self._scroll_start_time is not None:
+    def _render_series(self) -> tuple[list[float], float]:
+        """The values on screen and how far the next one has scrolled in, 0..1."""
+        if self._pending and self._scroll_start_time is not None and self._display_data:
             elapsed_ms = (GLib.get_monotonic_time() - self._scroll_start_time) / 1000
             t = min(elapsed_ms / _SCROLL_STEP_MS, 1.0)
             incoming = (
                 self._display_data[-1] + (self._pending[0] - self._display_data[-1]) * t
             )
-            render_data = [*self._display_data, incoming]
-            scroll_frac = t
-        else:
-            render_data = self._display_data
-            scroll_frac = 0.0
+            return [*self._display_data, incoming], t
+        return self._display_data, 0.0
+
+    def _format_sample(self, value: float, index: int) -> str:
+        if self._value_formatter is None:
+            return f"{value:g}"
+        return self._value_formatter(value, index)
+
+    def _on_motion(self, _widget, event) -> bool:
+        if (event.x, event.y) != self._hover:
+            self._hover = (event.x, event.y)
+            self.queue_draw()
+        return False
+
+    def _on_leave(self, _widget, _event) -> bool:
+        if self._hover is not None:
+            self._hover = None
+            self.queue_draw()
+        return False
+
+    def _nearest_curve_point(
+        self, points: list[tuple[float, float]]
+    ) -> tuple[int | None, tuple[float, float] | None]:
+        """Nearest point on the drawn curve (vertex or segment) within the hit radius.
+
+        Returning a point, not a vertex, is what lets the readout show on an
+        inclined section of the line instead of only at the sample ticks.
+        """
+        if self._hover is None:
+            return None, None
+        px, py = self._hover
+        best_dist = _HOVER_RADIUS
+        best_index = None
+        best_point = None
+        n = len(points)
+
+        for i, (x, y) in enumerate(points):
+            d = math.hypot(x - px, y - py)
+            if d <= best_dist:
+                best_point, best_dist, best_index = (x, y), d, i
+
+        for i in range(n - 1):
+            x0, y0 = points[i]
+            x1, y1 = points[i + 1]
+            dx, dy = x1 - x0, y1 - y0
+            seg_len2 = dx * dx + dy * dy
+            if seg_len2 == 0:
+                continue
+            t = ((px - x0) * dx + (py - y0) * dy) / seg_len2
+            t = max(0.0, min(1.0, t))
+            qx, qy = x0 + dx * t, y0 + dy * t
+            d = math.hypot(qx - px, qy - py)
+            if d <= best_dist:
+                best_point, best_dist, best_index = (qx, qy), d, i
+
+        return best_index, best_point
+
+    def _draw_readout(
+        self,
+        cr: cairo.Context,
+        point: tuple[float, float],
+        text: str,
+        color,
+        width: int,
+        height: int,
+    ) -> None:
+        """Guide line, dot and value chip for the sample under the pointer."""
+        x, y = point
+        cr.save()
+        cr.set_source_rgba(color.red, color.green, color.blue, 0.35)
+        cr.set_line_width(1)
+        cr.move_to(x, 0)
+        cr.line_to(x, height)
+        cr.stroke()
+
+        cr.set_source_rgba(color.red, color.green, color.blue, 1)
+        cr.arc(x, y, 2.5, 0, math.tau)
+        cr.fill()
+
+        layout = PangoCairo.create_layout(cr)
+        layout.set_text(text, -1)
+        layout.set_font_description(Pango.FontDescription("Sans 9"))
+        text_width, text_height = layout.get_pixel_size()
+        pad = 4
+        chip_width = text_width + pad * 2
+        chip_height = text_height + pad * 2
+        chip_x = min(max(x - chip_width / 2, 0), max(width - chip_width, 0))
+        cr.set_source_rgba(color.red, color.green, color.blue, 0.9)
+        cr.rectangle(chip_x, 0, chip_width, chip_height)
+        cr.fill()
+
+        # The chip is the series color, so the text has to flip with its luminance.
+        luminance = 0.2126 * color.red + 0.7152 * color.green + 0.0722 * color.blue
+        ink = (0, 0, 0, 1) if luminance > 0.5 else (1, 1, 1, 1)
+        cr.move_to(chip_x + pad, pad)
+        cr.set_source_rgba(*ink)
+        PangoCairo.show_layout(cr, layout)
+        cr.restore()
+
+    def _on_draw(self, widget: Gtk.Widget, cr: cairo.Context) -> None:
+        width = self.get_allocated_width()
+        height = self.get_allocated_height()
+        color = self.get_style_context().get_color(Gtk.StateFlags.NORMAL)
+
+        render_data, scroll_frac = self._render_series()
 
         if not render_data or len(render_data) < 2:
             return
@@ -198,3 +306,14 @@ class Graph(Gtk.DrawingArea, BaseWidget):
         cr.set_line_join(cairo.LineJoin.ROUND)
         cr.stroke()
         cr.restore()
+
+        index, point = self._nearest_curve_point(points)
+        if point is not None:
+            self._draw_readout(
+                cr,
+                point,
+                self._format_sample(render_data[index], index),
+                color,
+                width,
+                height,
+            )
