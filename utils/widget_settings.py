@@ -249,6 +249,7 @@ DesktopNotes = TypedDict(
         "enabled": bool,
         "layer": Layer,
         "note_width": int,
+        "note_height": int,
         "save_delay": int,
         "tooltip": bool,
     },
@@ -437,6 +438,8 @@ Popover = TypedDict(
         "close_delay": int,
         "bezel": bool,
         "bezel_size": int,
+        "bar_gap": int,
+        "window_pool_size": int,
     },
 )
 

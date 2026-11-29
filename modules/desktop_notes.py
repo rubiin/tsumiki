@@ -19,7 +19,6 @@ from utils.functions import get_defaults
 from utils.icons import get_text_icon
 from utils.widget_settings import BarConfig
 
-NOTE_HEIGHT = 180
 _FADE_FRAME_MS = 16
 _FADE_MS = 150
 _DESKTOP_NOTES_DEFAULTS = get_defaults("modules.desktop_notes", {})
@@ -60,6 +59,7 @@ class NoteWidget(Box):
         note: dict,
         store,
         note_width: int,
+        note_height: int,
         on_move: Callable[["NoteWidget", int, int], None],
         on_delete: Callable[["NoteWidget"], None],
         on_add: Callable[["NoteWidget"], None],
@@ -121,7 +121,7 @@ class NoteWidget(Box):
         self.text_view = Gtk.TextView()
         self.text_view.set_name("note-text")
         self.text_view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
-        self.text_view.set_size_request(note_width, NOTE_HEIGHT)
+        self.text_view.set_size_request(note_width, note_height)
         buffer = self.text_view.get_buffer()
         buffer.set_text(note.get("text", ""))
         buffer.connect("changed", self._on_text_changed)
@@ -229,12 +229,14 @@ class NotesLayer:
         monitor: str,
         overlay: Gtk.Overlay,
         note_width: int,
+        note_height: int,
         tooltips: bool = True,
     ):
         self.store = store
         self.monitor = monitor
         self.overlay = overlay
         self.note_width = note_width
+        self.note_height = note_height
         self.tooltips = tooltips
         self.widgets: list[NoteWidget] = []
         self._visible = True
@@ -252,6 +254,7 @@ class NotesLayer:
             note,
             self.store,
             self.note_width,
+            self.note_height,
             self._move,
             self._delete,
             self._add_from,
@@ -330,6 +333,9 @@ class DesktopNotes(BaseWindow):
         note_width = int(
             self.config.get("note_width", _DESKTOP_NOTES_DEFAULTS["note_width"])
         )
+        note_height = int(
+            self.config.get("note_height", _DESKTOP_NOTES_DEFAULTS["note_height"])
+        )
         self.tooltips = (
             bool(self.config.get("tooltip", _DESKTOP_NOTES_DEFAULTS["tooltip"]))
             and tooltips_enabled()
@@ -363,7 +369,12 @@ class DesktopNotes(BaseWindow):
         # Resolve the monitor only once layer-shell has placed the window.
         self.monitor_name = _monitor_name(self)
         self.notes = NotesLayer(
-            self.store, self.monitor_name, self.overlay, note_width, self.tooltips
+            self.store,
+            self.monitor_name,
+            self.overlay,
+            note_width,
+            note_height,
+            self.tooltips,
         )
         self.overlay.show_all()
         self.connect("destroy", lambda *_: self.store.flush())

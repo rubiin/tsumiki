@@ -16,8 +16,11 @@ from shared.buttons import HoverButton, ScanButton
 from shared.list import ListBox
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
+from utils.functions import get_defaults
 from utils.i18n import _
 from utils.widget_utils import nerd_font_icon
+
+_USB_MANAGER_DEFAULTS = get_defaults("widgets.usb_manager", {})
 
 
 class USBManagerMenu(Box, TeardownMixin):
@@ -574,7 +577,9 @@ class USBManagerWidget(ButtonWidget, PopoverMixin):
     def __init__(self, **kwargs):
         super().__init__(name="usb_manager", **kwargs)
 
-        self.label_format = self.config.get("label_format", "")
+        self.label_format = self.config.get(
+            "label_format", _USB_MANAGER_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(self.label_format)
 
         self.set_tooltip_if_enabled(_("widget.usb_manager.tooltip"), default=True)

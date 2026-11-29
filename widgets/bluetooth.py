@@ -3,7 +3,6 @@ from fabric.bluetooth import BluetoothClient
 from shared.widget_container import ButtonWidget
 from utils.functions import get_defaults
 from utils.i18n import _
-from utils.icons import get_text_icon
 
 _BLUETOOTH_DEFAULTS = get_defaults("widgets.bluetooth", {})
 
@@ -16,7 +15,9 @@ class BlueToothWidget(ButtonWidget):
 
         self._resolve_icons()
 
-        self.label_format = self.config.get("label_format", "")
+        self.label_format = self.config.get(
+            "label_format", _BLUETOOTH_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(self.label_format, self.icons["enabled"], state="on")
 
         self.bluetooth_client = BluetoothClient()
@@ -30,10 +31,12 @@ class BlueToothWidget(ButtonWidget):
     def _resolve_icons(self):
         """Resolve the on/off glyphs, preferring configured overrides."""
         self.icons = {
-            "enabled": self.config.get("enabled_icon")
-            or get_text_icon("bluetooth.enabled", "󰂱"),
-            "disabled": self.config.get("disabled_icon")
-            or get_text_icon("bluetooth.disabled", "󰂲"),
+            "enabled": self.config.get(
+                "enabled_icon", _BLUETOOTH_DEFAULTS["enabled_icon"]
+            ),
+            "disabled": self.config.get(
+                "disabled_icon", _BLUETOOTH_DEFAULTS["disabled_icon"]
+            ),
         }
 
     def update_bluetooth_status(self, *_args):

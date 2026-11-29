@@ -45,6 +45,9 @@ _PLUGIN_DEBOUNCE_MS = 150
 #: Minimum SequenceMatcher ratio for a fuzzy (non-substring) app match.
 _FUZZY_MATCH_THRESHOLD = 0.6
 
+# Defaults come from the canonical config dict so there is one source of truth.
+_DEFAULTS = get_defaults("modules.launcher", {})
+
 
 # The dataclass is unhashable, so its text fields must be the cache key.
 @ttl_lru_cache(seconds_to_live=3600, maxsize=4096)
@@ -87,10 +90,6 @@ def _app_ignore_keys(app: DesktopApp) -> set[str]:
             keys.add(desktop_id.casefold())
             keys.add(desktop_id.removesuffix(".desktop").casefold())
     return keys
-
-
-# Defaults come from the canonical config dict so there is one source of truth.
-_DEFAULTS = get_defaults("modules.launcher", {})
 
 
 class LauncherConfig:

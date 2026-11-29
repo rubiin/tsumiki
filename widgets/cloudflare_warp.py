@@ -9,6 +9,7 @@ from shared.widget_container import ButtonWidget
 from utils.exceptions import ExecutableNotFoundError
 from utils.functions import check_executable_exists, get_defaults
 from utils.i18n import _
+from utils.icons import get_text_icon
 from utils.widget_utils import nerd_font_icon
 
 _CLOUDFLARE_WARP_DEFAULTS = get_defaults("widgets.cloudflare_warp", {})
@@ -118,16 +119,20 @@ class CloudflareWarpWidget(ButtonWidget, PopoverMixin):
         self._service = cloudflare_warp_service
         self._available = True
 
-        self._connected_icon = self.config.get("connected_icon", "")
-        self._disconnected_icon = self.config.get("disconnected_icon", "")
+        self._connected_icon = self.config.get(
+            "connected_icon", _CLOUDFLARE_WARP_DEFAULTS["connected_icon"]
+        )
+        self._disconnected_icon = self.config.get(
+            "disconnected_icon", _CLOUDFLARE_WARP_DEFAULTS["disconnected_icon"]
+        )
 
         # Check if warp-cli is installed
         try:
             check_executable_exists("warp-cli")
         except ExecutableNotFoundError:
             self._available = False
-            self._connected_icon = ""
-            self._disconnected_icon = ""
+            self._connected_icon = get_text_icon("ui.warning", "")
+            self._disconnected_icon = get_text_icon("ui.warning", "")
 
         if self._available:
             self._icon = nerd_font_icon(
@@ -144,12 +149,14 @@ class CloudflareWarpWidget(ButtonWidget, PopoverMixin):
             self.connect("unmap", lambda *_: self._service.pause_polling())
         else:
             self._icon = nerd_font_icon(
-                icon="",
+                icon=get_text_icon("ui.warning", ""),
                 props={"style_classes": ["panel-font-icon"]},
             )
             self.set_tooltip_text(_("widget.cloudflare_warp.not_found"))
 
-        self.label_format = self.config.get("label_format", "")
+        self.label_format = self.config.get(
+            "label_format", _CLOUDFLARE_WARP_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(
             self.label_format,
             self._icon.get_label(),

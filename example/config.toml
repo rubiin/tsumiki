@@ -19,6 +19,8 @@ close_on_escape = true            # Escape dismisses the open popover
 close_delay = 200                 # Delay before closing after losing focus (ms)
 bezel = true                      # Curved corners joining the popover to the bar
 bezel_size = 20                   # Bezel corner size in pixels (match the popover border radius)
+bar_gap = -70                     # Fallback offset when the bar edge cannot be determined
+window_pool_size = 4              # Maximum idle windows retained; 0 disables pooling
 
 # ── Layout ────────────────────────────────────────────
 # Widget placement in the bar. Reference widgets by name,
@@ -218,6 +220,7 @@ interval = 600
 enabled = false
 layer = "bottom"
 note_width = 240
+note_height = 180
 save_delay = 800
 tooltip = true
 

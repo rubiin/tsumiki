@@ -120,7 +120,10 @@ class BaseSystemTray:
     def _bake_item_button(self, item: SystemTrayItemService) -> HoverButton:
         button = HoverButton(style_classes="flat")
 
-        if self.config.get("tooltip", True) and self.tooltips_enabled:
+        if (
+            self.config.get("tooltip", _SYSTEM_TRAY_DEFAULTS["tooltip"])
+            and self.tooltips_enabled
+        ):
             button.set_tooltip_text(item.get_property("title") or "")
 
         button.connect(
@@ -150,7 +153,7 @@ class SystemTrayMenu(Box, BaseSystemTray):
         self.config = config
         self.parent_widget = parent_widget
 
-        self.icon_size = config.get("icon_size", 16)
+        self.icon_size = config.get("icon_size", _SYSTEM_TRAY_DEFAULTS["icon_size"])
 
         # Create a grid for the items
         self.grid = Grid(
@@ -196,8 +199,10 @@ class SystemTrayWidget(ButtonWidget, PopoverMixin, BaseSystemTray):
         self.tray_box = Box(name="system_tray-box", orientation="horizontal", spacing=2)
         self._items: dict[str, HoverButton] = {}
 
-        self.icon_size = self.config.get("icon_size", 16)
-        self.hidden_list = self.config.get("hidden", [])
+        self.icon_size = self.config.get(
+            "icon_size", _SYSTEM_TRAY_DEFAULTS["icon_size"]
+        )
+        self.hidden_list = self.config.get("hidden", _SYSTEM_TRAY_DEFAULTS["hidden"])
 
         self.chevron_icon = nerd_font_icon(
             icon=get_text_icon("chevron.down", ""),
@@ -261,7 +266,9 @@ class SystemTrayWidget(ButtonWidget, PopoverMixin, BaseSystemTray):
 
     def update_visibility(self):
         """Update widget visibility based on configuration and item count."""
-        hide_when_empty = self.config.get("hide_when_empty", False)
+        hide_when_empty = self.config.get(
+            "hide_when_empty", _SYSTEM_TRAY_DEFAULTS["hide_when_empty"]
+        )
 
         if not hide_when_empty:
             self.set_visible(True)

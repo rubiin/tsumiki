@@ -520,7 +520,7 @@ class DesktopClock(BaseWindow):
 
     def __init__(self, config: BarConfig, **kwargs):
         self.config = config.get("modules", {}).get("desktop_clock", {})
-        if self.config.get("type", "default") == "cookie":
+        if self.config.get("type", _DESKTOP_CLOCK_DEFAULTS["type"]) == "cookie":
             child = Box(
                 name="desktop-clock-cookie",
                 orientation="v",
@@ -529,14 +529,20 @@ class DesktopClock(BaseWindow):
                 children=[CookieClockFace(self.config)],
             )
         else:
-            date_format = self.config.get("date_format", "%Y-%m-%d")
+            date_format = self.config.get(
+                "date_format", _DESKTOP_CLOCK_DEFAULTS["date_format"]
+            )
 
             child = Box(
                 name="desktop-clock-box",
                 orientation="v",
                 children=[
                     DateTime(
-                        formatters=[self.config.get("time_format", "%H:%M:%S")],
+                        formatters=[
+                            self.config.get(
+                                "time_format", _DESKTOP_CLOCK_DEFAULTS["time_format"]
+                            )
+                        ],
                         name="clock",
                     ),
                     DateTime(formatters=date_format),
@@ -545,8 +551,8 @@ class DesktopClock(BaseWindow):
 
         super().__init__(
             name="desktop_clock",
-            layer=self.config.get("layer", "overlay"),
-            anchor=self.config.get("anchor", "center"),
+            layer=self.config.get("layer", _DESKTOP_CLOCK_DEFAULTS["layer"]),
+            anchor=self.config.get("anchor", _DESKTOP_CLOCK_DEFAULTS["anchor"]),
             child=child,
             **kwargs,
         )

@@ -60,15 +60,17 @@ class WindowTitleWidget(HyprlandActiveWindow, BaseWidget):
             self._set_tooltip(None)
             return ""
 
-        trunc = self.config.get("truncation", True)
-        trunc_size = self.config.get("truncation_size", 50)
+        trunc = self.config.get("truncation", _WINDOW_TITLE_DEFAULTS["truncation"])
+        trunc_size = self.config.get(
+            "truncation_size", _WINDOW_TITLE_DEFAULTS["truncation_size"]
+        )
 
-        if not self.config.get("mappings", True):
+        if not self.config.get("mappings", _WINDOW_TITLE_DEFAULTS["mappings"]):
             self._set_tooltip(win_title)
             return truncate(win_title, trunc_size) if trunc else win_title
 
-        custom_map = self.config.get("title_map", [])
-        icon_enabled = self.config.get("icon", True)
+        custom_map = self.config.get("title_map", _WINDOW_TITLE_DEFAULTS["title_map"])
+        icon_enabled = self.config.get("icon", _WINDOW_TITLE_DEFAULTS["icon"])
 
         self._set_tooltip(win_title)
 
@@ -88,12 +90,15 @@ class WindowTitleWidget(HyprlandActiveWindow, BaseWidget):
 
         fallback = (
             win_class_lower
-            if self.config.get("fallback", "class") == "class"
+            if self.config.get("fallback", _WINDOW_TITLE_DEFAULTS["fallback"])
+            == "class"
             else win_title.lower()
         )
         fallback = truncate(fallback, trunc_size) if trunc else fallback
         # A configured glyph may be empty, which drops it without a second key.
-        fallback_icon = self.config.get("fallback_icon", "\U000f08c6")
+        fallback_icon = self.config.get(
+            "fallback_icon", _WINDOW_TITLE_DEFAULTS["fallback_icon"]
+        )
         return f"{fallback_icon} {fallback}" if fallback_icon else fallback
 
     def _get_compiled_pattern(self, pattern: str) -> re.Pattern | None:

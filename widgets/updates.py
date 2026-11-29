@@ -11,6 +11,9 @@ from fabric.utils import (
 from shared.widget_container import ButtonWidget
 from utils.colors import Colors
 from utils.constants import ASSETS_DIR
+from utils.functions import get_defaults
+
+_UPDATES_DEFAULTS = get_defaults("widgets.updates", {})
 
 
 class UpdatesWidget(ButtonWidget):
@@ -27,12 +30,18 @@ class UpdatesWidget(ButtonWidget):
 
         self.base_command = self._build_base_command()
 
-        self.label_format = self.config.get("label_format", "{total}")
+        self.label_format = self.config.get(
+            "label_format", _UPDATES_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(
             self.label_format,
-            self.config.get("no_updates_icon", "󰒒"),
-            hover_reveal=self.config.get("hover_reveal", False),
-            reveal_duration=self.config.get("reveal_duration", 500),
+            self.config.get("no_updates_icon", _UPDATES_DEFAULTS["no_updates_icon"]),
+            hover_reveal=self.config.get(
+                "hover_reveal", _UPDATES_DEFAULTS["hover_reveal"]
+            ),
+            reveal_duration=self.config.get(
+                "reveal_duration", _UPDATES_DEFAULTS["reveal_duration"]
+            ),
             total=self._format_total(0),
         )
 
@@ -63,7 +72,7 @@ class UpdatesWidget(ButtonWidget):
     def _should_update(self, *_):
         """Trigger an update when the configured interval has elapsed."""
         if (datetime.now() - self.update_time).total_seconds() >= self.config.get(
-            "interval", 3600
+            "interval", _UPDATES_DEFAULTS["interval"]
         ):
             self._check_update()
             self.update_time = datetime.now()
@@ -74,7 +83,7 @@ class UpdatesWidget(ButtonWidget):
 
         Zero stays a bare ``0`` so an idle bar does not show a padded count.
         """
-        if total == 0 or not self.config.get("pad_zero", True):
+        if total == 0 or not self.config.get("pad_zero", _UPDATES_DEFAULTS["pad_zero"]):
             return str(total)
         return str(total).rjust(2, "0")
 
@@ -85,9 +94,11 @@ class UpdatesWidget(ButtonWidget):
             total = int(data.get("total", "0"))
 
             icon = (
-                self.config.get("available_icon", "󰏗")
+                self.config.get("available_icon", _UPDATES_DEFAULTS["available_icon"])
                 if total > 0
-                else self.config.get("no_updates_icon", "󰒒")
+                else self.config.get(
+                    "no_updates_icon", _UPDATES_DEFAULTS["no_updates_icon"]
+                )
             )
             self.refresh_formatted_label(icon, total=self._format_total(total))
 
@@ -95,7 +106,10 @@ class UpdatesWidget(ButtonWidget):
             self.set_tooltip_if_enabled(data.get("tooltip", ""), default=True)
 
             # Auto-hide logic
-            if self.config.get("auto_hide", False) and self.is_visible():
+            if (
+                self.config.get("auto_hide", _UPDATES_DEFAULTS["auto_hide"])
+                and self.is_visible()
+            ):
                 self.set_visible(False)
 
         except (json.JSONDecodeError, ValueError) as e:

@@ -48,7 +48,9 @@ class WindowCountWidget(ButtonWidget):
             ws_id = data.get("id")
             self.set_tooltip_if_enabled(f"Workspace: {ws_id}, Windows: {count}")
 
-            if self.config.get("hide_when_zero", _WINDOW_COUNT_DEFAULTS["hide_when_zero"]):
+            if self.config.get(
+                "hide_when_zero", _WINDOW_COUNT_DEFAULTS["hide_when_zero"]
+            ):
                 self.set_visible(count != 0)
 
             logger.info(f"[WindowCount] Workspace: {data.get('id')} | Windows: {count}")

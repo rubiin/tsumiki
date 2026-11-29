@@ -86,7 +86,9 @@ class MprisWidget(ButtonWidget, PopoverMixin):
             },
         )
 
-        self.label_format = self.config.get("label_format", "{title} - {artist}")
+        self.label_format = self.config.get(
+            "label_format", _MPRIS_DEFAULTS["label_format"]
+        )
 
         # Services
         self.mpris_manager = MprisPlayerManager()
@@ -235,7 +237,9 @@ class MprisWidget(ButtonWidget, PopoverMixin):
 
     def _priority_rank(self, player_name: str) -> int:
         """Position of the first matching glob; unmatched players rank last."""
-        patterns = self.config.get("player_priority", [])
+        patterns = self.config.get(
+            "player_priority", _MPRIS_DEFAULTS["player_priority"]
+        )
         for index, pattern in enumerate(patterns):
             if fnmatch.fnmatch(player_name or "", pattern):
                 return index
@@ -243,7 +247,7 @@ class MprisWidget(ButtonWidget, PopoverMixin):
 
     def _pick_player(self, players):
         """Pick the highest-priority player, keeping discovery order on ties."""
-        ignored = self.config.get("ignore", [])
+        ignored = self.config.get("ignore", _MPRIS_DEFAULTS["ignore"])
         candidates = [
             player for player in players if player.props.player_name not in ignored
         ]
@@ -253,7 +257,9 @@ class MprisWidget(ButtonWidget, PopoverMixin):
         return min(candidates, key=lambda p: self._priority_rank(p.props.player_name))
 
     def on_player_appeared(self, manager, raw_player):
-        if raw_player.props.player_name in self.config.get("ignore", []):
+        if raw_player.props.player_name in self.config.get(
+            "ignore", _MPRIS_DEFAULTS["ignore"]
+        ):
             return
         if self.player is not None and self.player.playback_status == "playing":
             return
@@ -372,7 +378,9 @@ class MprisWidget(ButtonWidget, PopoverMixin):
         self.meta_box.v_align = "center"
         self.progress.set_visible(False)
         self._set_fill_width(0)
-        if self.config.get("hide_when_no_player", True):
+        if self.config.get(
+            "hide_when_no_player", _MPRIS_DEFAULTS["hide_when_no_player"]
+        ):
             self.hide()
 
     def _on_destroy(self, *_):

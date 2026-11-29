@@ -69,7 +69,7 @@ class GenericOSDContainer(Box, BaseWidget):
             style_classes.append("vertical")
 
         super().__init__(
-            orientation=config.get("orientation", "horizontal"),
+            orientation=config.get("orientation", _OSD_DEFAULTS["orientation"]),
             spacing=10,
             name="osd-container",
             style_classes=style_classes,
@@ -90,7 +90,7 @@ class GenericOSDContainer(Box, BaseWidget):
 
         self.scale = create_scale(
             name="osd-scale",
-            orientation=config.get("orientation", "horizontal"),
+            orientation=config.get("orientation", _OSD_DEFAULTS["orientation"]),
             h_expand=is_vertical,
             v_expand=is_vertical,
             duration=0.8,

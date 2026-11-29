@@ -7,6 +7,8 @@ from fabric.widgets.label import Label
 from shared.widget_container import ButtonWidget
 from utils.functions import get_defaults
 
+_WORLD_CLOCK_DEFAULTS = get_defaults("widgets.world_clock", {})
+
 
 class WorldClockWidget(ButtonWidget):
     """a widget that displays the title of the active window."""
@@ -16,14 +18,16 @@ class WorldClockWidget(ButtonWidget):
 
         self.clocks = []
 
-        self.label_format = self.config.get("label_format", "󰌌")
+        self.label_format = self.config.get(
+            "label_format", _WORLD_CLOCK_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(self.label_format)
 
         self.container_box.set_spacing(10)
 
-        timezones = self.config.get("timezones", [])
+        timezones = self.config.get("timezones", _WORLD_CLOCK_DEFAULTS["timezones"])
 
-        self.is_24hr = self.config.get("use_24hr", True)
+        self.is_24hr = self.config.get("use_24hr", _WORLD_CLOCK_DEFAULTS["use_24hr"])
         self.time_format = "%H:%M:%S" if self.is_24hr else "%I:%M:%S %p"
 
         for tz_name in timezones:
