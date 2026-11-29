@@ -2,11 +2,14 @@ import json
 from time import monotonic
 
 from fabric.utils import exec_shell_command, exec_shell_command_async, idle_add, logger
+from fabric.widgets.box import Box
 from fabric.widgets.label import Label
+from fabric.widgets.overlay import Overlay
 
 import utils.functions as helpers
 from services import networkspeed_service
-from shared.mixins import StatDisplayMixin
+from shared.graph import Graph
+from shared.mixins import PopoverMixin, StatDisplayMixin
 from shared.widget_container import ButtonWidget
 from utils.icons import get_text_icon
 from utils.widget_utils import (
@@ -288,7 +291,117 @@ class StorageWidget(FabricatorBoundWidget, StatDisplayMixin):
         return f"{self.get_used()}/{self.get_total()}"
 
 
-class NetworkUsageWidget(FabricatorBoundWidget):
+class NetworkUsagePopover(Box):
+    """Popover with live download and upload history."""
+
+    def __init__(self, parent=None, **kwargs):
+        super().__init__(
+            name="network-usage-popover",
+            orientation="v",
+            spacing=12,
+            style_classes=["network-usage-popover"],
+            **kwargs,
+        )
+        self._parent = parent
+        self.download_graph = Graph(
+            data=[0.0] * 20,
+            min_value=0,
+            max_value=100,
+            fill=True,
+            smooth=True,
+            dynamic=True,
+            size=(360, 144),
+            style_classes=["graph"],
+        )
+        self.upload_graph = Graph(
+            data=[0.0] * 20,
+            min_value=0,
+            max_value=100,
+            fill=True,
+            smooth=True,
+            dynamic=True,
+            size=(360, 144),
+            style_classes=["graph", "overlayed"],
+        )
+        self.download_label = Label(
+            name="network-download-value",
+            label="0 B/s",
+            style_classes=["network-usage-metric-value", "network-usage-download"],
+        )
+        self.upload_label = Label(
+            name="network-upload-value",
+            label="0 B/s",
+            style_classes=["network-usage-metric-value", "network-usage-upload"],
+        )
+
+        header = Box(
+            orientation="h",
+            spacing=12,
+            style_classes=["network-usage-header"],
+            children=[
+                Box(
+                    orientation="v",
+                    spacing=2,
+                    h_expand=True,
+                    children=[
+                        Label(
+                            label="Network activity",
+                            h_align="start",
+                            style_classes=["network-usage-title"],
+                        ),
+                        Label(
+                            label="Live throughput",
+                            h_align="start",
+                            style_classes=["network-usage-subtitle"],
+                        ),
+                    ],
+                ),
+                Label(label="LIVE", style_classes=["network-usage-live"]),
+            ],
+        )
+        metrics = Box(
+            spacing=8,
+            style_classes=["network-usage-metrics"],
+            children=[
+                self._build_metric("Download", self.download_label, "download"),
+                self._build_metric("Upload", self.upload_label, "upload"),
+            ],
+        )
+        chart = Overlay(
+            child=Box(style_classes=["network-usage-chart"]),
+            overlays=[self.upload_graph, self.download_graph],
+        )
+        self.children = [header, metrics, chart]
+
+    @staticmethod
+    def _build_metric(label: str, value: Label, direction: str) -> Box:
+        return Box(
+            orientation="v",
+            spacing=6,
+            h_expand=True,
+            style_classes=["network-usage-metric", f"network-usage-{direction}"],
+            children=[
+                Label(
+                    label=label.upper(),
+                    h_align="start",
+                    style_classes=["network-usage-metric-label"],
+                ),
+                value,
+            ],
+        )
+
+    def update_rates(self, download_speed: float, upload_speed: float) -> None:
+        self.download_graph.push(download_speed)
+        self.upload_graph.push(upload_speed)
+        self.download_label.set_label(self._parent.format_speed(download_speed))
+        self.upload_label.set_label(self._parent.format_speed(upload_speed))
+
+    def close(self, *_):
+        if self._parent:
+            self._parent.hide_popover()
+
+
+class NetworkUsageWidget(FabricatorBoundWidget, PopoverMixin):
     """A widget to display the current network usage."""
 
     def __init__(
@@ -319,6 +432,8 @@ class NetworkUsageWidget(FabricatorBoundWidget):
         self.container_box.children = [self.network_label]
 
         self.client = networkspeed_service
+        self._network_popover = None
+        self.setup_popover(self._build_popover)
 
         # Cache and interval for network stats (interval in milliseconds)
         self._last_network_poll = 0.0
@@ -360,6 +475,21 @@ class NetworkUsageWidget(FabricatorBoundWidget):
             return "1 GB/s"
         return f"{round(gb):.0f} GB/s"
 
+    def _build_popover(self):
+        self._network_popover = NetworkUsagePopover(parent=self)
+        return self._network_popover
+
+    def _update_popover_sample(
+        self, download_speed: float, upload_speed: float
+    ) -> None:
+        popup = self.popup
+        if (
+            self._network_popover is not None
+            and popup is not None
+            and popup.get_visible()
+        ):
+            self._network_popover.update_rates(download_speed, upload_speed)
+
     def _update_ui(self, *_):
         """Update the network usage label with the current network usage."""
 
@@ -373,6 +503,7 @@ class NetworkUsageWidget(FabricatorBoundWidget):
 
         download_speed = network_speed.get("download", 0)
         upload_speed = network_speed.get("upload", 0)
+        self._update_popover_sample(download_speed, upload_speed)
 
         upload_display = upload_speed if upload_speed >= self.upload_threshold else 0
 
