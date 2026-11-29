@@ -5,6 +5,7 @@ was to disable mappings entirely. ``fallback_icon`` makes the glyph configurable
 with an empty string meaning "no glyph".
 """
 
+import ast
 import unittest
 from unittest import mock
 
@@ -59,7 +60,18 @@ class FallbackIconTest(unittest.TestCase):
         with open(SOURCE_PATH, encoding="utf-8") as source:
             text = source.read()
 
-        self.assertIn('self.config.get("fallback_icon"', text)
+        # Parsed, not grepped: the call is wrapped across lines in the source.
+        reads_fallback_icon = any(
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "get"
+            and isinstance(node.func.value, ast.Attribute)
+            and node.func.value.attr == "config"
+            and node.args
+            and getattr(node.args[0], "value", None) == "fallback_icon"
+            for node in ast.walk(ast.parse(text))
+        )
+        self.assertTrue(reads_fallback_icon)
         # The literal may only survive as the default argument.
         self.assertNotIn('return f"\U000f08c6', text)
 
