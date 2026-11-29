@@ -312,6 +312,7 @@ class NetworkUsagePopover(Box):
             dynamic=True,
             size=(360, 144),
             style_classes=["graph"],
+            value_formatter=self._format_download,
         )
         self.upload_graph = Graph(
             data=[0.0] * 20,
@@ -322,6 +323,7 @@ class NetworkUsagePopover(Box):
             dynamic=True,
             size=(360, 144),
             style_classes=["graph", "overlayed"],
+            value_formatter=self._format_upload,
         )
         self.download_label = Label(
             name="network-download-value",
@@ -356,7 +358,6 @@ class NetworkUsagePopover(Box):
                         ),
                     ],
                 ),
-                Label(label="LIVE", style_classes=["network-usage-live"]),
             ],
         )
         metrics = Box(
@@ -371,7 +372,24 @@ class NetworkUsagePopover(Box):
             child=Box(style_classes=["network-usage-chart"]),
             overlays=[self.upload_graph, self.download_graph],
         )
+        # A pointer event lands on one overlay only (the topmost one), so whichever
+        # graph sees the motion has to pass it on or the other curve is unhoverable.
+        for graph in (self.download_graph, self.upload_graph):
+            graph.connect("motion-notify-event", self._on_graph_motion)
+            graph.connect("leave-notify-event", self._on_graph_leave)
         self.children = [header, metrics, chart]
+
+    def _format_download(self, value: float, _index: int) -> str:
+        """Hover on the download graph reads only the download series."""
+        if self._parent is None:
+            return f"{value:g}"
+        return f"Download {self._parent.format_speed(value)}"
+
+    def _format_upload(self, value: float, _index: int) -> str:
+        """Hover on the upload graph reads only the upload series."""
+        if self._parent is None:
+            return f"{value:g}"
+        return f"Upload {self._parent.format_speed(value)}"
 
     @staticmethod
     def _build_metric(label: str, value: Label, direction: str) -> Box:
@@ -383,7 +401,7 @@ class NetworkUsagePopover(Box):
             children=[
                 Label(
                     label=label.upper(),
-                    h_align="start",
+                    h_align="center",
                     style_classes=["network-usage-metric-label"],
                 ),
                 value,
@@ -395,6 +413,29 @@ class NetworkUsagePopover(Box):
         self.upload_graph.push(upload_speed)
         self.download_label.set_label(self._parent.format_speed(download_speed))
         self.upload_label.set_label(self._parent.format_speed(upload_speed))
+
+    def _forward_hover(self, x: float, y: float) -> None:
+        """Give the same pointer position to both overlaid graphs."""
+        for graph in (self.download_graph, self.upload_graph):
+            if (x, y) != graph._hover:
+                graph._hover = (x, y)
+                graph.queue_draw()
+
+    def _clear_hover(self) -> None:
+        for graph in (self.download_graph, self.upload_graph):
+            if graph._hover is not None:
+                graph._hover = None
+                graph.queue_draw()
+
+    def _on_graph_motion(self, _widget, event) -> bool:
+        """Share one pointer position with both overlaid graphs."""
+        self._forward_hover(event.x, event.y)
+        return False
+
+    def _on_graph_leave(self, _widget, _event) -> bool:
+        """Clear both graphs when the pointer leaves the chart."""
+        self._clear_hover()
+        return False
 
     def close(self, *_):
         if self._parent:
