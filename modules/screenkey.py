@@ -92,12 +92,21 @@ class ScreenkeyOverlay(BaseWindow):
         self.modifier_box = Box(
             name="screenkey-modifiers", orientation="h", spacing=6, h_align="center"
         )
+        anchor = str(self.config.get("anchor", "bottom-center"))
+        vertical_alignment = (
+            Gtk.Align.START
+            if anchor.startswith("top")
+            else Gtk.Align.END
+            if anchor.startswith("bottom")
+            else Gtk.Align.CENTER
+        )
         self.card = Box(
             name="screenkey-card",
             orientation="v",
             spacing=8,
-            h_align="center",
-            v_align="end",
+            h_align=self._alignment(),
+            v_align=vertical_alignment,
+            v_expand=True,
             children=(self.history_box, self.divider, self.modifier_box),
         )
         self.card.set_visible(False)
