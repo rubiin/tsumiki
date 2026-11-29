@@ -1,6 +1,24 @@
 @use "theme";
 @use "variable";
 
+@keyframes screenkey-key-press {
+  from {
+    color: theme.$accent-blue;
+  }
+  to {
+    color: theme.$text-main;
+  }
+}
+
+@keyframes screenkey-mouse-press {
+  from {
+    color: theme.$text-main;
+  }
+  to {
+    color: theme.$accent-blue;
+  }
+}
+
 #screenkey-layer {
   background-color: transparent;
 }
@@ -94,4 +112,12 @@
 
 .screenkey-mouse-fill {
   color: theme.$accent-blue;
+}
+
+.screenkey-event-new .screenkey-keycap-label {
+  animation: screenkey-key-press 300ms ease-out;
+}
+
+.screenkey-event-new .screenkey-mouse-fill {
+  animation: screenkey-mouse-press 300ms ease-out;
 }

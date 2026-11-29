@@ -595,7 +595,7 @@ class NotificationWidget(EventBox, TeardownMixin):
         ):
             return self._notification.timeout
 
-        timeout_config = self.config.get("timeout")
+        timeout_config = self.config.get("timeout", _NOTIFICATION_DEFAULTS["timeout"])
         if isinstance(timeout_config, dict):
             urgency = self._notification.urgency
             if urgency == 0:

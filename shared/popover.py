@@ -13,10 +13,6 @@ from shared.widget_container import BaseWindow
 from utils.functions import get_defaults, safe_disconnect
 from utils.hyprland import hyprland_service
 
-POPOVER_BAR_GAP = -70
-POPOVER_WINDOW_POOL_SIZE = 4
-
-
 POPOVER_DEFAULTS = get_defaults("general.popover", {})
 
 
@@ -123,13 +119,20 @@ class PopoverManager:
 
     def return_popover_window(self, window):
         """Return a popover window to the pool."""
+        from utils.config import tsumiki_config
+
+        options = (tsumiki_config.get("general") or {}).get("popover") or {}
+        pool_size = coerce_non_negative(
+            options.get("window_pool_size", POPOVER_DEFAULTS["window_pool_size"]),
+            POPOVER_DEFAULTS["window_pool_size"],
+        )
         # Remove any children
         for child in window.get_children():
             window.remove(child)
 
         window.hide()
         # Only keep a reasonable number of windows in the pool
-        if len(self.available_windows) <= POPOVER_WINDOW_POOL_SIZE:
+        if len(self.available_windows) < pool_size:
             self.available_windows.append(window)
         else:
             # Let the window be garbage collected
@@ -211,6 +214,10 @@ class Popover(Widget):
         self._close_delay = coerce_non_negative(
             options["close_delay"], POPOVER_DEFAULTS["close_delay"]
         )
+        try:
+            self._bar_gap = int(options.get("bar_gap", POPOVER_DEFAULTS["bar_gap"]))
+        except (TypeError, ValueError):
+            self._bar_gap = POPOVER_DEFAULTS["bar_gap"]
         self._corner_left = None
         self._corner_right = None
         # None derives the slide direction from the edge the popover opens from.
@@ -400,13 +407,13 @@ class Popover(Widget):
             y = (
                 bar_edges[0] - popover_height
                 if bar_edges is not None
-                else widget_y - popover_height + POPOVER_BAR_GAP * 0.2
+                else widget_y - popover_height + self._bar_gap * 0.2
             )
         else:
             y = (
                 bar_edges[1]
                 if bar_edges is not None
-                else widget_y + widget_allocation.height + POPOVER_BAR_GAP
+                else widget_y + widget_allocation.height + self._bar_gap
             )
 
         if self._enable_boundary_checking:

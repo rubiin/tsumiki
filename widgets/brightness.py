@@ -1,10 +1,9 @@
 from fabric.utils import cooldown
 
 import utils.functions as helpers
-
-from utils.functions import get_defaults
 from services import brightness_service
 from shared.scrollable_progress import ScrollableProgressWidget
+from utils.functions import get_defaults
 from utils.widget_utils import get_brightness_icon_name, get_level_icon
 
 _BRIGHTNESS_DEFAULTS = get_defaults("widgets.brightness", {})
@@ -29,7 +28,9 @@ class BrightnessWidget(ScrollableProgressWidget):
             **kwargs,
         )
 
-        self.level_icons = self.config.get("level_icons") or []
+        self.level_icons = self.config.get(
+            "level_icons", _BRIGHTNESS_DEFAULTS["level_icons"]
+        )
         self.icon.set_text(self._icon_for_level(normalized_brightness))
 
         # Connect the brightness service to update the progress bar

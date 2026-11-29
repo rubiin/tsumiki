@@ -631,6 +631,7 @@ DEFAULT_CONFIG = {
             "enabled": False,
             "layer": "bottom",
             "note_width": 240,
+            "note_height": 180,
             "save_delay": 800,
             "tooltip": True,
         },
@@ -656,6 +657,8 @@ DEFAULT_CONFIG = {
             "close_delay": 200,
             "bezel": True,
             "bezel_size": 20,
+            "bar_gap": -70,
+            "window_pool_size": 4,
         },
     },
     "styling": {

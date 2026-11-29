@@ -183,7 +183,7 @@ class TaskBarWidget(BoxWidget):
             clients = self._service.get_wm_clients(
                 raw_clients,
                 active_address,
-                ignored=self.config.get("ignored", []),
+                ignored=self.config.get("ignored", _TASKBAR_DEFAULTS["ignored"]),
                 hide_special=self._hide_special_workspace_apps,
                 workspace_id=(
                     self._current_workspace_id
@@ -219,14 +219,18 @@ class TaskBarWidget(BoxWidget):
 
     def _client_tooltip(self, client: HyprlandClient) -> str | None:
         """Window title for a task button, or None when tooltips are off."""
-        if not (self.config.get("tooltip", True) and self.tooltips_enabled):
+        if not (
+            self.config.get("tooltip", _TASKBAR_DEFAULTS["tooltip"])
+            and self.tooltips_enabled
+        ):
             return None
         return client.get_title()
 
     def _update_button_visuals(self, entry: dict, client: HyprlandClient):
         entry["image"].set_from_pixbuf(
             self._icon_resolver.resolve_icon_pixbuf(
-                client.get_app_id(), self.config.get("icon_size", 22)
+                client.get_app_id(),
+                self.config.get("icon_size", _TASKBAR_DEFAULTS["icon_size"]),
             )
         )
         entry["button"].set_tooltip_text(self._client_tooltip(client))
@@ -236,7 +240,8 @@ class TaskBarWidget(BoxWidget):
         client_image = Image()
         client_image.set_from_pixbuf(
             self._icon_resolver.resolve_icon_pixbuf(
-                client.get_app_id(), self.config.get("icon_size", 22)
+                client.get_app_id(),
+                self.config.get("icon_size", _TASKBAR_DEFAULTS["icon_size"]),
             )
         )
 

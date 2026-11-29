@@ -93,6 +93,11 @@ Controls the popovers opened by bar widgets.
 | `close_delay`     | int  | `200`    | Delay before closing after losing focus, in milliseconds          |
 | `bezel`           | bool | `true`   | Curved corners joining the popover to the bar                     |
 | `bezel_size`      | int  | `20`     | Bezel corner size in pixels                                       |
+| `bar_gap`         | int  | `-70`    | Fallback vertical offset in pixels when the bar edge cannot be determined |
+| `window_pool_size` | int | `4`      | Maximum idle windows retained for reuse; `0` disables pooling |
+
+The fallback `bar_gap` moves a popover vertically; upward-opening popovers use
+one fifth of the configured offset. Bar-attached popovers use the bar edge instead.
 
 ```toml
 [general.popover]
@@ -102,6 +107,8 @@ close_on_escape = true
 close_delay = 200
 bezel = true
 bezel_size = 20
+bar_gap = -70
+window_pool_size = 4
 ```
 
 ### `layout`

@@ -186,6 +186,7 @@ text_nerd_icons = {
         "drag": "󰇜",
         "refresh": "",
         "monitor": "󰍹",
+        "warning": "",
     },
     "ethernet": "󰈀",
     "wifi": {

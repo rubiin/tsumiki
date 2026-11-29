@@ -6,9 +6,9 @@ import utils.functions as helpers
 from services import cava_service
 from shared.widget_container import ButtonWidget
 from utils.constants import BAR_GLYPHS
+from utils.functions import get_defaults, safe_disconnect
 
 _CAVA_DEFAULTS = get_defaults("widgets.cava", {})
-from utils.functions import get_defaults, safe_disconnect
 
 
 def bars_to_glyphs(values, glyphs: str = BAR_GLYPHS) -> str:
@@ -25,10 +25,10 @@ class CavaWidget(ButtonWidget):
 
         helpers.check_executable_exists("cava")
 
-        color = self.config.get("color", "#ffffff")  # default white
+        color = self.config.get("color", _CAVA_DEFAULTS["color"])  # default white
         if not helpers.is_valid_gjs_color(color):
             raise ValueError(f"Invalid color '{color}' supplied for cava widget")
-        self._bars = max(1, int(self.config.get("bars", 10)))
+        self._bars = max(1, int(self.config.get("bars", _CAVA_DEFAULTS["bars"])))
 
         self._cava_label = Label(
             v_align="center",

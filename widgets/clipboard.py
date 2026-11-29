@@ -68,9 +68,13 @@ class ClipHistoryMenu(Box, TeardownMixin):
         self.filtered_items = []
         self._loading = False
         self._pending_updates = False
-        self.show_images = config.get("show_images", False)
-        self.item_tooltip = config.get("item_tooltip", False)
-        self.enable_pinning = config.get("enable_pinning", True)
+        self.show_images = config.get("show_images", _CLIPBOARD_DEFAULTS["show_images"])
+        self.item_tooltip = config.get(
+            "item_tooltip", _CLIPBOARD_DEFAULTS["item_tooltip"]
+        )
+        self.enable_pinning = config.get(
+            "enable_pinning", _CLIPBOARD_DEFAULTS["enable_pinning"]
+        )
 
         if self._parent is not None and not hasattr(
             self._parent, "pinned_clipboard_ids"
@@ -913,7 +917,9 @@ class ClipBoardWidget(ButtonWidget, PopoverMixin):
     def __init__(self, **kwargs):
         super().__init__(name="clipboard", **kwargs)
 
-        self.label_format = self.config.get("label_format", "")
+        self.label_format = self.config.get(
+            "label_format", _CLIPBOARD_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(self.label_format)
 
         self.set_tooltip_if_enabled(_("widget.clipboard.tooltip"))

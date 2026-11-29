@@ -24,14 +24,27 @@ class WorkSpacesWidget(BoxWidget):
     def __init__(self, **kwargs):
         super().__init__(name="workspaces", spacing=1, **kwargs)
 
-        self.ignored_ws = {int(x) for x in unique_list(self.config.get("ignored", []))}
-        self.icon_map = self.config.get("icon_map", {})
-        self.label_format = self.config.get("label_format", "{id}")
-        self.workspace_count = self.config.get("count", 8)
-        self.hide_unoccupied = self.config.get("hide_unoccupied", True)
-        self.show_special = self.config.get("show_special", False)
-        self.show_urgent = self.config.get("show_urgent", False)
-        self.style = self.config.get("style", "numbered")
+        self.ignored_ws = {
+            int(x)
+            for x in unique_list(
+                self.config.get("ignored", _WORKSPACES_DEFAULTS["ignored"])
+            )
+        }
+        self.icon_map = self.config.get("icon_map", _WORKSPACES_DEFAULTS["icon_map"])
+        self.label_format = self.config.get(
+            "label_format", _WORKSPACES_DEFAULTS["label_format"]
+        )
+        self.workspace_count = self.config.get("count", _WORKSPACES_DEFAULTS["count"])
+        self.hide_unoccupied = self.config.get(
+            "hide_unoccupied", _WORKSPACES_DEFAULTS["hide_unoccupied"]
+        )
+        self.show_special = self.config.get(
+            "show_special", _WORKSPACES_DEFAULTS["show_special"]
+        )
+        self.show_urgent = self.config.get(
+            "show_urgent", _WORKSPACES_DEFAULTS["show_urgent"]
+        )
+        self.style = self.config.get("style", _WORKSPACES_DEFAULTS["style"])
 
         # Create a HyperlandWorkspace widget to manage workspace buttons
         self.children = _HyprlandWorkspaces(
@@ -43,8 +56,12 @@ class WorkSpacesWidget(BoxWidget):
             buttons=self._filter_workspaces(),
             # Factory function to create buttons for each workspace
             buttons_factory=self._setup_button,
-            invert_scroll=self.config.get("reverse_scroll", False),
-            empty_scroll=self.config.get("empty_scroll", False),
+            invert_scroll=self.config.get(
+                "reverse_scroll", _WORKSPACES_DEFAULTS["reverse_scroll"]
+            ),
+            empty_scroll=self.config.get(
+                "empty_scroll", _WORKSPACES_DEFAULTS["empty_scroll"]
+            ),
         )
 
     def _create_workspace_label(self, ws_id: int) -> str:

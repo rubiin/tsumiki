@@ -3131,6 +3131,12 @@
               "default": 240,
               "minimum": 120
             },
+            "note_height": {
+              "type": "integer",
+              "description": "Minimum height of the note text area in pixels.",
+              "default": 180,
+              "minimum": 1
+            },
             "save_delay": {
               "type": "integer",
               "description": "Delay in milliseconds before pending note edits are written to disk.",
@@ -3725,6 +3731,17 @@
               "minimum": 0,
               "default": 20,
               "description": "Size of the popover bezel curves in pixels. Match it to the popover border radius for a seamless curve."
+            },
+            "bar_gap": {
+              "type": "integer",
+              "default": -70,
+              "description": "Fallback popover offset in pixels when the bar edge cannot be determined. Negative values move the popover upward; upward-opening popovers use one fifth of this offset."
+            },
+            "window_pool_size": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 4,
+              "description": "Maximum number of idle popover windows retained for reuse. Zero disables pooling."
             }
           }
         }

@@ -111,7 +111,9 @@ class BatteryWidget(ButtonWidget):
         is_present = self.client.get_property("IsPresent") == 1
 
         if not is_present:
-            if self.config.get("hide_when_missing", True):
+            if self.config.get(
+                "hide_when_missing", _BATTERY_DEFAULTS["hide_when_missing"]
+            ):
                 self.set_visible(False)
             self._last_state = None
             icon = get_text_icon("battery.low", "󰂎")
@@ -154,7 +156,10 @@ class BatteryWidget(ButtonWidget):
         self._render_label()
 
         # Update the tooltip with the battery status details if enabled
-        if self.config.get("tooltip", False) and self.tooltips_enabled:
+        if (
+            self.config.get("tooltip", _BATTERY_DEFAULTS["tooltip"])
+            and self.tooltips_enabled
+        ):
             status_text = (
                 "󰂄 Status: Charging" if is_charging else "󱠴 Status: Discharging"
             )
@@ -241,7 +246,9 @@ class BatteryWidget(ButtonWidget):
 
     def _get_notification_message(self, event_type, percentage):
         """Battery notification body: config message if set, else i18n."""
-        event_config = self.config.get("notifications", {}).get(event_type, {})
+        event_config = self.config.get(
+            "notifications", _BATTERY_DEFAULTS["notifications"]
+        ).get(event_type, {})
         if isinstance(event_config, dict):
             custom = event_config.get("message", "")
         else:
@@ -262,7 +269,9 @@ class BatteryWidget(ButtonWidget):
 
     def _check_notifications(self, percentage, is_charging):
         """Check battery state transitions and fire notifications."""
-        notifications = self.config.get("notifications", {})
+        notifications = self.config.get(
+            "notifications", _BATTERY_DEFAULTS["notifications"]
+        )
         last_state_available = self.last_charging_state is not None
 
         # Handle state transitions for charging, discharging, and full battery

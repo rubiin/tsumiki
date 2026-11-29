@@ -20,10 +20,17 @@ from services import weather_service
 from shared.mixins import PopoverMixin
 from shared.widget_container import BoxWidget, ButtonWidget
 from utils.constants import ASSETS_DIR
-from utils.functions import check_if_day, convert_to_12hr_format, format_time
+from utils.functions import (
+    check_if_day,
+    convert_to_12hr_format,
+    format_time,
+    get_defaults,
+)
 from utils.i18n import _
 from utils.weather_icons import WEATHER_ICONS
 from utils.widget_utils import nerd_font_icon
+
+_WEATHER_DEFAULTS = get_defaults("widgets.weather", {})
 
 
 class BaseWeatherWidget:
@@ -60,7 +67,10 @@ class BaseWeatherWidget:
     def get_wind_speed(self):
         if not getattr(self, "current_weather", None):
             return ""
-        if self.config.get("wind_speed_unit", "kmh") == "kmh":
+        if (
+            self.config.get("wind_speed_unit", _WEATHER_DEFAULTS["wind_speed_unit"])
+            == "kmh"
+        ):
             return self.current_weather["windspeedKmph"] + " Km/h"
 
         return self.current_weather["windspeedMiles"] + " Mph"
@@ -70,7 +80,10 @@ class BaseWeatherWidget:
         if not getattr(self, "current_weather", None):
             return ""
 
-        if self.config.get("temperature_unit", "celsius") == "celsius":
+        if (
+            self.config.get("temperature_unit", _WEATHER_DEFAULTS["temperature_unit"])
+            == "celsius"
+        ):
             return self.current_weather["temp_C"] + "°C"
 
         return self.current_weather["temp_F"] + "°F"
@@ -78,14 +91,19 @@ class BaseWeatherWidget:
     def get_temperature_hour(self, index):
         """Get the temperature for a specific hour in the specified unit."""
 
-        if self.config.get("temperature_unit", "celsius") == "celsius":
+        if (
+            self.config.get("temperature_unit", _WEATHER_DEFAULTS["temperature_unit"])
+            == "celsius"
+        ):
             return self.hourly_forecast[index]["tempC"] + "°C"
 
         return self.hourly_forecast[index]["tempF"] + "°F"
 
     def get_label_text(self) -> str:
         """Render ``label_format`` against the current conditions."""
-        return self.config.get("label_format", "{location}").format(
+        return self.config.get(
+            "label_format", _WEATHER_DEFAULTS["label_format"]
+        ).format(
             location=self.data["location"],
             temperature=self.get_temperature(),
             condition=self.get_description(),
@@ -237,14 +255,16 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
                 name="weather-expander",
                 visible=True,
                 child=self.forecast_box,
-                expanded=self.config.get("expanded", True),
+                expanded=self.config.get("expanded", _WEATHER_DEFAULTS["expanded"]),
             ),
         )
 
-        weather_service.set_provider(self.config.get("provider", "open-meteo"))
+        weather_service.set_provider(
+            self.config.get("provider", _WEATHER_DEFAULTS["provider"])
+        )
         weather_service.get_weather_async(
-            location=self.config.get("location", ""),
-            ttl=self.config.get("interval", 3600),
+            location=self.config.get("location", _WEATHER_DEFAULTS["location"]),
+            ttl=self.config.get("interval", _WEATHER_DEFAULTS["interval"]),
             callback=self.update_data,
         )
 
@@ -316,7 +336,9 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
         # show next 4 hours forecast, run this once on boot and after 1200
 
         if forced or current_time > 1200:
-            time_format = self.config.get("time_format", "12h")
+            time_format = self.config.get(
+                "time_format", _WEATHER_DEFAULTS["time_format"]
+            )
             for col, value in enumerate(self.next_values):
                 hour = Label(
                     style_classes="weather-forecast-time",
@@ -397,9 +419,13 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
 
         self.revealer = Revealer(
             child=self.weather_label,
-            transition_duration=self.config.get("reveal_duration", 500),
+            transition_duration=self.config.get(
+                "reveal_duration", _WEATHER_DEFAULTS["reveal_duration"]
+            ),
             transition_type="slide_right",
-            reveal_child=not self.config.get("hover_reveal", True),
+            reveal_child=not self.config.get(
+                "hover_reveal", _WEATHER_DEFAULTS["hover_reveal"]
+            ),
         )
         self.container_box.add(self.revealer)
 
@@ -531,14 +557,16 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
             )
 
         if (datetime.now() - self.update_time).total_seconds() < self.config.get(
-            "interval", 3600
+            "interval", _WEATHER_DEFAULTS["interval"]
         ) and not forced:
             # Check if the update time is more than interval seconds ago
             return True  # Keep the repeater alive
 
-        weather_service.set_provider(self.config.get("provider", "open-meteo"))
+        weather_service.set_provider(
+            self.config.get("provider", _WEATHER_DEFAULTS["provider"])
+        )
         weather_service.get_weather_async(
-            location=self.config.get("location", ""),
-            ttl=self.config.get("interval", 3600),
+            location=self.config.get("location", _WEATHER_DEFAULTS["location"]),
+            ttl=self.config.get("interval", _WEATHER_DEFAULTS["interval"]),
             callback=self.update_data,
         )

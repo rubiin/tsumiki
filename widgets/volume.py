@@ -3,7 +3,6 @@ from fabric.utils import cooldown
 from services import audio_service
 from shared.scrollable_progress import ScrollableProgressWidget
 from utils.functions import get_defaults, safe_disconnect
-from utils.icons import get_text_icon
 from utils.widget_utils import get_audio_icon_name
 
 _VOLUME_DEFAULTS = get_defaults("widgets.volume", {})
@@ -26,10 +25,10 @@ class VolumeWidget(ScrollableProgressWidget):
         self._speaker = None
         self._speaker_volume_handler_id = None
 
-        self.level_icons = self.config.get("level_icons") or []
-        self.icon_muted = self.config.get("icon_muted") or get_text_icon(
-            "volume.muted", "󰝟"
+        self.level_icons = self.config.get(
+            "level_icons", _VOLUME_DEFAULTS["level_icons"]
         )
+        self.icon_muted = self.config.get("icon_muted", _VOLUME_DEFAULTS["icon_muted"])
 
         # Initialize the audio service
         self.audio = audio_service

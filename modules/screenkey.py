@@ -8,6 +8,7 @@ and held modifiers; ``services.screenkey`` owns the input process and state.
 from fabric.utils import Gtk
 from fabric.widgets.box import Box
 from fabric.widgets.label import Label
+from fabric.widgets.revealer import Revealer
 
 from services.screenkey import mac_symbol, screenkey_service
 from shared.widget_container import BaseWindow
@@ -109,18 +110,24 @@ class ScreenkeyOverlay(BaseWindow):
             v_expand=True,
             children=(self.history_box, self.divider, self.modifier_box),
         )
-        self.card.set_visible(False)
-
+        self.revealer = Revealer(
+            child=self.card,
+            transition_type="slide-up",
+            transition_duration=180,
+            h_align=self._alignment(),
+            v_align=vertical_alignment,
+            v_expand=True,
+        )
+        self._rendered_history = None
         self.layer_box = Box(
             name="screenkey-layer",
             orientation="v",
             h_expand=True,
             v_expand=True,
-            children=(self.card,),
+            children=(self.revealer,),
         )
         self.add(self.layer_box)
         self.show_all()
-        self.card.set_visible(False)
 
         self.service.connect("updated", self._on_updated)
         self._on_updated()
@@ -128,9 +135,13 @@ class ScreenkeyOverlay(BaseWindow):
     # ── rendering ─────────────────────────────────────────────
 
     def _on_updated(self, *_):
-        self._render_history()
-        self._render_modifiers()
-        self.card.set_visible(self.service.engine.visible)
+        engine = self.service.engine
+        if engine.visible:
+            self._render_history()
+            self._render_modifiers()
+        else:
+            self._rendered_history = None
+        self.revealer.set_reveal_child(engine.visible)
 
     def _symbol(self, text):
         if not self.config.get("mac_symbols", False):
@@ -146,9 +157,28 @@ class ScreenkeyOverlay(BaseWindow):
         return Gtk.Align.CENTER
 
     def _render_history(self):
-        rows = [self._history_row(item) for item in self.service.engine.history]
+        history = self.service.engine.history
+        if (
+            self._rendered_history is not None
+            and len(history) == len(self._rendered_history)
+            and all(
+                item is previous
+                for item, previous in zip(history, self._rendered_history)
+            )
+        ):
+            return
+        newest = history[-1] if history else None
+        previous_newest = self._rendered_history[-1] if self._rendered_history else None
+        rows = [self._history_row(item) for item in history]
+        if (
+            newest is not None
+            and newest is not previous_newest
+            and (newest["is_combo"] or newest["mouse"])
+        ):
+            rows[-1].add_style_class("screenkey-event-new")
         self.history_box.children = tuple(rows)
         self.history_box.set_halign(self._alignment())
+        self._rendered_history = tuple(history)
 
     def _render_modifiers(self):
         engine = self.service.engine

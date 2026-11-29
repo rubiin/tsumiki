@@ -5,6 +5,8 @@ from fabric.widgets.label import Label
 from shared.widget_container import ButtonWidget
 from utils.functions import get_defaults
 
+_LANGUAGE_DEFAULTS = get_defaults("widgets.language", {})
+
 
 class LanguageWidget(ButtonWidget):
     """A widget to display the current language."""
@@ -16,7 +18,9 @@ class LanguageWidget(ButtonWidget):
 
         if language_widget is None:
             self.lang = Label(
-                label=self.config.get("fallback_label", "N/A"),
+                label=self.config.get(
+                    "fallback_label", _LANGUAGE_DEFAULTS["fallback_label"]
+                ),
                 style_classes="panel-text",
             )
         else:
@@ -24,13 +28,17 @@ class LanguageWidget(ButtonWidget):
                 formatter=FormattedString(
                     "{truncate(language,length,suffix)}",
                     truncate=truncate,
-                    length=self.config.get("truncation_size", 10),
+                    length=self.config.get(
+                        "truncation_size", _LANGUAGE_DEFAULTS["truncation_size"]
+                    ),
                     suffix="",
                 ),
                 style_classes="panel-text",
             )
 
-        self.label_format = self.config.get("label_format", "{language}")
+        self.label_format = self.config.get(
+            "label_format", _LANGUAGE_DEFAULTS["label_format"]
+        )
         # HyprlandLanguage stays off the panel: it is the data source, and its
         # text is folded into the single formatted label.
         self.add_formatted_label(self.label_format, language=self.lang.get_label())

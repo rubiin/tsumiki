@@ -21,7 +21,9 @@ def main():
     """Main function to run the application."""
     # Defer config loading until main() is called
 
-    general_options = tsumiki_config.get("general") or {}
+    general_options = tsumiki_config.get(
+        "general",
+    )
 
     module_options = tsumiki_config.get("modules") or {}
 

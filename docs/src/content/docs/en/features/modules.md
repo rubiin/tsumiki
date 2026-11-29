@@ -348,6 +348,7 @@ directory, per monitor, and restored on restart.
 enabled = false
 layer = "bottom"
 note_width = 240 # Width of each note in pixels
+note_height = 180 # Minimum height of the text area in pixels
 save_delay = 800 # Milliseconds to wait after an edit before writing to disk
 tooltip = true # Show tooltips on note buttons
 ```

@@ -966,6 +966,7 @@ interval = 600
 enabled = false
 layer = "bottom"
 note_width = 200
+note_height = 180
 save_delay = 800
 tooltip = true
 
@@ -1000,6 +1001,8 @@ close_on_escape = true
 close_delay = 200
 bezel = true
 bezel_size = 20
+bar_gap = -70
+window_pool_size = 4
 
 [styling]
 border-radius = "10px"
