@@ -30,6 +30,7 @@ def make_graph(data, pending=None, formatter=None):
     graph._scroll_start_time = None
     graph._hover = None
     graph._value_formatter = formatter
+    graph._paint_readout = True
     graph._min_value = 0.0
     graph._max_value = 100.0
     graph._line_width = 2.0
@@ -39,13 +40,12 @@ def make_graph(data, pending=None, formatter=None):
     return graph
 
 
-def render(graph, hover=None):
-    """Draw *graph* into an image surface and return the pixels."""
-    graph._hover = hover
+def canvas(graph, draw, color_hex="#8080ff"):
+    """Run *draw* against a 200x100 surface and return it."""
     surface = cairo.ImageSurface(cairo.Format.ARGB32, 200, 100)
     context = cairo.Context(surface)
     color = Gdk.RGBA()
-    color.parse("#8080ff")
+    color.parse(color_hex)
     style = mock.Mock()
     style.get_color.return_value = color
 
@@ -54,10 +54,22 @@ def render(graph, hover=None):
         mock.patch.object(Graph, "get_allocated_height", return_value=100),
         mock.patch.object(Graph, "get_style_context", return_value=style),
     ):
-        graph._on_draw(graph, context)
+        draw(context)
 
     surface.flush()
+    return surface
+
+
+def digest(surface):
     return hashlib.sha1(surface.get_data()).hexdigest()
+
+
+def render(graph, hover=None, color_hex="#8080ff"):
+    """Draw *graph* into an image surface and return the pixels."""
+    graph._hover = hover
+    return digest(
+        canvas(graph, lambda context: graph._on_draw(graph, context), color_hex)
+    )
 
 
 class FormatSampleTest(unittest.TestCase):
@@ -166,6 +178,58 @@ class HoverRenderTest(unittest.TestCase):
         self.assertNotEqual(
             render(plain, hover=self.ON_NODE), render(labelled, hover=self.ON_NODE)
         )
+
+
+class ReadoutOwnershipTest(unittest.TestCase):
+    """A graph can leave its chip to the sibling canvas painted above it."""
+
+    ON_NODE = (0.0, 0.0)
+
+    def test_a_graph_paints_its_own_chip_unless_told_otherwise(self):
+        graph = make_graph([100.0, 0.0])
+
+        self.assertNotEqual(render(graph), render(graph, hover=self.ON_NODE))
+
+    def test_a_suppressed_chip_paints_nothing(self):
+        graph = make_graph([100.0, 0.0])
+        graph._paint_readout = False
+
+        self.assertEqual(render(graph), render(graph, hover=self.ON_NODE))
+
+    def test_the_chip_can_be_painted_on_a_borrowed_canvas(self):
+        graph = make_graph([100.0, 0.0])
+        graph._paint_readout = False
+        graph._hover = self.ON_NODE
+
+        self.assertNotEqual(
+            digest(canvas(graph, lambda context: None)),
+            digest(canvas(graph, graph.draw_readout)),
+        )
+
+    def test_an_unhovered_graph_paints_nothing_on_a_borrowed_canvas(self):
+        graph = make_graph([100.0, 0.0])
+        graph._paint_readout = False
+
+        self.assertEqual(
+            digest(canvas(graph, lambda context: None)),
+            digest(canvas(graph, graph.draw_readout)),
+        )
+
+
+class ReadoutThemeTest(unittest.TestCase):
+    """The chip is theme-colored, so the series color cannot move its pixels."""
+
+    def chip(self, color_hex):
+        graph = make_graph([0.0, 100.0, 0.0])
+        graph._paint_readout = False
+        graph._hover = (100.0, 0.0)
+        surface = canvas(graph, graph.draw_readout, color_hex)
+        # Chip face only: the guide line below it stays series-colored.
+        rows = surface.get_stride() * 12
+        return bytes(surface.get_data()[:rows])
+
+    def test_two_series_colors_share_the_same_chip(self):
+        self.assertEqual(self.chip("#7aa2f7"), self.chip("#bb9af7"))
 
 
 if __name__ == "__main__":

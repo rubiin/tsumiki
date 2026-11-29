@@ -324,6 +324,7 @@ class NetworkUsagePopover(Box):
             size=(360, 144),
             style_classes=["graph", "overlayed"],
             value_formatter=self._format_upload,
+            paint_readout=False,
         )
         self.download_label = Label(
             name="network-download-value",
@@ -377,6 +378,9 @@ class NetworkUsagePopover(Box):
         for graph in (self.download_graph, self.upload_graph):
             graph.connect("motion-notify-event", self._on_graph_motion)
             graph.connect("leave-notify-event", self._on_graph_leave)
+        # The download graph is the top overlay, so its fill and line would cut
+        # through the upload chip; repaint that chip after them.
+        self.download_graph.connect_after("draw", self._on_chart_draw)
         self.children = [header, metrics, chart]
 
     def _format_download(self, value: float, _index: int) -> str:
@@ -435,6 +439,11 @@ class NetworkUsagePopover(Box):
     def _on_graph_leave(self, _widget, _event) -> bool:
         """Clear both graphs when the pointer leaves the chart."""
         self._clear_hover()
+        return False
+
+    def _on_chart_draw(self, _widget, cr) -> bool:
+        """Raise the upload chip above the series painted on top of it."""
+        self.upload_graph.draw_readout(cr)
         return False
 
     def close(self, *_):

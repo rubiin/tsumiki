@@ -2,7 +2,7 @@ import math
 from typing import Callable, Iterable, Literal
 
 from fabric.core.service import Property
-from fabric.utils import Gdk, GLib, Gtk, cairo
+from fabric.utils import Gdk, GLib, Gtk, cairo, parse_color
 from fabric.widgets.widget import Widget
 from gi.repository import Pango, PangoCairo
 
@@ -12,6 +12,32 @@ _SCROLL_TICK = "scroll"
 _SCROLL_INTERVAL_MS = 16
 _SCROLL_STEP_MS = 1000
 _HOVER_RADIUS = 12.0
+
+# Chip plate and ink come from the active theme, so a theme switch repaints them.
+_CHIP_FALLBACK = ((0.09, 0.09, 0.15, 1.0), (0.95, 0.95, 1.0, 1.0))
+
+
+def _chip_colors() -> tuple[tuple[float, float, float, float], ...]:
+    """Plate and ink colors for the hover chip."""
+    from services.style import style_service
+
+    theme = style_service.get_theme_color_map() or {}
+    return (
+        _resolved_color(theme.get("background-alt"), _CHIP_FALLBACK[0]),
+        _resolved_color(theme.get("text-main"), _CHIP_FALLBACK[1]),
+    )
+
+
+def _resolved_color(
+    spec: str | None, fallback: tuple[float, float, float, float]
+) -> tuple[float, float, float, float]:
+    if not spec:
+        return fallback
+    try:
+        rgba = parse_color(spec)
+    except ValueError:
+        return fallback
+    return (rgba.red, rgba.green, rgba.blue, rgba.alpha)
 
 
 class Graph(Gtk.DrawingArea, BaseWidget):
@@ -48,6 +74,7 @@ class Graph(Gtk.DrawingArea, BaseWidget):
         tooltip_text: str | None = None,
         tooltip_markup: str | None = None,
         value_formatter: Callable[[float, int], str] | None = None,
+        paint_readout: bool = True,
         h_align: Literal["fill", "start", "end", "center", "baseline"]
         | Gtk.Align
         | None = None,
@@ -86,6 +113,7 @@ class Graph(Gtk.DrawingArea, BaseWidget):
         self._scroll_start_time = None
         self._pending: list[float] = []
         self._value_formatter = value_formatter
+        self._paint_readout = paint_readout
         self._hover: tuple[float, float] | None = None
 
         self.set_size_request(size[0], size[1])
@@ -133,6 +161,57 @@ class Graph(Gtk.DrawingArea, BaseWidget):
         if self._value_formatter is None:
             return f"{value:g}"
         return self._value_formatter(value, index)
+
+    def _geometry(
+        self, width: int, height: int
+    ) -> tuple[list[float], list[tuple[float, float]]]:
+        """The values on screen and the vertex each one is drawn at."""
+        render_data, scroll_frac = self._render_series()
+        if len(render_data) < 2 or len(self._display_data) < 2:
+            return [], []
+
+        if self._dynamic:
+            min_val = min(render_data)
+            max_val = max(render_data)
+            value_range = max_val - min_val
+            min_val -= value_range * 0.1
+            max_val += value_range * 0.1
+        else:
+            min_val = self._min_value
+            max_val = self._max_value
+
+        if max_val - min_val == 0:
+            max_val = min_val + 1
+
+        x_step = width / (len(self._display_data) - 1)
+        scroll_offset = x_step * scroll_frac
+
+        points = [
+            (
+                i * x_step - scroll_offset,
+                height - ((value - min_val) / (max_val - min_val)) * height,
+            )
+            for i, value in enumerate(render_data)
+        ]
+        return render_data, points
+
+    def draw_readout(self, cr: cairo.Context) -> None:
+        """Paint the hover readout alone, for a canvas drawn above this graph."""
+        width = self.get_allocated_width()
+        height = self.get_allocated_height()
+        render_data, points = self._geometry(width, height)
+        index, point = self._nearest_curve_point(points)
+        if point is None:
+            return
+
+        self._draw_readout(
+            cr,
+            point,
+            self._format_sample(render_data[index], index),
+            self.get_style_context().get_color(Gtk.StateFlags.NORMAL),
+            width,
+            height,
+        )
 
     def _on_motion(self, _widget, event) -> bool:
         if (event.x, event.y) != self._hover:
@@ -192,7 +271,7 @@ class Graph(Gtk.DrawingArea, BaseWidget):
         width: int,
         height: int,
     ) -> None:
-        """Guide line, dot and value chip for the sample under the pointer."""
+        """Series-colored guide line and dot, theme-colored chip plate and text."""
         x, y = point
         cr.save()
         cr.set_source_rgba(color.red, color.green, color.blue, 0.35)
@@ -213,13 +292,11 @@ class Graph(Gtk.DrawingArea, BaseWidget):
         chip_width = text_width + pad * 2
         chip_height = text_height + pad * 2
         chip_x = min(max(x - chip_width / 2, 0), max(width - chip_width, 0))
-        cr.set_source_rgba(color.red, color.green, color.blue, 0.9)
+        plate, ink = _chip_colors()
+        cr.set_source_rgba(*plate)
         cr.rectangle(chip_x, 0, chip_width, chip_height)
         cr.fill()
 
-        # The chip is the series color, so the text has to flip with its luminance.
-        luminance = 0.2126 * color.red + 0.7152 * color.green + 0.0722 * color.blue
-        ink = (0, 0, 0, 1) if luminance > 0.5 else (1, 1, 1, 1)
         cr.move_to(chip_x + pad, pad)
         cr.set_source_rgba(*ink)
         PangoCairo.show_layout(cr, layout)
@@ -228,36 +305,10 @@ class Graph(Gtk.DrawingArea, BaseWidget):
     def _on_draw(self, widget: Gtk.Widget, cr: cairo.Context) -> None:
         width = self.get_allocated_width()
         height = self.get_allocated_height()
-        color = self.get_style_context().get_color(Gtk.StateFlags.NORMAL)
-
-        render_data, scroll_frac = self._render_series()
-
-        if not render_data or len(render_data) < 2:
+        _, points = self._geometry(width, height)
+        if not points:
             return
-
-        if self._dynamic:
-            min_val = min(render_data)
-            max_val = max(render_data)
-            value_range = max_val - min_val
-            min_val -= value_range * 0.1
-            max_val += value_range * 0.1
-        else:
-            min_val = self._min_value
-            max_val = self._max_value
-
-        if max_val - min_val == 0:
-            max_val = min_val + 1
-
-        x_step = width / (len(self._display_data) - 1)
-        scroll_offset = x_step * scroll_frac
-
-        def value_to_y(value: float) -> float:
-            return height - ((value - min_val) / (max_val - min_val)) * height
-
-        points = [
-            (i * x_step - scroll_offset, value_to_y(value))
-            for i, value in enumerate(render_data)
-        ]
+        color = self.get_style_context().get_color(Gtk.StateFlags.NORMAL)
 
         def draw_curve(
             context: cairo.Context, curve: list[tuple[float, float]]
@@ -307,13 +358,5 @@ class Graph(Gtk.DrawingArea, BaseWidget):
         cr.stroke()
         cr.restore()
 
-        index, point = self._nearest_curve_point(points)
-        if point is not None:
-            self._draw_readout(
-                cr,
-                point,
-                self._format_sample(render_data[index], index),
-                color,
-                width,
-                height,
-            )
+        if self._paint_readout:
+            self.draw_readout(cr)
