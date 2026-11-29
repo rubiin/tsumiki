@@ -108,6 +108,7 @@ class LoadAppsTest(unittest.TestCase):
         )
         ktorrent = make_app("KTorrent", display_name="KTorrent")
         launcher = Launcher.__new__(Launcher)
+        launcher.config = LauncherConfig({})
         apps = [firefox, ktorrent]
         launcher._all_apps = _Probe(apps, {"firefox.desktop"})._load_apps()
 

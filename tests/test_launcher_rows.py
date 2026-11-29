@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from fabric.utils import DesktopApp
 
 from modules import launcher as launcher_module
-from modules.launcher import Launcher, _score_app_match
+from modules.launcher import Launcher, LauncherConfig, _score_app_match
 from utils.plugin_manager import PluginResult
 
 # The TTL cache is process-wide and never cleared, so keys must be unique.
@@ -233,6 +233,7 @@ class AppScoringTest(unittest.TestCase):
     def test_filtering_a_non_empty_query_keeps_the_matching_app(self):
         # This raised for every app, so the result list never rendered.
         launcher = Launcher.__new__(Launcher)
+        launcher.config = LauncherConfig({})
         firefox = make_desktop_app()
         gimp = make_desktop_app(
             name="GIMP", display_name="GIMP", generic_name="Image Editor"
