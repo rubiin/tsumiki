@@ -858,7 +858,7 @@ osds = ["brightness", "volume"]
 # Keystroke visualizer. Needs `libinput` (all keyboards) or `evtest` (one
 # device), plus membership in the 'input' group: sudo usermod -aG input $USER
 [modules.screenkey]
-enabled = true
+enabled = false
 visualizer_enabled = true
 fade_timeout = 1500
 layer = "overlay"              # background | bottom | top | overlay
