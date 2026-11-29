@@ -4,7 +4,6 @@ from datetime import datetime
 from fabric.utils import (
     cooldown,
     exec_shell_command_async,
-    invoke_repeater,
     logger,
 )
 
@@ -51,7 +50,7 @@ class UpdatesWidget(ButtonWidget):
         self._check_update()
 
         # reusing the fabricator to call specified intervals
-        self._register_repeater(invoke_repeater(1000, self._should_update))
+        self._add_delayed_repeater(1000, self._should_update)
 
     def _build_base_command(self) -> str:
         script = f"{ASSETS_DIR}/scripts/systemupdates.sh"

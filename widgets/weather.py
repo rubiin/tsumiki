@@ -6,7 +6,6 @@ from fabric.utils import (
     Gtk,
     bulk_connect,
     cooldown,
-    invoke_repeater,
     logger,
     time,
 )
@@ -268,7 +267,7 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
             callback=self.update_data,
         )
 
-        self._register_repeater(invoke_repeater(60000, self.update_widget))
+        self._add_delayed_repeater(60000, self.update_widget)
 
     def update_data(self, data):
         if data is None:
@@ -443,7 +442,7 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
 
         self._update_ui(forced=True)
 
-        self._register_repeater(invoke_repeater(60000, self._update_ui))
+        self._add_delayed_repeater(60000, self._update_ui)
 
     def update_data(self, data):
         self.update_time = datetime.now()

@@ -3,8 +3,6 @@ from collections.abc import Callable
 from fabric.utils import (
     cooldown,
     exec_shell_command_async,
-    invoke_repeater,
-    remove_handler,
 )
 from fabric.widgets.scale import Scale
 
@@ -14,9 +12,7 @@ from shared.widget_container import tooltips_enabled
 from utils.functions import is_app_running, toggle_command
 from utils.i18n import _
 from utils.icons import get_text_icon
-from utils.widget_utils import (
-    create_scale,
-)
+from utils.widget_utils import create_scale
 
 
 class NightLightSubMenu(QuickSubMenu):
@@ -44,15 +40,9 @@ class NightLightSubMenu(QuickSubMenu):
 
         # Connect the slider immediately
         self.scale.connect("value-changed", self.on_scale_move)
-        self._repeater_id = invoke_repeater(1000, self.update_scale)
+        self._add_delayed_repeater(1000, self.update_scale)
         # The repeater's first call can land before mapping, when the gate skips it.
         self.connect("map", self.update_scale)
-        self.connect("destroy", self._on_destroy)
-
-    def _on_destroy(self, *_):
-        if self._repeater_id is not None:
-            remove_handler(self._repeater_id)
-            self._repeater_id = None
 
     @cooldown(0.1)
     def on_scale_move(self, scale: Scale):
@@ -114,7 +104,7 @@ class NightLightToggle(QSChevronButton):
 
         self.connect("action-clicked", self.on_action)
 
-        self._register_repeater(invoke_repeater(1000, self.update_action_button))
+        self._add_delayed_repeater(1000, self.update_action_button)
         # The repeater's first call can land before mapping, when the gate skips it.
         self.connect("map", self.update_action_button)
 

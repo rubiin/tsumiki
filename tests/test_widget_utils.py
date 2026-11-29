@@ -240,5 +240,139 @@ class FabricatorLifecycleTest(unittest.TestCase):
         self.assertEqual(wu._util_subscribers, 1)
 
 
+class _FakeMainContext:
+    def __init__(self, glib):
+        self._glib = glib
+
+    def default(self):
+        return self
+
+    def find_source_by_id(self, source_id):
+        return self._glib.timers.get(source_id)
+
+
+class _FakeGLib:
+    """Arms timers the test fires by hand, so no main loop is needed."""
+
+    def __init__(self):
+        self.timers: dict[int, tuple[int, object, tuple]] = {}
+        self.removed: list[int] = []
+        self._next_id = 0
+        self.MainContext = _FakeMainContext(self)
+
+    def timeout_add(self, delay_ms, callback, *args):
+        self._next_id += 1
+        self.timers[self._next_id] = (delay_ms, callback, args)
+        return self._next_id
+
+    def source_remove(self, source_id):
+        self.removed.append(source_id)
+        self.timers.pop(source_id, None)
+
+    def fire(self, source_id) -> object:
+        _delay_ms, callback, args = self.timers.pop(source_id)
+        return callback(*args)
+
+
+class InvokeRepeaterAfterTest(unittest.TestCase):
+    """The first call waits out the startup window; then it repeats."""
+
+    def setUp(self):
+        self.glib = _FakeGLib()
+        patcher = mock.patch.object(wu, "GLib", self.glib)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.calls: list = []
+
+    def tick_forever(self, value=True) -> bool:
+        self.calls.append(value)
+        return True
+
+    def fire_next(self):
+        """Fire whichever source the helper armed and returned to the loop."""
+        return self.glib.fire(next(iter(self.glib.timers)))
+
+    def test_nothing_runs_before_the_delay_expires(self):
+        wu.invoke_repeater_after(3000, 60000, self.tick_forever)
+
+        self.assertEqual([], self.calls)
+        self.assertEqual([3000], [delay for delay, *_ in self.glib.timers.values()])
+
+    def test_the_delay_ticks_once_and_then_arms_the_repeat(self):
+        wu.invoke_repeater_after(3000, 60000, self.tick_forever)
+        self.fire_next()
+
+        self.assertEqual([True], self.calls, "the first tick is the delay's")
+        self.assertEqual([60000], [delay for delay, *_ in self.glib.timers.values()])
+
+    def test_the_repeat_carries_the_arguments_on_every_tick(self):
+        wu.invoke_repeater_after(100, 200, self.tick_forever, "tick")
+        self.fire_next()
+        self.fire_next()
+
+        self.assertEqual(["tick", "tick"], self.calls)
+
+    def test_a_false_first_tick_never_arms_the_repeat(self):
+        wu.invoke_repeater_after(3000, 60000, lambda: False)
+        self.fire_next()
+
+        self.assertEqual({}, self.glib.timers)
+
+    def test_cancelling_before_the_delay_expires(self):
+        handle = wu.invoke_repeater_after(3000, 60000, self.tick_forever)
+        handle.cancel()
+
+        self.assertEqual({}, self.glib.timers)
+        self.assertEqual([], self.calls)
+
+    def test_cancelling_stops_an_armed_repeat(self):
+        handle = wu.invoke_repeater_after(100, 200, self.tick_forever)
+        self.fire_next()
+        handle.cancel()
+
+        self.assertEqual({}, self.glib.timers)
+        self.assertEqual([True], self.calls)
+
+    def test_cancelling_twice_touches_no_stale_source(self):
+        handle = wu.invoke_repeater_after(3000, 60000, self.tick_forever)
+        handle.cancel()
+        handle.cancel()
+
+        self.assertEqual(1, len(self.glib.removed))
+
+    def test_cancelling_within_the_first_tick_stops_the_repeat(self):
+        holder: list = []
+
+        def tick_once() -> bool:
+            holder[0].cancel()
+            return self.tick_forever()
+
+        holder.append(wu.invoke_repeater_after(100, 200, tick_once))
+        self.fire_next()
+
+        self.assertEqual([True], self.calls)
+        self.assertEqual({}, self.glib.timers)
+
+    def test_cancelling_after_the_callback_stopped_itself_is_a_noop(self):
+        handle = wu.invoke_repeater_after(100, 200, lambda: False)
+        self.fire_next()
+        handle.cancel()
+
+        self.assertEqual([], self.glib.removed)
+
+    def test_a_negative_delay_is_rejected_before_arming(self):
+        with self.assertRaises(ValueError):
+            wu.invoke_repeater_after(-1, 1000, self.tick_forever)
+
+        self.assertEqual({}, self.glib.timers)
+
+    def test_a_non_positive_interval_is_rejected_before_arming(self):
+        for interval_ms in (0, -1000):
+            with self.assertRaises(ValueError):
+                wu.invoke_repeater_after(0, interval_ms, self.tick_forever)
+
+        self.assertEqual({}, self.glib.timers)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -5,6 +5,7 @@ from fabric.widgets.revealer import Revealer
 from fabric.widgets.scrolledwindow import ScrolledWindow
 from fabric.widgets.widget import Widget
 
+from shared.widget_container import TeardownMixin
 from utils.widget_utils import nerd_font_icon
 
 
@@ -32,7 +33,7 @@ def scrolled_list_content(
     )
 
 
-class QuickSubMenu(Box):
+class QuickSubMenu(Box, TeardownMixin):
     """A widget to display a submenu for quick settings."""
 
     def __init__(

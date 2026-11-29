@@ -1,7 +1,5 @@
 import contextlib
 
-from fabric.utils import invoke_repeater
-
 from services import (
     bluetooth_service,
     caffeine_service,
@@ -127,7 +125,7 @@ class FlightModeToggle(QuickSettingToggle):
             **kwargs,
         )
 
-        self._register_repeater(invoke_repeater(1000, self.update_state))
+        self._add_delayed_repeater(1000, self.update_state)
         # The repeater's first call can land before mapping, when the gate skips it.
         self.connect("map", self.update_state)
         self.connect("clicked", self.on_click)

@@ -6,10 +6,10 @@ import weakref
 from datetime import datetime
 from numbers import Number
 from time import sleep
-from typing import Literal
+from typing import Callable, Literal
 
 import psutil
-from fabric.utils import Gdk, GdkPixbuf, bulk_connect, cairo
+from fabric.utils import Gdk, GdkPixbuf, GLib, bulk_connect, cairo
 from fabric.widgets.label import Label
 from fabric.widgets.scale import ScaleMark
 from fabric.widgets.widget import Widget
@@ -24,6 +24,8 @@ storage_config = tsumiki_config.get("widgets", {}).get("storage", {})
 
 UTIL_FAST_POLL_SECONDS = 1
 UTIL_SLOW_POLL_TICKS = 5
+# Widgets arm refresh repeaters while the bar builds; keep those first ticks out.
+STARTUP_DELAY_MS = 5000
 
 # Lazy-loaded stats fabricator - only created when first stat widget is used
 _util_fabricator = None
@@ -250,6 +252,64 @@ def lazy_load_widget(widget_name: str, widgets_list):
         return widget_class
     else:
         raise KeyError(f"Widget {widget_name} not found in the dictionary.")
+
+
+class DelayedRepeater:
+    """Handle for :func:`invoke_repeater_after`.
+
+    The wait and the repeat are separate GLib sources, so no single id names
+    both; this keeps whichever one is live and stops the repeat from either
+    state.
+    """
+
+    def __init__(self) -> None:
+        self._delay_id = 0
+        self._repeat_id = 0
+        self._cancelled = False
+
+    def cancel(self) -> None:
+        """Stop the pending wait or the running repeat; safe to call twice."""
+        self._cancelled = True
+        context = GLib.MainContext.default()
+        for source_id in (self._repeat_id, self._delay_id):
+            if source_id and context.find_source_by_id(source_id) is not None:
+                GLib.source_remove(source_id)
+        self._delay_id = self._repeat_id = 0
+
+
+def invoke_repeater_after(
+    delay_ms: int,
+    interval_ms: int,
+    callback: Callable[..., bool],
+    *args,
+) -> DelayedRepeater:
+    """Call *callback* once after *delay_ms*, then every *interval_ms*.
+
+    Widgets arm their refresh repeaters while the bar is still building, so
+    the first call lands inside the startup burst; this parks it past that.
+    Returning ``False`` from *callback* ends the repeat, as with GLib itself.
+    """
+    if delay_ms < 0:
+        raise ValueError(f"delay_ms must be >= 0, got {delay_ms}")
+    if interval_ms <= 0:
+        raise ValueError(f"interval_ms must be > 0, got {interval_ms}")
+
+    handle = DelayedRepeater()
+
+    def repeat() -> bool:
+        if callback(*args):
+            return True
+        handle._repeat_id = 0
+        return False
+
+    def start() -> bool:
+        handle._delay_id = 0
+        if callback(*args) and not handle._cancelled:
+            handle._repeat_id = GLib.timeout_add(interval_ms, repeat)
+        return False
+
+    handle._delay_id = GLib.timeout_add(delay_ms, start)
+    return handle
 
 
 def nerd_font_icon(icon: str, props=None, name="nerd-icon") -> Label:

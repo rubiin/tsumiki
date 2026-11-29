@@ -10,16 +10,14 @@ from fabric.utils import (
     bulk_connect,
     exec_shell_command_async,
     idle_add,
-    invoke_repeater,
     logger,
     os,
-    remove_handler,
 )
 from fabric.widgets.label import Label
 
 from shared.widget_container import ButtonWidget
 from utils.colors import Colors
-from utils.widget_utils import nerd_font_icon
+from utils.widget_utils import DelayedRepeater, nerd_font_icon
 
 # Module-level constants - evaluated once at import
 _BUTTON_HANDLERS = {
@@ -213,14 +211,15 @@ class CustomWidgetPresenter:
 class CustomWidgetExecutor:
     """Owns command lifecycle, timers, process streaming, and signal cleanup."""
 
-    def __init__(self, module_config: dict, on_output):
+    def __init__(self, module_config: dict, on_output, arm_repeater=None):
         self._config = module_config
         self._on_output = on_output
+        self._arm_repeater = arm_repeater
         self._exec_cmd = module_config.get("exec")
         self._exec_if = _get_config_value(module_config, "exec_if", "exec-if")
         self._interval = module_config.get("interval", 0)
         self._process: Gio.Subprocess | None = None
-        self._repeater_handler_id: int | None = None
+        self._delayed_repeater: DelayedRepeater | None = None
         self._restart_timer_id: int | None = None
         self._actual_signal: int | None = None
         self._original_signal_handler = None
@@ -245,10 +244,11 @@ class CustomWidgetExecutor:
 
         if self._interval > 0:
             self.execute_once()
-            self._repeater_handler_id = invoke_repeater(
-                self._interval,
-                self._periodic_execute,
-            )
+            if self._arm_repeater is not None:
+                self._delayed_repeater = self._arm_repeater(
+                    self._interval,
+                    self._periodic_execute,
+                )
             return
 
         if self._config.get("restart_interval", 0) > 0:
@@ -339,9 +339,9 @@ class CustomWidgetExecutor:
     def cleanup(self):
         self._destroyed = True
 
-        if self._repeater_handler_id:
-            remove_handler(self._repeater_handler_id)
-            self._repeater_handler_id = None
+        if self._delayed_repeater is not None:
+            self._delayed_repeater.cancel()
+            self._delayed_repeater = None
 
         if self._restart_timer_id is not None:
             GLib.source_remove(self._restart_timer_id)
@@ -455,6 +455,7 @@ class CustomWidget(ButtonWidget):
         self._executor = CustomWidgetExecutor(
             self.module_config,
             self._presenter.handle_output,
+            self._add_delayed_repeater,
         )
 
         # Register signal handler for external updates (like waybar's signal feature)
