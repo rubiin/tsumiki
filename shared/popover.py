@@ -25,6 +25,16 @@ def resolve_transition(configured, animation: bool) -> str | None:
     return configured
 
 
+def popover_options() -> dict:
+    """``[general.popover]`` with defaults filled in; a malformed section is ignored."""
+    from utils.config import tsumiki_config
+
+    options = (tsumiki_config.get("general") or {}).get("popover")
+    if not isinstance(options, dict):
+        options = {}
+    return {key: options.get(key, default) for key, default in POPOVER_DEFAULTS.items()}
+
+
 def coerce_non_negative(value, default: int) -> int:
     """Numeric option in pixels or milliseconds; garbage falls back to *default*."""
     try:
@@ -119,11 +129,8 @@ class PopoverManager:
 
     def return_popover_window(self, window):
         """Return a popover window to the pool."""
-        from utils.config import tsumiki_config
-
-        options = (tsumiki_config.get("general") or {}).get("popover") or {}
         pool_size = coerce_non_negative(
-            options.get("window_pool_size", POPOVER_DEFAULTS["window_pool_size"]),
+            popover_options()["window_pool_size"],
             POPOVER_DEFAULTS["window_pool_size"],
         )
         # Remove any children
@@ -191,9 +198,7 @@ class Popover(Widget):
     ):
         super().__init__()
 
-        from utils.config import tsumiki_config
-
-        options = (tsumiki_config.get("general") or {}).get("popover")
+        options = popover_options()
 
         self._content_factory = content_factory
         self._point_to = point_to
