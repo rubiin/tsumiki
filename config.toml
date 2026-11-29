@@ -979,7 +979,7 @@ left_section = ["@group:workspaces-group"]
 middle_section = [
     "date_time",
     "weather",
-    "emoji_picker"
+    "network_usage"
 ]
 right_section = ["@group:sys-group", "@group:utils-group", "system_tray", "power"]
 

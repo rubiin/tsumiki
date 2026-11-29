@@ -39,3 +39,71 @@
     background-color: theme.$accent-purple;
   }
 }
+
+.network-usage-popover {
+  min-width: 388px;
+  padding: 14px;
+}
+
+.network-usage-title {
+  color: theme.$text-main;
+  font-size: variable.$font-size-xl;
+  font-weight: 700;
+}
+
+.network-usage-subtitle {
+  color: theme.$text-muted;
+  font-size: variable.$font-size-sm;
+}
+
+.network-usage-live {
+  padding: 4px 7px;
+  border-radius: 999px;
+  background-color: rgba(theme.$accent-green, 0.12);
+  color: theme.$accent-green;
+  font-size: variable.$font-size-xs;
+  font-weight: 700;
+}
+
+.network-usage-metrics {
+  min-width: 360px;
+}
+
+.network-usage-metric {
+  min-width: 164px;
+  padding: 10px 12px;
+  border: 1px solid theme.$surface-neutral;
+  border-radius: variable.$radius-md;
+  background-color: theme.$background-alt;
+}
+
+.network-usage-metric-label {
+  color: theme.$text-muted;
+  font-size: variable.$font-size-xs;
+  font-weight: 700;
+}
+
+.network-usage-metric-value {
+  font-size: variable.$font-size-xl;
+  font-weight: 700;
+}
+
+.network-usage-download {
+  color: theme.$accent-blue;
+}
+
+.network-usage-upload {
+  color: theme.$accent-purple;
+}
+
+.network-usage-chart {
+  min-width: 360px;
+  min-height: 144px;
+  border: 1px solid theme.$surface-neutral;
+  border-radius: variable.$radius-md;
+  background-color: theme.$background-dark;
+}
+
+.network-usage-chart .graph {
+  margin: 8px;
+}
