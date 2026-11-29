@@ -214,16 +214,14 @@ class IntervalUnitsTest(unittest.TestCase):
     """``interval`` is milliseconds, so the repeater gets the value unchanged."""
 
     def test_the_interval_reaches_the_repeater_as_milliseconds(self):
+        arm_repeater = mock.Mock()
         executor = CustomWidgetExecutor(
-            {"exec": "echo hi", "interval": 2500}, mock.Mock()
+            {"exec": "echo hi", "interval": 2500}, mock.Mock(), arm_repeater
         )
-        with (
-            mock.patch("widgets.custom_widget.exec_shell_command_async"),
-            mock.patch("widgets.custom_widget.invoke_repeater") as repeater,
-        ):
+        with mock.patch("widgets.custom_widget.exec_shell_command_async"):
             executor.start()
 
-        repeater.assert_called_once_with(2500, executor._periodic_execute)
+        arm_repeater.assert_called_once_with(2500, executor._periodic_execute)
 
 
 class ClickOnlyButtonTest(unittest.TestCase):

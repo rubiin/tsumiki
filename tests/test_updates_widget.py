@@ -87,8 +87,7 @@ class UpdatesHoverRevealTest(unittest.TestCase):
             mock.patch.object(ButtonWidget, "add_formatted_label") as add_label,
             mock.patch.object(UpdatesWidget, "connect"),
             mock.patch.object(UpdatesWidget, "_check_update"),
-            mock.patch.object(UpdatesWidget, "_register_repeater"),
-            mock.patch("widgets.updates.invoke_repeater", return_value=1),
+            mock.patch.object(UpdatesWidget, "_add_delayed_repeater"),
         ):
             base_init.side_effect = lambda self, **_kwargs: setattr(
                 self, "config", {"label_format": "{total}", **config}

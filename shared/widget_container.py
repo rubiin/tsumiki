@@ -1,5 +1,5 @@
 import contextlib
-from typing import Callable, Iterable
+from typing import TYPE_CHECKING, Callable, Iterable
 
 from fabric.utils import GLib, Gtk, bulk_connect
 from fabric.widgets.box import Box
@@ -19,6 +19,9 @@ from utils.widget_colors import (
     resolve_color_value,
     resolve_widget_instance_colors,
 )
+
+if TYPE_CHECKING:
+    from utils.widget_utils import DelayedRepeater
 
 
 def _source_is_alive(source_id: int) -> bool:
@@ -59,6 +62,9 @@ class TeardownMixin:
             return
         self._repeaters = []
         self._handlers = []
+        self._delayed_repeaters: list["DelayedRepeater"] = []
+        self._timeouts = {}
+        self._ticks = {}
         self.connect("destroy", self._teardown)
 
     def _register_repeater(self, repeater_id: int) -> int:
@@ -88,10 +94,32 @@ class TeardownMixin:
         repeater_id = GLib.timeout_add(interval_ms, fire)
         return self._register_repeater(repeater_id)
 
+    def _add_delayed_repeater(
+        self,
+        interval_ms: int,
+        callback: Callable[..., bool],
+        *args,
+        delay_ms: int | None = None,
+    ) -> "DelayedRepeater":
+        """Arm a tracked repeater whose first tick waits out *delay_ms*.
+
+        Imported here because every widget imports this module, and pulling in
+        ``utils.config`` at import time would parse ``config.toml``.
+        """
+        from utils.widget_utils import STARTUP_DELAY_MS, invoke_repeater_after
+
+        self._ensure_teardown_hooked()
+        if delay_ms is None:
+            delay_ms = STARTUP_DELAY_MS
+        handle = invoke_repeater_after(delay_ms, interval_ms, callback, *args)
+        self._delayed_repeaters.append(handle)
+        return handle
+
     def _unregister_repeater(self, repeater_id: int) -> None:
         """Remove a repeater id from the tracked list after manual removal."""
+        self._ensure_teardown_hooked()
         with contextlib.suppress(ValueError):
-            getattr(self, "_repeaters", []).remove(repeater_id)
+            self._repeaters.remove(repeater_id)
 
     def _register_handler(self, source, handler_id) -> int:
         self._ensure_teardown_hooked()
@@ -100,8 +128,9 @@ class TeardownMixin:
 
     def _unregister_handler(self, source, handler_id) -> None:
         """Forget a tracked handler after it has been disconnected by hand."""
+        self._ensure_teardown_hooked()
         with contextlib.suppress(ValueError):
-            getattr(self, "_handlers", []).remove((source, handler_id))
+            self._handlers.remove((source, handler_id))
 
     def _register_handlers(self, source, signal_map: dict[str, Callable]) -> list[int]:
         """Tracked counterpart of ``bulk_connect``, so ids reach ``_teardown``."""
@@ -110,25 +139,15 @@ class TeardownMixin:
             for signal, callback in signal_map.items()
         ]
 
-    def _timeout_store(self) -> dict[str, int]:
-        self._ensure_teardown_hooked()
-        if not hasattr(self, "_timeouts"):
-            self._timeouts = {}
-        return self._timeouts
-
-    def _tick_store(self) -> dict[str, tuple[object, int]]:
-        self._ensure_teardown_hooked()
-        if not hasattr(self, "_ticks"):
-            self._ticks = {}
-        return self._ticks
-
     def _has_timeout(self, key: str) -> bool:
         """True while a timer armed under *key* has not fired yet."""
-        return key in self._timeout_store()
+        self._ensure_teardown_hooked()
+        return key in self._timeouts
 
     def _has_tick(self, key: str) -> bool:
         """True while a frame-clock tick armed under *key* is still pending."""
-        return key in self._tick_store()
+        self._ensure_teardown_hooked()
+        return key in self._ticks
 
     def _schedule_repeater(
         self,
@@ -141,18 +160,18 @@ class TeardownMixin:
         Keyed like :meth:`_schedule_timeout` but keeps firing until *callback*
         returns ``False``, at which point the key is freed.
         """
-        if self._has_timeout(key):
+        self._ensure_teardown_hooked()
+        if key in self._timeouts:
             return False
-        store = self._timeout_store()
 
         def fire() -> bool:
             if callback():
                 return True
             # Free the key before returning so a re-arm is not clobbered.
-            store.pop(key, None)
+            self._timeouts.pop(key, None)
             return False
 
-        store[key] = GLib.timeout_add(interval_ms, fire)
+        self._timeouts[key] = GLib.timeout_add(interval_ms, fire)
         return True
 
     def _schedule_tick(self, widget, key: str, callback: Callable[..., bool]) -> bool:
@@ -161,14 +180,16 @@ class TeardownMixin:
         A tick self-throttles to the display's refresh rate and is only serviced
         while the widget is actually being drawn, unlike a fixed ``timeout_add``.
         """
-        if self._has_tick(key):
+        self._ensure_teardown_hooked()
+        if key in self._ticks:
             return False
-        self._tick_store()[key] = (widget, widget.add_tick_callback(callback))
+        self._ticks[key] = (widget, widget.add_tick_callback(callback))
         return True
 
     def _cancel_tick(self, key: str) -> None:
         """Cancel a tick armed by :meth:`_schedule_tick`, if one is pending."""
-        entry = getattr(self, "_ticks", {}).pop(key, None)
+        self._ensure_teardown_hooked()
+        entry = self._ticks.pop(key, None)
         if entry is not None:
             widget, tick_id = entry
             widget.remove_tick_callback(tick_id)
@@ -185,30 +206,31 @@ class TeardownMixin:
 
         A pending timer for the same key survives unless ``replace=True``.
         """
-        if self._has_timeout(key) and not replace:
+        self._ensure_teardown_hooked()
+        if key in self._timeouts and not replace:
             return False
         self._cancel_timeout(key)
-        self._timeout_store()[key] = GLib.timeout_add(
-            delay_ms, self._fire_timeout(key, callback)
-        )
-        return True
 
-    def _fire_timeout(self, key: str, callback: Callable[[], bool]):
         def fire() -> bool:
             # Drop the key before running so a re-arming callback is not clobbered.
-            self._timeout_store().pop(key, None)
+            self._timeouts.pop(key, None)
             return callback()
 
-        return fire
+        self._timeouts[key] = GLib.timeout_add(delay_ms, fire)
+        return True
 
     def _cancel_timeout(self, key: str) -> None:
         """Cancel a timer armed by :meth:`_schedule_timeout`, if one is pending."""
-        store = getattr(self, "_timeouts", None) or {}
-        if key in store:
-            GLib.source_remove(store.pop(key))
+        self._ensure_teardown_hooked()
+        if key in self._timeouts:
+            GLib.source_remove(self._timeouts.pop(key))
 
     def _teardown(self, *_):
-        for repeater_id in list(getattr(self, "_repeaters", [])):
+        # ``destroy`` can be emitted before anything was tracked, so nothing
+        # here may assume the stores exist.
+        for handle in getattr(self, "_delayed_repeaters", ()):
+            handle.cancel()
+        for repeater_id in list(getattr(self, "_repeaters", ())):
             if repeater_id and _source_is_alive(repeater_id):
                 GLib.source_remove(repeater_id)
         for timeout_id in getattr(self, "_timeouts", {}).values():
@@ -216,10 +238,11 @@ class TeardownMixin:
                 GLib.source_remove(timeout_id)
         for widget, tick_id in getattr(self, "_ticks", {}).values():
             widget.remove_tick_callback(tick_id)
-        for source, handler_id in getattr(self, "_handlers", []):
+        for source, handler_id in getattr(self, "_handlers", ()):
             safe_disconnect(source, handler_id)
         self._repeaters = []
         self._handlers = []
+        self._delayed_repeaters = []
         self._timeouts = {}
         self._ticks = {}
 

@@ -28,6 +28,7 @@ from shared import widget_container as container  # noqa: E402
 from shared.media import PlayerBox  # noqa: E402
 from shared.sinewave_slider import SineWaveSlider  # noqa: E402
 from shared.widget_container import TeardownMixin  # noqa: E402
+from utils import widget_utils  # noqa: E402
 from widgets.custom_widget import CustomWidget, CustomWidgetExecutor  # noqa: E402
 from widgets.mpris import MprisWidget  # noqa: E402
 from widgets.quick_settings.quick_settings import (  # noqa: E402
@@ -458,29 +459,23 @@ class CustomWidgetTeardownTest(unittest.TestCase):
 
     def setUp(self):
         self.glib = GLibRecorder(self)
-        self.removed: list[int] = []
-        patcher = mock.patch(
-            "widgets.custom_widget.remove_handler", side_effect=self.removed.append
-        )
-        self.addCleanup(patcher.stop)
-        patcher.start()
+        self.handle = mock.Mock()
+        self.arm_repeater = mock.Mock(return_value=self.handle)
 
         self.executor = CustomWidgetExecutor(
-            {"exec": "echo hi", "interval": 1}, mock.Mock()
+            {"exec": "echo hi", "interval": 1}, mock.Mock(), self.arm_repeater
         )
         self.probe = _CustomWidgetProbe(self.executor)
         self.executor.start()
 
     def test_the_interval_repeater_is_armed(self):
-        self.assertIsNotNone(self.executor._repeater_handler_id)
+        self.assertIsNotNone(self.executor._delayed_repeater)
 
     def test_the_parent_being_destroyed_from_c_stops_the_commands(self):
-        armed_id = self.executor._repeater_handler_id
-
         ParentDestroyedFromC(self.probe).destroy()
 
-        self.assertEqual([armed_id], self.removed)
-        self.assertIsNone(self.executor._repeater_handler_id)
+        self.handle.cancel.assert_called_once_with()
+        self.assertIsNone(self.executor._delayed_repeater)
         self.assertTrue(self.executor._destroyed)
 
     def test_cleanup_releases_the_unix_signal_handler(self):
@@ -490,6 +485,36 @@ class CustomWidgetTeardownTest(unittest.TestCase):
         self.probe._on_destroy()
 
         self.assertIsNone(self.executor._actual_signal)
+
+
+class DelayedRepeaterArmingTest(unittest.TestCase):
+    """The startup delay reaches the helper and teardown cancels the handle."""
+
+    def setUp(self):
+        self.widget = Destroyable()
+        self.handle = mock.Mock()
+        patcher = mock.patch.object(
+            widget_utils, "invoke_repeater_after", return_value=self.handle
+        )
+        self.addCleanup(patcher.stop)
+        self.armed = patcher.start()
+
+    def test_the_startup_delay_precedes_the_interval(self):
+        def tick() -> bool:
+            return True
+
+        self.widget._add_delayed_repeater(60_000, tick, "arg")
+
+        self.armed.assert_called_once_with(5000, 60_000, tick, "arg")
+        self.assertEqual([self.handle], self.widget._delayed_repeaters)
+
+    def test_teardown_cancels_the_handle(self):
+        self.widget._add_delayed_repeater(60_000, lambda: True)
+
+        ParentDestroyedFromC(self.widget).destroy()
+
+        self.handle.cancel.assert_called_once_with()
+        self.assertEqual([], self.widget._delayed_repeaters)
 
 
 class OneShotRepeaterTest(unittest.TestCase):

@@ -1,4 +1,3 @@
-from fabric.utils import invoke_repeater
 from fabric.widgets.box import Box
 from fabric.widgets.label import Label
 
@@ -52,13 +51,11 @@ class DesktopQuote(BaseWindow):
         self.quote_service = QuotesService()
         self.update_quote()
 
-        self._register_repeater(
-            invoke_repeater(
-                convert_seconds_to_milliseconds(
-                    self.config.get("interval", _DESKTOP_QUOTES_DEFAULTS["interval"])
-                ),
-                self.update_quote,
-            )
+        self._add_delayed_repeater(
+            convert_seconds_to_milliseconds(
+                self.config.get("interval", _DESKTOP_QUOTES_DEFAULTS["interval"])
+            ),
+            self.update_quote,
         )
 
     def update_quote(self):
