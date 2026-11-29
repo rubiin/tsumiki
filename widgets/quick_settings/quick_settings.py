@@ -440,7 +440,6 @@ class QuickSettingsMenu(Box, TeardownMixin):
             uptime_label.set_label(uptime_text)
             return True
 
-        # invoke_repeater's immediate first call is done inline instead.
         _update_uptime()
         self._schedule_repeater(_UPTIME_TIMER, 60000, _update_uptime)
 
