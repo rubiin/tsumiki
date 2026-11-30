@@ -85,7 +85,7 @@ class WifiSubMenu(QuickSubMenu):
 
         super().__init__(
             title=_("widget.quick_settings.network.title"),
-            title_icon=get_text_icon("wifi.generic", "󰤬"),
+            title_icon=get_text_icon("wifi.generic"),
             scan_button=self.scan_button,
             child=self.child,
             **kwargs,
@@ -231,7 +231,7 @@ class WifiSubMenu(QuickSubMenu):
         ap_row = QuickSettingsIconLabelRow(
             icon=network_icon_to_text_icons.get(
                 icon_name,
-                get_text_icon("wifi.generic", "󰤬"),
+                get_text_icon("wifi.generic"),
             ),
             label=ssid,
             icon_size=18,
@@ -246,10 +246,10 @@ class WifiSubMenu(QuickSubMenu):
         )
 
         if is_secured:
-            security_label = get_text_icon("wifi.secured", "󰒘")
+            security_label = get_text_icon("wifi.secured")
 
         if is_secured and is_active:
-            security_label = get_text_icon("wifi.connected_secured", "󰕥")
+            security_label = get_text_icon("wifi.connected_secured")
             ap_row.add_style_class("active")
 
         ap_container.end_children = Label(
@@ -299,7 +299,7 @@ class WifiToggle(QSChevronButton):
         **kwargs,
     ):
         super().__init__(
-            action_icon=get_text_icon("wifi.generic", "󰤬"),
+            action_icon=get_text_icon("wifi.generic"),
             action_title=_("widget.quick_settings.wifi.title"),
             action_label=_("common.off"),
             submenu_factory=submenu_factory,
@@ -334,7 +334,7 @@ class WifiToggle(QSChevronButton):
                     GObject.BindingFlags.DEFAULT,
                     lambda _, x: network_icon_to_text_icons.get(
                         x,
-                        get_text_icon("wifi.generic", "󰤬"),
+                        get_text_icon("wifi.generic"),
                     ),
                 )
                 wifi.bind_property("ssid", self.action_label, "label")
@@ -342,7 +342,7 @@ class WifiToggle(QSChevronButton):
             self.action_icon.set_label(
                 network_icon_to_text_icons.get(
                     wifi.get_property("icon-name"),
-                    get_text_icon("wifi.generic", "󰤬"),
+                    get_text_icon("wifi.generic"),
                 ),
             )
 
@@ -361,6 +361,6 @@ class WifiToggle(QSChevronButton):
         self.action_icon.set_label(
             network_icon_to_text_icons.get(
                 wifi.get_property("icon-name"),
-                get_text_icon("wifi.generic", "󰤬"),
+                get_text_icon("wifi.generic"),
             ),
         )
