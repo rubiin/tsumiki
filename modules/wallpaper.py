@@ -22,6 +22,7 @@ from shared.rounded_image import RoundedCoverImage
 from utils.config import tsumiki_config
 from utils.decorators import run_in_thread
 from utils.functions import ensure_directory, expand_env, get_defaults, spawn_detached
+from utils.icons import get_symbolic_icon
 from utils.pixbuf import load_file_pixbuf
 from utils.wallpaper import (
     THUMB_SIZE,
@@ -355,7 +356,7 @@ class WallPaperPickerOverlay(PopupWindow):
         open_folder_button = Button(
             name="wallpaper-picker-folder",
             tooltip_text="Open wallpaper folder",
-            image=Image(icon_name="folder-open-symbolic", icon_size=16),
+            image=Image(icon_name=get_symbolic_icon("ui.folder_open"), icon_size=16),
             v_align="center",
             on_clicked=self._open_folder,
         )

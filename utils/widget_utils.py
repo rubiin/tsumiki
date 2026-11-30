@@ -1,6 +1,5 @@
 import contextlib
 import importlib
-import os
 import threading
 import weakref
 from datetime import datetime
@@ -9,16 +8,13 @@ from time import sleep
 from typing import Callable, Literal
 
 import psutil
-from fabric.utils import Gdk, GdkPixbuf, GLib, bulk_connect, cairo
+from fabric.utils import Gdk, GLib, bulk_connect, cairo
 from fabric.widgets.label import Label
 from fabric.widgets.scale import ScaleMark
 from fabric.widgets.widget import Widget
 
 from .config import tsumiki_config
-from .constants import NOTIFICATION_IMAGE_SIZE
-from .icon_resolver import IconResolver
 from .icons import get_symbolic_icon, get_text_icon
-from .pixbuf import load_file_pixbuf
 
 storage_config = tsumiki_config.get("widgets", {}).get("storage", {})
 
@@ -181,64 +177,6 @@ def setup_cursor_hover(
             "enter-notify-event": lambda *_: set_cursor(widget, cursor_name),
             "leave-notify-event": lambda *_: set_cursor(widget, cursor_name),
         },
-    )
-
-
-## TODO: move to icon resolver
-def get_notification_image_pixbuf(
-    notification, size: int = NOTIFICATION_IMAGE_SIZE
-) -> GdkPixbuf.Pixbuf | None:
-    """Resolve a notification's image to a pixbuf, or ``None`` when unavailable.
-
-    The ``image-path`` hint may be a file path or a themed icon name; Fabric's
-    ``image_pixbuf`` only handles the former and raises on the latter.
-    """
-    if notification is None:
-        return None
-
-    # Prefer raw pixmap data when the sender provided it
-    if getattr(notification, "image_pixmap", None):
-        try:
-            return IconResolver().scale_pixbuf_to_size(notification.image_pixmap, size)
-        except Exception:
-            return None
-
-    image_file = getattr(notification, "image_file", None)
-    if not image_file:
-        return None
-
-    if image_file.startswith("file://"):
-        image_file = image_file[7:]
-
-    if os.path.isfile(image_file):
-        pixbuf = load_file_pixbuf(image_file)
-        if pixbuf is None:
-            return None
-        return IconResolver().scale_pixbuf_to_size(pixbuf, size)
-
-    # Not a file path - try resolving it as a themed icon name
-    return IconResolver().get_text_icon_theme_icon(image_file, size - 5)
-
-
-def resolve_notification_icon(
-    notification,
-    size: int = 25,
-    default_icon: str = get_symbolic_icon("fallback.notification"),
-):
-    """Resolve a notification's app icon, falling back to the app id."""
-    if notification is None:
-        return None
-
-    return IconResolver().resolve_icon(
-        None,
-        getattr(notification, "app_icon", None) or "",
-        # Prefer a real app id: the cache is keyed on it, and a display name is
-        # a different key space, so the same app ends up stored twice.
-        getattr(notification, "app_id", None)
-        or getattr(notification, "app_name", None)
-        or "",
-        size,
-        default_icon=default_icon,
     )
 
 

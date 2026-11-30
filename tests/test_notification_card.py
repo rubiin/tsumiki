@@ -10,6 +10,7 @@ from unittest import mock
 
 from shared import notification_card
 from tests.helpers import make_notification
+from utils.icon_resolver import IconResolver
 
 
 class HeaderTest(unittest.TestCase):
@@ -70,7 +71,7 @@ class AppIconTest(unittest.TestCase):
         self.addCleanup(image_patcher.stop)
 
         resolve_patcher = mock.patch.object(
-            notification_card, "resolve_notification_icon", return_value="pixbuf"
+            IconResolver, "resolve_notification_icon", return_value="pixbuf"
         )
         self.resolve = resolve_patcher.start()
         self.addCleanup(resolve_patcher.stop)

@@ -13,6 +13,7 @@ from loguru import logger
 
 from services import style_service
 from utils.functions import safe_disconnect
+from utils.icons import get_text_icon
 from utils.widget_colors import (
     build_widget_colors_css,
     get_widget_instance_selector,
@@ -687,7 +688,9 @@ class WidgetGroup(BoxWidget):
         )
 
         if hover_reveal:
-            self._setup_hover_reveal(children, reveal_duration, revealer_icon or "󰍽")
+            self._setup_hover_reveal(
+                children, reveal_duration, revealer_icon or get_text_icon("ui.mouse")
+            )
         elif children:
             for child in children:
                 self.add(child)

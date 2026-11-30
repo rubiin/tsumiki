@@ -195,7 +195,6 @@ min_size_gb = 2
 ignored_filesystems = ["swap", "vfat", "iso9660", "squashfs"]
 ignored_labels = ["system reserved", "recovery", "winre tools", "efi", "esp"]
 
-
 # {used} {total} {percentage}
 [widgets.memory]
 label_format = ""
@@ -233,7 +232,6 @@ tooltip = true
 quiet = false
 label_format = ""
 
-
 # {temp}
 [widgets.hyprsunset]
 temperature = "2800k"
@@ -258,7 +256,6 @@ tooltip = true
 tooltip = true
 truncation_size = 2
 label_format = " {language}"
-
 
 [widgets.network_usage]
 tooltip = true
@@ -334,7 +331,6 @@ capture_sound = false
 [widgets.stopwatch]
 stopped_icon = "󱫞"
 running_icon = "󱫠"
-
 
 [widgets.submap]
 tooltip = true
@@ -1167,7 +1163,6 @@ enabled = false
 radius = "16px"
 width = "1px"
 
-
 [styling.bar.widgets.dns_switcher]
 icon_size = "12px"
 spacing = "0.125em"
@@ -1341,7 +1336,6 @@ enabled = false
 radius = "16px"
 width = "1px"
 
-
 [styling.bar.widgets.overview_button]
 icon_size = "12px"
 spacing = "0.125em"
@@ -1370,7 +1364,7 @@ radius = "16px"
 width = "1px"
 
 [styling.bar.widgets.date_time]
-icon_size = "12px"  # TODO: add this
+icon_size = "14px"
 spacing = "0.125em"
 
 [styling.bar.widgets.date_time.border]
@@ -1648,7 +1642,6 @@ spacing = "0.125em"
 enabled = false
 radius = "16px"
 width = "1px"
-
 
 [styling.bar.widgets.workspaces]
 icon_size = "12px"

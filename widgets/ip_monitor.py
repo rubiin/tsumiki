@@ -13,6 +13,7 @@ from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
 from utils.functions import get_http_client, run_in_thread
 from utils.i18n import _
+from utils.icons import get_text_icon
 from utils.widget_utils import nerd_font_icon
 
 
@@ -64,7 +65,7 @@ class IPMonitorPopoverContent(Box):
                 spacing=6,
                 children=[
                     nerd_font_icon(
-                        icon="",
+                        icon=get_text_icon("ui.refresh"),
                         props={"style_classes": ["ip-monitor-refresh-icon"]},
                     ),
                     Label(
@@ -84,7 +85,7 @@ class IPMonitorPopoverContent(Box):
         )
 
         self.hero_icon = nerd_font_icon(
-            icon="󰖟",
+            icon=get_text_icon("ui.web"),
             props={"style_classes": ["ip-monitor-hero-icon"]},
         )
         self.hero_ip = Label(

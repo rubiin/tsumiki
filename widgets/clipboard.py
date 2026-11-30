@@ -27,6 +27,7 @@ from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
 from utils.functions import get_defaults
 from utils.i18n import _
+from utils.icons import get_symbolic_icon
 from utils.widget_utils import get_text_icon
 
 _CLIPBOARD_DEFAULTS = get_defaults("widgets.clipboard", {})
@@ -105,8 +106,8 @@ class ClipHistoryMenu(Box, TeardownMixin):
             name="search-entry",
             placeholder="search history",
             h_expand=True,
-            primary_icon_name="system-search",
-            secondary_icon_name="edit-clear",
+            primary_icon_name=get_symbolic_icon("ui.search"),
+            secondary_icon_name=get_symbolic_icon("ui.close"),
             on_activate=self.use_selected_item,
             on_key_press_event=self.on_search_entry_key_press,
         )
@@ -339,7 +340,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
             )
             image = Image(
                 name="no-clip-icon",
-                icon_name="clipboard-symbolic",
+                icon_name=get_symbolic_icon("ui.clipboard"),
                 icon_size=32,
                 h_align="center",
                 v_align="center",

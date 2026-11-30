@@ -9,6 +9,7 @@ from fabric.utils import (
     Gdk,
     GLib,
     Gtk,
+    bulk_connect,
     get_relative_path,
     idle_add,
     logger,
@@ -33,6 +34,7 @@ from utils.functions import (
     write_json_file,
 )
 from utils.icon_resolver import IconResolver
+from utils.icons import get_symbolic_icon
 from utils.plugin_manager import (
     PluginResult,
     get_plugin_manager,
@@ -394,12 +396,11 @@ class Launcher(PopupWindow):
             name="launcher-prompt",
             placeholder="",
             h_expand=True,
-            primary_icon_name="system-search",
+            primary_icon_name=get_symbolic_icon("ui.search"),
             notify_text=self._on_search_changed,
         )
 
         self.search_entry.props.xalign = 0.1
-        self.search_entry.connect("icon-press", self.on_icon_press)
 
         self.scrolled_window = ScrolledWindow(
             min_content_size=(self.config.width, self.config.height),
@@ -447,7 +448,14 @@ class Launcher(PopupWindow):
         )
 
         # Entry handler intercepts Return/arrows; window handler is the fallback.
-        self.search_entry.connect("key-press-event", self.on_search_key_press)
+        bulk_connect(
+            self.search_entry,
+            {
+                "key-press-event": self.on_search_key_press,
+                "icon-press": self.on_icon_press,
+            },
+        )
+
         self.connect("key-press-event", self.on_key_press)
 
     def on_icon_press(self, entry, icon_pos, event):

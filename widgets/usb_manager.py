@@ -18,6 +18,7 @@ from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
 from utils.functions import get_defaults
 from utils.i18n import _
+from utils.icons import get_text_icon
 from utils.widget_utils import nerd_font_icon
 
 _USB_MANAGER_DEFAULTS = get_defaults("widgets.usb_manager", {})
@@ -50,7 +51,7 @@ class USBManagerMenu(Box, TeardownMixin):
         )
 
         self.title_icon = nerd_font_icon(
-            icon="󰕓",
+            icon=get_text_icon("ui.usb"),
             props={"style_classes": ["panel-font-icon", "title-icon"]},
         )
 
@@ -368,7 +369,7 @@ class USBManagerMenu(Box, TeardownMixin):
         )
 
         icon = nerd_font_icon(
-            icon="󰕓",
+            icon=get_text_icon("ui.usb"),
             props={"style_classes": ["panel-font-icon"]},
         )
 
@@ -418,7 +419,7 @@ class USBManagerMenu(Box, TeardownMixin):
             style_classes=["usb-manager-btn", "usb-manager-icon-btn"],
             visible=mounted,
             child=nerd_font_icon(
-                icon="󱘖",
+                icon=get_text_icon("ui.break"),
                 props={"style_classes": ["panel-font-icon"]},
             ),
             tooltip_text=_("widget.usb_manager.unmount"),
@@ -429,7 +430,7 @@ class USBManagerMenu(Box, TeardownMixin):
             name="usb-manager-action-eject",
             style_classes=["usb-manager-btn", "usb-manager-icon-btn"],
             child=nerd_font_icon(
-                icon="⏏",
+                icon=get_text_icon("ui.eject"),
                 props={"style_classes": ["panel-font-icon"]},
             ),
             tooltip_text=_("widget.usb_manager.eject"),
