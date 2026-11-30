@@ -21,6 +21,7 @@ from utils.functions import (
 )
 from utils.hyprland import HyprlandClient, hyprland_service
 from utils.icon_resolver import IconResolver
+from utils.icons import get_symbolic_icon
 from utils.widget_settings import BarConfig
 
 # DnD target for dock app reordering
@@ -220,7 +221,7 @@ class AppBar(BoxWidget):
             launcher_button = Button(
                 style=launcher_style,
                 image=Image(
-                    icon_name="view-app-grid-symbolic",
+                    icon_name=get_symbolic_icon("ui.app_grid"),
                     icon_size=self.icon_size,
                 ),
                 on_button_press_event=self.on_launcher_clicked,

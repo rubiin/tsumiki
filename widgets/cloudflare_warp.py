@@ -31,7 +31,7 @@ class CloudflareWarpPopover(Box):
 
         # ── Status indicator ──
         self._status_icon = nerd_font_icon(
-            icon="",
+            icon=get_text_icon("ui.chain"),
             props={"style_classes": ["warp-status-icon"]},
         )
 
@@ -69,12 +69,12 @@ class CloudflareWarpPopover(Box):
 
     def _on_status_changed(self, *_args):
         if self._service.connected:
-            self._status_icon.set_label("")
+            self._status_icon.set_label(get_text_icon("ui.chain"))
             self._status_icon.set_style_classes(["warp-status-icon", "warp-connected"])
             self._status_label.set_label(_("widget.cloudflare_warp.connected"))
             self._toggle_btn.set_label(_("widget.cloudflare_warp.disconnect"))
         else:
-            self._status_icon.set_label("")
+            self._status_icon.set_label(get_text_icon("ui.chain_disconnect"))
             self._status_icon.set_style_classes(
                 ["warp-status-icon", "warp-disconnected"]
             )
@@ -149,7 +149,7 @@ class CloudflareWarpWidget(ButtonWidget, PopoverMixin):
             self.connect("unmap", lambda *_: self._service.pause_polling())
         else:
             self._icon = nerd_font_icon(
-                icon=get_text_icon("ui.warning", ""),
+                icon=get_text_icon("ui.warning"),
                 props={"style_classes": ["panel-font-icon"]},
             )
             self.set_tooltip_text(_("widget.cloudflare_warp.not_found"))

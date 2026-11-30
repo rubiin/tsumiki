@@ -11,7 +11,7 @@ from utils.constants import (
 )
 from utils.decorators import blocking_thread
 from utils.functions import read_json_file, write_json_file
-from utils.widget_utils import get_notification_image_pixbuf
+from utils.icon_resolver import IconResolver
 
 _MAX_CACHED_PIXBUF = 100  # Hard cap on pixbuf cache entries
 
@@ -237,7 +237,7 @@ class CustomNotifications(Notifications):
         self, notification_id: int, notification: Notification
     ) -> None:
         """Cache a notification's image pixbuf at common sizes."""
-        if pixbuf := get_notification_image_pixbuf(notification):
+        if pixbuf := IconResolver().get_notification_image_pixbuf(notification):
             base_size = NOTIFICATION_IMAGE_SIZE
             self.cache_pixbuf(notification_id, pixbuf, base_size)
 

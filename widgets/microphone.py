@@ -4,13 +4,17 @@ from fabric.utils import GLib
 
 from services import audio_service
 from shared.widget_container import ButtonWidget
-from utils.icons import get_text_icon
+from utils.functions import get_defaults
 
 _FADE_FRAME_MS = 16
 _FADE_MS = 150
 
 
 # TODO: review this widget
+
+_MICROPHONE_DEFAULTS = get_defaults("widgets.microphone", {})
+
+
 class MicrophoneIndicatorWidget(ButtonWidget):
     """A widget to display the current microphone status."""
 
@@ -33,11 +37,11 @@ class MicrophoneIndicatorWidget(ButtonWidget):
 
     def _resolve_icons(self):
         """Resolve the on/off glyphs, preferring configured overrides."""
-        self.mic_on_icon = self.config.get("icon_active") or get_text_icon(
-            "microphone.high", ""
+        self.mic_on_icon = (
+            self.config.get("icon_active") or _MICROPHONE_DEFAULTS["icon_active"]
         )
-        self.mic_off_icon = self.config.get("icon_muted") or get_text_icon(
-            "microphone.muted", ""
+        self.mic_off_icon = (
+            self.config.get("icon_muted") or _MICROPHONE_DEFAULTS["icon_muted"]
         )
 
     def _update_status(self, *_):

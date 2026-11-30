@@ -1,7 +1,7 @@
 import math
 from time import monotonic
 
-from fabric.utils import GLib, Gtk
+from fabric.utils import GLib, Gtk, bulk_connect
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.label import Label
@@ -26,8 +26,13 @@ class CircularProgressWidget(Gtk.DrawingArea):
         self._animating = False
         self._anim_timer = None
         self.set_size_request(size, size)
-        self.connect("draw", self.on_draw)
-        self.connect("destroy", self._on_destroy)
+        bulk_connect(
+            self,
+            {
+                "draw": self.on_draw,
+                "destroy": self._on_destroy,
+            },
+        )
 
     def set_progress(self, progress: float):
         progress = min(1.0, max(0.0, progress))

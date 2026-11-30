@@ -4,7 +4,10 @@ from fabric.utils import GLib
 from fabric.widgets.label import Label
 
 from shared.widget_container import ButtonWidget
+from utils.functions import get_defaults
 from utils.widget_utils import nerd_font_icon
+
+_STOPWATCH_DEFAULTS = get_defaults("widgets.stopwatch", {})
 
 
 class StopWatchWidget(ButtonWidget):
@@ -21,7 +24,7 @@ class StopWatchWidget(ButtonWidget):
         self.running = False
 
         self.icon = nerd_font_icon(
-            icon=self.config.get("stopped_icon", "󰒲"),
+            icon=self.config.get("stopped_icon", _STOPWATCH_DEFAULTS["stopped_icon"]),
             props={"style_classes": ["panel-font-icon"]},
         )
 
@@ -39,13 +42,13 @@ class StopWatchWidget(ButtonWidget):
         if self.running:
             self.running = False
             self.icon.set_label(
-                self.config.get("stopped_icon", "󰒲"),
+                self.config.get("stopped_icon", _STOPWATCH_DEFAULTS["stopped_icon"]),
             )
         else:
             self.running = True
             self.start_time = monotonic() - self.elapsed_time
             self.icon.set_label(
-                self.config.get("running_icon"),
+                self.config.get("running_icon", _STOPWATCH_DEFAULTS["running_icon"]),
             )
 
     def update_time(self):

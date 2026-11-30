@@ -5,6 +5,7 @@ from typing import Callable
 
 from fabric.widgets.label import Label
 
+from utils.icons import get_text_icon
 from utils.widget_utils import create_progress, get_bar_graph, nerd_font_icon
 
 
@@ -76,7 +77,7 @@ class StatDisplayMixin:
 
     # DO NOT USE SLOTS HERE
 
-    _stat_icon: str = "󰕸"
+    _stat_icon: str = get_text_icon("ui.monitor")
     _stat_name: str = "stat"
 
     _VALID_STAT_MODES = ("label", "graph", "progress")

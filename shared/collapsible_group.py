@@ -30,6 +30,8 @@ class CollapsibleGroupWidget(ButtonWidget, PopoverMixin):
     def _read_config(self):
         """Read configuration values from the config."""
         self.widgets_config = self.config.get("widgets", [])
+        # Defaults to the glyph the schema ships, so a group without an explicit
+        # ``label_format`` still shows its toggle icon.
         self.label_format = self.config.get("label_format", "󰍽")
         self.tooltip_text = self.config.get("tooltip", "Toggle tool menu")
 

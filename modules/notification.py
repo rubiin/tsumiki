@@ -36,11 +36,11 @@ from shared.notification_card import (
 )
 from shared.widget_container import BaseWindow, TeardownMixin
 from utils.colors import Colors
+from utils.icon_resolver import IconResolver
 from utils.icons import get_text_icon
 from utils.pixbuf import load_file_pixbuf
 from utils.widget_settings import BarConfig
 from utils.widget_utils import (
-    get_notification_image_pixbuf,
     nerd_font_icon,
     set_cursor,
 )
@@ -402,7 +402,7 @@ class NotificationWidget(EventBox, TeardownMixin):
             h_align="start",
         )
 
-        image_pixbuf = get_notification_image_pixbuf(self._notification)
+        image_pixbuf = IconResolver().get_notification_image_pixbuf(self._notification)
         if image_pixbuf is None and body_image_src:
             image_pixbuf = self._load_body_image_pixbuf(body_image_src)
 

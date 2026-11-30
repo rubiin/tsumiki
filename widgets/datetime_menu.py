@@ -29,9 +29,9 @@ from shared.notification_card import (
 from shared.widget_container import ButtonWidget
 from utils.config import tsumiki_config
 from utils.i18n import _
+from utils.icon_resolver import IconResolver
 from utils.icons import get_text_icon
 from utils.widget_utils import (
-    get_notification_image_pixbuf,
     nerd_font_icon,
 )
 from widgets.extended_datetime import ExtendedDateTime
@@ -135,7 +135,9 @@ class DateMenuNotification(Box):
 
         image_pixbuf = notification_service.get_cached_pixbuf(self._id, image_size)
         if image_pixbuf is None:
-            image_pixbuf = get_notification_image_pixbuf(self._notification, image_size)
+            image_pixbuf = IconResolver().get_notification_image_pixbuf(
+                self._notification, image_size
+            )
             if image_pixbuf is None:
                 return None
             notification_service.cache_pixbuf(self._id, image_pixbuf, image_size)

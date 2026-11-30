@@ -12,8 +12,9 @@ from fabric.widgets.button import Button
 from fabric.widgets.image import Image
 from fabric.widgets.label import Label
 
+from utils.icon_resolver import IconResolver
 from utils.icons import get_text_icon
-from utils.widget_utils import nerd_font_icon, resolve_notification_icon
+from utils.widget_utils import nerd_font_icon
 
 #: Header icon edge length, shared by every card so rows line up.
 APP_ICON_SIZE = 20
@@ -25,7 +26,7 @@ def app_icon(notification, size: int = APP_ICON_SIZE, **props) -> Image:
     Resolution failures yield a pixbuf-less ``Image`` (the default glyph).
     """
     return Image(
-        pixbuf=resolve_notification_icon(notification, size),
+        pixbuf=IconResolver().resolve_notification_icon(notification, size),
         size=size,
         v_align="center",
         style_classes="app-icon",

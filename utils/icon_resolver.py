@@ -5,9 +5,10 @@ from fabric.utils import GdkPixbuf, GLib, Gtk, logger, os, re, time
 
 from utils.decorators import replace_timeout
 from utils.functions import read_json_file, ttl_lru_cache, write_json_file
+from utils.pixbuf import load_file_pixbuf
 from utils.singleton import SingletonMixin
 
-from .constants import ICON_CACHE_FILE
+from .constants import ICON_CACHE_FILE, NOTIFICATION_IMAGE_SIZE
 from .icons import get_symbolic_icon, symbolic_icons
 
 # Debounce delay for batching icon cache writes (ms)
@@ -51,6 +52,40 @@ class IconResolver(SingletonMixin):
         self._miss_cache: dict[str, float] = {}
         self._icon_theme = Gtk.IconTheme.get_default()
 
+    def get_notification_image_pixbuf(
+        self, notification, size: int = NOTIFICATION_IMAGE_SIZE
+    ) -> GdkPixbuf.Pixbuf | None:
+        """Resolve a notification's image to a pixbuf, or ``None`` when unavailable.
+
+        The ``image-path`` hint may be a file path or a themed icon name; Fabric's
+        ``image_pixbuf`` only handles the former and raises on the latter.
+        """
+        if notification is None:
+            return None
+
+        # Prefer raw pixmap data when the sender provided it
+        if getattr(notification, "image_pixmap", None):
+            try:
+                return self.scale_pixbuf_to_size(notification.image_pixmap, size)
+            except Exception:
+                return None
+
+        image_file = getattr(notification, "image_file", None)
+        if not image_file:
+            return None
+
+        if image_file.startswith("file://"):
+            image_file = image_file[7:]
+
+        if os.path.isfile(image_file):
+            pixbuf = load_file_pixbuf(image_file)
+            if pixbuf is None:
+                return None
+            return self.scale_pixbuf_to_size(pixbuf, size)
+
+        # Not a file path - try resolving it as a themed icon name
+        return self.get_text_icon_theme_icon(image_file, size - 5)
+
     def get_text_icon_theme_icon(self, icon_name: str, icon_size: int = 16):
         """Load an icon from the default theme, or ``None`` when it has none.
 
@@ -67,6 +102,28 @@ class IconResolver(SingletonMixin):
             )
         except GLib.GError:
             return None
+
+    def resolve_notification_icon(
+        self,
+        notification,
+        size: int = 25,
+        default_icon: str = get_symbolic_icon("fallback.notification"),
+    ):
+        """Resolve a notification's app icon, falling back to the app id."""
+        if notification is None:
+            return None
+
+        return self.resolve_icon(
+            None,
+            getattr(notification, "app_icon", None) or "",
+            # Prefer a real app id: the cache is keyed on it, and a display name is
+            # a different key space, so the same app ends up stored twice.
+            getattr(notification, "app_id", None)
+            or getattr(notification, "app_name", None)
+            or "",
+            size,
+            default_icon=default_icon,
+        )
 
     def _ensure_cache_loaded(self):
         """Lazily load the icon cache, dropping any placeholder entries.

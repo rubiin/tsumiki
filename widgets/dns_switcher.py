@@ -11,8 +11,12 @@ from shared.list import ListBox
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
 from utils.constants import DEFAULT_PROVIDERS
+from utils.functions import get_defaults
 from utils.i18n import _
+from utils.icons import get_text_icon
 from utils.widget_utils import nerd_font_icon
+
+_DNS_SWITCHER_DEFAULTS = get_defaults("widgets.dns_switcher", {})
 
 
 class DnsSwitcherPopover(Box):
@@ -135,7 +139,7 @@ class DnsSwitcherPopover(Box):
                 spacing=6,
                 children=[
                     nerd_font_icon(
-                        icon="",
+                        icon=get_text_icon("ui.refresh"),
                         props={"style_classes": ["dns-btn-icon"]},
                     ),
                     Label(label=_("widget.dns_switcher.reset")),
@@ -284,7 +288,9 @@ class DnsSwitcherWidget(ButtonWidget, PopoverMixin):
         self._service = dns_switcher_service
 
         # ── Panel label ──
-        self.label_format = self.config.get("label_format", "󰚘")
+        self.label_format = self.config.get(
+            "label_format", _DNS_SWITCHER_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(
             self.label_format,
             current_dns=self._current_dns_text(),
