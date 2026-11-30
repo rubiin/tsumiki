@@ -36,13 +36,22 @@ from utils.widget_utils import (
 )
 from widgets.extended_datetime import ExtendedDateTime
 
+_DATETIME_DEFAULTS = helpers.get_defaults("widgets.date_time", {})
+
 
 def dropdown_clock_format(config: dict) -> str:
     """strftime pattern for the clock inside the date menu popover."""
-    clock_format = "%H:%M" if config.get("clock_format", "24h") == "24h" else "%I:%M"
-    if config.get("dropdown_show_seconds", False):
+    clock_format = (
+        "%H:%M"
+        if config.get("clock_format", _DATETIME_DEFAULTS["clock_format"]) == "24h"
+        else "%I:%M"
+    )
+    if config.get("dropdown_show_seconds", _DATETIME_DEFAULTS["dropdown_show_seconds"]):
         clock_format += ":%S"
     return clock_format
+
+
+_DATETIME_DEFAULTS = helpers.get_defaults("widgets.date_time", {})
 
 
 class DateMenuNotification(Box):
@@ -768,9 +777,9 @@ class DateTimeWidget(ButtonWidget, PopoverMixin):
         notification_config = self.config.get("notification", {})
 
         clock_format = "%I:%M"
-        if self.config.get("clock_format", "24h") == "24h":
+        if self.config.get("clock_format", _DATETIME_DEFAULTS["clock_format"]) == "24h":
             clock_format = "%H:%M"
-        date_format = f"{self.config.get('date_format', '%b %d')} {clock_format}"
+        date_format = f"{self.config.get('date_format', _DATETIME_DEFAULTS['date_format'])} {clock_format}"
 
         if notification_config.get("enabled", True):
             self.notification_indicator = nerd_font_icon(
@@ -786,7 +795,7 @@ class DateTimeWidget(ButtonWidget, PopoverMixin):
                 name="notification-count",
                 label=str(notification_service.count),
                 v_align="start",
-                visible=notification_config.get("count", True),
+                visible=notification_config.get("count", _DATETIME_DEFAULTS["count"]),
             )
 
             if (
@@ -811,10 +820,12 @@ class DateTimeWidget(ButtonWidget, PopoverMixin):
 
         self.date_label = ExtendedDateTime(formatters=date_format)
 
-        if self.config.get("hover_reveal", True):
+        if self.config.get("hover_reveal", _DATETIME_DEFAULTS["hover_reveal"]):
             self.revealer = Revealer(
                 child=self.date_label,
-                transition_duration=self.config.get("reveal_duration", 500),
+                transition_duration=self.config.get(
+                    "reveal_duration", _DATETIME_DEFAULTS["reveal_duration"]
+                ),
                 transition_type="slide_right",
             )
             self.container_box.add(self.revealer)

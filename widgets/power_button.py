@@ -11,7 +11,10 @@ from shared.dialog import Dialog
 from shared.popup import PopupWindow
 from shared.widget_container import ButtonWidget
 from utils.constants import ASSETS_DIR
+from utils.functions import get_defaults
 from utils.i18n import _
+
+_POWER_BUTTON_DEFAULTS = get_defaults("widgets.power_button", {})
 
 
 class PowerMenuPopup(PopupWindow):
@@ -26,11 +29,13 @@ class PowerMenuPopup(PopupWindow):
         self._power_buttons: list[PowerControlButtons] = []
         self._digit_shortcuts: dict[str, PowerControlButtons] = {}
         self._letter_shortcuts: dict[str, PowerControlButtons] = {}
-        self.icon_size = config.get("icon_size", 16)
+        self.icon_size = config.get("icon_size", _POWER_BUTTON_DEFAULTS["icon_size"])
 
         self.icon_dir = f"{ASSETS_DIR}/icons/svg/"
         power_buttons_list = config.get("buttons", [])
-        self._configured_shortcuts: dict[str, str] = config.get("item_shortcuts", {})
+        self._configured_shortcuts: dict[str, str] = config.get(
+            "item_shortcuts", _POWER_BUTTON_DEFAULTS["item_shortcuts"]
+        )
         power_button_names = list(power_buttons_list)
 
         self.grid = Grid(
@@ -53,7 +58,9 @@ class PowerMenuPopup(PopupWindow):
 
         self.grid.attach_flow(
             children=self._power_buttons,
-            columns=config.get("items_per_row", 3),
+            columns=config.get(
+                "items_per_row", _POWER_BUTTON_DEFAULTS["items_per_row"]
+            ),
         )
 
         self._setup_item_shortcuts()
@@ -261,7 +268,7 @@ class PowerControlButtons(HoverButton):
 
     def on_button_press(self, *_args):
         self.parent.toggle_popup()
-        if self.config.get("confirm", True):
+        if self.config.get("confirm", _POWER_BUTTON_DEFAULTS["confirm"]):
             Dialog().add_content(
                 title=_("widget.power.confirmation", name=self.name.capitalize()),
                 body=_("widget.power.confirm_action", name=self.name),
@@ -287,7 +294,9 @@ class PowerWidget(ButtonWidget):
 
         self.popup = None
 
-        self.label_format = self.config.get("label_format", "")
+        self.label_format = self.config.get(
+            "label_format", _POWER_BUTTON_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(self.label_format)
 
         self.set_tooltip_if_enabled(_("widget.power.tooltip"))

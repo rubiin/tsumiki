@@ -9,7 +9,10 @@ from fabric.widgets.overlay import Overlay
 
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
+from utils.functions import get_defaults
 from utils.i18n import _
+
+_POMODORO_DEFAULTS = get_defaults("widgets.pomodoro", {})
 
 
 class CircularProgressWidget(Gtk.DrawingArea):
@@ -371,7 +374,9 @@ class PomodoroWidget(ButtonWidget, PopoverMixin):
     def __init__(self, **kwargs):
         super().__init__(name="pomodoro", **kwargs)
 
-        self.label_format = self.config.get("label_format", "🍅")
+        self.label_format = self.config.get(
+            "label_format", _POMODORO_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(self.label_format)
 
         self.set_tooltip_if_enabled(_("widget.pomodoro.tooltip"), default=True)

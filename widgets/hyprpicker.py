@@ -2,7 +2,10 @@ from fabric.utils import Gdk, exec_shell_command_async, os
 
 from shared.widget_container import ButtonWidget
 from utils.constants import ASSETS_DIR
+from utils.functions import get_defaults
 from utils.i18n import _
+
+_HYPRPICKER_DEFAULTS = get_defaults("widgets.hyprpicker", {})
 
 
 class HyprPickerWidget(ButtonWidget):
@@ -11,7 +14,9 @@ class HyprPickerWidget(ButtonWidget):
     def __init__(self, **kwargs):
         super().__init__(name="hyprpicker", **kwargs)
 
-        self.label_format = self.config.get("label_format", "")
+        self.label_format = self.config.get(
+            "label_format", _HYPRPICKER_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(self.label_format)
         self.connect("button-press-event", self.on_button_press)
 
@@ -36,7 +41,7 @@ class HyprPickerWidget(ButtonWidget):
 
         # A list, not a shell string: the path must not be re-parsed.
         base_command = [self.script_file]
-        if self.config.get("quiet", False):
+        if self.config.get("quiet", _HYPRPICKER_DEFAULTS["quiet"]):
             base_command.append("--no-notify")
 
         # Mouse event handler

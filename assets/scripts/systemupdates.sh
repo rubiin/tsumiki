@@ -104,7 +104,13 @@ check_ubuntu_updates() {
     local tooltip="󰕈 Official $official_updates"
     [[ "$CHECK_FLATPAK" -eq 1 ]] && tooltip="$tooltip\n Flatpak $flatpak_updates"
 
-    local total_updates=$((official_updates + flatpak_updates))
+    local brew_updates=0
+    if [[ "$CHECK_BREW" -eq 1 ]]; then
+        brew_updates=$(check_brew_updates)
+        tooltip="$tooltip\n Brew $brew_updates"
+    fi
+
+    local total_updates=$((official_updates + flatpak_updates + brew_updates))
     echo "{\"total\":\"$total_updates\", \"tooltip\":\"$tooltip\"}"
 }
 
@@ -120,7 +126,13 @@ check_fedora_updates() {
     local tooltip="󰣛 Official $official_updates"
     [[ "$CHECK_FLATPAK" -eq 1 ]] && tooltip="$tooltip\n Flatpak $flatpak_updates"
 
-    local total_updates=$((official_updates + flatpak_updates))
+    local brew_updates=0
+    if [[ "$CHECK_BREW" -eq 1 ]]; then
+        brew_updates=$(check_brew_updates)
+        tooltip="$tooltip\n Brew $brew_updates"
+    fi
+
+    local total_updates=$((official_updates + flatpak_updates + brew_updates))
     echo "{\"total\":\"$total_updates\", \"tooltip\":\"$tooltip\"}"
 }
 
@@ -135,7 +147,13 @@ check_opensuse_updates() {
     local tooltip=" Official $official_updates"
     [[ "$CHECK_FLATPAK" -eq 1 ]] && tooltip="$tooltip\n Flatpak $flatpak_updates"
 
-    local total_updates=$((official_updates + flatpak_updates))
+    local brew_updates=0
+    if [[ "$CHECK_BREW" -eq 1 ]]; then
+        brew_updates=$(check_brew_updates)
+        tooltip="$tooltip\n Brew $brew_updates"
+    fi
+
+    local total_updates=$((official_updates + flatpak_updates + brew_updates))
     echo "{\"total\":\"$total_updates\", \"tooltip\":\"$tooltip\"}"
 }
 
@@ -188,6 +206,9 @@ command="
     if [[ "$CHECK_FLATPAK" -eq 1 ]]; then
         flatpak update -y || true
     fi
+    if [[ "$CHECK_BREW" -eq 1 ]]; then
+        brew update && brew upgrade || true
+    fi
     read -n 1 -p 'Press any key to continue...'
 "
 
@@ -206,6 +227,13 @@ update_ubuntu() {
     local command="
     sudo apt update && sudo apt upgrade -y
     flatpak update -y || true
+    "
+    if [[ "$CHECK_BREW" -eq 1 ]]; then
+        command="$command
+    brew update && brew upgrade || true
+    "
+    fi
+    command="$command
     read -n 1 -p 'Press any key to continue...'
     "
     execute_in_terminal "$command"
@@ -223,6 +251,13 @@ update_fedora() {
     local command="
     sudo dnf upgrade --assumeyes
     flatpak update -y || true
+    "
+    if [[ "$CHECK_BREW" -eq 1 ]]; then
+        command="$command
+    brew update && brew upgrade || true
+    "
+    fi
+    command="$command
     read -n 1 -p 'Press any key to continue...'
     "
     execute_in_terminal "$command"
@@ -239,6 +274,13 @@ update_opensuse() {
     local command="
     sudo zypper update -y
     flatpak update -y || true
+    "
+    if [[ "$CHECK_BREW" -eq 1 ]]; then
+        command="$command
+    brew update && brew upgrade || true
+    "
+    fi
+    command="$command
     read -n 1 -p 'Press any key to continue...'
     "
     execute_in_terminal "$command"

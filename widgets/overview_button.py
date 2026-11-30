@@ -1,5 +1,8 @@
 from shared.widget_container import ButtonWidget
+from utils.functions import get_defaults
 from utils.i18n import _
+
+_OVERVIEW_BUTTON_DEFAULTS = get_defaults("widgets.overview_button", {})
 
 
 class OverviewButtonWidget(ButtonWidget):
@@ -10,7 +13,9 @@ class OverviewButtonWidget(ButtonWidget):
 
         self.set_tooltip_if_enabled(_("widget.overview_button.tooltip"))
 
-        self.label_format = self.config.get("label_format", "")
+        self.label_format = self.config.get(
+            "label_format", _OVERVIEW_BUTTON_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(self.label_format)
 
         # Lazy-init overview popup

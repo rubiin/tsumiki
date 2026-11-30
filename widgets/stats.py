@@ -17,6 +17,12 @@ from utils.widget_utils import (
     disconnect_util_fabricator_changed,
 )
 
+_CPU_DEFAULTS = helpers.get_defaults("widgets.cpu", {})
+_MEMORY_DEFAULTS = helpers.get_defaults("widgets.memory", {})
+_GPU_DEFAULTS = helpers.get_defaults("widgets.gpu", {})
+_DISK_DEFAULTS = helpers.get_defaults("widgets.disk", {})
+_NETWORK_USAGE_DEFAULTS = helpers.get_defaults("widgets.network_usage", {})
+
 
 class FabricatorBoundWidget(ButtonWidget):
     """Button widget with safe util_fabricator signal lifecycle."""
@@ -73,10 +79,13 @@ class CpuWidget(FabricatorBoundWidget, StatDisplayMixin):
         self.update_stat_display(usage, f"{usage}%")
 
         # Update the tooltip with the memory usage details if enabled
-        if self.config.get("tooltip", False) and self.tooltips_enabled:
+        if (
+            self.config.get("tooltip", _CPU_DEFAULTS["tooltip"])
+            and self.tooltips_enabled
+        ):
             temp = value.get("temperature")
 
-            temp = temp.get(self.config.get("sensor", ""))
+            temp = temp.get(self.config.get("sensor", _CPU_DEFAULTS["sensor"]))
 
             if temp is None:
                 return "N/A"
@@ -84,9 +93,16 @@ class CpuWidget(FabricatorBoundWidget, StatDisplayMixin):
             # current temperature
             temp = temp[-1][1] if temp else 0
 
-            temp = round(temp) if self.config.get("round", True) else temp
+            temp = (
+                round(temp)
+                if self.config.get("round", _CPU_DEFAULTS["round"])
+                else temp
+            )
 
-            is_celsius = self.config.get("temperature_unit", "celsius") == "celsius"
+            is_celsius = (
+                self.config.get("temperature_unit", _CPU_DEFAULTS["temperature_unit"])
+                == "celsius"
+            )
 
             temp = (
                 f"{temp} °C"
@@ -132,7 +148,9 @@ class GpuWidget(FabricatorBoundWidget, StatDisplayMixin):
 
         self._gpu_request_in_flight = False
         self._last_gpu_poll = 0.0
-        self._gpu_poll_interval = float(self.config.get("poll_interval", 2.5))
+        self._gpu_poll_interval = float(
+            self.config.get("poll_interval", _GPU_DEFAULTS["poll_interval"])
+        )
 
     def _update_ui(self, *_):
         if self._gpu_request_in_flight:
@@ -183,7 +201,10 @@ class GpuWidget(FabricatorBoundWidget, StatDisplayMixin):
         self.update_stat_display(usage, f"{usage_str}%")
 
         # Update the tooltip with the memory usage details if enabled
-        if self.config.get("tooltip", False) and self.tooltips_enabled:
+        if (
+            self.config.get("tooltip", _GPU_DEFAULTS["tooltip"])
+            and self.tooltips_enabled
+        ):
             temp = stats.get("temp")
 
             if temp is None:
@@ -191,7 +212,7 @@ class GpuWidget(FabricatorBoundWidget, StatDisplayMixin):
 
             tooltip_text = (
                 f"{gpu_name}\n"
-                f" Temperature: {temp}\n"
+                f" Temperature: {temp}{_GPU_DEFAULTS['temperature_unit']}\n"
                 f"󰾆 Utilization: {usage}\n"
                 f" Clock Speed: {frequency}"
             )
@@ -238,10 +259,14 @@ class MemoryWidget(FabricatorBoundWidget, StatDisplayMixin):
         return True
 
     def get_used(self):
-        return helpers.convert_bytes(self.used_memory, self.config.get("unit", "MB"))
+        return helpers.convert_bytes(
+            self.used_memory, self.config.get("unit", _MEMORY_DEFAULTS["unit"])
+        )
 
     def get_total(self):
-        return helpers.convert_bytes(self.total_memory, self.config.get("unit", "MB"))
+        return helpers.convert_bytes(
+            self.total_memory, self.config.get("unit", _MEMORY_DEFAULTS["unit"])
+        )
 
     def ratio(self):
         return f"{self.get_used()}/{self.get_total()}"
@@ -282,10 +307,14 @@ class StorageWidget(FabricatorBoundWidget, StatDisplayMixin):
         return True
 
     def get_used(self):
-        return helpers.convert_bytes(self.disk.used, self.config.get("unit", "MB"))
+        return helpers.convert_bytes(
+            self.disk.used, self.config.get("unit", _DISK_DEFAULTS["unit"])
+        )
 
     def get_total(self):
-        return helpers.convert_bytes(self.disk.total, self.config.get("unit", "MB"))
+        return helpers.convert_bytes(
+            self.disk.total, self.config.get("unit", _DISK_DEFAULTS["unit"])
+        )
 
     def ratio(self):
         return f"{self.get_used()}/{self.get_total()}"
@@ -463,16 +492,28 @@ class NetworkUsageWidget(FabricatorBoundWidget, PopoverMixin):
             **kwargs,
         )
 
-        self.label_format: str = self.config.get("label_format", "")
-        self.compact_mode = self.config.get("compact_mode", False)
+        self.label_format: str = self.config.get(
+            "label_format", _NETWORK_USAGE_DEFAULTS["label_format"]
+        )
+        self.compact_mode = self.config.get(
+            "compact_mode", _NETWORK_USAGE_DEFAULTS["compact_mode"]
+        )
 
         # Thresholds (in bytes/s)
-        self.download_threshold = self.config.get("download_threshold", 0)
-        self.upload_threshold = self.config.get("upload_threshold", 0)
+        self.download_threshold = self.config.get(
+            "download_threshold", _NETWORK_USAGE_DEFAULTS["download_threshold"]
+        )
+        self.upload_threshold = self.config.get(
+            "upload_threshold", _NETWORK_USAGE_DEFAULTS["upload_threshold"]
+        )
 
         # Number of digits for formatting
-        self.kb_digits = self.config.get("kb_digits", 0)
-        self.mb_digits = self.config.get("mb_digits", 2)
+        self.kb_digits = self.config.get(
+            "kb_digits", _NETWORK_USAGE_DEFAULTS["kb_digits"]
+        )
+        self.mb_digits = self.config.get(
+            "mb_digits", _NETWORK_USAGE_DEFAULTS["mb_digits"]
+        )
 
         initial_label = "0 KB/s" if self.compact_mode else "0 MB"
         self.network_label = Label(
@@ -487,7 +528,10 @@ class NetworkUsageWidget(FabricatorBoundWidget, PopoverMixin):
 
         # Cache and interval for network stats (interval in milliseconds)
         self._last_network_poll = 0.0
-        self._network_poll_interval = float(self.config.get("interval", 2000)) / 1000.0
+        self._network_poll_interval = (
+            float(self.config.get("interval", _NETWORK_USAGE_DEFAULTS["interval"]))
+            / 1000.0
+        )
 
         # Set up a fabricator to call the update_label method at specified intervals
         self._bind_fabricator_changed(self._update_ui)
