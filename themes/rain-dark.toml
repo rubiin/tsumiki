@@ -3,7 +3,6 @@ main = "#0a0d12" # Main background (dark purple with a hint of brown)
 alt = "#1a1c21" # Secondary background (dark rose with a touch of purple)
 dark = "#050417" # Darkest background (deep rose-purple)
 
-
 [dark.text]
 main = "#ffffff" # Primary text color (soft off-white with a hint of lavender)
 secondary = "#c4b8e3" # Secondary text color (light lavender-gray)
@@ -12,13 +11,11 @@ disabled = "#b6a6d3" # Disabled text (muted lavender-gray)
 muted-light = "#a99bb3" # Light-muted text for hints (light grayish lavender)
 muted-dark = "#6e5a80" # Dark-muted text (soft purple-gray)
 
-
 [dark.surface]
 disabled = "#5c4a7f" # Disabled items (muted purple)
 neutral = "#3e3658" # Neutral surface for cards, panels (dark bluish purple)
 highlight = "#eb6f92" # Selection and highlights (vibrant rose-pink)
 popover-border-color = "rgba(55, 44, 76, 0.6)" # Popover borders
-
 
 [dark.accent]
 light = "#f6a4c5" # Light accent (soft pastel pink)
@@ -33,11 +30,9 @@ blue = "#84a0c6" # Blue for links and actions (soft pastel blue)
 light-blue = "#92a9c6" # Sky blue accent (light blue)
 lavender = "#c4b8e3" # Lavender for subtle highlights (muted lavender)
 
-
 [dark.general]
 bar-background = "rgba(0, 0, 0, 0.2)" # Panel background (semi-transparent dark purple)
 shadow-color = "rgba(0, 0, 0, 0.6)" # Shadow color (soft, dark shadows)
-
 
 [dark.widgets.updates]
 background = "#84a0c6"
@@ -714,7 +709,6 @@ main = "#f5f2ed" # Main background (dark purple with a hint of brown)
 alt = "#e5e3de" # Secondary background (dark rose with a touch of purple)
 dark = "#fafbe8" # Darkest background (deep rose-purple)
 
-
 [light.text]
 main = "#000000" # Primary text color (soft off-white with a hint of lavender)
 secondary = "#3b471c" # Secondary text color (light lavender-gray)
@@ -723,13 +717,11 @@ disabled = "#49592c" # Disabled text (muted lavender-gray)
 muted-light = "#56644c" # Light-muted text for hints (light grayish lavender)
 muted-dark = "#91a57f" # Dark-muted text (soft purple-gray)
 
-
 [light.surface]
 disabled = "#a3b580" # Disabled items (muted purple)
 neutral = "#c1c9a7" # Neutral surface for cards, panels (dark bluish purple)
 highlight = "#14906d" # Selection and highlights (vibrant rose-pink)
 popover-border-color = "rgba(97, 108, 76, 0.6)" # Popover borders
-
 
 [light.accent]
 light = "#095b3a" # Light accent (soft pastel pink)
@@ -743,7 +735,6 @@ teal = "#804a4a" # Teal for information (soft teal)
 blue = "#7b5f39" # Blue for links and actions (soft pastel blue)
 light-blue = "#6d5639" # Sky blue accent (light blue)
 lavender = "#3b471c" # Lavender for subtle highlights (muted lavender)
-
 
 [light.general]
 bar-background = "rgba(255, 255, 255, 0.2)" # Panel background (semi-transparent dark purple)
