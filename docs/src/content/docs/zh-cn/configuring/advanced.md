@@ -88,6 +88,5 @@ style_classes = ["utility-tools"]
 在布局中使用 `@collapsible:utility-tools` 引用。
 
 ```toml
-
 right_section = ["@collapsible:utility-tools", "system_tray"]
 ```
