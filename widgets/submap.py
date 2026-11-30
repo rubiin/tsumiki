@@ -2,8 +2,11 @@ from fabric.hyprland.widgets import HyprlandEvent
 from fabric.utils import logger
 
 from shared.widget_container import ButtonWidget
+from utils.functions import get_defaults
 from utils.hyprland import hyprland_service
 from utils.i18n import _
+
+_SUBMAP_DEFAULTS = get_defaults("widgets.submap", {})
 
 
 class SubMapWidget(ButtonWidget):
@@ -12,7 +15,9 @@ class SubMapWidget(ButtonWidget):
     def __init__(self, **kwargs):
         super().__init__(name="submap", **kwargs)
 
-        self.label_format = self.config.get("label_format", "{submap}")
+        self.label_format = self.config.get(
+            "label_format", _SUBMAP_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(self.label_format)
 
         self._register_handlers(
@@ -34,7 +39,7 @@ class SubMapWidget(ButtonWidget):
 
         self.refresh_formatted_label(submap=submap)
 
-        if self.config.get("hide_on_default", False):
+        if self.config.get("hide_on_default", _SUBMAP_DEFAULTS["hide_on_default"]):
             if submap == "default":
                 self.hide()
             else:

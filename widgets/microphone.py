@@ -26,7 +26,9 @@ class MicrophoneIndicatorWidget(ButtonWidget):
         # Initialize the audio service
         self.audio_service = audio_service
 
-        self.label_format = self.config.get("label_format", "")
+        self.label_format = self.config.get(
+            "label_format", _MICROPHONE_DEFAULTS.get("label_format")
+        )
         self.add_formatted_label(self.label_format, self.mic_off_icon, state="muted")
 
         self._register_handlers(
@@ -37,11 +39,11 @@ class MicrophoneIndicatorWidget(ButtonWidget):
 
     def _resolve_icons(self):
         """Resolve the on/off glyphs, preferring configured overrides."""
-        self.mic_on_icon = (
-            self.config.get("icon_active") or _MICROPHONE_DEFAULTS["icon_active"]
+        self.mic_on_icon = self.config.get(
+            "icon_active", _MICROPHONE_DEFAULTS["icon_active"]
         )
-        self.mic_off_icon = (
-            self.config.get("icon_muted") or _MICROPHONE_DEFAULTS["icon_muted"]
+        self.mic_off_icon = self.config.get(
+            "icon_muted", _MICROPHONE_DEFAULTS["icon_muted"]
         )
 
     def _update_status(self, *_):

@@ -4,7 +4,10 @@ from fabric.utils import Gdk, GLib, Gtk, exec_shell_command_async, os
 
 from shared.widget_container import ButtonWidget
 from utils.constants import ASSETS_DIR
+from utils.functions import get_defaults
 from utils.i18n import _
+
+_OCR_DEFAULTS = get_defaults("widgets.ocr", {})
 
 
 class OCRWidget(ButtonWidget):
@@ -20,7 +23,9 @@ class OCRWidget(ButtonWidget):
         self._lang_lines: list[str] = []
         self._lang_finalize_id = 0
 
-        self.label_format = self.config.get("label_format", "")
+        self.label_format = self.config.get(
+            "label_format", _OCR_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(self.label_format, lang=self.current_lang)
 
         # Left click for OCR
@@ -45,7 +50,7 @@ class OCRWidget(ButtonWidget):
 
         base_command = f"{self.script_file} --lang {self.current_lang}"
 
-        if self.config.get("quiet", False):
+        if self.config.get("quiet", _OCR_DEFAULTS["quiet"]):
             base_command += " --no-notify"
 
         if event.button == 3:  # Right click

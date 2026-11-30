@@ -998,7 +998,7 @@ left_section = ["@group:workspaces-group"]
 middle_section = [
     "date_time",
     "weather",
-    "network_usage"
+    "mpris"
 ]
 right_section = ["@group:sys-group", "@group:utils-group", "system_tray", "power"]
 

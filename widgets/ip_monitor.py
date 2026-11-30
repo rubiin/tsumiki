@@ -11,10 +11,12 @@ from fabric.widgets.label import Label
 
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
-from utils.functions import get_http_client, run_in_thread
+from utils.functions import get_defaults, get_http_client, run_in_thread
 from utils.i18n import _
 from utils.icons import get_text_icon
 from utils.widget_utils import nerd_font_icon
+
+_IP_MONITOR_DEFAULTS = get_defaults("widgets.ip_monitor", {})
 
 
 class IPMonitorPopoverContent(Box):
@@ -301,7 +303,9 @@ class IPMonitorWidget(ButtonWidget, PopoverMixin):
     def __init__(self, **kwargs):
         super().__init__(name="ip_monitor", **kwargs)
 
-        self.label_format = self.config.get("label_format", "󰖟")
+        self.label_format = self.config.get(
+            "label_format", _IP_MONITOR_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(self.label_format)
 
         self.set_tooltip_if_enabled(_("widget.ip_monitor.tooltip"), default=True)

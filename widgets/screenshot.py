@@ -1,6 +1,9 @@
 from services import recorder_service
 from shared.widget_container import ButtonWidget
+from utils.functions import get_defaults
 from utils.i18n import _
+
+_SCREENSHOT_DEFAULTS = get_defaults("widgets.screenshot", {})
 
 
 class ScreenShotWidget(ButtonWidget):
@@ -13,7 +16,9 @@ class ScreenShotWidget(ButtonWidget):
 
         self.recorder_service = None
 
-        self.label_format = self.config.get("label_format", "")
+        self.label_format = self.config.get(
+            "label_format", _SCREENSHOT_DEFAULTS["label_format"]
+        )
         self.add_formatted_label(self.label_format)
 
         self.set_tooltip_if_enabled(_("widget.screenshot.tooltip"))

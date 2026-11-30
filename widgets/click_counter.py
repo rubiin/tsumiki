@@ -1,5 +1,8 @@
 from shared.widget_container import ButtonWidget
+from utils.functions import get_defaults
 from utils.i18n import _
+
+_CLICK_COUNTER_DEFAULTS = get_defaults("widgets.click_counter", {})
 
 
 class ClickCounterWidget(ButtonWidget):
@@ -8,7 +11,7 @@ class ClickCounterWidget(ButtonWidget):
     def __init__(self, **kwargs):
         super().__init__(name="click_counter", **kwargs)
 
-        self.count = self.config.get("count", 0)
+        self.count = self.config.get("count", _CLICK_COUNTER_DEFAULTS["count"])
         self.set_label(f"{self.count}")
 
         self.connect("button-press-event", self.on_button_press)
