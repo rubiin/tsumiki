@@ -795,7 +795,7 @@ class DateTimeWidget(ButtonWidget, PopoverMixin):
                 name="notification-count",
                 label=str(notification_service.count),
                 v_align="start",
-                visible=notification_config.get("count", _DATETIME_DEFAULTS["count"]),
+                visible=notification_config.get("count",0),
             )
 
             if (
