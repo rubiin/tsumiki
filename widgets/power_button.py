@@ -14,7 +14,7 @@ from utils.constants import ASSETS_DIR
 from utils.functions import get_defaults
 from utils.i18n import _
 
-_POWER_BUTTON_DEFAULTS = get_defaults("widgets.power_button", {})
+_POWER_BUTTON_DEFAULTS = get_defaults("widgets.power", {})
 
 
 class PowerMenuPopup(PopupWindow):
