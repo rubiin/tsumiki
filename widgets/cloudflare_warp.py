@@ -131,8 +131,8 @@ class CloudflareWarpWidget(ButtonWidget, PopoverMixin):
             check_executable_exists("warp-cli")
         except ExecutableNotFoundError:
             self._available = False
-            self._connected_icon = get_text_icon("ui.warning", "")
-            self._disconnected_icon = get_text_icon("ui.warning", "")
+            self._connected_icon = get_text_icon("ui.warning")
+            self._disconnected_icon = get_text_icon("ui.warning")
 
         if self._available:
             self._icon = nerd_font_icon(

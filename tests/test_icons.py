@@ -22,12 +22,12 @@ class GetTextIconTest(unittest.TestCase):
     def test_resolves_a_top_level_icon(self):
         self.assertTrue(get_text_icon("battery"))
 
-    def test_unknown_leaf_falls_back(self):
-        self.assertEqual(get_text_icon("nope", "FB"), "FB")
+    def test_unknown_leaf_returns_empty(self):
+        self.assertEqual(get_text_icon("nope"), "")
 
-    def test_past_a_leaf_falls_back(self):
+    def test_past_a_leaf_returns_empty(self):
         # An icon name with one segment too many must not raise.
-        self.assertEqual(get_text_icon("distro.arch.x", "FB"), "FB")
+        self.assertEqual(get_text_icon("distro.arch.x"), "")
         self.assertEqual(get_text_icon("battery.charging.extra"), "")
 
     def test_missing_fallback_is_empty(self):

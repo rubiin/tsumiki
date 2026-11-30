@@ -74,7 +74,7 @@ class QSToggleButton(Box, BaseWidget):
     def __init__(
         self,
         action_label: str = "My Label",
-        action_icon: str = get_text_icon("ui.package", ""),
+        action_icon: str = get_text_icon("ui.package"),
         action_title: str | None = None,
         pixel_size: int = 20,
         **kwargs,

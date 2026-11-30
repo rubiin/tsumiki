@@ -311,22 +311,22 @@ def get_level_icon(level: Number, icons: list[str]) -> str | None:
 def get_brightness_icon_name(level: int) -> dict[Literal["icon_text", "icon"], str]:
     if level <= 0:
         return {
-            "icon_text": get_text_icon("brightness.off", "󰃞"),
+            "icon_text": get_text_icon("brightness.off"),
             "icon": get_symbolic_icon("brightness.off"),
         }
 
     if level <= 32:
         return {
-            "icon_text": get_text_icon("brightness.low", "󰃝"),
+            "icon_text": get_text_icon("brightness.low"),
             "icon": get_symbolic_icon("brightness.low"),
         }
     if level <= 66:
         return {
-            "icon_text": get_text_icon("brightness.medium", "󰃟"),
+            "icon_text": get_text_icon("brightness.medium"),
             "icon": get_symbolic_icon("brightness.medium"),
         }
     return {
-        "icon_text": get_text_icon("brightness.high", "󰃠"),
+        "icon_text": get_text_icon("brightness.high"),
         "icon": get_symbolic_icon("brightness.high"),
     }
 

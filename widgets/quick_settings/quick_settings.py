@@ -41,10 +41,10 @@ from .submenu.displays import DisplaysSubMenu, DisplaysToggle
 # the standalone widget defaults so the quick settings use the same paths/flags.
 
 
-_WIFI_GENERIC_ICON = get_text_icon("wifi.generic", "󰤬")
-_ETHERNET_ICON = get_text_icon("ethernet", "󰈀")
-_BRIGHTNESS_MEDIUM_ICON = get_text_icon("brightness.medium", "󰃟")
-_HOURGLASS_ICON = get_text_icon("hourglass", "")
+_WIFI_GENERIC_ICON = get_text_icon("wifi.generic")
+_ETHERNET_ICON = get_text_icon("ethernet")
+_BRIGHTNESS_MEDIUM_ICON = get_text_icon("brightness.medium")
+_HOURGLASS_ICON = get_text_icon("hourglass")
 
 _UPTIME_TIMER = "uptime"
 _QUICK_SETTINGS_DEFAULTS = get_defaults("widgets.quick_settings", {})
@@ -484,7 +484,7 @@ class QuickSettingsButtonWidget(ButtonWidget, PopoverMixin):
         self.popup = None
 
         self.audio_icon = nerd_font_icon(
-            icon=get_text_icon("volume.medium", "󰖀"),
+            icon=get_text_icon("volume.medium"),
             props={"style_classes": ["panel-font-icon"]},
         )
 

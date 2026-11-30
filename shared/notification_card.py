@@ -74,7 +74,7 @@ def close_button(
         style_classes=list(style_classes),
         tooltip_text=tooltip_text,
         child=nerd_font_icon(
-            icon=get_text_icon("ui.window_close", ""),
+            icon=get_text_icon("ui.window_close"),
             props={"style_classes": ["panel-font-icon", "close-icon"]},
         ),
         on_clicked=on_clicked,

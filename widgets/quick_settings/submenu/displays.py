@@ -14,8 +14,8 @@ from utils.i18n import _
 from utils.icons import get_text_icon
 from utils.widget_utils import nerd_font_icon
 
-_MONITOR_ICON = get_text_icon("ui.monitor", "󰍹")
-_FOCUSED_ICON = get_text_icon("ui.tick", "")
+_MONITOR_ICON = get_text_icon("ui.monitor")
+
 
 _FADE_FRAME_MS = 16
 _FADE_MS = 150
@@ -47,7 +47,7 @@ class DisplayItem(Gtk.ListBoxRow, SubmenuRowMixin):
         self._on_selected = on_selected
 
         self._focus_icon = nerd_font_icon(
-            icon=_FOCUSED_ICON,
+            icon=get_text_icon("ui.tick"),
             props={"style_classes": ["panel-font-icon"]},
         )
         self._focus_icon.set_visible(False)
