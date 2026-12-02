@@ -16,7 +16,6 @@ from fabric.utils import (
 from fabric.widgets.label import Label
 
 from shared.widget_container import ButtonWidget
-from utils.colors import Colors
 from utils.widget_utils import DelayedRepeater, nerd_font_icon
 
 # Module-level constants - evaluated once at import
@@ -67,7 +66,7 @@ def _apply_format(template: str, value: str) -> str:
 
 def _resolve_icon(module_config: dict):
     """Return the widget's static glyph, which is ``format_icons.default``."""
-    return (module_config.get("format_icons") or {}).get("default")
+    return (module_config.get("format_icons",{})).get("default")
 
 
 class CustomWidgetPresenter:
@@ -199,7 +198,7 @@ class CustomWidgetPresenter:
             self._update_icon(alt, percentage)
 
         except json.JSONDecodeError as err:
-            logger.warning(f"{Colors.WARNING}[CustomWidget] Invalid JSON output: {err}")
+            logger.warning(f"[CustomWidget] Invalid JSON output: {err}")
             self._handle_text_output(output)
 
     def _handle_text_output(self, output: str):
@@ -237,9 +236,7 @@ class CustomWidgetExecutor:
     def start(self):
         if not self._exec_cmd:
             if not _get_config_value(self._config, *_EVENT_HANDLER_KEYS):
-                logger.warning(
-                    f"{Colors.WARNING}[CustomWidget] No 'exec' command specified"
-                )
+                logger.warning("[CustomWidget] No 'exec' command specified")
             return
 
         if self._interval > 0:
@@ -279,9 +276,7 @@ class CustomWidgetExecutor:
                 Gio.SubprocessFlags.NONE,
             )
         except Exception as err:
-            logger.warning(
-                f"{Colors.WARNING}[CustomWidget] Failed to start exec_if: {err}"
-            )
+            logger.warning(f"[CustomWidget] Failed to start exec_if: {err}")
             return
 
         def _done(process, res):
@@ -332,8 +327,7 @@ class CustomWidgetExecutor:
                 process.wait_async(GLib.PRIORITY_DEFAULT, None, _on_exit)
         except Exception as err:
             logger.exception(
-                f"{Colors.ERROR}[CustomWidget] "
-                f"Failed to start continuous command: {err}"
+                f"[CustomWidget] Failed to start continuous command: {err}"
             )
 
     def cleanup(self):
@@ -464,9 +458,7 @@ class CustomWidget(ButtonWidget):
             try:
                 self._register_signal(sig)
             except Exception as e:
-                logger.exception(
-                    f"{Colors.ERROR}[CustomWidget] Failed to register signal: {e}"
-                )
+                logger.exception(f"[CustomWidget] Failed to register signal: {e}")
 
         self._start_execution()
 

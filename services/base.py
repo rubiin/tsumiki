@@ -7,7 +7,6 @@ from typing import Any
 from fabric import Service
 from fabric.utils import Gio, GLib, exec_shell_command_async, logger
 
-from utils.colors import Colors
 from utils.functions import find_executable
 from utils.singleton import SingletonMixin
 
@@ -126,9 +125,7 @@ class PollingController:
             process, _stdout = exec_shell_command_async(self._command, self._on_line)
         except GLib.Error as e:
             self._in_flight = False
-            logger.warning(
-                f"{Colors.WARNING}[{self._tag}] poll could not start: {e.message}"
-            )
+            logger.warning(f"[{self._tag}] poll could not start: {e.message}")
             self._arm(generation)
             return
 
@@ -159,7 +156,7 @@ class PollingController:
         elapsed = _monotonic() - self._started_at
         if elapsed > 2 * self._interval_ms / 1000:
             logger.warning(
-                f"{Colors.WARNING}[{self._tag}] poll cycle took {elapsed:.1f}s, "
+                f"[{self._tag}] poll cycle took {elapsed:.1f}s, "
                 f"over twice its {self._interval_ms / 1000:.0f}s interval"
             )
 
@@ -226,7 +223,7 @@ class PolledCommandService(SingletonService):
         forever, to feed a widget that can only ever show its fallback.
         """
         if not find_executable(self._binary):
-            logger.info(f"[{self._tag}] {self._binary} is not installed; not polling")
+            logger.debug(f"[{self._tag}] {self._binary} is not installed; not polling")
             return
         self._poller.start()
 

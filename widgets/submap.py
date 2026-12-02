@@ -30,7 +30,7 @@ class SubMapWidget(ButtonWidget):
 
     def on_ready(self, _):
         self._fetch_submap()
-        logger.info("[Submap] Connected to the hyprland socket")
+        logger.debug("[Submap] Connected to the hyprland socket")
 
     def _update_display(self, submap: str):
         """Update label, visibility, and tooltip with the given submap name."""

@@ -3,7 +3,6 @@ from typing import Literal
 from fabric import Signal
 from fabric.utils import Gio, logger
 
-from utils.colors import Colors
 from utils.dbus_helper import GioDBusHelper
 
 from .base import SingletonService
@@ -99,9 +98,7 @@ class BatteryService(SingletonService):
             result = self.proxy.get_cached_property(property)
             return result.unpack() if result is not None else None
         except Exception as e:
-            logger.exception(
-                f"{Colors.ERROR}[Battery] Error retrieving '{property}': {e}"
-            )
+            logger.exception(f"[Battery] Error retrieving '{property}': {e}")
 
     def handle_property_change(
         self,

@@ -145,7 +145,7 @@ class IconResolver(SingletonMixin):
             if stale:
                 for app_id in stale:
                     del self._icon_dict[app_id]
-                logger.info(
+                logger.debug(
                     f"[ICONS] dropped {len(stale)} placeholder icon entries: {stale}"
                 )
                 # Rewrite the file so the placeholders do not come back.
@@ -166,11 +166,11 @@ class IconResolver(SingletonMixin):
 
         icon_name = self._compositor_find_icon(app_id)
         if icon_name is None:
-            logger.info(f"[ICONS] no icon found for app id: '{app_id}'")
+            logger.debug(f"[ICONS] no icon found for app id: '{app_id}'")
             self._record_miss(app_id)
             return None
 
-        logger.info(
+        logger.debug(
             f"[ICONS] found new icon: '{icon_name}' for app id: '{app_id}', storing."
         )
         self._miss_cache.pop(app_id, None)
@@ -253,7 +253,7 @@ class IconResolver(SingletonMixin):
         if self._cache_dirty:
             write_json_file(ICON_CACHE_FILE, self._icon_dict)
             self._cache_dirty = False
-            logger.info("[ICONS] Flushed icon cache to disk")
+            logger.debug("[ICONS] Flushed icon cache to disk")
         return False  # Don't repeat
 
     def _get_text_icon_from_desktop_file(self, desktop_file_path: str) -> str | None:

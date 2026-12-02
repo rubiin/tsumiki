@@ -7,8 +7,6 @@ from fabric.utils import exec_shell_command_async, monitor_file
 from gi.repository import GLib
 from loguru import logger
 
-from utils.colors import Colors
-
 
 def exec_brightnessctl_async(args: str) -> None:
     exec_shell_command_async(f"brightnessctl {args}", lambda _: None)
@@ -73,7 +71,7 @@ class BrightnessService(Service):
         try:
             brightness = int(file.load_bytes()[0].get_data())
         except (ValueError, OSError, TypeError) as e:
-            logger.warning(f"{Colors.WARNING}Failed to read brightness update: {e}")
+            logger.warning(f"Failed to read brightness update: {e}")
             return
 
         if brightness == self._screen_brightness_cache:
@@ -98,7 +96,7 @@ class BrightnessService(Service):
     @Property(int, "read-write")
     def screen_brightness(self) -> int:
         if not self.screen_backlight_path:
-            logger.warning(f"{Colors.WARNING}Cannot get brightness: no screen device.")
+            logger.warning("Cannot get brightness: no screen device.")
             return -1
 
         if self._screen_brightness_cache >= 0:
@@ -110,62 +108,56 @@ class BrightnessService(Service):
                 brightness = int(f.readline())
                 self._screen_brightness_cache = brightness
                 return brightness
-        logger.warning(
-            f"{Colors.WARNING}Brightness file does not exist: {brightness_path}"
-        )
+        logger.warning(f"Brightness file does not exist: {brightness_path}")
         return -1
 
     @screen_brightness.setter
     def screen_brightness(self, value: int) -> None:
         if not self.screen_backlight_path:
-            logger.warning(f"{Colors.WARNING}Cannot set brightness: no screen device.")
+            logger.warning("Cannot set brightness: no screen device.")
             return
         if not (0 <= value <= self.max_screen):
             value = max(0, min(value, self.max_screen))
         try:
             exec_brightnessctl_async(f"--device {SCREEN} set {value}")
             self._screen_brightness_cache = value
-            logger.info(
+            logger.debug(
                 "Set screen brightness to %d (out of %d)",
                 value,
                 self.max_screen,
             )
         except GLib.Error as e:
-            logger.exception(
-                f"{Colors.ERROR}Error setting screen brightness: {e.message}"
-            )
+            logger.exception(f"Error setting screen brightness: {e.message}")
         except Exception as e:
-            logger.exception(
-                f"{Colors.ERROR}Unexpected error setting screen brightness: {e}"
-            )
+            logger.exception(f"Unexpected error setting screen brightness: {e}")
         finally:
             self.emit("screen_brightness_changed")
 
     @Property(int, "read-write")
     def keyboard_brightness(self) -> int:
         if not self.kbd_backlight_path:
-            logger.warning(f"{Colors.WARNING}No keyboard backlight device detected.")
+            logger.warning("No keyboard backlight device detected.")
             return -1
         try:
             with open(self.kbd_backlight_path + "/brightness", "r") as f:
                 return int(f.readline())
         except (FileNotFoundError, ValueError, OSError, TypeError) as e:
-            logger.exception(f"{Colors.ERROR}Failed to read keyboard brightness: {e}")
+            logger.exception(f"Failed to read keyboard brightness: {e}")
             return -1
 
     @keyboard_brightness.setter
     def keyboard_brightness(self, value: int) -> None:
         if not self.kbd_backlight_path:
-            logger.warning(f"{Colors.WARNING}No keyboard backlight device detected.")
+            logger.warning("No keyboard backlight device detected.")
             return
         if value < 0 or value > self.max_kbd:
             return
         try:
             exec_brightnessctl_async(f"--device {KBD} set {value}")
         except GLib.Error as e:
-            logger.exception(f"{Colors.ERROR}{e.message}")
+            logger.exception(f"{e.message}")
         except Exception as e:
-            logger.exception(f"{Colors.ERROR}Failed to set keyboard brightness: {e}")
+            logger.exception(f"Failed to set keyboard brightness: {e}")
         finally:
             self.emit("keyboard_brightness_changed")
 

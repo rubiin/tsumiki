@@ -19,7 +19,6 @@ from fabric.widgets.scrolledwindow import ScrolledWindow
 from shared.buttons import HoverButton
 from shared.popup import PopupWindow
 from shared.rounded_image import RoundedCoverImage
-from utils.colors import Colors
 from utils.config import tsumiki_config
 from utils.decorators import run_in_thread
 from utils.functions import ensure_directory, expand_env, get_defaults, spawn_detached
@@ -67,7 +66,7 @@ def _build_thumbnail(source: str, target: str) -> bool:
             image.save(target)
         return True
     except Exception as e:
-        logger.exception(f"{Colors.ERROR}[Wallpaper] Failed to thumbnail {source}: {e}")
+        logger.exception(f"[Wallpaper] Failed to thumbnail {source}: {e}")
         return False
 
 

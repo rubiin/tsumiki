@@ -11,7 +11,6 @@ from fabric.widgets.shapes import Corner
 
 from shared.widget_container import BaseWindow, BoxWidget, tooltips_enabled
 from utils.app import AppUtils
-from utils.colors import Colors
 from utils.config import tsumiki_config
 from utils.constants import PINNED_APPS_FILE
 from utils.functions import (
@@ -358,9 +357,7 @@ class AppBar(BoxWidget):
         try:
             self._service.get_active_window_address_async(callback)
         except Exception as e:
-            logger.warning(
-                f"{Colors.WARNING}[Dock] Failed to request active window address: {e}"
-            )
+            logger.warning(f"[Dock] Failed to request active window address: {e}")
             callback(None)
 
     def _sync_clients(self):
@@ -376,12 +373,12 @@ class AppBar(BoxWidget):
         try:
             self._service.get_clients_async(self._on_raw_clients_reply)
         except Exception as e:
-            logger.exception(f"{Colors.ERROR}[Dock] Failed to request clients: {e}")
+            logger.exception(f"[Dock] Failed to request clients: {e}")
             self._sync_in_progress = False
 
     def _on_raw_clients_reply(self, raw_clients):
         if raw_clients is None:
-            logger.error(f"{Colors.ERROR}[Dock] Failed to parse clients")
+            logger.error("[Dock] Failed to parse clients")
             self._sync_in_progress = False
             return
 
@@ -461,9 +458,7 @@ class AppBar(BoxWidget):
         if app:
             app.launch()
         else:
-            logger.warning(
-                f"{Colors.WARNING}[Dock] No application found for {client.get_app_id()}"
-            )
+            logger.warning(f"[Dock] No application found for {client.get_app_id()}")
 
     def _toggle_floating(self, client: HyprlandClient):
         hex_address = client.get_address_str()
@@ -477,7 +472,7 @@ class AppBar(BoxWidget):
             else:
                 client.fullscreen()
         except Exception as e:
-            logger.exception(f"{Colors.ERROR}[Dock] Failed to toggle fullscreen: {e}")
+            logger.exception(f"[Dock] Failed to toggle fullscreen: {e}")
 
     def _move_to_workspace(self, client: HyprlandClient, workspace: int):
         hex_address = client.get_address_str()
@@ -497,9 +492,7 @@ class AppBar(BoxWidget):
                 if app_id:
                     hyprland_service.close_windows_by_class(app_id)
             except Exception:
-                logger.exception(
-                    f"{Colors.ERROR}[Dock] Failed to close client {app_id}"
-                )
+                logger.exception(f"[Dock] Failed to close client {app_id}")
 
     def _make_item(self, label: str, callback):
         mi = Gtk.MenuItem(label=label)
@@ -891,7 +884,7 @@ class AppBar(BoxWidget):
         try:
             data.set(data.get_target(), 8, address.encode())
         except Exception as e:
-            logger.exception(f"{Colors.ERROR}[Dock] Failed to get drag data: {e}")
+            logger.exception(f"[Dock] Failed to get drag data: {e}")
 
     def _on_drag_data_received(self, widget, context, x, y, data, info, time):
         """Handle drop - reorder the dock apps."""
@@ -996,7 +989,7 @@ class Dock(BaseWindow):
         """Reveal the dock while the active workspace has no windows."""
         # A malformed reply parses to {}, so treat empty data as a failed fetch.
         if not data:
-            logger.error(f"{Colors.ERROR}[Dock] Failed to parse workspace response")
+            logger.error("[Dock] Failed to parse workspace response")
             return
         self.revealer.set_reveal_child(data.get("windows", 0) == 0)
 
@@ -1004,6 +997,4 @@ class Dock(BaseWindow):
         try:
             hyprland_service.get_active_workspace_async(self._handle_workspace_response)
         except Exception as e:
-            logger.exception(
-                f"{Colors.ERROR}[Dock] Failed to get active workspace: {e}"
-            )
+            logger.exception(f"[Dock] Failed to get active workspace: {e}")

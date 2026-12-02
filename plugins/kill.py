@@ -12,7 +12,6 @@ from typing import ClassVar
 
 from fabric.utils import logger
 
-from utils.colors import Colors
 from utils.functions import find_executable
 from utils.plugin_manager import (
     LauncherPlugin,
@@ -254,7 +253,5 @@ class KillPlugin(LauncherPlugin):
             pid, force = result.data
             error = kill_process(pid, force)
             if error is not None:
-                logger.warning(
-                    f"{Colors.WARNING}[Launcher] /kill {pid} failed: {error}"
-                )
+                logger.warning(f"[Launcher] /kill {pid} failed: {error}")
         return False  # close the launcher after killing

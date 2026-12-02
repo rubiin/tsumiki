@@ -128,7 +128,7 @@ class PlayerBoxStack(Box):
         )
 
         for player in self.mpris_manager.players:
-            logger.info(
+            logger.debug(
                 f"[PLAYER MANAGER] player found: {player.get_property('player-name')}",
             )
             self.on_new_player(self.mpris_manager, player)
@@ -168,12 +168,12 @@ class PlayerBoxStack(Box):
             player_box,
         ]
         self._refresh_media_state()
-        logger.info(
+        logger.debug(
             f"[PLAYER MANAGER] adding new player: {player.get_property('player-name')}",
         )
 
     def on_lost_player(self, mpris_manager, player_name):
-        logger.info(f"[PLAYER_MANAGER] Player Removed {player_name}")
+        logger.debug(f"[PLAYER_MANAGER] Player Removed {player_name}")
         self._remove_player_box(player_name)
         self._refresh_media_state()
 

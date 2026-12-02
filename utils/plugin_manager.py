@@ -15,7 +15,6 @@ from typing import Any, ClassVar
 
 from fabric.utils import logger
 
-from utils.colors import Colors
 from utils.functions import copy_to_clipboard as copy_to_clipboard_fn
 from utils.functions import get_http_client
 from utils.ttl_cache import CACHE_MISS, TTLCache
@@ -393,7 +392,7 @@ class PluginManager:
         self._instances.clear()
 
         if not os.path.isdir(self.plugins_dir):
-            logger.info(
+            logger.debug(
                 f"[LauncherPlugin] Plugins directory "
                 f"'{self.plugins_dir}' not found, no slash commands loaded"
             )
@@ -415,8 +414,7 @@ class PluginManager:
                     continue
             except Exception as exc:
                 logger.exception(
-                    f"{Colors.ERROR}[LauncherPlugin] Failed to load plugin "
-                    f"'{path}': {exc}"
+                    f"[LauncherPlugin] Failed to load plugin '{path}': {exc}"
                 )
                 continue
 
@@ -424,7 +422,7 @@ class PluginManager:
                 count += self._register_from_module(module_name, path)
 
         self._warn_unknown_allowlist_entries()
-        logger.info(
+        logger.debug(
             f"[LauncherPlugin] Loaded {count} slash command(s) from {self.plugins_dir}"
         )
         return count
@@ -437,7 +435,7 @@ class PluginManager:
         missing = sorted(self._plugin_names - registered)
         if missing:
             logger.warning(
-                f"{Colors.WARNING}[LauncherPlugin] plugins listed in launcher "
+                f"[LauncherPlugin] plugins listed in launcher "
                 "config were not "
                 f"found: {', '.join(missing)}"
             )
@@ -492,7 +490,7 @@ class PluginManager:
             and plugin_cls.name
             and plugin_cls.name.casefold() not in self._plugin_names
         ):
-            logger.info(
+            logger.debug(
                 f"[LauncherPlugin] Plugin '{plugin_cls.name}' in {source} is not "
                 f"in launcher config plugins allowlist — skipped"
             )
@@ -502,14 +500,14 @@ class PluginManager:
             instance = plugin_cls()
         except Exception as exc:
             logger.exception(
-                f"{Colors.ERROR}[LauncherPlugin] Failed to instantiate "
+                f"[LauncherPlugin] Failed to instantiate "
                 f"{plugin_cls.__name__} from {source}: {exc}"
             )
             return False
 
         if not instance.name:
             logger.warning(
-                f"{Colors.WARNING}[LauncherPlugin] Plugin "
+                f"[LauncherPlugin] Plugin "
                 f"{plugin_cls.__name__} in {source} "
                 f"has no name — skipped"
             )
@@ -519,7 +517,7 @@ class PluginManager:
             self._plugin_names is not None
             and instance.name.casefold() not in self._plugin_names
         ):
-            logger.info(
+            logger.debug(
                 f"[LauncherPlugin] Plugin '{instance.name}' in {source} is not "
                 f"in launcher config plugins allowlist — skipped"
             )
@@ -531,7 +529,7 @@ class PluginManager:
         for key in keys:
             if key in self._plugins:
                 logger.warning(
-                    f"{Colors.WARNING}[LauncherPlugin] Duplicate slash command "
+                    f"[LauncherPlugin] Duplicate slash command "
                     f"'/{key}' "
                     f"from {source} — keeping the first registration"
                 )

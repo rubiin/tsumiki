@@ -4,7 +4,6 @@ import os
 
 from fabric.utils import logger
 
-from utils.colors import Colors
 from utils.singleton import SingletonMixin
 
 DEFAULT_LANGUAGE = "en"
@@ -33,7 +32,7 @@ class I18n(SingletonMixin):
 
         self._translations = self._load_language_file(language)
 
-        logger.info(f"[I18n] Loaded translations for '{language}'")
+        logger.debug(f"[I18n] Loaded translations for '{language}'")
 
     def _load_language_file(self, lang: str) -> dict[str, str]:
         """Load a language file from assets/i18n/."""
@@ -43,16 +42,12 @@ class I18n(SingletonMixin):
         file_path = os.path.join(ASSETS_DIR, "i18n", f"{lang}.json")
 
         if not os.path.exists(file_path):
-            logger.warning(
-                f"{Colors.WARNING}[I18n] Language file not found: {file_path}"
-            )
+            logger.warning(f"[I18n] Language file not found: {file_path}")
             return {}
 
         data = read_json_file(file_path)
         if not isinstance(data, dict):
-            logger.error(
-                f"{Colors.ERROR}[I18n] Failed to load {file_path}: invalid JSON data"
-            )
+            logger.error(f"[I18n] Failed to load {file_path}: invalid JSON data")
             return {}
 
         return self._flatten_dict(data)

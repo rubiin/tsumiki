@@ -4,7 +4,6 @@ from collections.abc import Iterable
 from fabric.hyprland.widgets import get_hyprland_connection
 from fabric.utils import logger
 
-from utils.colors import Colors
 from utils.functions import (
     is_special_workspace,
     normalize_address,
@@ -25,10 +24,7 @@ def _window_selector(address: str) -> str | None:
     rather than escaped.
     """
     if not address or not _ADDRESS_RE.match(address):
-        logger.error(
-            f"{Colors.ERROR}[HyprlandService] Refusing to dispatch "
-            f"bad address {address!r}"
-        )
+        logger.error(f"[HyprlandService] Refusing to dispatch bad address {address!r}")
         return None
     return f'"address:{address}"'
 
@@ -81,7 +77,7 @@ class HyprlandService(SingletonMixin):
             data = parse_hyprland_reply(reply)
             callback(data)
         except Exception as e:
-            logger.exception(f"{Colors.ERROR}[HyprlandService] Parse error: {e}")
+            logger.exception(f"[HyprlandService] Parse error: {e}")
             callback(None)
 
     def get_clients_async(self, callback):
@@ -150,9 +146,7 @@ class HyprlandService(SingletonMixin):
             data = reply.reply.decode().strip("\n").strip('"')
             callback(data)
         except Exception as e:
-            logger.exception(
-                f"{Colors.ERROR}[HyprlandService] Failed to parse submap reply: {e}"
-            )
+            logger.exception(f"[HyprlandService] Failed to parse submap reply: {e}")
             callback(None)
 
     # ── Window (client) helpers ───────────────────────────────────
@@ -170,7 +164,7 @@ class HyprlandService(SingletonMixin):
         out-of-*workspace_id* windows."""
         clients = []
         for item in raw_clients or []:
-            workspace = item.get("workspace") or {}
+            workspace = item.get("workspace", {})
             if not workspace or (hide_special and is_special_workspace(workspace)):
                 continue
             if workspace_id is not None and workspace.get("id") != workspace_id:
@@ -204,7 +198,7 @@ class HyprlandService(SingletonMixin):
     def _on_dispatch_reply(reply) -> None:
         if reply.reply != b"ok":
             logger.error(
-                f"{Colors.ERROR}[HyprlandService] dispatch rejected: "
+                f"[HyprlandService] dispatch rejected: "
                 f"{reply.command} -> {reply.reply.decode(errors='replace')}"
             )
 
@@ -251,10 +245,7 @@ class HyprlandService(SingletonMixin):
     def focus_monitor(self, name: str) -> None:
         """Move focus to the monitor with connector *name*."""
         if not name or not _MONITOR_RE.match(name):
-            logger.error(
-                f"{Colors.ERROR}[HyprlandService] Refusing to focus bad monitor "
-                f"{name!r}"
-            )
+            logger.error(f"[HyprlandService] Refusing to focus bad monitor {name!r}")
             return
         self._dispatch(f'hl.dsp.focus({{monitor="{name}"}})')
 

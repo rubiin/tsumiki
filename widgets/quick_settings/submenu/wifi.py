@@ -16,7 +16,6 @@ from shared.list import (
     next_batch_size,
 )
 from shared.submenu import QuickSubMenu, scrolled_list_content
-from utils.colors import Colors
 from utils.config import tsumiki_config
 from utils.exceptions import NetworkManagerNotFoundError
 from utils.i18n import _
@@ -143,7 +142,7 @@ class WifiSubMenu(QuickSubMenu):
     def on_scan(self, _, value, *args):
         """Called when the scan is complete."""
         if value:
-            logger.info("[WifiService]Scan complete, updating available networks...")
+            logger.debug("[WifiService]Scan complete, updating available networks...")
             self.refresh_wifi_list()
             self.scan_button.set_sensitive(True)
 
@@ -210,9 +209,7 @@ class WifiSubMenu(QuickSubMenu):
             if response != Gtk.ResponseType.OK:
                 return
             if not password:
-                logger.warning(
-                    f"{Colors.WARNING}[WifiService] Empty password, aborting connection"
-                )
+                logger.warning("[WifiService] Empty password, aborting connection")
                 return
             on_submit(password)
 

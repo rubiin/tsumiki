@@ -3,7 +3,6 @@ from time import monotonic
 import psutil
 from fabric.utils import logger, re
 
-from utils.colors import Colors
 from utils.singleton import SingletonMixin
 
 
@@ -37,9 +36,7 @@ class NetworkSpeed(SingletonMixin):
         try:
             interface_counters = psutil.net_io_counters(pernic=True)
         except Exception as e:
-            logger.warning(
-                f"{Colors.WARNING}[NetworkSpeed] Failed to read network counters: {e}"
-            )
+            logger.warning(f"[NetworkSpeed] Failed to read network counters: {e}")
             return {"download": 0.0, "upload": 0.0}
 
         total_down_bytes = 0

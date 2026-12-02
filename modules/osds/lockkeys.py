@@ -2,7 +2,6 @@ from typing import ClassVar
 
 from fabric.utils import GObject, logger
 
-from utils.colors import Colors
 from utils.hyprland import hyprland_service
 from utils.icons import get_symbolic_icon
 
@@ -83,7 +82,7 @@ class LockkeysOSDContainer(GenericOSDContainer):
             self._seeded = True
 
         except (KeyError, TypeError, AttributeError) as e:
-            logger.warning(f"{Colors.WARNING}[LockkeysOSD] Parse error: {e}")
+            logger.warning(f"[LockkeysOSD] Parse error: {e}")
 
     def _update_display(self, caps: bool, num: bool):
         """Update icon and label based on lock state."""

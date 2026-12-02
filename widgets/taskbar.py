@@ -6,7 +6,6 @@ from fabric.widgets.image import Image
 
 from shared.buttons import HoverButton
 from shared.widget_container import BoxWidget
-from utils.colors import Colors
 from utils.functions import get_defaults, normalize_address
 from utils.hyprland import HyprlandClient, hyprland_service
 from utils.icon_resolver import IconResolver
@@ -89,15 +88,13 @@ class TaskBarWidget(BoxWidget):
                 lambda data: self._on_workspace_data(data, callback)
             )
         except Exception as e:
-            logger.warning(
-                f"{Colors.WARNING}[Taskbar] Failed to request active workspace: {e}"
-            )
+            logger.warning(f"[Taskbar] Failed to request active workspace: {e}")
             callback(None)
 
     def _on_workspace_data(self, data, callback):
         """Track the active workspace id, ignoring id 0 and failed fetches."""
         if not data:
-            logger.warning(f"{Colors.WARNING}[Taskbar] Failed to parse workspace reply")
+            logger.warning("[Taskbar] Failed to parse workspace reply")
         else:
             ws_id = data.get("id")
             if isinstance(ws_id, int) and ws_id != 0:
@@ -151,12 +148,12 @@ class TaskBarWidget(BoxWidget):
         try:
             self._service.get_clients_async(self._on_raw_clients_reply)
         except Exception as e:
-            logger.exception(f"{Colors.ERROR}[Taskbar] Failed to request clients: {e}")
+            logger.exception(f"[Taskbar] Failed to request clients: {e}")
             self._sync_in_progress = False
 
     def _on_raw_clients_reply(self, raw_clients):
         if raw_clients is None:
-            logger.error(f"{Colors.ERROR}[Taskbar] Failed to parse clients")
+            logger.error("[Taskbar] Failed to parse clients")
             self._sync_in_progress = False
             return
 
@@ -171,10 +168,7 @@ class TaskBarWidget(BoxWidget):
         try:
             self._service.get_active_window_address_async(callback)
         except Exception as e:
-            logger.warning(
-                f"{Colors.WARNING}[Taskbar] Failed to request active "
-                f"window address: {e}"
-            )
+            logger.warning(f"[Taskbar] Failed to request active window address: {e}")
             callback(None)
 
     def _process_clients(self, raw_clients, active_address):

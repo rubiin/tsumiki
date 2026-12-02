@@ -13,7 +13,6 @@ from gi.repository import Gio, GLib
 from loguru import logger
 
 from services.base import SingletonService
-from utils.colors import Colors
 
 _LOGIND_PROXY: Gio.DBusProxy | None = None
 
@@ -67,9 +66,7 @@ def _get_logind_proxy() -> Gio.DBusProxy | None:
                 None,
             )
         except GLib.Error as e:
-            logger.error(
-                f"{Colors.ERROR}[Caffeine] Couldn't connect to logind: {e.message}"
-            )
+            logger.error(f"[Caffeine] Couldn't connect to logind: {e.message}")
             return None
     return _LOGIND_PROXY
 
@@ -88,9 +85,7 @@ def _idle_inhibitor_active() -> bool:
             None,
         )
     except GLib.Error as e:
-        logger.error(
-            f"{Colors.ERROR}[Caffeine] Couldn't read the inhibitor list: {e.message}"
-        )
+        logger.error(f"[Caffeine] Couldn't read the inhibitor list: {e.message}")
         return False
     for what, _who, _why, mode, _uid, _pid in reply.unpack()[0]:
         if mode == "block" and "idle" in what.split(":"):
@@ -113,9 +108,7 @@ def _take_idle_lock() -> int | None:
             None,
         )
     except GLib.Error as e:
-        logger.error(
-            f"{Colors.ERROR}[Caffeine] Couldn't take the idle lock: {e.message}"
-        )
+        logger.error(f"[Caffeine] Couldn't take the idle lock: {e.message}")
         return None
     # steal the fds so the list doesn't close the lock when it's freed
     fds = fd_list.steal_fds()

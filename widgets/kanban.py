@@ -392,7 +392,7 @@ class Kanban(Box):
     def _load_state(self):
         state = read_json_file(KANBAN_FILE)
         if not state or not isinstance(state.get("columns"), list):
-            logger.info(
+            logger.debug(
                 f"[Kanban] No saved state found at {KANBAN_FILE}, starting fresh."
             )
             return

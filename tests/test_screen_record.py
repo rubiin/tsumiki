@@ -12,7 +12,6 @@ from gi.repository import GLib
 
 from services import screen_record as screen_record_module
 from services.screen_record import ScreenRecorderService
-from utils.colors import Colors
 
 
 def make_service() -> ScreenRecorderService:
@@ -211,7 +210,7 @@ class AnnotatedScreenshotTest(unittest.TestCase):
         self._capture()
 
         self.logger.warning.assert_called_once_with(
-            f"{Colors.WARNING}[SCREENSHOT] satty annotation failed"
+            "[SCREENSHOT] satty annotation failed"
         )
         self.unlink.assert_not_called()
         self.notify.assert_not_called()

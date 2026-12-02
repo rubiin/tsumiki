@@ -17,7 +17,6 @@ from fabric.widgets.stack import Stack
 from fabric.widgets.window import Window
 
 from shared.buttons import HoverButton
-from utils.colors import Colors
 from utils.config import configuration, tsumiki_config
 from utils.constants import ASSETS_DIR
 from utils.functions import send_notification, write_toml_file
@@ -702,12 +701,14 @@ class SettingsGUI(Window):
 
     def _update_theme(self, path: str, key: str, value):
         """Update theme value at any nesting level."""
-        logger.info(f"[SETTINGS] Updating theme: path={path}, key={key}, value={value}")
+        logger.debug(
+            f"[SETTINGS] Updating theme: path={path}, key={key}, value={value}"
+        )
         self._update_nested_dict(self.theme, path, key, value)
 
     def _update_config(self, path: str, key: str, value):
         """Update config value at any nesting level."""
-        logger.info(
+        logger.debug(
             f"[SETTINGS] Updating config: path={path}, key={key}, value={value}"
         )
         self._update_nested_dict(self.config, path, key, value)
@@ -718,14 +719,12 @@ class SettingsGUI(Window):
             # One write: [styling] also lives in config.toml, behind self.theme.
             write_toml_file(configuration.toml_config_file, self.config)
 
-            logger.info("[SETTINGS] Configuration saved successfully")
+            logger.debug("[SETTINGS] Configuration saved successfully")
             self.modified = False
             self.save_btn.set_sensitive(False)
             send_notification("Tsumiki", "Configuration saved")
         except Exception as e:
-            logger.exception(
-                f"{Colors.ERROR}[SETTINGS] Failed to save configuration: {e}"
-            )
+            logger.exception(f"[SETTINGS] Failed to save configuration: {e}")
             send_notification("Tsumiki", f"Failed to save: {e}")
 
     def _on_reset(self, *_):

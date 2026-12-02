@@ -69,7 +69,7 @@ class ScreenkeyOverlay(BaseWindow):
 
     def __init__(self, config, **kwargs):
         ensure_directory(APP_DATA_DIRECTORY, sync=True)
-        self.config = (config.get("modules") or {}).get("screenkey", {})
+        self.config = (config.get("modules", {})).get("screenkey", {})
         self.service = screenkey_service
         self.service.configure(self.config)
 

@@ -14,7 +14,6 @@ from fabric.utils import (
     os,
 )
 
-from utils.colors import Colors
 from utils.config import tsumiki_config
 from utils.constants import CSS_PATH
 from utils.decorators import thread
@@ -87,8 +86,8 @@ class StyleService(SingletonService):
         # Parsed contents of the currently active theme (the selected mode's section)
         self._theme_contents: dict | None = None
 
-        logger.info(
-            f"{Colors.INFO}[StyleService] Initialized with theme="
+        logger.debug(
+            f"[StyleService] Initialized with theme="
             f"'{self._current_theme}', mode='{self._mode}'"
         )
 
@@ -147,7 +146,7 @@ class StyleService(SingletonService):
         """Switch to a different theme by name and persist the choice."""
         if theme_name not in self._available_themes:
             logger.warning(
-                f"{Colors.WARNING}[StyleService] Theme '{theme_name}' not found, "
+                f"[StyleService] Theme '{theme_name}' not found, "
                 f"falling back to '{self._available_themes[0]}'"
             )
             theme_name = (
@@ -162,7 +161,7 @@ class StyleService(SingletonService):
         update_theme_config(theme_name)
 
         self.emit("theme_changed", theme_name)
-        logger.info(f"{Colors.INFO}[StyleService] Applied theme '{theme_name}'")
+        logger.debug(f"[StyleService] Applied theme '{theme_name}'")
 
     def next_theme(self) -> str:
         """Cycle to the next theme in the alphabetical list."""
@@ -196,8 +195,7 @@ class StyleService(SingletonService):
         """Set the color mode and re-apply the current theme."""
         if mode not in ("dark", "light"):
             logger.warning(
-                f"{Colors.WARNING}[StyleService] Invalid mode '{mode}', "
-                f"must be 'dark' or 'light'"
+                f"[StyleService] Invalid mode '{mode}', must be 'dark' or 'light'"
             )
             return
 
@@ -214,9 +212,7 @@ class StyleService(SingletonService):
         with self._compile_lock:
             self._compile_pending = True
             if self._compiling:
-                logger.info(
-                    f"{Colors.INFO}[Theme] CSS compile in flight; queued another pass"
-                )
+                logger.debug("[Theme] CSS compile in flight; queued another pass")
                 return
             self._compiling = True
         thread(self._compile_worker)
@@ -236,8 +232,7 @@ class StyleService(SingletonService):
         try:
             if not os.path.isdir(self._themes_dir):
                 logger.warning(
-                    f"{Colors.WARNING}[StyleService] Themes directory "
-                    f"'{self._themes_dir}' not found"
+                    f"[StyleService] Themes directory '{self._themes_dir}' not found"
                 )
                 self._available_themes = []
                 return
@@ -249,7 +244,7 @@ class StyleService(SingletonService):
             )
             self._available_themes = theme_files
         except OSError as exc:
-            logger.error(f"{Colors.ERROR}[StyleService] Failed to list themes: {exc}")
+            logger.error(f"[StyleService] Failed to list themes: {exc}")
             self._available_themes = []
 
     def _copy_and_apply(self, theme_name: str, mode: str) -> None:
@@ -264,10 +259,7 @@ class StyleService(SingletonService):
 
         source_file = f"{self._themes_dir}/{theme_name}.toml"
         if not os.path.exists(source_file):
-            logger.warning(
-                f"{Colors.WARNING}[StyleService] Theme file "
-                f"'{theme_name}.toml' not found"
-            )
+            logger.warning(f"[StyleService] Theme file '{theme_name}.toml' not found")
             return None
 
         contents = read_toml_file(source_file)
@@ -290,17 +282,17 @@ class StyleService(SingletonService):
         contents = self._get_raw_theme(theme)
         if contents is None:
             logger.warning(
-                f"{Colors.WARNING}[StyleService] Theme file "
+                f"[StyleService] Theme file "
                 f"'{theme}.toml' not found, falling back to default"
             )
             contents = self._get_raw_theme("catpuccin-mocha")
 
         if contents is None:
-            logger.exception(f"{Colors.ERROR}Error: Could not read any theme file.")
+            logger.exception("Error: Could not read any theme file.")
             exit(1)
 
         selected_theme = contents.get(mode, contents)
-        logger.info("[CONFIG] Generating theme css...")
+        logger.debug("[CONFIG] Generating theme css...")
         self.write_css_file(flatten_dict(selected_theme), destination_file)
 
     def write_css_file(self, contents, file, header: str = ""):
@@ -333,9 +325,7 @@ class StyleService(SingletonService):
             self._theme_contents = None
             self.emit("theme_changed", "matugen")
         except Exception as exc:
-            logger.exception(
-                f"{Colors.ERROR}[StyleService] Matugen generation failed: {exc}"
-            )
+            logger.exception(f"[StyleService] Matugen generation failed: {exc}")
 
     # ── CSS compilation (moved from utils/functions.py) ─────────
 
@@ -360,9 +350,9 @@ class StyleService(SingletonService):
             app = Application.get_default()
             if app:
                 app.set_stylesheet_from_file(file)
-                logger.info(f"{Colors.INFO}[Theme] CSS applied to application")
+                logger.debug("[Theme] CSS applied to application")
         except Exception as e:
-            logger.exception(f"{Colors.ERROR}[Theme] Error applying CSS to app: {e}")
+            logger.exception(f"[Theme] Error applying CSS to app: {e}")
 
     def _compile_worker(self) -> None:
         """Compile while refreshes are queued, applying each result in turn."""
@@ -379,7 +369,7 @@ class StyleService(SingletonService):
             with self._compile_lock:
                 self._compiling = False
                 self._compile_pending = False
-            logger.exception(f"{Colors.ERROR}[Theme] CSS compile worker failed: {exc}")
+            logger.exception(f"[Theme] CSS compile worker failed: {exc}")
 
     def _compile_and_apply(self, dispatch: Callable[..., None]) -> None:
         """Run ``sass`` once and route the result through *dispatch*.
@@ -387,19 +377,19 @@ class StyleService(SingletonService):
         The worker passes ``idle_add`` so the apply lands on the main thread;
         the startup path passes ``_run_inline`` to run where it stands.
         """
-        logger.info(f"{Colors.INFO}[Theme] Recompiling CSS")
+        logger.debug("[Theme] Recompiling CSS")
         # --no-charset: dart-sass emits @charset, which GTK3 rejects.
         output = exec_shell_command(
             f"sass styles/main.scss {CSS_PATH} --no-source-map --no-charset"
         )
 
         if output == "":
-            logger.info(f"{Colors.INFO}[Theme] CSS compiled")
+            logger.debug("[Theme] CSS compiled")
             dispatch(self._finish_compile, get_relative_path(CSS_PATH))
             return
 
-        logger.exception(f"{Colors.ERROR}[Main]Failed to compile sass!")
-        logger.exception(f"{Colors.ERROR}[Main] {output}")
+        logger.exception("[Main]Failed to compile sass!")
+        logger.exception(f"[Main] {output}")
         dispatch(self._finish_compile, "")
 
     def _finish_compile(self, css_file: str) -> None:
@@ -408,7 +398,7 @@ class StyleService(SingletonService):
         self.emit("css_recompiled")
 
     def write_settings_css(self):
-        logger.info("[CONFIG] Generating settings css...")
+        logger.debug("[CONFIG] Generating settings css...")
         styling = copy.deepcopy(
             exclude_keys(self._config.get("styling", {}), ["matugen"])
         )
@@ -534,8 +524,7 @@ class StyleService(SingletonService):
                 parts.append(f"{key}={v}")
         suffix = f" ({', '.join(parts)})" if parts else ""
         logger.warning(
-            f"{Colors.WARNING}[StyleService] Ignoring invalid widget color value "
-            f"{value!r}{suffix}"
+            f"[StyleService] Ignoring invalid widget color value {value!r}{suffix}"
         )
 
 

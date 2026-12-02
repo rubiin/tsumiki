@@ -52,7 +52,7 @@ class CloudflareWarpService(PolledCommandService):
         return IGNORED  # Unknown line, keep current state
 
     def _on_state_changed(self, value) -> None:
-        logger.info(f"[CloudflareWARP] {'Connected' if value else 'Disconnected'}")
+        logger.debug(f"[CloudflareWARP] {'Connected' if value else 'Disconnected'}")
 
     # ── Actions ─────────────────────────────────────────────────
 
