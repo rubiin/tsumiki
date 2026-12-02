@@ -161,8 +161,8 @@ class CheatSheetWindow(PopupWindow):
 
     def _apply_module_config(self) -> None:
         """Read the layout knobs out of the live module config."""
-        modules = self._config_root.get("modules",{})
-        self.module_config = modules.get("cheatsheet",{})
+        modules = self._config_root.get("modules", {})
+        self.module_config = modules.get("cheatsheet", {})
         self.columns = max(1, int(self.module_config.get("columns", 4)))
         self.groups_per_page = max(1, int(self.module_config.get("groups_per_page", 8)))
         self.column_width = max(80, int(self.module_config.get("column_width", 300)))
