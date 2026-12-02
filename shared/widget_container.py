@@ -12,6 +12,7 @@ from fabric.widgets.widget import Widget
 from loguru import logger
 
 from services import style_service
+from utils.config import tsumiki_config
 from utils.functions import safe_disconnect
 from utils.icons import get_text_icon
 from utils.widget_colors import (
@@ -260,9 +261,6 @@ def tooltips_enabled() -> bool:
 
     For hosts that are not a :class:`BaseWidget` and cache no copy of the flag.
     """
-    # Deferred: importing utils.config parses config.toml and validates it.
-    from utils.config import tsumiki_config
-
     return tsumiki_config.get("general", {}).get("tooltips", True)
 
 
@@ -285,9 +283,6 @@ class BaseWidget(Widget, TeardownMixin):
         return merged
 
     def _init_widget_settings(self, widget_name: str) -> None:
-        # Deferred: importing utils.config parses config.toml and validates it.
-        from utils.config import tsumiki_config
-
         self.config: dict = tsumiki_config.get("widgets", {}).get(widget_name, {})
         self.general_config: dict = tsumiki_config.get("general", {})
         self.tooltips_enabled = self.general_config.get("tooltips", True)
@@ -403,7 +398,6 @@ class BaseWidget(Widget, TeardownMixin):
             return
         try:
             from services.style import style_service
-            from utils.config import tsumiki_config
 
             styling = tsumiki_config.get("styling", {})
             if styling.get("bar", {}).get("monochrome", False):

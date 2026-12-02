@@ -66,7 +66,7 @@ def _apply_format(template: str, value: str) -> str:
 
 def _resolve_icon(module_config: dict):
     """Return the widget's static glyph, which is ``format_icons.default``."""
-    return (module_config.get("format_icons",{})).get("default")
+    return (module_config.get("format_icons", {})).get("default")
 
 
 class CustomWidgetPresenter:

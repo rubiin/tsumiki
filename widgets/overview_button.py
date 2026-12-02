@@ -1,4 +1,5 @@
 from shared.widget_container import ButtonWidget
+from utils.config import tsumiki_config
 from utils.functions import get_defaults
 from utils.i18n import _
 
@@ -24,7 +25,6 @@ class OverviewButtonWidget(ButtonWidget):
 
     def on_click(self, *_):
         from modules.overview import OverViewOverlay
-        from utils.config import tsumiki_config
 
         if self._overview_popup is None:
             self._overview_popup = OverViewOverlay(tsumiki_config)

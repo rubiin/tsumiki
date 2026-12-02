@@ -14,6 +14,7 @@ from fabric.core.service import Signal
 from fabric.utils import Gio, GLib, logger
 
 from services.base import SingletonService
+from utils.config import tsumiki_config
 
 UDISKS2_SERVICE = "org.freedesktop.UDisks2"
 UDISKS2_PATH = "/org/freedesktop/UDisks2"
@@ -100,8 +101,6 @@ class DisksService(SingletonService):
     def apply_config(self, config: dict | None = None) -> None:
         """Refresh the filters from ``widgets.usb_manager`` (or *config*)."""
         if config is None:
-            from utils.config import tsumiki_config
-
             config = tsumiki_config.get("widgets", {}).get("usb_manager", {})
 
         min_size_gb = max(

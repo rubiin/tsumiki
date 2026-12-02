@@ -10,6 +10,7 @@ from fabric.widgets.widget import Widget
 from gi.repository import GtkLayerShell
 
 from shared.widget_container import BaseWindow
+from utils.config import tsumiki_config
 from utils.functions import get_defaults, safe_disconnect
 from utils.hyprland import hyprland_service
 
@@ -27,9 +28,7 @@ def resolve_transition(configured, animation: bool) -> str | None:
 
 def popover_options() -> dict:
     """``[general.popover]`` with defaults filled in; a malformed section is ignored."""
-    from utils.config import tsumiki_config
-
-    options = (tsumiki_config.get("general", {})).get("popover", {})
+    options = (tsumiki_config.get("general",{})).get("popover",{})
     if not isinstance(options, dict):
         options = {}
     return {key: options.get(key, default) for key, default in POPOVER_DEFAULTS.items()}

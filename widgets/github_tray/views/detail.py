@@ -33,7 +33,7 @@ class DetailView:
     def _render_detail(self) -> list:
         widget = self.tray_widget
         detail = widget.detail
-        repo = detail.get("repo",{})
+        repo = detail.get("repo", {})
         kind = detail.get("kind") or "issues"
 
         header = hbox(
