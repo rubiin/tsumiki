@@ -24,7 +24,7 @@ def main():
         "general",
     )
 
-    module_options = tsumiki_config.get("modules",{})
+    module_options = tsumiki_config.get("modules", {})
 
     def module_enabled(name: str) -> bool:
         return bool((module_options.get(name, {})).get("enabled", False))

@@ -1,4 +1,5 @@
 from shared.widget_container import ButtonWidget
+from utils.config import tsumiki_config
 from utils.i18n import _
 
 
@@ -20,7 +21,6 @@ class LauncherButton(ButtonWidget):
     def _get_or_create_launcher(self):
         """Get or create the app launcher instance."""
         from modules.launcher import Launcher
-        from utils.config import tsumiki_config
 
         if self.launcher is None:
             self.launcher = Launcher(tsumiki_config)

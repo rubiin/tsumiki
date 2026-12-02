@@ -73,8 +73,8 @@ class ReposView:
         widget = self.tray_widget
         cards = []
         for repo in repos:
-            full_name = str(repo.get("full_name",""))
-            owner_login = str((repo.get("owner",{})).get("login",""))
+            full_name = str(repo.get("full_name", ""))
+            owner_login = str((repo.get("owner", {})).get("login", ""))
             is_own = (not owner_login) or owner_login == username
             name_text = (
                 repo.get("name") if is_own else f"{owner_login}/{repo.get('name')}"
