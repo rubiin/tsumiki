@@ -166,7 +166,7 @@ class CustomNotifications(Notifications):
             del loaded_data
 
         except (KeyError, ValueError, IndexError) as e:
-            logger.exception(f"{Colors.INFO}[Notification] {e}")
+            logger.exception(f"{Colors.ERROR}[Notification] {e}")
 
     def remove_notification(self, id: int):
         """Remove a notification by ID, ensuring thread safety."""
@@ -402,7 +402,9 @@ class CustomNotifications(Notifications):
             # Submission fails once the pool shuts down; the flag reset matters.
             with self._persist_lock:
                 self._persist_running = False
-            logger.exception(f"Failed to schedule notifications persist: {e}")
+            logger.exception(
+                f"{Colors.ERROR}Failed to schedule notifications persist: {e}"
+            )
 
     def _persist_loop(self):
         """Write the latest snapshot, looping while newer writes are queued.
@@ -422,7 +424,7 @@ class CustomNotifications(Notifications):
                 write_json_file(NOTIFICATION_CACHE_FILE, snapshot, sync=True)
             except Exception as e:
                 # Escaping would skip the flag reset and wedge persistence.
-                logger.exception(f"Failed to persist notifications: {e}")
+                logger.exception(f"{Colors.ERROR}Failed to persist notifications: {e}")
 
     def clear_all_notifications(self):
         """Empty the notifications (thread-safe)."""
@@ -451,7 +453,7 @@ class CustomNotifications(Notifications):
             return (self._deserialize_notification(notification), None)
         except Exception as e:
             msg = f"[Notification] Deserialize failed: {str(e)[:50]}"
-            logger.exception(f"{Colors.INFO}{msg}")
+            logger.exception(f"{Colors.ERROR}{msg}")
             return (None, notification.get("id"))
 
     def get_deserialized(self) -> list[Notification]:

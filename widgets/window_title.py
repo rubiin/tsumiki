@@ -2,6 +2,7 @@ from fabric.hyprland.widgets import HyprlandActiveWindow
 from fabric.utils import FormattedString, logger, re, truncate
 
 from shared.widget_container import BaseWidget
+from utils.colors import Colors
 from utils.constants import WINDOW_TITLE_MAP
 from utils.functions import get_defaults
 
@@ -83,7 +84,9 @@ class WindowTitleWidget(HyprlandActiveWindow, BaseWidget):
         for pattern, icon, name in merged_titles:
             compiled = self._get_compiled_pattern(pattern)
             if compiled is None:
-                logger.warning(f"[window_title] Invalid regex '{pattern}'")
+                logger.warning(
+                    f"{Colors.WARNING}[window_title] Invalid regex '{pattern}'"
+                )
                 continue
             if compiled.search(win_class_lower):
                 return f"{icon} {name}" if icon_enabled else name

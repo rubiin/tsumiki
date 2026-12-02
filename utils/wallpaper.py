@@ -13,6 +13,7 @@ from collections.abc import Callable, Sequence
 
 from fabric.utils import Gio, GLib, logger
 
+from utils.colors import Colors
 from utils.constants import WALLPAPER_DIR, WALLPAPER_STATE_FILE
 from utils.functions import ensure_directory, get_defaults, write_json_file
 
@@ -169,7 +170,7 @@ def _run_async(argv: Sequence[str], callback: Callable[[bool, str, str], None]):
             Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE,
         )
     except GLib.Error as e:
-        logger.error(f"[Wallpaper] Failed to run {argv[0]}: {e.message}")
+        logger.error(f"{Colors.ERROR}[Wallpaper] Failed to run {argv[0]}: {e.message}")
         callback(False, "", e.message)
         return
 
@@ -177,7 +178,7 @@ def _run_async(argv: Sequence[str], callback: Callable[[bool, str, str], None]):
         try:
             _ok, stdout, stderr = process.communicate_utf8_finish(task)
         except GLib.Error as e:
-            logger.error(f"[Wallpaper] {argv[0]} failed: {e.message}")
+            logger.error(f"{Colors.ERROR}[Wallpaper] {argv[0]} failed: {e.message}")
             callback(False, "", e.message)
             return
         callback(process.get_successful(), stdout or "", stderr or "")

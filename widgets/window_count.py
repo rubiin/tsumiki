@@ -2,6 +2,7 @@ from fabric.utils import logger
 from fabric.widgets.label import Label
 
 from shared.widget_container import ButtonWidget
+from utils.colors import Colors
 from utils.functions import get_defaults
 from utils.hyprland import hyprland_service
 
@@ -55,7 +56,9 @@ class WindowCountWidget(ButtonWidget):
 
             logger.info(f"[WindowCount] Workspace: {data.get('id')} | Windows: {count}")
         except Exception as e:
-            logger.exception(f"[WindowCount] Failed to parse workspace data: {e}")
+            logger.exception(
+                f"{Colors.ERROR}[WindowCount] Failed to parse workspace data: {e}"
+            )
 
     def _get_window_count(self, *_):
         """Get the number of windows in the active workspace."""

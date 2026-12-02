@@ -5,6 +5,7 @@ import gi
 from fabric.core.service import Property, Signal
 from fabric.utils import GLib, exec_shell_command, exec_shell_command_async, logger
 
+from utils.colors import Colors
 from utils.constants import DEFAULT_PROVIDERS
 from utils.decorators import run_worker_with_idle
 
@@ -165,7 +166,9 @@ class DnsSwitcherService(PolledCommandService):
 
         def apply(uuid: str) -> None:
             if not uuid:
-                logger.warning("[DNS] No active NetworkManager connection found")
+                logger.warning(
+                    f"{Colors.WARNING}[DNS] No active NetworkManager connection found"
+                )
                 return
             on_found(uuid)
 
@@ -189,7 +192,10 @@ class DnsSwitcherService(PolledCommandService):
             try:
                 process, _ = exec_shell_command_async(argv)
             except GLib.Error as e:
-                logger.warning(f"[DNS] {' '.join(argv)} failed to start: {e.message}")
+                logger.warning(
+                    f"{Colors.WARNING}[DNS] {' '.join(argv)} failed to start: "
+                    f"{e.message}"
+                )
                 on_finished(False)
                 return
 
@@ -200,7 +206,8 @@ class DnsSwitcherService(PolledCommandService):
                     status = -1
                 if status != 0:
                     logger.warning(
-                        f"[DNS] {' '.join(commands[index])} failed (status {status})"
+                        f"{Colors.WARNING}[DNS] {' '.join(commands[index])} "
+                        f"failed (status {status})"
                     )
                     on_finished(False)
                     return
@@ -223,7 +230,7 @@ class DnsSwitcherService(PolledCommandService):
             secondary and not _is_valid_dns_value(secondary)
         ):
             logger.warning(
-                f"[DNS] Rejected invalid DNS value: "
+                f"{Colors.WARNING}[DNS] Rejected invalid DNS value: "
                 f"primary={primary!r} secondary={secondary!r}"
             )
             return

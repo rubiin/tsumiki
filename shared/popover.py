@@ -10,6 +10,7 @@ from fabric.widgets.widget import Widget
 from gi.repository import GtkLayerShell
 
 from shared.widget_container import BaseWindow
+from utils.colors import Colors
 from utils.functions import get_defaults, safe_disconnect
 from utils.hyprland import hyprland_service
 
@@ -267,7 +268,7 @@ class Popover(Widget):
             try:
                 created = self._create_popover()
             except Exception as e:
-                logger.exception(f"Could not create popover! Error: {e}")
+                logger.exception(f"{Colors.ERROR}Could not create popover! Error: {e}")
                 return
 
             if not created:
@@ -470,7 +471,8 @@ class Popover(Widget):
             self._content = self._content_factory()
         if self._content is None:
             logger.warning(
-                "Could not create popover content: no content or content factory"
+                f"{Colors.WARNING}Could not create popover content: "
+                "no content or content factory"
             )
             return False
         return True

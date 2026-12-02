@@ -6,6 +6,7 @@ import gi
 from fabric.core.service import Property, Service, Signal
 from fabric.utils import Gio, GLib, bulk_connect, exec_shell_command_async, logger, time
 
+from utils.colors import Colors
 from utils.constants import NETWORK_RECENCY_THRESHOLD_SECONDS
 from utils.decorators import replace_timeout
 from utils.exceptions import NetworkManagerNotFoundError
@@ -205,7 +206,7 @@ class Wifi(Service):
     def connect_network(self, ssid: str, password: str = "", remember: bool = True):
         """Connect to a WiFi network (async; connection is a side effect)."""
         if not ssid:
-            logger.exception("[NetworkService] SSID cannot be empty")
+            logger.exception(f"{Colors.ERROR}[NetworkService] SSID cannot be empty")
             return
         if password:
             cmd = [
@@ -230,7 +231,7 @@ class Wifi(Service):
     def disconnect_network(self, ssid: str):
         """Disconnect from a WiFi network (async; side effect only)."""
         if not ssid:
-            logger.exception("[NetworkService] SSID cannot be empty")
+            logger.exception(f"{Colors.ERROR}[NetworkService] SSID cannot be empty")
             return
         # A list, not a shell string: an SSID is a user-chosen name.
         exec_shell_command_async(["nmcli", "con", "down", ssid], self._log_nmcli)

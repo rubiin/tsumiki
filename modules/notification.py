@@ -110,7 +110,8 @@ class NotificationPopup(BaseWindow):
                 patterns.append(re.compile(entry, re.IGNORECASE))
             except re.error:
                 logger.warning(
-                    f"[Notification] Invalid regex in ignored: {entry!r}, "
+                    f"{Colors.WARNING}[Notification] Invalid regex in ignored: "
+                    f"{entry!r}, "
                     "matching it literally"
                 )
                 patterns.append(re.compile(re.escape(entry), re.IGNORECASE))
@@ -455,7 +456,9 @@ class NotificationWidget(EventBox, TeardownMixin):
         else:
             pixbuf = load_file_pixbuf(path)
         if pixbuf is None:
-            logger.warning(f"[Notification] Failed to load body image: {src}")
+            logger.warning(
+                f"{Colors.WARNING}[Notification] Failed to load body image: {src}"
+            )
         return pixbuf
 
     def _build_actions(self, notification: Notification, body_text: str) -> Grid:

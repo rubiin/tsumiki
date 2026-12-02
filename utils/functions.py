@@ -91,7 +91,9 @@ def cleanup_temp_resources():
                 os.remove(path)
             TEMP_PATHS.remove(path)
         except Exception as e:
-            logger.warning(f"Failed to cleanup temp resource {path}: {e}")
+            logger.warning(
+                f"{Colors.WARNING}Failed to cleanup temp resource {path}: {e}"
+            )
 
 
 atexit.register(cleanup_temp_resources)
@@ -119,7 +121,7 @@ def _pillow_worker(image_path, callback, color_count, resize):
 
             idle_add(callback, palette)
     except (ImportError, OSError, ValueError, TypeError) as e:
-        logger.exception(f"Error generating color palette: {e}")
+        logger.exception(f"{Colors.ERROR}Error generating color palette: {e}")
         idle_add(callback, None)
 
 
@@ -202,7 +204,9 @@ def format_relative_timestamp(ts: float | None) -> str:
             return f"{int(diff / 3600)}h ago"
         return f"{int(diff / 86400)}d ago"
     except (TypeError, ValueError, OSError, OverflowError):
-        logger.warning(f"Failed to format relative timestamp for {ts!r}")
+        logger.warning(
+            f"{Colors.WARNING}Failed to format relative timestamp for {ts!r}"
+        )
         return ""
 
 
@@ -223,7 +227,9 @@ def copy_to_clipboard(text: str, *, asynchronous: bool = False) -> bool:
     """
     argv = _clipboard_argv()
     if argv is None:
-        logger.warning("[CLIPBOARD] No clipboard tool (wl-copy/xclip) found")
+        logger.warning(
+            f"{Colors.WARNING}[CLIPBOARD] No clipboard tool (wl-copy/xclip) found"
+        )
         return False
 
     try:
@@ -235,7 +241,7 @@ def copy_to_clipboard(text: str, *, asynchronous: bool = False) -> bool:
             proc.communicate_utf8(text or "", None)
         return True
     except Exception:
-        logger.exception("[CLIPBOARD] Failed to copy to clipboard")
+        logger.exception(f"{Colors.ERROR}[CLIPBOARD] Failed to copy to clipboard")
         return False
 
 
@@ -243,7 +249,7 @@ def _on_clipboard_copy_finished(proc: Gio.Subprocess, result: Gio.AsyncResult):
     try:
         proc.communicate_utf8_finish(result)
     except Exception as e:
-        logger.warning(f"[CLIPBOARD] Copy failed: {e}")
+        logger.warning(f"{Colors.WARNING}[CLIPBOARD] Copy failed: {e}")
 
 
 def get_path(d, path, sep=".", fallback=""):
@@ -260,14 +266,14 @@ def get_defaults(name: str, fallback):
 
 def read_json_file(file_path: str) -> Optional[dict | list]:
     if not os.path.exists(file_path):
-        logger.warning(f"JSON file {file_path} does not exist.")
+        logger.warning(f"{Colors.WARNING}JSON file {file_path} does not exist.")
         return None
 
     try:
         with open(file_path, "r", encoding="utf-8") as file:
             return json.load(file)
     except (OSError, ValueError) as e:
-        logger.exception(f"Failed to read JSON file {file_path}: {e}")
+        logger.exception(f"{Colors.ERROR}Failed to read JSON file {file_path}: {e}")
         return None
 
 
@@ -275,7 +281,7 @@ def read_toml_file(file_path: str) -> Optional[dict]:
     import pytomlpp as toml
 
     if not os.path.exists(file_path):
-        logger.warning(f"TOML file {file_path} does not exist.")
+        logger.warning(f"{Colors.WARNING}TOML file {file_path} does not exist.")
         return None
 
     logger.info(f"[Config] Reading TOML config from {file_path}")
@@ -283,7 +289,7 @@ def read_toml_file(file_path: str) -> Optional[dict]:
         with open(file_path, "r") as file:
             return toml.load(file)
     except (IOError, OSError, ValueError, KeyError, TypeError) as e:
-        logger.exception(f"Failed to read TOML file {file_path}: {e}")
+        logger.exception(f"{Colors.ERROR}Failed to read TOML file {file_path}: {e}")
         return None
 
 
@@ -317,7 +323,7 @@ def write_toml_file(path: str, data: dict, *, sync: bool = False):
     try:
         _atomic_write(path, lambda handle: toml.dump(data, handle))
     except (IOError, OSError, ValueError, KeyError, TypeError) as e:
-        logger.exception(f"Failed to write toml: {e}")
+        logger.exception(f"{Colors.ERROR}Failed to write toml: {e}")
         return None
 
 
@@ -355,7 +361,7 @@ def parse_hyprland_reply(reply: HyprlandReply) -> dict:
         TypeError,
         UnicodeDecodeError,
     ) as e:
-        logger.exception(f"Failed to parse hyprland reply: {e}")
+        logger.exception(f"{Colors.ERROR}Failed to parse hyprland reply: {e}")
         return {}
 
 
@@ -709,7 +715,7 @@ def write_json_file(path: str, data: dict | list, *, sync: bool = False):
             path, lambda handle: json.dump(data, handle, indent=4, ensure_ascii=False)
         )
     except (IOError, OSError, TypeError) as e:
-        logger.exception(f"Failed to write json: {e}")
+        logger.exception(f"{Colors.ERROR}Failed to write json: {e}")
 
 
 @run_in_thread
@@ -724,7 +730,7 @@ def ensure_file(path: str):
         if not file.query_exists(None):
             file.create(Gio.FileCreateFlags.NONE, None)
     except GLib.Error as e:
-        logger.exception(f"Failed to ensure file '{path}': {e.message}")
+        logger.exception(f"{Colors.ERROR}Failed to ensure file '{path}': {e.message}")
 
 
 def ensure_directory(path: str, *, sync: bool = False):
@@ -740,7 +746,9 @@ def ensure_directory(path: str, *, sync: bool = False):
         try:
             Gio.File.new_for_path(path).make_directory_with_parents(None)
         except GLib.Error as e:
-            logger.exception(f"Failed to create directory {path}: {e.message}")
+            logger.exception(
+                f"{Colors.ERROR}Failed to create directory {path}: {e.message}"
+            )
 
 
 class CommandError(RuntimeError):
@@ -821,14 +829,14 @@ def run_command(
         message = f"Command timed out after {timeout}s: {cmd}"
         if check:
             raise CommandError(cmd, message, kind="timeout")
-        logger.warning(message)
+        logger.warning(f"{Colors.WARNING}{message}")
         return None
 
     if kind == "missing":
         message = f"Failed to run {cmd}: {stderr}"
         if check:
             raise CommandError(cmd, message, kind="missing")
-        logger.warning(message)
+        logger.warning(f"{Colors.WARNING}{message}")
         return None
 
     if returncode != 0:
@@ -844,7 +852,7 @@ def run_command(
                 stdout=stdout,
                 stderr=stderr,
             )
-        logger.warning(message)
+        logger.warning(f"{Colors.WARNING}{message}")
         return None
     return stdout
 

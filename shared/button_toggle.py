@@ -3,6 +3,7 @@ from fabric.utils import logger
 import utils.functions as helpers
 from services import caffeine_service
 from utils.change_cache import ChangeCache
+from utils.colors import Colors
 from utils.i18n import _
 
 from .widget_container import ButtonWidget
@@ -38,7 +39,7 @@ class CommandSwitcher(ButtonWidget):
             helpers.check_executable_exists(self.command)
         except helpers.ExecutableNotFoundError as e:
             self.command_available = False
-            logger.warning(f"[{name}] Command not found: {e}")
+            logger.warning(f"{Colors.WARNING}[{name}] Command not found: {e}")
 
         self.add_style_class(style_classes)
 

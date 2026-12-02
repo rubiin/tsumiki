@@ -8,6 +8,7 @@ from fabric.widgets.label import Label
 from shared.buttons import QSChevronButton, ScanButton
 from shared.list import ListBox, SubmenuRowMixin, add_list_row
 from shared.submenu import QuickSubMenu, scrolled_list_content
+from utils.colors import Colors
 from utils.functions import safe_disconnect
 from utils.hyprland import hyprland_service
 from utils.i18n import _
@@ -173,7 +174,7 @@ class DisplaysSubMenu(QuickSubMenu):
     def _on_monitors(self, monitors):
         self._loading = False
         if monitors is None:
-            logger.warning("[Displays] Failed to fetch monitors")
+            logger.warning(f"{Colors.WARNING}[Displays] Failed to fetch monitors")
             return
 
         self._items = [

@@ -17,6 +17,7 @@ from fabric.widgets.stack import Stack
 from fabric.widgets.window import Window
 
 from shared.buttons import HoverButton
+from utils.colors import Colors
 from utils.config import configuration, tsumiki_config
 from utils.constants import ASSETS_DIR
 from utils.functions import send_notification, write_toml_file
@@ -722,7 +723,9 @@ class SettingsGUI(Window):
             self.save_btn.set_sensitive(False)
             send_notification("Tsumiki", "Configuration saved")
         except Exception as e:
-            logger.exception(f"[SETTINGS] Failed to save configuration: {e}")
+            logger.exception(
+                f"{Colors.ERROR}[SETTINGS] Failed to save configuration: {e}"
+            )
             send_notification("Tsumiki", f"Failed to save: {e}")
 
     def _on_reset(self, *_):

@@ -15,6 +15,7 @@ from typing import Any, ClassVar
 
 from fabric.utils import logger
 
+from utils.colors import Colors
 from utils.functions import copy_to_clipboard as copy_to_clipboard_fn
 from utils.functions import get_http_client
 from utils.ttl_cache import CACHE_MISS, TTLCache
@@ -414,7 +415,8 @@ class PluginManager:
                     continue
             except Exception as exc:
                 logger.exception(
-                    f"[LauncherPlugin] Failed to load plugin '{path}': {exc}"
+                    f"{Colors.ERROR}[LauncherPlugin] Failed to load plugin "
+                    f"'{path}': {exc}"
                 )
                 continue
 
@@ -435,7 +437,8 @@ class PluginManager:
         missing = sorted(self._plugin_names - registered)
         if missing:
             logger.warning(
-                "[LauncherPlugin] plugins listed in launcher config were not "
+                f"{Colors.WARNING}[LauncherPlugin] plugins listed in launcher "
+                "config were not "
                 f"found: {', '.join(missing)}"
             )
 
@@ -499,14 +502,15 @@ class PluginManager:
             instance = plugin_cls()
         except Exception as exc:
             logger.exception(
-                f"[LauncherPlugin] Failed to instantiate "
+                f"{Colors.ERROR}[LauncherPlugin] Failed to instantiate "
                 f"{plugin_cls.__name__} from {source}: {exc}"
             )
             return False
 
         if not instance.name:
             logger.warning(
-                f"[LauncherPlugin] Plugin {plugin_cls.__name__} in {source} "
+                f"{Colors.WARNING}[LauncherPlugin] Plugin "
+                f"{plugin_cls.__name__} in {source} "
                 f"has no name — skipped"
             )
             return False
@@ -527,7 +531,8 @@ class PluginManager:
         for key in keys:
             if key in self._plugins:
                 logger.warning(
-                    f"[LauncherPlugin] Duplicate slash command '/{key}' "
+                    f"{Colors.WARNING}[LauncherPlugin] Duplicate slash command "
+                    f"'/{key}' "
                     f"from {source} — keeping the first registration"
                 )
                 continue

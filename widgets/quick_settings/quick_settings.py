@@ -17,6 +17,7 @@ from shared.circle_image import CircularImage
 from shared.dialog import Dialog
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
+from utils.colors import Colors
 from utils.constants import ASSETS_DIR, USER_NAME
 from utils.functions import (
     expand_env,
@@ -134,7 +135,7 @@ class QuickSettingsButtonBox(Box):
             )(
                 popup=self.popup,
             )
-        logger.warning(f"Unknown quick settings toggle: {name}")
+        logger.warning(f"{Colors.WARNING}Unknown quick settings toggle: {name}")
         return None
 
     def close_all_submenus(self, *_):
@@ -249,7 +250,7 @@ class QuickSettingsMenu(Box, TeardownMixin):
         user_image = avatar_path if os.path.exists(avatar_path) else default_image
 
         if user_image == default_image:
-            logger.warning(f"Avatar not found: {avatar_path}")
+            logger.warning(f"{Colors.WARNING}Avatar not found: {avatar_path}")
 
         username = user_config.get("name", "system")
         username_label = USER_NAME if username == "system" else username
@@ -364,7 +365,9 @@ class QuickSettingsMenu(Box, TeardownMixin):
         for slider_name in controls_config.get("sliders", []):
             slider_path = slider_factory.get(slider_name)
             if not slider_path:
-                logger.warning(f"Unknown quick settings slider: {slider_name}")
+                logger.warning(
+                    f"{Colors.WARNING}Unknown quick settings slider: {slider_name}"
+                )
                 continue
 
             slider_cls = lazy_load_class(*slider_path)
@@ -645,7 +648,7 @@ class QuickSettingsButtonWidget(ButtonWidget, PopoverMixin):
                 # Fallback icon if something goes wrong
                 self._set_brightness_icon(_BRIGHTNESS_MEDIUM_ICON)
         except Exception as e:
-            logger.exception(f"Error updating brightness icon: {e}")
+            logger.exception(f"{Colors.ERROR}Error updating brightness icon: {e}")
             # Fallback icon if something goes wrong
             self._set_brightness_icon(_BRIGHTNESS_MEDIUM_ICON)
 

@@ -8,6 +8,7 @@ from fabric.widgets.eventbox import EventBox
 from fabric.widgets.revealer import Revealer
 
 from shared.widget_container import BaseWindow
+from utils.colors import Colors
 from utils.constants import ASSETS_DIR
 from utils.widget_settings import BarConfig
 
@@ -339,7 +340,9 @@ class Bar(BaseWindow):
                 app.remove_window(bar)
                 bar.destroy()
             except Exception:
-                logger.exception("Error removing old bar during hotplug handling")
+                logger.exception(
+                    f"{Colors.ERROR}Error removing old bar during hotplug handling"
+                )
 
         # Create new bars asynchronously
         bars.clear()

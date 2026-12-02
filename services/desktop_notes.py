@@ -11,6 +11,7 @@ import uuid
 
 from fabric.utils import GLib, logger
 
+from utils.colors import Colors
 from utils.constants import DESKTOP_NOTES_FILE, NOTE_COLORS
 from utils.functions import write_json_file
 
@@ -62,7 +63,9 @@ class NotesService:
         except FileNotFoundError:
             return
         except (OSError, ValueError) as exc:
-            logger.warning(f"[DesktopNotes] Ignoring unreadable notes file: {exc}")
+            logger.warning(
+                f"{Colors.WARNING}[DesktopNotes] Ignoring unreadable notes file: {exc}"
+            )
             return
 
         if not isinstance(data, list):
@@ -118,6 +121,9 @@ class NotesService:
             try:
                 os.makedirs(directory, exist_ok=True)
             except OSError as exc:
-                logger.warning(f"[DesktopNotes] Couldn't create notes folder: {exc}")
+                logger.warning(
+                    f"{Colors.WARNING}[DesktopNotes] Couldn't create notes folder: "
+                    f"{exc}"
+                )
                 return
         write_json_file(self.path, self.notes, sync=True)

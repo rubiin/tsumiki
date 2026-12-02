@@ -4,6 +4,8 @@ from typing import Any, Optional
 
 from fabric.utils import logger
 
+from utils.colors import Colors
+
 
 class IndexedWidgetHelper:
     """Indexed widget resolution shared by every collection type."""
@@ -21,7 +23,7 @@ class IndexedWidgetHelper:
             index = int(identifier)
             if not isinstance(collection, list) or not (0 <= index < len(collection)):
                 logger.warning(
-                    f"{collection_name} index {index} out of range "
+                    f"{Colors.WARNING}{collection_name} index {index} out of range "
                     f"(0-{len(collection) - 1})"
                 )
                 return None
@@ -34,7 +36,9 @@ class IndexedWidgetHelper:
         except (ValueError, TypeError):
             pass
 
-        logger.warning(f"{collection_name}: no item with id '{identifier}' found")
+        logger.warning(
+            f"{Colors.WARNING}{collection_name}: no item with id '{identifier}' found"
+        )
         return None
 
     @staticmethod
@@ -65,7 +69,7 @@ class WidgetResolver:
                 return self._resolve_by_type("widget", widget_spec, context)
 
         except Exception:
-            logger.exception(f"Failed to resolve widget '{widget_spec}'")
+            logger.exception(f"{Colors.ERROR}Failed to resolve widget '{widget_spec}'")
             return None
 
     def _parse_reference(self, widget_spec: str) -> tuple[str, str]:
@@ -122,7 +126,10 @@ class WidgetResolver:
         config = context.get("config", {})
         module_config = self._get_named_custom_widget_config(config, widget_name)
         if module_config is None:
-            logger.warning(f"Named custom widget '{widget_name}' not found in config")
+            logger.warning(
+                f"{Colors.WARNING}Named custom widget '{widget_name}' "
+                "not found in config"
+            )
             return None
 
         from widgets.custom_widget import CustomWidget

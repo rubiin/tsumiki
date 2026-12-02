@@ -11,6 +11,7 @@ from fabric.widgets.label import Label
 
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
+from utils.colors import Colors
 from utils.functions import get_defaults, get_http_client, run_in_thread
 from utils.i18n import _
 from utils.icons import get_text_icon
@@ -266,7 +267,9 @@ class IPMonitorPopoverContent(Box):
             state = self._fetch_ip_info()
             idle_add(self._apply_refresh_result, generation, state)
         except Exception as err:
-            logger.warning(f"[ip_monitor] Failed to refresh IP info: {err}")
+            logger.warning(
+                f"{Colors.WARNING}[ip_monitor] Failed to refresh IP info: {err}"
+            )
             idle_add(self._set_error_state, generation, str(err))
 
     def _apply_refresh_result(self, generation: int, state: dict[str, str]):

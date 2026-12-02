@@ -465,7 +465,7 @@ class CustomWidget(ButtonWidget):
                 self._register_signal(sig)
             except Exception as e:
                 logger.exception(
-                    f"{Colors.WARNING}[CustomWidget] Failed to register signal: {e}"
+                    f"{Colors.ERROR}[CustomWidget] Failed to register signal: {e}"
                 )
 
         self._start_execution()
