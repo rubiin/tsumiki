@@ -11,7 +11,6 @@ from shared.media import PlayerBoxStack, css_image_url
 from shared.mixins import PopoverMixin
 from shared.scrollable_text import ScrollingLabel
 from shared.widget_container import ButtonWidget
-from utils.colors import Colors
 from utils.constants import ASSETS_DIR, NEWLINE_RE
 from utils.functions import (
     char_limit_to_px,
@@ -101,9 +100,8 @@ class MprisWidget(ButtonWidget, PopoverMixin):
         )
 
         for player in self.mpris_manager.players:
-            logger.info(
-                f"{Colors.INFO}[PLAYER MANAGER] player found: "
-                f"{player.get_property('player-name')}",
+            logger.debug(
+                f"[PLAYER MANAGER] player found: {player.get_property('player-name')}",
             )
         player = self._pick_player(self.mpris_manager.players)
         if player is not None:

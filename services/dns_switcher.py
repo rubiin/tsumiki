@@ -5,7 +5,6 @@ import gi
 from fabric.core.service import Property, Signal
 from fabric.utils import GLib, exec_shell_command, exec_shell_command_async, logger
 
-from utils.colors import Colors
 from utils.constants import DEFAULT_PROVIDERS
 from utils.decorators import run_worker_with_idle
 
@@ -87,7 +86,7 @@ class DnsSwitcherService(PolledCommandService):
         on one of its devices is the signal that the servers have moved.
         """
         if NM is None:
-            logger.info("[DNS] NM bindings unavailable; falling back to polling")
+            logger.debug("[DNS] NM bindings unavailable; falling back to polling")
             return
         NM.Client.new_async(cancellable=None, callback=self._on_nm_client)
 
@@ -166,9 +165,7 @@ class DnsSwitcherService(PolledCommandService):
 
         def apply(uuid: str) -> None:
             if not uuid:
-                logger.warning(
-                    f"{Colors.WARNING}[DNS] No active NetworkManager connection found"
-                )
+                logger.warning("[DNS] No active NetworkManager connection found")
                 return
             on_found(uuid)
 
@@ -192,10 +189,7 @@ class DnsSwitcherService(PolledCommandService):
             try:
                 process, _ = exec_shell_command_async(argv)
             except GLib.Error as e:
-                logger.warning(
-                    f"{Colors.WARNING}[DNS] {' '.join(argv)} failed to start: "
-                    f"{e.message}"
-                )
+                logger.warning(f"[DNS] {' '.join(argv)} failed to start: {e.message}")
                 on_finished(False)
                 return
 
@@ -206,8 +200,7 @@ class DnsSwitcherService(PolledCommandService):
                     status = -1
                 if status != 0:
                     logger.warning(
-                        f"{Colors.WARNING}[DNS] {' '.join(commands[index])} "
-                        f"failed (status {status})"
+                        f"[DNS] {' '.join(commands[index])} failed (status {status})"
                     )
                     on_finished(False)
                     return
@@ -230,7 +223,7 @@ class DnsSwitcherService(PolledCommandService):
             secondary and not _is_valid_dns_value(secondary)
         ):
             logger.warning(
-                f"{Colors.WARNING}[DNS] Rejected invalid DNS value: "
+                f"[DNS] Rejected invalid DNS value: "
                 f"primary={primary!r} secondary={secondary!r}"
             )
             return

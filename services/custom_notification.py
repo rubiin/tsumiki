@@ -4,7 +4,6 @@ from fabric import Signal
 from fabric.notifications import Notification, Notifications, NotificationSerializedData
 from fabric.utils import GdkPixbuf, logger, math, os
 
-from utils.colors import Colors
 from utils.constants import (
     NOTIFICATION_CACHE_FILE,
     NOTIFICATION_IMAGE_SIZE,
@@ -120,13 +119,11 @@ class CustomNotifications(Notifications):
             original_data = read_json_file(NOTIFICATION_CACHE_FILE)
 
             if original_data is None:
-                logger.info(f"{Colors.INFO}[Notification] Cache file is empty.")
+                logger.debug("[Notification] Cache file is empty.")
                 return
 
             if not isinstance(original_data, list):
-                logger.warning(
-                    f"{Colors.WARNING}[Notification] Invalid cache format, resetting"
-                )
+                logger.warning("[Notification] Invalid cache format, resetting")
                 write_json_file(NOTIFICATION_CACHE_FILE, [])
                 return
 
@@ -142,17 +139,15 @@ class CustomNotifications(Notifications):
                     valid_notifications.append(notification)
                     highest_id = max(highest_id, notification.get("id", 0))
                 else:
-                    logger.info(
-                        f"{Colors.INFO}[Notification] Invalid entry dropped: "
+                    logger.debug(
+                        f"[Notification] Invalid entry dropped: "
                         f"{_entry_label(notification)}"
                     )
 
             # Only rewrite when validation changed something.
             if valid_notifications != loaded_data:
                 write_json_file(NOTIFICATION_CACHE_FILE, valid_notifications)
-                logger.info(
-                    f"{Colors.INFO}[Notification] Notifications written successfully."
-                )
+                logger.debug("[Notification] Notifications written successfully.")
 
             self.all_notifications = valid_notifications
             self._count = highest_id
@@ -166,7 +161,7 @@ class CustomNotifications(Notifications):
             del loaded_data
 
         except (KeyError, ValueError, IndexError) as e:
-            logger.exception(f"{Colors.ERROR}[Notification] {e}")
+            logger.exception(f"[Notification] {e}")
 
     def remove_notification(self, id: int):
         """Remove a notification by ID, ensuring thread safety."""
@@ -402,9 +397,7 @@ class CustomNotifications(Notifications):
             # Submission fails once the pool shuts down; the flag reset matters.
             with self._persist_lock:
                 self._persist_running = False
-            logger.exception(
-                f"{Colors.ERROR}Failed to schedule notifications persist: {e}"
-            )
+            logger.exception(f"Failed to schedule notifications persist: {e}")
 
     def _persist_loop(self):
         """Write the latest snapshot, looping while newer writes are queued.
@@ -424,11 +417,11 @@ class CustomNotifications(Notifications):
                 write_json_file(NOTIFICATION_CACHE_FILE, snapshot, sync=True)
             except Exception as e:
                 # Escaping would skip the flag reset and wedge persistence.
-                logger.exception(f"{Colors.ERROR}Failed to persist notifications: {e}")
+                logger.exception(f"Failed to persist notifications: {e}")
 
     def clear_all_notifications(self):
         """Empty the notifications (thread-safe)."""
-        logger.info("[Notification] Clearing all notifications")
+        logger.debug("[Notification] Clearing all notifications")
 
         with self._lock:
             highest_id = self._count
@@ -438,9 +431,7 @@ class CustomNotifications(Notifications):
 
             self._persist_and_emit()
 
-            logger.info(
-                f"{Colors.INFO}[Notification] Notifications written successfully."
-            )
+            logger.debug("[Notification] Notifications written successfully.")
 
             self.emit("clear_all", True)
 
@@ -453,7 +444,7 @@ class CustomNotifications(Notifications):
             return (self._deserialize_notification(notification), None)
         except Exception as e:
             msg = f"[Notification] Deserialize failed: {str(e)[:50]}"
-            logger.exception(f"{Colors.ERROR}{msg}")
+            logger.exception(f"{msg}")
             return (None, notification.get("id"))
 
     def get_deserialized(self) -> list[Notification]:

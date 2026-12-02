@@ -3,7 +3,6 @@ from typing import Callable, Optional
 
 from fabric.utils import logger, os, time
 
-from utils.colors import Colors
 from utils.constants import QUOTES_CACHE_FILE
 from utils.decorators import run_worker_with_idle
 from utils.functions import read_json_file, write_json_file
@@ -35,8 +34,7 @@ class QuotesService(SingletonService):
                 return response.json()
             except Exception as e:
                 logger.warning(
-                    f"{Colors.WARNING}[Quotes] Fetch failed "
-                    f"(attempt {attempt + 1}/{retries}): {e}"
+                    f"[Quotes] Fetch failed (attempt {attempt + 1}/{retries}): {e}"
                 )
                 time.sleep(delay * (attempt + 1))
         return None

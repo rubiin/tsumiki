@@ -14,7 +14,6 @@ from fabric.utils import (
 )
 
 import utils.functions as helpers
-from utils.colors import Colors
 from utils.constants import APPLICATION_NAME, ASSETS_DIR, HOME_DIR
 from utils.decorators import blocking_thread
 from utils.icons import get_symbolic_icon
@@ -48,17 +47,14 @@ class ScreenRecorderService(SingletonService):
         path = config.get("path", "")
         """Start screen recording using wf-recorder with optional GLib-based delay."""
         if not path:
-            logger.exception(
-                f"{Colors.ERROR}[SCREENRECORD] No path provided for screen recording."
-            )
+            logger.exception("[SCREENRECORD] No path provided for screen recording.")
             return
 
         self.screenrecord_path = os.path.join(HOME_DIR, path)
 
         if self.is_recording:
             logger.exception(
-                f"{Colors.ERROR}[SCREENRECORD] Another instance of wf-recorder "
-                "is already running."
+                "[SCREENRECORD] Another instance of wf-recorder is already running."
             )
             return
 
@@ -151,9 +147,7 @@ class ScreenRecorderService(SingletonService):
             try:
                 _, stdout, _stderr = process.communicate_utf8_finish(task)
             except GLib.Error as err:
-                logger.exception(
-                    f"{Colors.ERROR}[{log_tag}] Failed read notification action: {err}"
-                )
+                logger.exception(f"[{log_tag}] Failed read notification action: {err}")
                 return
 
             if (handler := handlers.get(stdout.strip("\n"))) is not None:
@@ -202,9 +196,7 @@ class ScreenRecorderService(SingletonService):
         path = config.get("path", "")
         """Take a screenshot using grimblast and optionally annotate with satty."""
         if not path:
-            logger.exception(
-                f"{Colors.ERROR}[SCREENSHOT] No path provided for screenshot."
-            )
+            logger.exception("[SCREENSHOT] No path provided for screenshot.")
             return
 
         self.screenshot_path = os.path.join(HOME_DIR, path)
@@ -246,13 +238,11 @@ class ScreenRecorderService(SingletonService):
                     )
                     is None
                 ):
-                    logger.warning(
-                        f"{Colors.WARNING}[SCREENSHOT] satty annotation failed"
-                    )
+                    logger.warning("[SCREENSHOT] satty annotation failed")
                     return
                 os.unlink(temp_path)
             except OSError as e:
-                logger.exception(f"{Colors.ERROR}[SCREENSHOT] Error in annotation: {e}")
+                logger.exception(f"[SCREENSHOT] Error in annotation: {e}")
                 return
 
             def _notify():
@@ -277,8 +267,7 @@ class ScreenRecorderService(SingletonService):
 
             except OSError as e:
                 logger.exception(
-                    f"{Colors.ERROR}[SCREENSHOT] Error in annotation or notification: "
-                    f"{e}"
+                    f"[SCREENSHOT] Error in annotation or notification: {e}"
                 )
 
         def take_screenshot():
@@ -286,9 +275,7 @@ class ScreenRecorderService(SingletonService):
             try:
                 exec_shell_command_async(" ".join(command), after_screenshot)
             except (GLib.Error, OSError):
-                logger.exception(
-                    f"{Colors.ERROR}[SCREENSHOT] Failed to run command: {command}"
-                )
+                logger.exception(f"[SCREENSHOT] Failed to run command: {command}")
             return False
 
         if config.get("delayed", False):

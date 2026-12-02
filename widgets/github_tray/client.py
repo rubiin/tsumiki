@@ -13,7 +13,6 @@ import time
 
 from fabric.utils import logger
 
-from utils.colors import Colors
 from utils.functions import CommandError, get_http_client, run_command
 
 from . import state as tray_state
@@ -145,7 +144,7 @@ class GitHubClient:
         output = run_command(self._command(["auth", "token"]), timeout=self.timeout)
         candidate = str(output or "").strip()
         if not _TOKEN_RE.match(candidate):
-            logger.info(
+            logger.debug(
                 "[github_tray] no usable token from `gh auth token`; using gh api"
             )
             return ""
@@ -201,7 +200,7 @@ class GitHubClient:
             try:
                 return self._rest_http(token, method, path)
             except _TokenExpiredError:
-                logger.info("[github_tray] token rejected; minting a fresh one")
+                logger.debug("[github_tray] token rejected; minting a fresh one")
                 self._forget_token()
         return self._rest_gh(method, path)
 
@@ -437,8 +436,7 @@ query {
             except GitHubClientError as error:
                 # Returning bare notifications silently left every pill blank.
                 logger.warning(
-                    f"{Colors.WARNING}[github_tray] notification state query "
-                    f"failed: {error}"
+                    f"[github_tray] notification state query failed: {error}"
                 )
             else:
                 for alias, notification, key, *_rest in stale:

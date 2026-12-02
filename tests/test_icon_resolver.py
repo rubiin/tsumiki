@@ -196,7 +196,7 @@ class IconLookupMissCacheTest(unittest.TestCase):
 
         misses = [
             call
-            for call in logger.info.call_args_list
+            for call in logger.debug.call_args_list
             if "no icon found" in call.args[0]
         ]
         self.assertEqual(1, len(misses))

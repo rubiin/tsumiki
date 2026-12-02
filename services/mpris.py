@@ -361,13 +361,13 @@ class MprisPlayerManager(Service):
         return None
 
     def on_name_appeared(self, manager, player_name: Playerctl.PlayerName):
-        logger.info(f"[MprisPlayer] {player_name.name} appeared")
+        logger.debug(f"[MprisPlayer] {player_name.name} appeared")
         new_player = Playerctl.Player.new_from_name(player_name)
         manager.manage_player(new_player)
         self.emit("player-appeared", new_player)  # type: ignore
 
     def on_name_vanished(self, manager, player_name: Playerctl.PlayerName):
-        logger.info(f"[MprisPlayer] {player_name.name} vanished")
+        logger.debug(f"[MprisPlayer] {player_name.name} vanished")
         self.emit("player-vanished", player_name.name)  # type: ignore
 
     def add_players(self):

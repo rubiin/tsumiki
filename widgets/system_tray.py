@@ -62,7 +62,7 @@ class BaseSystemTray:
             if not icon_name:
                 return self._load_default_theme_icon(icon_size)
 
-            logger.info(
+            logger.debug(
                 f"""[SystemTray] Resolving icon: {icon_name}, size: {icon_size}"""
             )
 
@@ -306,7 +306,7 @@ class SystemTrayWidget(ButtonWidget, PopoverMixin, BaseSystemTray):
         if not item or item.id is None:
             return
 
-        logger.info(f"[SystemTray] Item added: {item_identifier}")
+        logger.debug(f"[SystemTray] Item added: {item_identifier}")
 
         # Get item title for matching
         title = item.get_property("title") or ""

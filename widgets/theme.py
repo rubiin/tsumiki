@@ -2,7 +2,6 @@ from fabric.utils import logger
 
 from services import style_service
 from shared.widget_container import ButtonWidget
-from utils.colors import Colors
 from utils.functions import send_notification
 from utils.i18n import _
 
@@ -36,7 +35,7 @@ class ThemeSwitcherWidget(ButtonWidget):
     def on_click(self, *_args):
         """Cycle to the next theme via StyleService."""
         if not self._style_service.available_themes:
-            logger.warning(f"{Colors.WARNING}[ThemeSwitcher] No themes available")
+            logger.warning("[ThemeSwitcher] No themes available")
             return
 
         new_theme = self._style_service.next_theme()

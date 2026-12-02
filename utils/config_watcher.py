@@ -11,7 +11,6 @@ from fabric.utils import (
     os,
 )
 
-from utils.colors import Colors
 from utils.config import tsumiki_config
 from utils.constants import APPLICATION_NAME
 from utils.functions import spawn_detached
@@ -69,14 +68,12 @@ class ConfigWatcher:
             monitor = directory.monitor_directory(Gio.FileMonitorFlags.NONE, None)
             monitor.connect("changed", self._on_file_changed)
             self.monitors.append(monitor)
-            logger.info(
-                f"{Colors.INFO}[ConfigWatcher] Monitoring "
+            logger.debug(
+                f"[ConfigWatcher] Monitoring "
                 f"{', '.join(sorted(self.watched_names))} in {self.root_dir}"
             )
         except Exception as e:
-            logger.exception(
-                f"{Colors.ERROR}[ConfigWatcher] Failed to monitor {self.root_dir}: {e}"
-            )
+            logger.exception(f"[ConfigWatcher] Failed to monitor {self.root_dir}: {e}")
 
         for filename in _CONFIG_FILES:
             config_path = f"{self.root_dir}/{filename}"
@@ -96,7 +93,7 @@ class ConfigWatcher:
             return max(1, int(delay_ms))
         except (TypeError, ValueError):
             logger.warning(
-                f"{Colors.WARNING}[ConfigWatcher] Invalid restart_delay "
+                f"[ConfigWatcher] Invalid restart_delay "
                 f"({delay_ms}), using {_DEFAULT_RESTART_DELAY}"
             )
             return _DEFAULT_RESTART_DELAY
@@ -152,9 +149,7 @@ class ConfigWatcher:
             return
 
         self._restart_pending = True
-        logger.info(
-            f"{Colors.INFO}[ConfigWatcher] Config changed: {file.get_basename()}"
-        )
+        logger.debug(f"[ConfigWatcher] Config changed: {file.get_basename()}")
         if self._restart_timer_id is not None:
             GLib.source_remove(self._restart_timer_id)
         # Delay restart slightly to batch rapid config writes.
@@ -180,22 +175,20 @@ class ConfigWatcher:
         self._restart_pending = False
         self._last_restart_at_us = now_us
 
-        logger.info(f"{Colors.INFO}[ConfigWatcher] Restarting after config changes")
+        logger.debug("[ConfigWatcher] Restarting after config changes")
         return self._restart_tsumiki()
 
     def _restart_tsumiki(self) -> bool:
         """Restart Tsumiki using the init script."""
         try:
-            logger.info(
-                f"{Colors.INFO}[ConfigWatcher] Restarting {APPLICATION_NAME.title()}..."
-            )
+            logger.debug(f"[ConfigWatcher] Restarting {APPLICATION_NAME.title()}...")
             # Detached so the restart outlives the bar it is about to kill.
             spawn_detached(
                 [self.init_script, "-restart"],
                 cwd=os.path.dirname(self.init_script),
             )
         except Exception as e:
-            logger.exception(f"{Colors.ERROR}[ConfigWatcher] Failed to restart: {e}")
+            logger.exception(f"[ConfigWatcher] Failed to restart: {e}")
 
         return False  # Don't repeat
 

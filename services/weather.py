@@ -5,7 +5,6 @@ from typing import Callable, Optional
 import httpx
 from fabric.utils import logger, os, time
 
-from utils.colors import Colors
 from utils.constants import WEATHER_CACHE_FILE
 from utils.decorators import run_worker_with_idle
 from utils.functions import convert_to_12hr_format, read_json_file, write_json_file
@@ -113,7 +112,7 @@ class WeatherService(SingletonService):
             ValueError,
             json.JSONDecodeError,
         ) as e:
-            logger.exception(f"{Colors.ERROR}Error geocoding location: {e}")
+            logger.exception(f"Error geocoding location: {e}")
         return None
 
     def _map_weather_code(self, code: int) -> int:
@@ -136,7 +135,7 @@ class WeatherService(SingletonService):
                 return self._fetch_openmeteo_weather(location, retries, delay)
 
         except Exception as e:
-            logger.error(f"{Colors.ERROR}Failed to fetch weather: {e}")
+            logger.error(f"Failed to fetch weather: {e}")
 
     def _fetch_wttr_weather(
         self, location: str, retries: int = 3, delay: float = 2.0
@@ -295,7 +294,7 @@ class WeatherService(SingletonService):
                 ValueError,
                 json.JSONDecodeError,
             ) as e:
-                logger.exception(f"{Colors.ERROR}Error fetching weather data: {e}")
+                logger.exception(f"Error fetching weather data: {e}")
                 time.sleep(backoff)
 
         return None
@@ -322,15 +321,12 @@ class WeatherService(SingletonService):
                         with suppress(OSError, PermissionError):
                             os.remove(WEATHER_CACHE_FILE)
             except (OSError, PermissionError, ValueError) as e:
-                logger.warning(
-                    f"{Colors.WARNING}Failed to read cache file, "
-                    f"will fetch fresh data: {e}"
-                )
+                logger.warning(f"Failed to read cache file, will fetch fresh data: {e}")
                 # Remove corrupted cache file
                 with suppress(OSError, PermissionError):
                     os.remove(WEATHER_CACHE_FILE)
             except Exception as e:
-                logger.exception(f"{Colors.ERROR}Unexpected error reading cache: {e}")
+                logger.exception(f"Unexpected error reading cache: {e}")
                 # Remove potentially corrupted cache file
                 with suppress(OSError, PermissionError):
                     os.remove(WEATHER_CACHE_FILE)

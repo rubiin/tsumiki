@@ -12,7 +12,6 @@ from fabric.widgets.widget import Widget
 from loguru import logger
 
 from services import style_service
-from utils.colors import Colors
 from utils.functions import safe_disconnect
 from utils.icons import get_text_icon
 from utils.widget_colors import (
@@ -382,13 +381,13 @@ class BaseWidget(Widget, TeardownMixin):
                     self._widget_color_handlers.append((style_service, handler_id))
                 except Exception as exc:
                     logger.warning(
-                        f"{Colors.WARNING}[WidgetColors] Failed to connect "
+                        f"[WidgetColors] Failed to connect "
                         f"{signal_name} for "
                         f"{widget_type}/{instance_id}: {exc}"
                     )
         except Exception as exc:
             logger.warning(
-                f"{Colors.WARNING}[WidgetColors] Failed to set up theme listeners for "
+                f"[WidgetColors] Failed to set up theme listeners for "
                 f"{widget_type}/{instance_id}: {exc}"
             )
 
@@ -422,7 +421,7 @@ class BaseWidget(Widget, TeardownMixin):
                 theme_map = style_service.get_theme_color_map() or {}
             except Exception as exc:
                 logger.warning(
-                    f"{Colors.WARNING}[WidgetColors] Failed to read theme map for "
+                    f"[WidgetColors] Failed to read theme map for "
                     f"{widget_type}/{instance_id}: {exc}"
                 )
                 theme_map = {}
@@ -451,7 +450,7 @@ class BaseWidget(Widget, TeardownMixin):
             self._apply_instance_color_css(css)
         except Exception as exc:
             logger.warning(
-                f"{Colors.WARNING}[WidgetColors] Failed to apply instance colors for "
+                f"[WidgetColors] Failed to apply instance colors for "
                 f"{widget_type}/{instance_id}: {exc}"
             )
 
@@ -499,9 +498,7 @@ class BaseWidget(Widget, TeardownMixin):
         try:
             context = self.get_style_context()
         except Exception as exc:
-            logger.warning(
-                f"{Colors.WARNING}[WidgetColors] Failed to get style context: {exc}"
-            )
+            logger.warning(f"[WidgetColors] Failed to get style context: {exc}")
             return
 
         try:
@@ -512,9 +509,7 @@ class BaseWidget(Widget, TeardownMixin):
                 context.add_provider(self._widget_color_provider, priority)
             self._widget_color_provider.load_from_data(css.encode("utf-8"))
         except Exception as exc:
-            logger.warning(
-                f"{Colors.WARNING}[WidgetColors] Failed to load instance CSS: {exc}"
-            )
+            logger.warning(f"[WidgetColors] Failed to load instance CSS: {exc}")
 
     def _remove_instance_color_provider(self) -> None:
         provider = getattr(self, "_widget_color_provider", None)

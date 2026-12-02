@@ -7,7 +7,6 @@ from fabric.widgets.stack import Stack
 
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
-from utils.colors import Colors
 from utils.constants import ASSETS_DIR
 from utils.decorators import run_in_thread
 from utils.functions import ensure_file, get_defaults, read_json_file
@@ -106,7 +105,7 @@ class EmojiPickerMenu(Box):
                 emoji_dict = data if isinstance(data, dict) else {}
                 idle_add(self._on_emoji_load_complete, emoji_dict, callback)
             except Exception as e:
-                logger.exception(f"{Colors.ERROR}Error loading emoji data: {e}")
+                logger.exception(f"Error loading emoji data: {e}")
                 idle_add(self._on_emoji_load_complete, {}, callback)
 
         _load()
@@ -406,7 +405,7 @@ class EmojiPickerMenu(Box):
                 None,
             )
         except (GLib.Error, OSError) as e:
-            logger.exception(f"{Colors.ERROR}Clipboard copy failed: {e}")
+            logger.exception(f"Clipboard copy failed: {e}")
 
 
 class EmojiPickerWidget(ButtonWidget, PopoverMixin):

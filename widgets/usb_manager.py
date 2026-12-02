@@ -16,7 +16,6 @@ from shared.buttons import HoverButton, ScanButton
 from shared.list import ListBox
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
-from utils.colors import Colors
 from utils.functions import get_defaults
 from utils.i18n import _
 from utils.icons import get_text_icon
@@ -252,7 +251,7 @@ class USBManagerMenu(Box, TeardownMixin):
         try:
             parsed = json.loads(text)
         except json.JSONDecodeError as err:
-            logger.warning(f"{Colors.WARNING}[USBManager] lsblk output not JSON: {err}")
+            logger.warning(f"[USBManager] lsblk output not JSON: {err}")
             return None
 
         if not isinstance(parsed, dict):

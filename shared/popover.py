@@ -10,7 +10,6 @@ from fabric.widgets.widget import Widget
 from gi.repository import GtkLayerShell
 
 from shared.widget_container import BaseWindow
-from utils.colors import Colors
 from utils.functions import get_defaults, safe_disconnect
 from utils.hyprland import hyprland_service
 
@@ -30,7 +29,7 @@ def popover_options() -> dict:
     """``[general.popover]`` with defaults filled in; a malformed section is ignored."""
     from utils.config import tsumiki_config
 
-    options = (tsumiki_config.get("general") or {}).get("popover")
+    options = (tsumiki_config.get("general",{})).get("popover",{})
     if not isinstance(options, dict):
         options = {}
     return {key: options.get(key, default) for key, default in POPOVER_DEFAULTS.items()}
@@ -268,7 +267,7 @@ class Popover(Widget):
             try:
                 created = self._create_popover()
             except Exception as e:
-                logger.exception(f"{Colors.ERROR}Could not create popover! Error: {e}")
+                logger.exception(f"Could not create popover! Error: {e}")
                 return
 
             if not created:
@@ -471,8 +470,7 @@ class Popover(Widget):
             self._content = self._content_factory()
         if self._content is None:
             logger.warning(
-                f"{Colors.WARNING}Could not create popover content: "
-                "no content or content factory"
+                "Could not create popover content: no content or content factory"
             )
             return False
         return True

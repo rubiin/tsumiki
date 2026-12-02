@@ -11,7 +11,6 @@ from fabric.utils import (
 
 import utils.functions as helpers
 from modules.bar import Bar
-from utils.colors import Colors
 from utils.config import tsumiki_config
 from utils.constants import APP_DATA_DIRECTORY, APPLICATION_NAME
 from utils.i18n import get_i18n
@@ -25,10 +24,10 @@ def main():
         "general",
     )
 
-    module_options = tsumiki_config.get("modules") or {}
+    module_options = tsumiki_config.get("modules",{})
 
     def module_enabled(name: str) -> bool:
-        return bool((module_options.get(name) or {}).get("enabled", False))
+        return bool((module_options.get(name, {})).get("enabled", False))
 
     # sync=True: the inline sass compile below writes into this directory.
     helpers.ensure_directory(APP_DATA_DIRECTORY, sync=True)
@@ -72,7 +71,7 @@ def main():
         if module_enabled(name):
             module = importlib.import_module(module_path)
             cls = getattr(module, class_name)
-            logger.info(f"[Main] Adding {name} module")
+            logger.debug(f"[Main] Adding {name} module")
             app.add_window(cls(tsumiki_config))
 
     if not general_options.get("debug", False):
@@ -111,17 +110,17 @@ def main():
         main_css_file.connect("changed", schedule_css_reload)
         common_css_file.connect("changed", schedule_css_reload)
 
-    logger.info(f"{Colors.INFO}[Main] Starting {APPLICATION_NAME}...")
-    logger.info(f"Starting shell... pid:{os.getpid()}")
+    logger.debug(f"[Main] Starting {APPLICATION_NAME}...")
+    logger.debug(f"Starting shell... pid:{os.getpid()}")
 
     @Application.action()
     def toggle_window(name: str):
-        logger.info("[Main] Toggling window", name)
+        logger.debug("[Main] Toggling window", name)
         available_windows = [window.get_name() for window in app.get_windows()]
 
         if name not in available_windows:
             logger.warning(
-                f"{Colors.WARNING}[Main] No window named '{name}' found! "
+                f"[Main] No window named '{name}' found! "
                 f"Available windows: {available_windows}"
             )
             return False
@@ -154,10 +153,10 @@ def main():
 
             config = TsumikiConfig()
             config._load_config()
-            logger.info("[Main] Configuration reloaded")
+            logger.debug("[Main] Configuration reloaded")
             return ""
         except Exception as e:
-            logger.error(f"{Colors.ERROR}[Main] Failed to reload config: {e}")
+            logger.error(f"[Main] Failed to reload config: {e}")
             return str(e)
 
     @Application.action()

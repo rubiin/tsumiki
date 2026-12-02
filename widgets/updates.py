@@ -8,7 +8,6 @@ from fabric.utils import (
 )
 
 from shared.widget_container import ButtonWidget
-from utils.colors import Colors
 from utils.constants import ASSETS_DIR
 from utils.functions import get_defaults
 
@@ -112,9 +111,7 @@ class UpdatesWidget(ButtonWidget):
                 self.set_visible(False)
 
         except (json.JSONDecodeError, ValueError) as e:
-            logger.exception(
-                f"{Colors.ERROR}[UpdatesWidget] Failed to parse update data: {e}"
-            )
+            logger.exception(f"[UpdatesWidget] Failed to parse update data: {e}")
 
     def on_click(self, _, event):
         """Trigger a manual update check on click."""
@@ -128,7 +125,7 @@ class UpdatesWidget(ButtonWidget):
         log_msg = (
             "Updating available updates..." if update else "Checking for updates..."
         )
-        logger.info(f"{Colors.INFO}[Updates] {log_msg}")
+        logger.debug(f"[Updates] {log_msg}")
 
         exec_shell_command_async(
             f"{self.base_command}{suffix}",
