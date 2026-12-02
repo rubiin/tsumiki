@@ -25,6 +25,7 @@ from fabric.widgets.scrolledwindow import ScrolledWindow
 
 from shared.popup import PopupWindow
 from utils.app import AppUtils
+from utils.colors import Colors
 from utils.constants import LAUNCHER_USAGE_FILE, PINNED_APPS_FILE
 from utils.decorators import blocking_thread
 from utils.functions import (
@@ -703,7 +704,8 @@ class Launcher(PopupWindow):
                     self.viewport.remove(child)
             except (AttributeError, TypeError) as e:
                 logger.exception(
-                    f"Warning: Grid clear failed ({e}), recreating viewport"
+                    f"{Colors.ERROR}Warning: Grid clear failed ({e}), "
+                    "recreating viewport"
                 )
                 try:
                     self.viewport = Grid(
@@ -715,7 +717,8 @@ class Launcher(PopupWindow):
                     self.scrolled_window.set_child(self.viewport)
                 except Exception as fallback_error:
                     logger.exception(
-                        f"Error: Failed to recreate grid: {fallback_error}"
+                        f"{Colors.ERROR}Error: Failed to recreate grid: "
+                        f"{fallback_error}"
                     )
         else:
             self.viewport.children = []
@@ -899,7 +902,9 @@ class Launcher(PopupWindow):
         try:
             results = plugin.handle(args)
         except Exception as exc:
-            logger.warning(f"[Launcher] Plugin '/{plugin.name}' failed: {exc}")
+            logger.warning(
+                f"{Colors.WARNING}[Launcher] Plugin '/{plugin.name}' failed: {exc}"
+            )
             results = [
                 PluginResult(
                     f"Plugin '/{plugin.name}' crashed",
@@ -1152,7 +1157,10 @@ class Launcher(PopupWindow):
         try:
             keep_open = keep_open or bool(plugin.execute(result))
         except Exception as exc:
-            logger.warning(f"[Launcher] Plugin '/{plugin.name}' execute failed: {exc}")
+            logger.warning(
+                f"{Colors.WARNING}[Launcher] Plugin '/{plugin.name}' "
+                f"execute failed: {exc}"
+            )
             keep_open = True
         if not keep_open:
             self.close_launcher()
@@ -1174,7 +1182,7 @@ class Launcher(PopupWindow):
         try:
             app.launch()
         except Exception as exc:
-            logger.warning(f"[Launcher] Failed to launch app: {exc}")
+            logger.warning(f"{Colors.WARNING}[Launcher] Failed to launch app: {exc}")
             return
         self.close_launcher()
 

@@ -6,6 +6,7 @@ from fabric.utils import (
 )
 
 import utils.functions as helpers
+from utils.colors import Colors
 from utils.config import tsumiki_config
 
 from .base import SingletonService
@@ -71,7 +72,7 @@ class MatugenService(SingletonService):
                 self.emit("generation_failed", "matugen exited non-zero")
                 return False
         except Exception as e:
-            logger.exception(f"[Matugen] Color generation failed: {e}")
+            logger.exception(f"{Colors.ERROR}[Matugen] Color generation failed: {e}")
             self.emit("generation_failed", str(e))
             return False
 

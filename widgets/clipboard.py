@@ -25,6 +25,7 @@ from fabric.widgets.scrolledwindow import ScrolledWindow
 from shared.list import ListBox, near_list_end, next_batch_size
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
+from utils.colors import Colors
 from utils.functions import get_defaults
 from utils.i18n import _
 from utils.icons import get_symbolic_icon
@@ -259,7 +260,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
             proc = launcher.spawnv(["cliphist", "list"])
             proc.communicate_async(None, None, self._on_clipboard_list_ready, None)
         except (GLib.Error, OSError) as e:
-            logger.exception(f"Error starting cliphist: {e}")
+            logger.exception(f"{Colors.ERROR}Error starting cliphist: {e}")
             self._loading = False
 
     def _on_clipboard_list_ready(self, proc, result, user_data):
@@ -276,7 +277,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
                     new_items.append(line)
                 self._update_items(new_items)
         except (GLib.Error, UnicodeDecodeError, ValueError) as e:
-            logger.exception(f"Error loading clipboard history: {e}")
+            logger.exception(f"{Colors.ERROR}Error loading clipboard history: {e}")
         finally:
             self._loading = False
             if self._pending_updates:
@@ -541,7 +542,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
             proc = launcher.spawnv(["cliphist", "decode", item_id])
             proc.communicate_async(None, None, self._on_image_loaded, (item_id, button))
         except (GLib.Error, OSError) as e:
-            logger.exception(f"Error starting image decode: {e}")
+            logger.exception(f"{Colors.ERROR}Error starting image decode: {e}")
 
     def _on_image_loaded(self, proc, result, user_data):
         """Callback when image decode completes"""
@@ -572,7 +573,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
                 self.image_cache[item_id] = pixbuf
                 self._update_image_button(button, pixbuf)
         except (GLib.Error, ValueError, OSError) as e:
-            logger.exception(f"Error loading image preview: {e}")
+            logger.exception(f"{Colors.ERROR}Error loading image preview: {e}")
 
     def _update_image_button(self, button, pixbuf):
         """Update the button with the loaded image preview"""
@@ -647,7 +648,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
             proc = launcher.spawnv(["cliphist", "decode", item_id])
             proc.communicate_async(None, None, self._on_paste_decoded, None)
         except (GLib.Error, OSError) as e:
-            logger.exception(f"Error starting paste decode: {e}")
+            logger.exception(f"{Colors.ERROR}Error starting paste decode: {e}")
 
     def _on_paste_decoded(self, proc, result, user_data):
         """Callback when paste decode completes"""
@@ -664,7 +665,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
                     None,
                 )
         except (GLib.Error, UnicodeDecodeError, ValueError) as e:
-            logger.exception(f"Error decoding paste item: {e}")
+            logger.exception(f"{Colors.ERROR}Error decoding paste item: {e}")
 
     def _on_paste_complete(self, proc, result, user_data):
         """Callback when wl-copy completes"""
@@ -672,7 +673,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
             proc.communicate_finish(result)
             self.close()
         except (GLib.Error, OSError) as e:
-            logger.exception(f"Error pasting clipboard item: {e}")
+            logger.exception(f"{Colors.ERROR}Error pasting clipboard item: {e}")
 
     def delete_item(self, item_id):
         """Delete the selected clipboard item asynchronously"""
@@ -683,7 +684,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
             proc = launcher.spawnv(["cliphist", "delete", item_id])
             proc.wait_async(None, self._on_delete_complete, None)
         except (GLib.Error, OSError) as e:
-            logger.exception(f"Error starting delete: {e}")
+            logger.exception(f"{Colors.ERROR}Error starting delete: {e}")
 
     def _on_delete_complete(self, proc, result, user_data):
         """Callback when delete completes"""
@@ -693,7 +694,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
             if not self._loading:
                 self._load_clipboard_items_async()
         except (GLib.Error, OSError) as e:
-            logger.exception(f"Error deleting clipboard item: {e}")
+            logger.exception(f"{Colors.ERROR}Error deleting clipboard item: {e}")
 
     def clear_history(self, *_):
         """Clear all clipboard history asynchronously"""
@@ -702,7 +703,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
             proc = launcher.spawnv(["cliphist", "wipe"])
             proc.wait_async(None, self._on_clear_complete, None)
         except (GLib.Error, OSError) as e:
-            logger.exception(f"Error starting clear: {e}")
+            logger.exception(f"{Colors.ERROR}Error starting clear: {e}")
 
     def _on_clear_complete(self, proc, result, user_data):
         """Callback when clear completes"""
@@ -713,7 +714,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
             if not self._loading:
                 self._load_clipboard_items_async()
         except (GLib.Error, OSError) as e:
-            logger.exception(f"Error clearing clipboard history: {e}")
+            logger.exception(f"{Colors.ERROR}Error clearing clipboard history: {e}")
 
     def filter_items(self, entry, *_):
         """Filter clipboard items based on search text"""
@@ -909,7 +910,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
         try:
             self._cleanup_resources()
         except Exception as e:
-            logger.exception(f"Error cleaning up temporary files: {e}")
+            logger.exception(f"{Colors.ERROR}Error cleaning up temporary files: {e}")
 
 
 class ClipBoardWidget(ButtonWidget, PopoverMixin):

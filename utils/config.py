@@ -1,5 +1,6 @@
 from fabric.utils import get_relative_path, logger, os
 
+from utils.colors import Colors
 from utils.singleton import SingletonMixin
 from utils.validation import (
     validate_config_enums,
@@ -41,7 +42,9 @@ class TsumikiConfig(SingletonMixin):
 
         parsed_data = read_toml_file(file_path=self.toml_config_file)
         if parsed_data is None:
-            logger.warning("[CONFIG] Failed to parse config.toml, using defaults")
+            logger.warning(
+                f"{Colors.WARNING}[CONFIG] Failed to parse config.toml, using defaults"
+            )
             parsed_data = {}
 
         try:

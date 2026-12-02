@@ -13,6 +13,7 @@ import time
 
 from fabric.utils import logger
 
+from utils.colors import Colors
 from utils.functions import CommandError, get_http_client, run_command
 
 from . import state as tray_state
@@ -436,7 +437,8 @@ query {
             except GitHubClientError as error:
                 # Returning bare notifications silently left every pill blank.
                 logger.warning(
-                    "[github_tray] notification state query failed: %s", error
+                    f"{Colors.WARNING}[github_tray] notification state query "
+                    f"failed: {error}"
                 )
             else:
                 for alias, notification, key, *_rest in stale:

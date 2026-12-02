@@ -779,7 +779,10 @@ class DateTimeWidget(ButtonWidget, PopoverMixin):
         clock_format = "%I:%M"
         if self.config.get("clock_format", _DATETIME_DEFAULTS["clock_format"]) == "24h":
             clock_format = "%H:%M"
-        date_format = f"{self.config.get('date_format', _DATETIME_DEFAULTS['date_format'])} {clock_format}"
+        date_format = (
+            f"{self.config.get('date_format', _DATETIME_DEFAULTS['date_format'])} "
+            f"{clock_format}"
+        )
 
         if notification_config.get("enabled", True):
             self.notification_indicator = nerd_font_icon(
@@ -795,7 +798,7 @@ class DateTimeWidget(ButtonWidget, PopoverMixin):
                 name="notification-count",
                 label=str(notification_service.count),
                 v_align="start",
-                visible=notification_config.get("count",0),
+                visible=notification_config.get("count", 0),
             )
 
             if (

@@ -121,8 +121,8 @@ def main():
 
         if name not in available_windows:
             logger.warning(
-                f"{Colors.WARNING}[Main] No window named '{name}' found!",
-                f"Available windows: {available_windows}",
+                f"{Colors.WARNING}[Main] No window named '{name}' found! "
+                f"Available windows: {available_windows}"
             )
             return False
 
@@ -157,7 +157,7 @@ def main():
             logger.info("[Main] Configuration reloaded")
             return ""
         except Exception as e:
-            logger.error(f"[Main] Failed to reload config: {e}")
+            logger.error(f"{Colors.ERROR}[Main] Failed to reload config: {e}")
             return str(e)
 
     @Application.action()

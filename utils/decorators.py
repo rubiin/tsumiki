@@ -8,6 +8,8 @@ from typing import Any, TypeVar
 
 from fabric.utils import GLib, logger
 
+from utils.colors import Colors
+
 # Auto-tune max_workers based on CPU count, fallback to 4
 _cpu_count = os.cpu_count() or 4
 #: Workers for work that can block for seconds (HTTP, subprocess, D-Bus). Fixed
@@ -28,7 +30,7 @@ def log_errors(func):
         try:
             return func(*args, **kwargs)
         except Exception:
-            logger.exception(f"[decorator] error in {func.__name__}")
+            logger.exception(f"{Colors.ERROR}[decorator] error in {func.__name__}")
             raise
 
     return wrapper
@@ -41,7 +43,7 @@ def safe_operation(func):
         try:
             return func(*args, **kwargs)
         except Exception as e:
-            logger.error(f"[decorator] {func.__name__} failed: {e}")
+            logger.error(f"{Colors.ERROR}[decorator] {func.__name__} failed: {e}")
             return None
 
     return wrapper

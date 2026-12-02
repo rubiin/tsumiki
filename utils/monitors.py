@@ -3,6 +3,7 @@ import warnings
 from fabric.hyprland import Hyprland
 from fabric.utils import Gdk, bulk_connect, logger
 
+from utils.colors import Colors
 from utils.decorators import cancel_timeout, replace_timeout
 from utils.hyprland import hyprland_service
 from utils.singleton import SingletonMixin
@@ -29,7 +30,9 @@ class HyprlandWithMonitors(SingletonMixin, Hyprland):
         try:
             callback({m["id"]: m["name"] for m in monitors_data or []})
         except Exception as e:
-            logger.exception(f"[Monitors] Error parsing monitors reply: {e}")
+            logger.exception(
+                f"{Colors.ERROR}[Monitors] Error parsing monitors reply: {e}"
+            )
             callback(None)
 
     def get_gdk_monitor_id_from_name(self, plug_name: str) -> int | None:
@@ -71,7 +74,9 @@ class HyprlandWithMonitors(SingletonMixin, Hyprland):
         try:
             callback([monitor["name"] for monitor in monitors_data or []])
         except Exception as e:
-            logger.exception(f"[Monitors] Error parsing monitor names: {e}")
+            logger.exception(
+                f"{Colors.ERROR}[Monitors] Error parsing monitor names: {e}"
+            )
             callback([])
 
 
@@ -116,5 +121,5 @@ class MonitorWatcher:
             try:
                 callback()
             except Exception as e:
-                logger.exception(f"Monitor callback error: {e}")
+                logger.exception(f"{Colors.ERROR}Monitor callback error: {e}")
         return False

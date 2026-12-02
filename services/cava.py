@@ -10,6 +10,7 @@ import os
 from fabric.core.service import Signal
 from fabric.utils import Gio, GLib, logger
 
+from utils.colors import Colors
 from utils.constants import CAVA_CONFIG
 from utils.functions import find_executable
 
@@ -125,7 +126,7 @@ monstercat = {monstercat}
                 Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE,
             )
         except (GLib.Error, OSError) as e:
-            logger.warning(f"[Cava] Couldn't start cava: {e}")
+            logger.warning(f"{Colors.WARNING}[Cava] Couldn't start cava: {e}")
             self.available = False
             self._process = None
             return

@@ -16,6 +16,7 @@ from fabric.core.service import Signal
 from fabric.utils import GLib, logger
 
 from services.base import SingletonService
+from utils.colors import Colors
 from utils.constants import SCREENKEY_STATE_FILE
 from utils.functions import (
     find_executable,
@@ -442,7 +443,8 @@ class ScreenkeyService(SingletonService):
         self._configured = True
         if self.enabled and not _in_input_group():
             logger.warning(
-                "[Screenkey] User is not in the 'input' group for this session; "
+                f"{Colors.WARNING}[Screenkey] User is not in the 'input' group "
+                "for this session; "
                 "run 'sudo usermod -aG input $USER' and log out/in"
             )
         self._start_input()
@@ -509,7 +511,7 @@ class ScreenkeyService(SingletonService):
             find_executable("evtest") is not None,
         )
         if note:
-            logger.warning(f"[Screenkey] {note}")
+            logger.warning(f"{Colors.WARNING}[Screenkey] {note}")
         if keyboard is None:
             return
         logger.info(f"[Screenkey] Watching input with: {' '.join(keyboard)}")
@@ -529,7 +531,8 @@ class ScreenkeyService(SingletonService):
         command = self._line_buffered(command)
         if find_executable(binary) is None:
             logger.warning(
-                f"[Screenkey] '{binary}' is not installed; install libinput/evtest "
+                f"{Colors.WARNING}[Screenkey] '{binary}' is not installed; "
+                "install libinput/evtest "
                 "and make sure your user is in the 'input' group"
             )
             return
@@ -543,7 +546,9 @@ class ScreenkeyService(SingletonService):
                 start_new_session=True,
             )
         except OSError as error:
-            logger.warning(f"[Screenkey] Could not start {binary}: {error}")
+            logger.warning(
+                f"{Colors.WARNING}[Screenkey] Could not start {binary}: {error}"
+            )
             return
         if mouse:
             self._mouse_proc = proc
@@ -572,13 +577,13 @@ class ScreenkeyService(SingletonService):
                 if not message:
                     continue
                 if "permission" in message.lower() or "error" in message.lower():
-                    logger.warning(f"[Screenkey] {message}")
+                    logger.warning(f"{Colors.WARNING}[Screenkey] {message}")
                 else:
                     logger.debug(f"[Screenkey] {message}")
         code = proc.wait()
         if code not in (0, -15):
             logger.warning(
-                f"[Screenkey] {binary} exited with {code}; "
+                f"{Colors.WARNING}[Screenkey] {binary} exited with {code}; "
                 "check the 'input' group and re-login"
             )
 

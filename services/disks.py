@@ -14,6 +14,7 @@ from fabric.core.service import Signal
 from fabric.utils import Gio, GLib, logger
 
 from services.base import SingletonService
+from utils.colors import Colors
 
 UDISKS2_SERVICE = "org.freedesktop.UDisks2"
 UDISKS2_PATH = "/org/freedesktop/UDisks2"
@@ -82,7 +83,9 @@ class DisksService(SingletonService):
         try:
             self._bus = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
         except GLib.Error as e:
-            logger.warning(f"[Disks] System bus unavailable: {e.message}")
+            logger.warning(
+                f"{Colors.WARNING}[Disks] System bus unavailable: {e.message}"
+            )
             return
 
         self._bus.signal_subscribe(
@@ -176,7 +179,9 @@ class DisksService(SingletonService):
             )
             return reply.unpack()[0]
         except GLib.Error as e:
-            logger.warning(f"[Disks] Failed to query UDisks2 objects: {e.message}")
+            logger.warning(
+                f"{Colors.WARNING}[Disks] Failed to query UDisks2 objects: {e.message}"
+            )
             return None
 
     def list_filesystems(self) -> list[DiskMountInfo]:
@@ -351,7 +356,9 @@ class DisksService(SingletonService):
         disk = self._known_disks.get(object_path)
         name = disk.display_name if disk else object_path
         reason = format_mount_error(err)
-        logger.error(f"[Disks] Failed to mount or unmount {name}: {reason}")
+        logger.error(
+            f"{Colors.ERROR}[Disks] Failed to mount or unmount {name}: {reason}"
+        )
         if on_error:
             on_error(err)
 
@@ -376,7 +383,7 @@ class DisksService(SingletonService):
         try:
             path, interfaces = parameters.unpack()
         except (AttributeError, TypeError, ValueError) as e:
-            logger.warning(f"[Disks] Bad InterfacesAdded payload: {e}")
+            logger.warning(f"{Colors.WARNING}[Disks] Bad InterfacesAdded payload: {e}")
             return
         if UDISKS2_FS_IFACE not in interfaces:
             return
@@ -401,7 +408,8 @@ class DisksService(SingletonService):
                 managed = bus.call_finish(result).unpack()[0]
             except GLib.Error as e:
                 logger.warning(
-                    f"[Disks] Async GetManagedObjects failed for {object_path}: "
+                    f"{Colors.WARNING}[Disks] Async GetManagedObjects failed for "
+                    f"{object_path}: "
                     f"{e.message}"
                 )
                 return

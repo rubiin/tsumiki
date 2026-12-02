@@ -11,6 +11,7 @@ from fabric.widgets.overlay import Overlay
 
 from shared.popup import PopupWindow
 from shared.widget_container import TeardownMixin
+from utils.colors import Colors
 from utils.functions import get_defaults
 from utils.hyprland import HyprlandClient, hyprland_service
 from utils.icon_resolver import IconResolver
@@ -315,7 +316,7 @@ class OverviewMenu(Box, TeardownMixin):
             }
             callback(monitors)
         except Exception as e:
-            logger.exception(f"[Overview] Failed to parse monitors: {e}")
+            logger.exception(f"{Colors.ERROR}[Overview] Failed to parse monitors: {e}")
             callback({})
 
     def _fetch_clients_async(self, callback):
@@ -345,7 +346,9 @@ class OverviewMenu(Box, TeardownMixin):
             return  # Stale update superseded by a newer one
         if not raw_clients:
             # A failed fetch delivers None; keep the buttons already on screen.
-            logger.error("[Overview] Client fetch failed, keeping current state")
+            logger.error(
+                f"{Colors.ERROR}[Overview] Client fetch failed, keeping current state"
+            )
             return
         monitors = self._fetched_monitors
         target_addresses = set()

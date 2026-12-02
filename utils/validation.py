@@ -560,7 +560,8 @@ def warn_deprecated_keys(parsed_data: dict) -> None:
         config = modules.get(module) if isinstance(modules, dict) else None
         if isinstance(config, dict) and key in config:
             logger.warning(
-                f"[Config] modules.{module}.{key} was renamed to {replacement}."
+                f"{Colors.WARNING}[Config] modules.{module}.{key} "
+                f"was renamed to {replacement}."
             )
 
 
@@ -568,7 +569,8 @@ def _warn_renamed_widget_keys(path: str, config: dict) -> None:
     for old_key, replacement in _RENAMED_WIDGET_KEYS.items():
         if old_key in config:
             logger.warning(
-                f"[Config] {path}.{old_key} is no longer supported; use {replacement}."
+                f"{Colors.WARNING}[Config] {path}.{old_key} is no longer "
+                f"supported; use {replacement}."
             )
 
 
@@ -581,12 +583,14 @@ def _warn_moved_cheatsheet_keys(config) -> None:
             continue
         if replacement is None:
             logger.warning(
-                f"[Config] widgets.cheatsheet.{old_key} was removed with no "
+                f"{Colors.WARNING}[Config] widgets.cheatsheet.{old_key} "
+                "was removed with no "
                 "replacement."
             )
         else:
             logger.warning(
-                f"[Config] widgets.cheatsheet.{old_key} moved to {replacement}; "
+                f"{Colors.WARNING}[Config] widgets.cheatsheet.{old_key} "
+                f"moved to {replacement}; "
                 "the key under widgets.cheatsheet is ignored."
             )
 
@@ -601,12 +605,14 @@ def _warn_unknown_format_keys(
         try:
             used = _get_named_format_keys(fmt)
         except (ValueError, KeyError):
-            logger.warning(f"[Config] {section}.{config_key}: invalid format")
+            logger.warning(
+                f"{Colors.WARNING}[Config] {section}.{config_key}: invalid format"
+            )
             continue
         unknown = used - valid_keys
         if unknown:
             logger.warning(
-                f"[Config] {section}.{config_key}: "
+                f"{Colors.WARNING}[Config] {section}.{config_key}: "
                 f"unknown key(s) {sorted(unknown)!r}. "
                 f"Valid keys: {sorted(valid_keys)!r}"
             )
@@ -667,7 +673,8 @@ def _validate_unique_ids(parsed_data: dict) -> None:
                 continue
             if identifier in seen:
                 logger.warning(
-                    f"[Config] Duplicate {widget_type} id '{identifier}' at index "
+                    f"{Colors.WARNING}[Config] Duplicate {widget_type} "
+                    f"id '{identifier}' at index "
                     f"{idx}; '{identifier}' resolves to index {seen[identifier]}. "
                     "Only the first entry is reachable by id."
                 )

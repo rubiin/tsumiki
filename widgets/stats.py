@@ -11,6 +11,7 @@ from services import networkspeed_service
 from shared.graph import Graph
 from shared.mixins import PopoverMixin, StatDisplayMixin
 from shared.widget_container import ButtonWidget
+from utils.colors import Colors
 from utils.icons import get_text_icon
 from utils.widget_utils import (
     connect_util_fabricator_changed,
@@ -174,7 +175,7 @@ class GpuWidget(FabricatorBoundWidget, StatDisplayMixin):
             data = json.loads(out)
             value = json.dumps(data[0])
         except Exception as e:
-            logger.error(f"Error parsing JSON: {e}")
+            logger.error(f"{Colors.ERROR}Error parsing JSON: {e}")
             value = None
         idle_add(self._finish_gpu_poll, value)
 

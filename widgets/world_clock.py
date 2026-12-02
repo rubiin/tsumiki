@@ -5,6 +5,7 @@ from fabric.utils import logger
 from fabric.widgets.label import Label
 
 from shared.widget_container import ButtonWidget
+from utils.colors import Colors
 from utils.functions import get_defaults
 
 _WORLD_CLOCK_DEFAULTS = get_defaults("widgets.world_clock", {})
@@ -68,4 +69,4 @@ class WorldClockWidget(ButtonWidget):
                 formatted = local_time.strftime(self.time_format)
                 label.set_text(f"{abbrev}: {formatted}")
         except Exception as e:
-            logger.exception(f"[world_clock] Failed to update UI: {e}")
+            logger.exception(f"{Colors.ERROR}[world_clock] Failed to update UI: {e}")

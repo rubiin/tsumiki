@@ -75,7 +75,7 @@ def _log_invalid_color(value: Any, context: Mapping[str, Any] | None) -> None:
         return
     with contextlib.suppress(Exception):
         logger.warning(
-            "[WidgetColors] Ignoring invalid color value "
+            "{Colors.WARNING}[WidgetColors] Ignoring invalid color value "
             f"{value!r}{_format_color_context(context)}"
         )
 
