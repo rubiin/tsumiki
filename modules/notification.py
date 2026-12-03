@@ -381,7 +381,6 @@ class NotificationWidget(EventBox, TeardownMixin):
                         if self._notification.summary
                         else notification.app_name,
                     ),
-                    max_chars_width=30,
                 ),
             ],
             trailing=trailing,
