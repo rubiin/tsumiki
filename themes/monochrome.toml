@@ -3,7 +3,6 @@ main = "#1e1e1e" # Main background
 alt = "#2e2e2e" # Secondary background
 dark = "#121212" # Darkest background
 
-
 [dark.text]
 main = "#ffffff" # Primary text color
 secondary = "#b3b3b3" # Secondary text color
@@ -12,13 +11,11 @@ disabled = "#b3b3b3" # Text for disabled elements
 muted-light = "#f5f5f5" # Light-muted text for hints
 muted-dark = "#808080" # Dark-muted text
 
-
 [dark.surface]
 disabled = "#4d4d4d" # Background for disabled items
 neutral = "#666666" # Neutral surface for cards, panels
 highlight = "#b3b3b3" # Selection and highlights
 popover-border-color = "rgba(46, 46, 46, 0.6)" # Popover borders
-
 
 [dark.accent]
 light = "#ffffff" # Light accent (white)
@@ -33,11 +30,9 @@ blue = "#2196f3" # Blue for links and actions
 light-blue = "#03a9f4" # Sky blue accent
 lavender = "#9c27b0" # Lavender for subtle highlights
 
-
 [dark.general]
 bar-background = "rgba(46, 46, 46, 0.8)" # Panel background
 shadow-color = "rgba(0, 0, 0, 0.6)" # Shadow color
-
 
 [dark.widgets.updates]
 background = "#2196f3"
@@ -714,7 +709,6 @@ main = "#e1e1e1" # Main background
 alt = "#d1d1d1" # Secondary background
 dark = "#ededed" # Darkest background
 
-
 [light.text]
 main = "#000000" # Primary text color
 secondary = "#4c4c4c" # Secondary text color
@@ -723,13 +717,11 @@ disabled = "#4c4c4c" # Text for disabled elements
 muted-light = "#0a0a0a" # Light-muted text for hints
 muted-dark = "#7f7f7f" # Dark-muted text
 
-
 [light.surface]
 disabled = "#b2b2b2" # Background for disabled items
 neutral = "#999999" # Neutral surface for cards, panels
 highlight = "#4c4c4c" # Selection and highlights
 popover-border-color = "rgba(106, 106, 106, 0.6)" # Popover borders
-
 
 [light.accent]
 light = "#000000" # Light accent (white)
@@ -743,7 +735,6 @@ teal = "#ff6977" # Teal for information
 blue = "#de690c" # Blue for links and actions
 light-blue = "#fc560b" # Sky blue accent
 lavender = "#63d84f" # Lavender for subtle highlights
-
 
 [light.general]
 bar-background = "rgba(209, 209, 209, 0.8)" # Panel background

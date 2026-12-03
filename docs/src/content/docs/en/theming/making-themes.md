@@ -25,7 +25,6 @@ main = "#121212" # Main background (dark, almost black with a slight grayish tin
 alt = "#1a1a1a" # Secondary background (dark, industrial gray)
 dark = "#0a0a0a" # Darkest background (deep black, ultra-dark)
 
-
 [dark.text]
 main = "#e0e0e0" # Primary text color (light, almost white gray)
 secondary = "#c5c5c5" # Secondary text color (soft light gray)
@@ -34,12 +33,10 @@ disabled = "#666666" # Disabled text (muted gray)
 muted-light = "#999999" # Light-muted text for hints (light gray)
 muted-dark = "#444444" # Dark-muted text (gray with a slight purplish tint)
 
-
 [dark.surface]
 disabled = "#444444" # Disabled items (dark gray)
 neutral = "#333333" # Neutral surface for cards, panels (dark gray with slight blue undertones)
 highlight = "#00f0f0" # Selection and highlights (neon cyan)
-
 
 [dark.accent]
 light = "#ff007f" # Light accent (neon pink)
@@ -54,17 +51,14 @@ blue = "#00d0ff" # Blue for links and actions (electric blue)
 light-blue = "#00d0ff" # Sky blue accent (electric blue)
 lavender = "#b084ff" # Lavender for subtle highlights (neon lavender)
 
-
 [dark.general]
 bar-background = "rgba(18, 18, 18, 0.8)" # Panel background (semi-transparent dark background)
 shadow-color = "rgba(0, 0, 0, 0.6)" # Shadow color (deep shadows with high contrast)
-
 
 [light.background]
 main = "#ededed" # Main background (dark, almost black with a slight grayish tint)
 alt = "#e5e5e5" # Secondary background (dark, industrial gray)
 dark = "#f5f5f5" # Darkest background (deep black, ultra-dark)
-
 
 [light.text]
 main = "#1f1f1f" # Primary text color (light, almost white gray)
@@ -74,12 +68,10 @@ disabled = "#999999" # Disabled text (muted gray)
 muted-light = "#666666" # Light-muted text for hints (light gray)
 muted-dark = "#bbbbbb" # Dark-muted text (gray with a slight purplish tint)
 
-
 [light.surface]
 disabled = "#bbbbbb" # Disabled items (dark gray)
 neutral = "#cccccc" # Neutral surface for cards, panels (dark gray with slight blue undertones)
 highlight = "#ff0f0f" # Selection and highlights (neon cyan)
-
 
 [light.accent]
 light = "#00ff80" # Light accent (neon pink)
@@ -93,7 +85,6 @@ teal = "#ff4c4c" # Teal for information (bright cyan)
 blue = "#ff2f00" # Blue for links and actions (electric blue)
 light-blue = "#ff2f00" # Sky blue accent (electric blue)
 lavender = "#4f7b00" # Lavender for subtle highlights (neon lavender)
-
 
 [light.general]
 bar-background = "rgba(237, 237, 237, 0.8)" # Panel background (semi-transparent dark background)
@@ -136,7 +127,6 @@ main = "#1e1e2e" # Main background
 alt = "#181825" # Secondary background
 dark = "#11111b" # Darkest background
 
-
 [dark.text]
 main = "#cdd6f4" # Primary text color
 secondary = "#bac2de" # Secondary text color
@@ -145,12 +135,10 @@ disabled = "#6c7086" # Text for disabled elements
 muted-light = "#7f849c" # Light-muted text for hints
 muted-dark = "#9399b2" # Dark-muted text
 
-
 [dark.surface]
 disabled = "#313244" # Background for disabled items
 neutral = "#45475a" # Neutral surface for cards, panels
 highlight = "#585b70" # Selection and highlights
-
 
 [dark.accent]
 light = "#f5e0dc" # Lightest accent (Rosewater)
@@ -165,17 +153,14 @@ blue = "#89b4fa" # Blue for links and actions
 light-blue = "#89dceb" # Sky blue accent
 lavender = "#b4befe" # Lavender for subtle highlights
 
-
 [dark.general]
 bar-background = "rgb(36, 35, 35)"
 shadow-color = "rgba(0, 0, 0, 0.6)"
-
 
 [light.background]
 main = "#e1e1d1" # Main background
 alt = "#e7e7da" # Secondary background
 dark = "#eeeee4" # Darkest background
-
 
 [light.text]
 main = "#32290b" # Primary text color
@@ -185,12 +170,10 @@ disabled = "#938f79" # Text for disabled elements
 muted-light = "#807b63" # Light-muted text for hints
 muted-dark = "#6c664d" # Dark-muted text
 
-
 [light.surface]
 disabled = "#cecdbb" # Background for disabled items
 neutral = "#bab8a5" # Neutral surface for cards, panels
 highlight = "#a7a48f" # Selection and highlights
-
 
 [light.accent]
 light = "#0a1f23" # Lightest accent (Rosewater)
@@ -204,7 +187,6 @@ teal = "#6b1d2a" # Teal for information
 blue = "#764b05" # Blue for links and actions
 light-blue = "#762314" # Sky blue accent
 lavender = "#4b4101" # Lavender for subtle highlights
-
 
 [light.general]
 bar-background = "rgb(36, 35, 35)"
