@@ -19,6 +19,9 @@ from utils.widget_utils import nerd_font_icon
 #: Header icon edge length, shared by every card so rows line up.
 APP_ICON_SIZE = 20
 
+#: Width cap for notification summaries, in characters.
+SUMMARY_MAX_CHARS = 30
+
 
 def app_icon(notification, size: int = APP_ICON_SIZE, **props) -> Image:
     """Return the notification's app icon, sized for a card header.
@@ -34,13 +37,22 @@ def app_icon(notification, size: int = APP_ICON_SIZE, **props) -> Image:
     )
 
 
-def summary_label(markup: str, **props) -> Label:
-    """Return the notification summary, the primary label of a header."""
+def summary_label(
+    markup: str,
+    max_chars_width: int = SUMMARY_MAX_CHARS,
+    **props,
+) -> Label:
+    """Return the notification summary, the primary label of a header.
+
+    Long summaries ellipsize at *max_chars_width* instead of growing the card
+    without bound.
+    """
     return Label(
         markup=markup,
         h_align="start",
         h_expand=True,
-        line_wrap="word-char",
+        ellipsization="end",
+        max_chars_width=max_chars_width,
         style_classes="summary",
         **props,
     )

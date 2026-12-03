@@ -127,5 +127,28 @@ class CloseButtonTest(unittest.TestCase):
         )
 
 
+class SummaryLabelTest(unittest.TestCase):
+    """``summary_label()`` caps long summaries instead of growing the card."""
+
+    def setUp(self):
+        label_patcher = mock.patch.object(notification_card, "Label")
+        self.label = label_patcher.start()
+        self.addCleanup(label_patcher.stop)
+
+    def test_caps_width_and_ellipsizes(self):
+        notification_card.summary_label("A very long notification title")
+
+        _, kwargs = self.label.call_args
+        self.assertEqual(notification_card.SUMMARY_MAX_CHARS, kwargs["max_chars_width"])
+        self.assertEqual("end", kwargs["ellipsization"])
+        self.assertNotIn("line_wrap", kwargs)
+
+    def test_caller_can_override_the_width(self):
+        notification_card.summary_label("A very long notification title", 50)
+
+        _, kwargs = self.label.call_args
+        self.assertEqual(50, kwargs["max_chars_width"])
+
+
 if __name__ == "__main__":
     unittest.main()
