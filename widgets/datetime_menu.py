@@ -51,9 +51,6 @@ def dropdown_clock_format(config: dict) -> str:
     return clock_format
 
 
-_DATETIME_DEFAULTS = helpers.get_defaults("widgets.date_time", {})
-
-
 class DateMenuNotification(Box):
     """A widget to display a notification."""
 
