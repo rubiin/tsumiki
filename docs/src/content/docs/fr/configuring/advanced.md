@@ -88,6 +88,5 @@ style_classes = ["utility-tools"]
 Référencez dans la disposition avec `@collapsible:utility-tools`.
 
 ```toml
-
 right_section = ["@collapsible:utility-tools", "system_tray"]
 ```

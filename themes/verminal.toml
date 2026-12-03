@@ -3,7 +3,6 @@ main = "#2d2d2d" # Main background (dark gray)
 alt = "#3c3c3c" # Secondary background (slightly lighter gray)
 dark = "#121212" # Darkest background (almost black)
 
-
 [dark.text]
 main = "#b3b3b3" # Primary text color (light gray)
 secondary = "#8f8f8f" # Secondary text color (medium gray)
@@ -12,13 +11,11 @@ disabled = "#707070" # Disabled text (grayish)
 muted-light = "#8f8f8f" # Light-muted text for hints (light gray)
 muted-dark = "#3c3c3c" # Dark-muted text (charcoal)
 
-
 [dark.surface]
 disabled = "#5a5a5a" # Disabled items (dark gray)
 neutral = "#474747" # Neutral surface for cards, panels (dark charcoal)
 highlight = "#99ff99" # Selection and highlights (light green)
 popover-border-color = "rgba(54, 54, 54, 0.6)" # Popover borders
-
 
 [dark.accent]
 light = "#66cc66" # Light accent (neon green)
@@ -33,11 +30,9 @@ blue = "#3399cc" # Blue for links and actions (bright blue)
 light-blue = "#66ccff" # Sky blue accent (light cyan)
 lavender = "#9966cc" # Lavender for subtle highlights (soft purple)
 
-
 [dark.general]
 bar-background = "rgba(45, 45, 45, 0.8)" # Panel background (semi-transparent dark gray)
 shadow-color = "rgba(0, 0, 0, 0.6)" # Shadow color (dark, soft shadows)
-
 
 [dark.widgets.updates]
 background = "#3399cc"
@@ -714,7 +709,6 @@ main = "#d2d2d2" # Main background (dark gray)
 alt = "#c3c3c3" # Secondary background (slightly lighter gray)
 dark = "#ededed" # Darkest background (almost black)
 
-
 [light.text]
 main = "#4c4c4c" # Primary text color (light gray)
 secondary = "#707070" # Secondary text color (medium gray)
@@ -723,13 +717,11 @@ disabled = "#8f8f8f" # Disabled text (grayish)
 muted-light = "#707070" # Light-muted text for hints (light gray)
 muted-dark = "#c3c3c3" # Dark-muted text (charcoal)
 
-
 [light.surface]
 disabled = "#a5a5a5" # Disabled items (dark gray)
 neutral = "#b8b8b8" # Neutral surface for cards, panels (dark charcoal)
 highlight = "#660066" # Selection and highlights (light green)
 popover-border-color = "rgba(99, 99, 99, 0.6)" # Popover borders
-
 
 [light.accent]
 light = "#993399" # Light accent (neon green)
@@ -743,7 +735,6 @@ teal = "#cc3333" # Teal for information (turquoise)
 blue = "#cc6633" # Blue for links and actions (bright blue)
 light-blue = "#993300" # Sky blue accent (light cyan)
 lavender = "#669933" # Lavender for subtle highlights (soft purple)
-
 
 [light.general]
 bar-background = "rgba(210, 210, 210, 0.8)" # Panel background (semi-transparent dark gray)

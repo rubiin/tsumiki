@@ -3,7 +3,6 @@ main = "#1e1e2e" # Main background
 alt = "#181825" # Secondary background
 dark = "#11111b" # Darkest background
 
-
 [dark.text]
 main = "#cdd6f4" # Primary text color
 secondary = "#bac2de" # Secondary text color
@@ -12,13 +11,11 @@ disabled = "#6c7086" # Text for disabled elements
 muted-light = "#7f849c" # Light-muted text for hints
 muted-dark = "#9399b2" # Dark-muted text
 
-
 [dark.surface]
 disabled = "#313244" # Background for disabled items
 neutral = "#45475a" # Neutral surface for cards, panels
 highlight = "#585b70" # Selection and highlights
 popover-border-color = "rgba(29, 30, 40, 0.6)" # Popover borders
-
 
 [dark.accent]
 light = "#f5e0dc" # Lightest accent (Rosewater)
@@ -33,11 +30,9 @@ blue = "#89b4fa" # Blue for links and actions
 light-blue = "#89dceb" # Sky blue accent
 lavender = "#b4befe" # Lavender for subtle highlights
 
-
 [dark.general]
 bar-background = "rgb(36, 35, 35)"
 shadow-color = "rgba(0, 0, 0, 0.6)"
-
 
 [dark.widgets.updates]
 background = "#89b4fa"
@@ -714,7 +709,6 @@ main = "#e1e1d1" # Main background
 alt = "#e7e7da" # Secondary background
 dark = "#eeeee4" # Darkest background
 
-
 [light.text]
 main = "#32290b" # Primary text color
 secondary = "#453d21" # Secondary text color
@@ -723,13 +717,11 @@ disabled = "#938f79" # Text for disabled elements
 muted-light = "#807b63" # Light-muted text for hints
 muted-dark = "#6c664d" # Dark-muted text
 
-
 [light.surface]
 disabled = "#cecdbb" # Background for disabled items
 neutral = "#bab8a5" # Neutral surface for cards, panels
 highlight = "#a7a48f" # Selection and highlights
 popover-border-color = "rgba(123, 123, 112, 0.6)" # Popover borders
-
 
 [light.accent]
 light = "#0a1f23" # Lightest accent (Rosewater)
@@ -743,7 +735,6 @@ teal = "#6b1d2a" # Teal for information
 blue = "#764b05" # Blue for links and actions
 light-blue = "#762314" # Sky blue accent
 lavender = "#4b4101" # Lavender for subtle highlights
-
 
 [light.general]
 bar-background = "rgb(36, 35, 35)"

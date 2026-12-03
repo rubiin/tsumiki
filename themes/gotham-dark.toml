@@ -3,7 +3,6 @@ main = "#1e1e2f" # Main background (dark gray with a hint of blue)
 alt = "#23242b" # Secondary background (dark slate blue-gray)
 dark = "#111222" # Darkest background (deep charcoal)
 
-
 [dark.text]
 main = "#d0d0d0" # Primary text color (light gray)
 secondary = "#a6a6a6" # Secondary text color (soft gray)
@@ -12,13 +11,11 @@ disabled = "#8c8c8c" # Disabled text (muted gray)
 muted-light = "#b0b0b0" # Light-muted text for hints (light gray)
 muted-dark = "#3c3c3c" # Dark-muted text (dark gray)
 
-
 [dark.surface]
 disabled = "#5c5f66" # Disabled items (muted blue-gray)
 neutral = "#474f56" # Neutral surface for cards, panels (dark slate)
 highlight = "#6cb6f0" # Selection and highlights (bright cyan)
 popover-border-color = "rgba(55, 57, 61, 0.6)" # Popover borders
-
 
 [dark.accent]
 light = "#39b7b7" # Light accent (teal)
@@ -33,11 +30,9 @@ blue = "#2196f3" # Blue for links and actions (bright blue)
 light-blue = "#03a9f4" # Sky blue accent (light cyan)
 lavender = "#9b59b6" # Lavender for subtle highlights (soft purple)
 
-
 [dark.general]
 bar-background = "rgba(30, 30, 47, 0.8)" # Panel background (semi-transparent dark blue-gray)
 shadow-color = "rgba(0, 0, 0, 0.6)" # Shadow color (dark shadows)
-
 
 [dark.widgets.updates]
 background = "#2196f3"
@@ -714,7 +709,6 @@ main = "#e1e1d0" # Main background (dark gray with a hint of blue)
 alt = "#dcdbd4" # Secondary background (dark slate blue-gray)
 dark = "#eeeddd" # Darkest background (deep charcoal)
 
-
 [light.text]
 main = "#2f2f2f" # Primary text color (light gray)
 secondary = "#595959" # Secondary text color (soft gray)
@@ -723,13 +717,11 @@ disabled = "#737373" # Disabled text (muted gray)
 muted-light = "#4f4f4f" # Light-muted text for hints (light gray)
 muted-dark = "#c3c3c3" # Dark-muted text (dark gray)
 
-
 [light.surface]
 disabled = "#a3a099" # Disabled items (muted blue-gray)
 neutral = "#b8b0a9" # Neutral surface for cards, panels (dark slate)
 highlight = "#93490f" # Selection and highlights (bright cyan)
 popover-border-color = "rgba(97, 96, 91, 0.6)" # Popover borders
-
 
 [light.accent]
 light = "#c64848" # Light accent (teal)
@@ -743,7 +735,6 @@ teal = "#ff432b" # Teal for information (bright cyan)
 blue = "#de690c" # Blue for links and actions (bright blue)
 light-blue = "#fc560b" # Sky blue accent (light cyan)
 lavender = "#64a649" # Lavender for subtle highlights (soft purple)
-
 
 [light.general]
 bar-background = "rgba(225, 225, 208, 0.8)" # Panel background (semi-transparent dark blue-gray)

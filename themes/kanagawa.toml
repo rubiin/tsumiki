@@ -3,7 +3,6 @@ main = "#1e2a33" # Main background (deep navy blue, representing the ocean)
 alt = "#2c3e50" # Secondary background (dark slate gray)
 dark = "#17202a" # Darkest background (almost black, deep ocean hue)
 
-
 [dark.text]
 main = "#f0f4f8" # Primary text color (soft off-white, for contrast)
 secondary = "#b0bec5" # Secondary text color (light gray with a hint of blue)
@@ -12,13 +11,11 @@ disabled = "#90a4ae" # Disabled text (muted slate gray)
 muted-light = "#b0bec5" # Light-muted text for hints (soft blue-gray)
 muted-dark = "#263238" # Dark-muted text (very dark blue-gray)
 
-
 [dark.surface]
 disabled = "#607d8b" # Disabled items (faded blue-gray)
 neutral = "#78909c" # Neutral surface for cards, panels (steel blue)
 highlight = "#00bcd4" # Selection and highlights (vibrant cyan, reminiscent of water)
 popover-border-color = "rgba(57, 75, 83, 0.6)" # Popover borders
-
 
 [dark.accent]
 light = "#81c784" # Light accent (soft pastel green, hinting at nature)
@@ -33,11 +30,9 @@ blue = "#0277bd" # Blue for links and actions (deep sea blue)
 light-blue = "#81d4fa" # Sky blue accent (light and airy blue)
 lavender = "#7986cb" # Lavender for subtle highlights (soft lavender hue)
 
-
 [dark.general]
 bar-background = "rgba(27, 38, 51, 0.9)" # Panel background (semi-transparent deep ocean blue)
 shadow-color = "rgba(0, 0, 0, 0.7)" # Shadow color (soft shadows with a hint of depth)
-
 
 [dark.widgets.updates]
 background = "#0277bd"
@@ -714,7 +709,6 @@ main = "#e1d5cc" # Main background (deep navy blue, representing the ocean)
 alt = "#d3c1af" # Secondary background (dark slate gray)
 dark = "#e8dfd5" # Darkest background (almost black, deep ocean hue)
 
-
 [light.text]
 main = "#0f0b07" # Primary text color (soft off-white, for contrast)
 secondary = "#4f413a" # Secondary text color (light gray with a hint of blue)
@@ -723,13 +717,11 @@ disabled = "#6f5b51" # Disabled text (muted slate gray)
 muted-light = "#4f413a" # Light-muted text for hints (soft blue-gray)
 muted-dark = "#d9cdc7" # Dark-muted text (very dark blue-gray)
 
-
 [light.surface]
 disabled = "#9f8274" # Disabled items (faded blue-gray)
 neutral = "#876f63" # Neutral surface for cards, panels (steel blue)
 highlight = "#ff432b" # Selection and highlights (vibrant cyan, reminiscent of water)
 popover-border-color = "rgba(95, 78, 69, 0.6)" # Popover borders
-
 
 [light.accent]
 light = "#7e387b" # Light accent (soft pastel green, hinting at nature)
@@ -743,7 +735,6 @@ teal = "#ff6977" # Teal for information (seafoam green, fresh and calming)
 blue = "#fd8842" # Blue for links and actions (deep sea blue)
 light-blue = "#7e2b05" # Sky blue accent (light and airy blue)
 lavender = "#867934" # Lavender for subtle highlights (soft lavender hue)
-
 
 [light.general]
 bar-background = "rgba(228, 217, 204, 0.9)" # Panel background (semi-transparent deep ocean blue)
