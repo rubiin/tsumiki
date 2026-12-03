@@ -14,7 +14,6 @@ from fabric.widgets.stack import Stack
 
 from shared.buttons import HoverButton
 from shared.popup import PopupWindow
-from utils.config import tsumiki_config
 from utils.functions import get_defaults
 from utils.icons import get_text_icon
 from utils.widget_settings import BarConfig
@@ -447,4 +446,7 @@ class CheatSheetWindow(PopupWindow):
 
 def toggle_cheatsheet() -> None:
     """Toggle the keymap overlay, creating the window on first use."""
+    # Deferred: importing utils.config parses config.toml and validates it.
+    from utils.config import tsumiki_config
+
     CheatSheetWindow(tsumiki_config).toggle_popup()

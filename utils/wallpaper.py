@@ -13,7 +13,6 @@ from collections.abc import Callable, Sequence
 
 from fabric.utils import Gio, GLib, logger
 
-from utils.config import tsumiki_config
 from utils.constants import WALLPAPER_DIR, WALLPAPER_STATE_FILE
 from utils.functions import ensure_directory, get_defaults, write_json_file
 
@@ -42,6 +41,9 @@ def _read_state() -> dict:
 
 def _module_config() -> dict:
     """The ``[modules.wallpaper]`` table (empty when unset)."""
+    # Deferred: importing utils.config parses config.toml and validates it.
+    from utils.config import tsumiki_config
+
     config = tsumiki_config.get("modules", {}).get("wallpaper", {})
     return config if isinstance(config, dict) else {}
 
