@@ -110,8 +110,8 @@ class CalendarToggleTest(unittest.TestCase):
 class DropdownClockFormatTest(unittest.TestCase):
     """The popover clock follows clock_format, with optional seconds."""
 
-    def test_24h_defaults_to_no_seconds(self):
-        self.assertEqual(dropdown_clock_format({}), "%H:%M")
+    def test_defaults_to_12h_without_seconds(self):
+        self.assertEqual(dropdown_clock_format({}), "%I:%M")
 
     def test_12h_uses_a_12_hour_clock(self):
         self.assertEqual(dropdown_clock_format({"clock_format": "12h"}), "%I:%M")
