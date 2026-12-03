@@ -201,7 +201,7 @@ _LABEL_FORMAT_EXEMPT = {
 _SIBLING_LABEL_WIDGETS = {
     "shared/button_toggle.py": ("label_text", "{state}"),
     "widgets/keyboard_widget.py": ("kb_label", "{layout}"),
-    "widgets/submap.py": ("submap_label", "{submap}"),
+    "widgets/submap.py": ("submap_label", "submap=submap"),
     "widgets/language.py": ("self.container_box.add", "{language}"),
 }
 

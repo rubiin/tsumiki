@@ -151,9 +151,8 @@ class ConfigWatcherOnFileChangedTest(unittest.TestCase):
     def test_ignores_unwatched_files(self):
         w = _make_bare_watcher()
         file_mock = self._make_file_mock(self._path_b)
-        with mock.patch(
-            "utils.config_watcher.Gio.FileMonitorEvent.CHANGES_DONE_HINT",
-            _DONE_HINT,
+        with mock.patch.object(
+            ConfigWatcher, "_is_relevant_event", return_value=True
         ):
             w._on_file_changed(None, file_mock, None, _DONE_HINT)
         self.assertFalse(w._restart_pending)
@@ -163,9 +162,8 @@ class ConfigWatcherOnFileChangedTest(unittest.TestCase):
         h = w._read_file_hash(self._path_a)
         w._file_hashes[self._path_a] = h
         file_mock = self._make_file_mock(self._path_a)
-        with mock.patch(
-            "utils.config_watcher.Gio.FileMonitorEvent.CHANGES_DONE_HINT",
-            _DONE_HINT,
+        with mock.patch.object(
+            ConfigWatcher, "_is_relevant_event", return_value=True
         ):
             w._on_file_changed(None, file_mock, None, _DONE_HINT)
         self.assertFalse(w._restart_pending)
@@ -175,9 +173,8 @@ class ConfigWatcherOnFileChangedTest(unittest.TestCase):
         w._file_hashes[self._path_a] = "old_hash"
         file_mock = self._make_file_mock(self._path_a)
         with (
-            mock.patch(
-                "utils.config_watcher.Gio.FileMonitorEvent.CHANGES_DONE_HINT",
-                _DONE_HINT,
+            mock.patch.object(
+                ConfigWatcher, "_is_relevant_event", return_value=True
             ),
             mock.patch("utils.config_watcher.GLib.timeout_add"),
         ):
@@ -188,9 +185,8 @@ class ConfigWatcherOnFileChangedTest(unittest.TestCase):
         w = _make_bare_watcher(_restart_pending=True)
         file_mock = self._make_file_mock(self._path_a)
         with (
-            mock.patch(
-                "utils.config_watcher.Gio.FileMonitorEvent.CHANGES_DONE_HINT",
-                _DONE_HINT,
+            mock.patch.object(
+                ConfigWatcher, "_is_relevant_event", return_value=True
             ),
             mock.patch("utils.config_watcher.GLib.timeout_add") as mock_timeout,
         ):
@@ -313,9 +309,8 @@ class ConfigWatcherSelfWriteTest(unittest.TestCase):
         file_mock.get_path.return_value = self._path
         file_mock.get_basename.return_value = "config.toml"
         with (
-            mock.patch(
-                "utils.config_watcher.Gio.FileMonitorEvent.CHANGES_DONE_HINT",
-                _DONE_HINT,
+            mock.patch.object(
+                ConfigWatcher, "_is_relevant_event", return_value=True
             ),
             mock.patch("utils.config_watcher.GLib.timeout_add"),
         ):
