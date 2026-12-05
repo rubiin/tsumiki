@@ -30,6 +30,23 @@ Ensure these are installed before proceeding:
 You need a **working Hyprland setup** before installing Tsumiki. If you're new to Hyprland, follow the [Hyprland Wiki](https://wiki.hyprland.org/Getting-Started/) first.
 ::::
 
+## Optional Dependencies
+
+Some modules need additional tools that `./tsumiki.sh -setup` does not install:
+
+| Tool                            | Needed for                                    | Install Command (Arch Linux)    |
+| ------------------------------- | --------------------------------------------- | ------------------------------- |
+| **libinput** (`libinput-tools`) | Screenkey visualizer watching all keyboards   | `sudo pacman -S libinput-tools` |
+| **evtest**                      | Screenkey visualizer watching a single device | `sudo pacman -S evtest`         |
+
+These tools read input devices directly, so your user needs permission to access them:
+
+```sh
+sudo usermod -aG input $USER
+```
+
+Log out and back in after adding the group. See [Screenkey](/en/features/modules#screenkey) for module configuration.
+
 ## Clone
 
 ```sh
