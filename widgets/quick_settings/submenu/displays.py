@@ -74,7 +74,7 @@ class DisplayItem(Gtk.ListBoxRow, SubmenuRowMixin):
                         ),
                         Label(
                             label=monitor_summary(monitor),
-                            style_classes="panel-text",
+                            style_classes=["panel-text", "display-item-summary"],
                             h_align="start",
                             ellipsization="end",
                         ),

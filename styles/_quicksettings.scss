@@ -527,6 +527,11 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
   opacity: 0.72;
 }
 
+/* Align the resolution with the output name: .panel-text indents it. */
+#quicksettings-menu #display-item .display-item-summary {
+  margin-left: 0;
+}
+
 #nightlight-sub-menu {
   @include common.slider(
     $highlight-color: theme.$accent-blue,
