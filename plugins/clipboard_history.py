@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from typing import ClassVar
 
-from utils.functions import find_executable, truncate_text
+from utils.functions import find_executable
 from utils.plugin_manager import (
     LauncherPlugin,
     PluginResult,
@@ -116,8 +116,6 @@ class ClipboardHistoryPlugin(LauncherPlugin):
             preview = content.replace("\n", " ").strip()
             if is_binary(content):
                 preview = "[Image or binary]"
-            else:
-                preview = truncate_text(preview, 80)
             rows.append(
                 PluginResult(
                     preview,

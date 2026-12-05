@@ -8,12 +8,9 @@ import re
 from collections.abc import Callable
 from typing import ClassVar
 
-from utils.functions import truncate_text
 from utils.plugin_manager import LauncherPlugin, PluginResult, copy_to_clipboard
 
 _MAX_RESULTS = 24
-#: Preview length of a command row in the launcher.
-_PREVIEW_LENGTH = 100
 
 #: Extended zsh history prefix: ``: <epoch>:<seconds>;<command>``
 _ZSH_EXTENDED_RE = re.compile(r"^:\s*(\d+):\d*;(.*)$")
@@ -174,7 +171,6 @@ class HistoryPlugin(LauncherPlugin):
         rows = []
         for cmd in commands[:_MAX_RESULTS]:
             preview = " ".join(cmd.split())
-            preview = truncate_text(preview, _PREVIEW_LENGTH)
             rows.append(
                 PluginResult(
                     preview,

@@ -12,7 +12,7 @@ from typing import ClassVar
 
 from fabric.utils import logger
 
-from utils.functions import find_executable, truncate_text
+from utils.functions import find_executable
 from utils.plugin_manager import (
     LauncherPlugin,
     PluginResult,
@@ -212,7 +212,7 @@ class KillPlugin(LauncherPlugin):
         signal_hint = "SIGKILL" if force else "SIGTERM"
         rows = []
         for pid, comm, cmdline in matches:
-            detail = truncate_text(cmdline or comm, 100)
+            detail = cmdline or comm
             rows.append(
                 PluginResult(
                     f"{pid}  {comm}",

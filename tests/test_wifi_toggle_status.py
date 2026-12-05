@@ -23,9 +23,9 @@ class WifiStatusLabelTest(unittest.TestCase):
     def test_shows_the_network_name_when_connected(self):
         self.assertEqual(self._label(True, "activated", ssid="Home"), "Home")
 
-    def test_truncates_long_network_names(self):
+    def test_keeps_full_network_name_for_ellipsis(self):
         ssid = "A" * 30
-        self.assertEqual(self._label(True, "activated", ssid=ssid), "A" * 20 + "…")
+        self.assertEqual(self._label(True, "activated", ssid=ssid), ssid)
 
     def test_reports_disconnected_when_the_radio_is_on_without_a_connection(self):
         self.assertEqual(
