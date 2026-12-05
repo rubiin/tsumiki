@@ -133,6 +133,7 @@
         "paired": "페어링된 장치",
         "available": "사용 가능한 장치",
         "enabled": "활성화",
+        "disconnected": "연결 안됨",
         "title": "Bluetooth"
       },
       "power_profiles": { "title": "전원 프로필", "saver": "절전 모드" },

@@ -162,6 +162,7 @@
         "paired": "أجهزة مقترنة",
         "available": "أجهزة متاحة",
         "enabled": "مفعّل",
+        "disconnected": "غير متصل",
         "title": "Bluetooth"
       },
       "power_profiles": {

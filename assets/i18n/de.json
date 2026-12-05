@@ -162,6 +162,7 @@
         "paired": "Gepaarte Geraete",
         "available": "Verfuegbare Geraete",
         "enabled": "Aktiviert",
+        "disconnected": "Getrennt",
         "title": "Bluetooth"
       },
       "power_profiles": {

@@ -11,7 +11,12 @@ from fabric.widgets.label import Label
 
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
-from utils.functions import get_defaults, get_http_client, run_in_thread
+from utils.functions import (
+    get_defaults,
+    get_http_client,
+    run_in_thread,
+    truncate_text,
+)
 from utils.i18n import _
 from utils.icons import get_text_icon
 from utils.widget_utils import nerd_font_icon
@@ -283,7 +288,7 @@ class IPMonitorPopoverContent(Box):
             return False
 
         self._last_updated = "failed"
-        self.last_updated.set_label(f"Update failed: {error[:60]}")
+        self.last_updated.set_label(f"Update failed: {truncate_text(error, 60)}")
         return False
 
     def refresh(self, force: bool = False):

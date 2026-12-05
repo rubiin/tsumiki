@@ -8,6 +8,7 @@ import re
 from collections.abc import Callable
 from typing import ClassVar
 
+from utils.functions import truncate_text
 from utils.plugin_manager import LauncherPlugin, PluginResult, copy_to_clipboard
 
 _MAX_RESULTS = 24
@@ -173,8 +174,7 @@ class HistoryPlugin(LauncherPlugin):
         rows = []
         for cmd in commands[:_MAX_RESULTS]:
             preview = " ".join(cmd.split())
-            if len(preview) > _PREVIEW_LENGTH:
-                preview = preview[: _PREVIEW_LENGTH - 3] + "..."
+            preview = truncate_text(preview, _PREVIEW_LENGTH)
             rows.append(
                 PluginResult(
                     preview,

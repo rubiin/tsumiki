@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 
 from fabric.utils import exec_shell_command_async
 
+from utils.functions import truncate_text
 from utils.plugin_manager import (
     LauncherPlugin,
     PluginCancelledError,
@@ -161,7 +162,7 @@ class SearchPlugin(LauncherPlugin):
             ]
         rows = []
         for title, url, snippet in results:
-            detail = (snippet or _domain(url))[:90]
+            detail = truncate_text(snippet or _domain(url), 90)
             rows.append(
                 PluginResult(
                     title,

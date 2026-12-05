@@ -16,6 +16,7 @@ from fabric.utils import (
 from fabric.widgets.label import Label
 
 from shared.widget_container import ButtonWidget
+from utils.functions import truncate_text
 from utils.widget_utils import DelayedRepeater, nerd_font_icon
 
 # Module-level constants - evaluated once at import
@@ -130,8 +131,8 @@ class CustomWidgetPresenter:
         display_text = _apply_format(self._format_str, text)
         if self._min_len > 0 and len(display_text) < self._min_len:
             display_text = display_text.ljust(self._min_len)
-        if self._max_len > 0 and len(display_text) > self._max_len:
-            display_text = display_text[: self._max_len] + "…"
+        if self._max_len > 0:
+            display_text = truncate_text(display_text, self._max_len)
         return display_text
 
     def _format_tooltip(self, tooltip_text: str) -> str:

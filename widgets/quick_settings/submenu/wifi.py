@@ -18,6 +18,7 @@ from shared.list import (
 from shared.submenu import QuickSubMenu, scrolled_list_content
 from utils.config import tsumiki_config
 from utils.exceptions import NetworkManagerNotFoundError
+from utils.functions import truncate_text
 from utils.i18n import _
 from utils.icons import get_text_icon, network_icon_to_text_icons
 from widgets.quick_settings.components import QuickSettingsIconLabelRow
@@ -365,7 +366,5 @@ class WifiToggle(QSChevronButton):
             return _("common.disabled")
         if wifi.internet == "activated":
             ssid = wifi.ssid or ""
-            if len(ssid) > _SSID_MAX_CHARS:
-                return ssid[: _SSID_MAX_CHARS] + "…"
-            return ssid
+            return truncate_text(ssid, max_length=_SSID_MAX_CHARS)
         return _("widget.quick_settings.wifi.disconnected")

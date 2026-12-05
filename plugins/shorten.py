@@ -3,6 +3,7 @@
 from typing import ClassVar
 from urllib.parse import urlparse
 
+from utils.functions import truncate_text
 from utils.plugin_manager import (
     LauncherPlugin,
     PluginCancelledError,
@@ -47,7 +48,7 @@ def shorten_url(url: str, provider: str = "is.gd", cancelled=None) -> str:
     if short.startswith("Error:"):
         raise ValueError(short)
     if not short.startswith("http"):
-        raise ValueError(f"unexpected response: {short[:60]}")
+        raise ValueError(f"unexpected response: {truncate_text(short, 60)}")
     return short
 
 
@@ -102,7 +103,7 @@ class ShortenPlugin(LauncherPlugin):
         return [
             PluginResult(
                 "Shortening failed",
-                subtitle="; ".join(errors)[:120],
+                subtitle=truncate_text("; ".join(errors), 120),
                 icon="network-error-symbolic",
             )
         ]

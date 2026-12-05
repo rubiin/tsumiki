@@ -68,6 +68,13 @@ def register_temp_resource(path: str):
     TEMP_PATHS.add(path)
 
 
+def truncate_text(text: str, max_length: int) -> str:
+    """Truncate text to *max_length* characters, appending an ellipsis."""
+    if len(text) <= max_length:
+        return text
+    return text[:max_length] + "…"
+
+
 def expand_env(value: str | None) -> str:
     if not value:
         return ""

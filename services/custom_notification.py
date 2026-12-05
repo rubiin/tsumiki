@@ -9,7 +9,7 @@ from utils.constants import (
     NOTIFICATION_IMAGE_SIZE,
 )
 from utils.decorators import blocking_thread
-from utils.functions import read_json_file, write_json_file
+from utils.functions import read_json_file, truncate_text, write_json_file
 from utils.icon_resolver import IconResolver
 
 _MAX_CACHED_PIXBUF = 100  # Hard cap on pixbuf cache entries
@@ -443,7 +443,7 @@ class CustomNotifications(Notifications):
         try:
             return (self._deserialize_notification(notification), None)
         except Exception as e:
-            msg = f"[Notification] Deserialize failed: {str(e)[:50]}"
+            msg = f"[Notification] Deserialize failed: {truncate_text(str(e), 50)}"
             logger.exception(f"{msg}")
             return (None, notification.get("id"))
 

@@ -133,6 +133,7 @@
         "paired": "Eslesmis cihazlar",
         "available": "Mevcut cihazlar",
         "enabled": "Etkin",
+        "disconnected": "Baglanti yok",
         "title": "Bluetooth"
       },
       "power_profiles": { "title": "Guc profilleri", "saver": "Enerji tasarrufu" },

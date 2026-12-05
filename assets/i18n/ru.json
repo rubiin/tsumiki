@@ -133,6 +133,7 @@
         "paired": "Сопряженные устройства",
         "available": "Доступные устройства",
         "enabled": "Включено",
+        "disconnected": "Отключено",
         "title": "Bluetooth"
       },
       "power_profiles": { "title": "Профили питания", "saver": "Энергосбережение" },

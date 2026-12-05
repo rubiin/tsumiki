@@ -13,7 +13,12 @@ import time
 
 from fabric.utils import logger
 
-from utils.functions import CommandError, get_http_client, run_command
+from utils.functions import (
+    CommandError,
+    get_http_client,
+    run_command,
+    truncate_text,
+)
 
 from . import state as tray_state
 
@@ -117,7 +122,7 @@ class GitHubClient:
                 message = payload["message"]
         except (ValueError, TypeError):
             message = with_gh
-        return message[:400]
+        return truncate_text(message, 400)
 
     @staticmethod
     def _looks_like_auth(message: str) -> bool:
