@@ -124,6 +124,7 @@
       "uptime": "시스템 가동 시간",
       "wifi": {
         "disabled": "Wifi 비활성화",
+        "disconnected": "연결 안됨",
         "password_prompt": "{ssid} 비밀번호 입력",
         "connect_to": "{ssid}에 연결",
         "title": "Wi-Fi"

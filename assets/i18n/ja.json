@@ -124,6 +124,7 @@
       "uptime": "システム稼働時間",
       "wifi": {
         "disabled": "Wifi無効",
+        "disconnected": "未接続",
         "password_prompt": "{ssid}のパスワードを入力",
         "connect_to": "{ssid}に接続",
         "title": "Wi-Fi"

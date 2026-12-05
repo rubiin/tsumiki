@@ -108,6 +108,7 @@
       "uptime": "系统运行时间",
       "wifi": {
         "disabled": "Wifi 已禁用",
+        "disconnected": "未连接",
         "password_prompt": "请输入 {ssid} 的密码",
         "connect_to": "连接到 {ssid}",
         "title": "Wi-Fi"

@@ -153,6 +153,7 @@
       "uptime": "System Uptime",
       "wifi": {
         "disabled": "Wifi Disabled",
+        "disconnected": "Disconnected",
         "password_prompt": "Enter password for {ssid}",
         "connect_to": "Connect to {ssid}",
         "title": "Wi-Fi"

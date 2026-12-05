@@ -31,6 +31,8 @@ except ValueError:
 # Fixed viewport: the popover sizes itself when it opens and does not relayout
 # for content that grows later (scan results), which used to crop its top.
 _LIST_VIEWPORT_HEIGHT = 200
+# Keep long SSIDs from stretching the status line on the toggle tile.
+_SSID_MAX_CHARS = 20
 
 
 class WifiAccessPointRow(Gtk.ListBoxRow, SubmenuRowMixin):
@@ -319,9 +321,7 @@ class WifiToggle(QSChevronButton):
                 bulk_connect(
                     wifi,
                     {
-                        "notify::enabled": lambda *_: self.set_active_style(
-                            wifi.get_property("enabled")
-                        ),
+                        "notify::enabled": self.update_status,
                         "changed": self.update_status,
                     },
                 )
@@ -337,16 +337,8 @@ class WifiToggle(QSChevronButton):
                         get_text_icon("wifi.generic"),
                     ),
                 )
-                wifi.bind_property("ssid", self.action_label, "label")
 
-            self.action_icon.set_label(
-                network_icon_to_text_icons.get(
-                    wifi.get_property("icon-name"),
-                    get_text_icon("wifi.generic"),
-                ),
-            )
-
-            self.action_label.set_label(wifi.get_property("ssid"))
+            self.update_status(wifi)
 
         else:
             self.action_button.set_sensitive(False)
@@ -357,10 +349,23 @@ class WifiToggle(QSChevronButton):
         if wifi:
             wifi.toggle_wifi()
 
-    def update_status(self, wifi: Wifi):
+    def update_status(self, wifi: Wifi, *_):
         self.action_icon.set_label(
             network_icon_to_text_icons.get(
                 wifi.get_property("icon-name"),
                 get_text_icon("wifi.generic"),
             ),
         )
+        self.set_active_style(wifi.enabled)
+        self.action_label.set_label(self._status_label(wifi))
+
+    @staticmethod
+    def _status_label(wifi: Wifi) -> str:
+        if not wifi.enabled:
+            return _("common.disabled")
+        if wifi.internet == "activated":
+            ssid = wifi.ssid or ""
+            if len(ssid) > _SSID_MAX_CHARS:
+                return ssid[: _SSID_MAX_CHARS] + "…"
+            return ssid
+        return _("widget.quick_settings.wifi.disconnected")
