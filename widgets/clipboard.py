@@ -25,7 +25,7 @@ from fabric.widgets.scrolledwindow import ScrolledWindow
 from shared.list import ListBox, near_list_end, next_batch_size
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
-from utils.functions import get_defaults, truncate_text
+from utils.functions import get_defaults
 from utils.i18n import _
 from utils.icons import get_symbolic_icon
 from utils.widget_utils import get_text_icon
@@ -366,9 +366,8 @@ class ClipHistoryMenu(Box, TeardownMixin):
         content = parts[1] if len(parts) > 1 else item
         is_pinned = item_id in self.pinned_item_ids
 
-        # Truncate content for display
+        # The label ellipsizes; keep the full text for tooltips.
         display_text = content.strip()
-        display_text = truncate_text(display_text, 100)
 
         # Check if this is an image by examining the content
         is_image = self.is_image_data(content)
@@ -510,7 +509,6 @@ class ClipHistoryMenu(Box, TeardownMixin):
         content = parts[1] if len(parts) > 1 else item
 
         display_text = content.strip()
-        display_text = truncate_text(display_text, 100)
 
         # Find the label child and update it
         child = button.get_child()

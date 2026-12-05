@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from widgets.quick_settings.submenu.bluetooth import BluetoothToggle, _truncate_name
+from widgets.quick_settings.submenu.bluetooth import BluetoothToggle
 
 
 class BluetoothStatusLabelTest(unittest.TestCase):
@@ -34,13 +34,9 @@ class BluetoothStatusLabelTest(unittest.TestCase):
         device = SimpleNamespace(name="Keyboard", battery_percentage=0)
         self.assertEqual(self._label(True, [device]), "Keyboard")
 
-    def test_truncates_long_device_names(self):
+    def test_keeps_full_device_name_for_ellipsis(self):
         device = SimpleNamespace(name="A" * 30, battery_percentage=None)
-        self.assertEqual(self._label(True, [device]), "A" * 20 + "…")
-
-    def test_truncates_long_names_for_submenu_rows(self):
-        self.assertEqual(_truncate_name("A" * 30), "A" * 20 + "…")
-        self.assertEqual(_truncate_name("Keyboard"), "Keyboard")
+        self.assertEqual(self._label(True, [device]), "A" * 30)
 
 
 if __name__ == "__main__":

@@ -103,7 +103,7 @@ class ShortenPlugin(LauncherPlugin):
         return [
             PluginResult(
                 "Shortening failed",
-                subtitle=truncate_text("; ".join(errors), 120),
+                subtitle="; ".join(errors),
                 icon="network-error-symbolic",
             )
         ]

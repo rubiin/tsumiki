@@ -8,7 +8,6 @@ import re
 import socket
 from typing import ClassVar
 
-from utils.functions import truncate_text
 from utils.plugin_manager import (
     LauncherPlugin,
     PluginCancelledError,
@@ -22,8 +21,6 @@ _DICT_PORT = 2628
 _DEFAULT_DATABASE = "wn"
 _TIMEOUT_SECONDS = 8
 _MAX_SENSES = 5
-#: Title preview length of a sense row in the launcher.
-_PREVIEW_LENGTH = 110
 _DATABASE_FLAGS = {"-d", "--database"}
 
 #: Numbered sense line inside a WordNet definition body, e.g. ``    adj 1: ...``.
@@ -201,16 +198,15 @@ class DefinePlugin(LauncherPlugin):
                 lines = lines[1:]
             full = f"{block['word']}\n" + "\n".join(lines)
             source = block["description"] or block["database"]
-            for sense in senses[:_MAX_SENSES]:
-                title = truncate_text(sense, _PREVIEW_LENGTH)
-                rows.append(
-                    PluginResult(
-                        title,
-                        subtitle=f"{source} · Enter to copy the definition",
-                        icon=self.icon,
-                        data=full,
-                    )
+            rows.extend(
+                PluginResult(
+                    sense,
+                    subtitle=f"{source} · Enter to copy the definition",
+                    icon=self.icon,
+                    data=full,
                 )
+                for sense in senses[:_MAX_SENSES]
+            )
             if len(senses) > _MAX_SENSES:
                 rows.append(
                     PluginResult(

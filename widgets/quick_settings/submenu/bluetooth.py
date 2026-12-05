@@ -11,17 +11,9 @@ from services import bluetooth_service
 from shared.buttons import HoverButton, QSChevronButton, ScanButton
 from shared.list import ListBox, SubmenuRowMixin
 from shared.submenu import QuickSubMenu, scrolled_list_content
-from utils.functions import truncate_text
 from utils.i18n import _
 from utils.icons import get_text_icon
 from utils.widget_utils import nerd_font_icon
-
-# Keep long device names from stretching the toggle tile and the submenu rows.
-_DEVICE_NAME_MAX_CHARS = 20
-
-
-def _truncate_name(name: str) -> str:
-    return truncate_text(name, _DEVICE_NAME_MAX_CHARS)
 
 
 class BluetoothDeviceBox(CenterBox):
@@ -65,9 +57,7 @@ class BluetoothDeviceBox(CenterBox):
         )
         self.connect("destroy", self._on_destroy)
 
-        device_name = _truncate_name(
-            device.name or _("widget.bluetooth.unknown_device")
-        )
+        device_name = device.name or _("widget.bluetooth.unknown_device")
 
         self.add_start(
             nerd_font_icon(
@@ -294,7 +284,7 @@ class BluetoothToggle(QSChevronButton):
             return _("widget.quick_settings.bluetooth.disconnected")
 
         device = connected[0]
-        name = _truncate_name(device.name or "")
+        name = device.name or ""
 
         percentage = round(device.battery_percentage or 0)
         if percentage > 0:

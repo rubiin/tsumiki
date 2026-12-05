@@ -18,7 +18,6 @@ from shared.list import (
 from shared.submenu import QuickSubMenu, scrolled_list_content
 from utils.config import tsumiki_config
 from utils.exceptions import NetworkManagerNotFoundError
-from utils.functions import truncate_text
 from utils.i18n import _
 from utils.icons import get_text_icon, network_icon_to_text_icons
 from widgets.quick_settings.components import QuickSettingsIconLabelRow
@@ -32,8 +31,6 @@ except ValueError:
 # Fixed viewport: the popover sizes itself when it opens and does not relayout
 # for content that grows later (scan results), which used to crop its top.
 _LIST_VIEWPORT_HEIGHT = 200
-# Keep long SSIDs from stretching the status line on the toggle tile.
-_SSID_MAX_CHARS = 20
 
 
 class WifiAccessPointRow(Gtk.ListBoxRow, SubmenuRowMixin):
@@ -365,6 +362,5 @@ class WifiToggle(QSChevronButton):
         if not wifi.enabled:
             return _("common.disabled")
         if wifi.internet == "activated":
-            ssid = wifi.ssid or ""
-            return truncate_text(ssid, max_length=_SSID_MAX_CHARS)
+            return wifi.ssid or ""
         return _("widget.quick_settings.wifi.disconnected")
