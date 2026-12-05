@@ -133,6 +133,7 @@
         "paired": "ペアリング済みデバイス",
         "available": "利用可能なデバイス",
         "enabled": "有効",
+        "disconnected": "未接続",
         "title": "Bluetooth"
       },
       "power_profiles": { "title": "電源プロファイル", "saver": "省電力" },

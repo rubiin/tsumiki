@@ -135,6 +135,7 @@
         "paired": "Dispositivos pareados",
         "available": "Dispositivos disponiveis",
         "enabled": "Ativado",
+        "disconnected": "Desconectado",
         "title": "Bluetooth"
       },
       "power_profiles": { "title": "Perfis de energia", "saver": "Economia de energia" },

@@ -129,6 +129,7 @@
         "paired": "Gekoppelde apparaten",
         "available": "Beschikbare apparaten",
         "enabled": "Ingeschakeld",
+        "disconnected": "Niet verbonden",
         "title": "Bluetooth"
       },
       "power_profiles": { "title": "Energieprofielen", "saver": "Energiebesparing" },

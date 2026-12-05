@@ -8,6 +8,7 @@ import re
 import socket
 from typing import ClassVar
 
+from utils.functions import truncate_text
 from utils.plugin_manager import (
     LauncherPlugin,
     PluginCancelledError,
@@ -201,10 +202,7 @@ class DefinePlugin(LauncherPlugin):
             full = f"{block['word']}\n" + "\n".join(lines)
             source = block["description"] or block["database"]
             for sense in senses[:_MAX_SENSES]:
-                if len(sense) > _PREVIEW_LENGTH:
-                    title = sense[: _PREVIEW_LENGTH - 3] + "..."
-                else:
-                    title = sense
+                title = truncate_text(sense, _PREVIEW_LENGTH)
                 rows.append(
                     PluginResult(
                         title,

@@ -162,6 +162,7 @@
         "paired": "Dispositivos emparejados",
         "available": "Dispositivos disponibles",
         "enabled": "Habilitado",
+        "disconnected": "Desconectado",
         "title": "Bluetooth"
       },
       "power_profiles": {

@@ -117,6 +117,7 @@
         "paired": "已配对设备",
         "available": "可用设备",
         "enabled": "已启用",
+        "disconnected": "未连接",
         "title": "Bluetooth"
       },
       "power_profiles": { "title": "电源配置", "saver": "节能模式" },

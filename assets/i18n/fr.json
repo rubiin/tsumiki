@@ -162,6 +162,7 @@
         "paired": "Appareils apparies",
         "available": "Appareils disponibles",
         "enabled": "Active",
+        "disconnected": "Deconnecte",
         "title": "Bluetooth"
       },
       "power_profiles": {
