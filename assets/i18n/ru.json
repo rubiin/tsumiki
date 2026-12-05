@@ -124,6 +124,7 @@
       "uptime": "Время работы системы",
       "wifi": {
         "disabled": "Wifi отключен",
+        "disconnected": "Отключено",
         "password_prompt": "Введите пароль для {ssid}",
         "connect_to": "Подключиться к {ssid}",
         "title": "Wi-Fi"

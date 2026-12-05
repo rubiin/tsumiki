@@ -153,6 +153,7 @@
       "uptime": "Systembetriebszeit",
       "wifi": {
         "disabled": "Wifi deaktiviert",
+        "disconnected": "Getrennt",
         "password_prompt": "Passwort fuer {ssid} eingeben",
         "connect_to": "Verbinden mit {ssid}",
         "title": "Wi-Fi"

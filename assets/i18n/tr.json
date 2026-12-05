@@ -124,6 +124,7 @@
       "uptime": "Sistem calisma suresi",
       "wifi": {
         "disabled": "Wifi devre disi",
+        "disconnected": "Baglanti yok",
         "password_prompt": "{ssid} icin sifre girin",
         "connect_to": "{ssid} baglan",
         "title": "Wi-Fi"

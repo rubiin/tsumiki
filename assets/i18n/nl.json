@@ -120,6 +120,7 @@
       "uptime": "Systeemwerkduur",
       "wifi": {
         "disabled": "Wifi uitgeschakeld",
+        "disconnected": "Niet verbonden",
         "password_prompt": "Voer wachtwoord in voor {ssid}",
         "connect_to": "Verbinden met {ssid}",
         "title": "Wi-Fi"

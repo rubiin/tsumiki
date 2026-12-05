@@ -153,6 +153,7 @@
       "uptime": "وقت تشغيل النظام",
       "wifi": {
         "disabled": "Wifi معطّل",
+        "disconnected": "غير متصل",
         "password_prompt": "أدخل كلمة مرور {ssid}",
         "connect_to": "الاتصال بـ {ssid}",
         "title": "Wi-Fi"
