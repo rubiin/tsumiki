@@ -4,14 +4,17 @@ Runs without a display: the GTK widgets are built via ``__new__`` and the
 handlers under test are stubbed, so only the signal bookkeeping executes.
 """
 
+import os
+import tempfile
 import unittest
 from unittest import mock
 
 from fabric.notifications import Notification
 
 from modules import notification as notification_module
-from modules.notification import NotificationRevealer
-from tests.helpers import make_notification
+from modules.notification import NotificationPopup, NotificationRevealer
+from services.custom_notification import CustomNotifications
+from tests.helpers import make_notification, run_inline
 
 
 class NotificationRevealerClosedHandlerTest(unittest.TestCase):
@@ -104,6 +107,116 @@ class NotificationRevealerClosedHandlerTest(unittest.TestCase):
 
         notification.emit("closed", None)
         self.assertEqual(revealer.resolved, [], "handler survived destroy")
+
+
+class NotificationPopupReplacementTest(unittest.TestCase):
+    """A replacement must update both the visible card and the persisted history.
+
+    SwayNC resolves the replacement target in the daemon (``replaces_id`` or a
+    synchronous hint) and replaces the notification in the control center in
+    place. Tsumiki splits the popup and history, so both paths need to land on
+    the same existing entry.
+    """
+
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self._cache_file = os.path.join(self._tmpdir.name, "notifications.json")
+
+        patchers = [
+            mock.patch(
+                "services.custom_notification.NOTIFICATION_CACHE_FILE",
+                self._cache_file,
+            ),
+            mock.patch("gi.repository.Gio.bus_own_name", return_value=1),
+            mock.patch(
+                "services.custom_notification.blocking_thread", side_effect=run_inline
+            ),
+        ]
+        for patcher in patchers:
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.addCleanup(self._tmpdir.cleanup)
+
+        self.service = CustomNotifications()
+        self.popup = self._make_popup(self.service)
+
+    def _make_popup(self, service: CustomNotifications) -> NotificationPopup:
+        popup = NotificationPopup.__new__(NotificationPopup)
+        popup._server = service
+        popup.widget_config = {}
+        popup.config = {}
+        popup.persist = {
+            "enabled": True,
+            "low": True,
+            "normal": True,
+            "critical": True,
+            "max_count": 100,
+        }
+        popup.ignored_apps = []
+        popup._ignored_patterns = []
+        popup.notifications = mock.Mock()
+        popup._active_notifications = {}
+        return popup
+
+    def _deliver(
+        self, notification: Notification, boxes: list[mock.MagicMock]
+    ) -> None:
+        """Feed a notification through the same signal path as fabric."""
+
+        def make_revealer(*_args, **_kwargs):
+            box = mock.MagicMock(name=f"revealer-{notification.id}")
+            boxes.append(box)
+            return box
+
+        self.service._notifications[notification.id] = notification
+        with mock.patch.object(
+            notification_module, "NotificationRevealer", side_effect=make_revealer
+        ):
+            self.popup.on_new_notification(self.service, notification.id)
+
+    def test_replaces_id_updates_card_and_history(self):
+        old = make_notification(1, summary="old")
+        # The daemon reuses the replaced id, matching SwayNC and the spec.
+        replacement = make_notification(1, replaces_id=1, summary="new")
+
+        boxes: list[mock.MagicMock] = []
+        self._deliver(old, boxes)
+        self._deliver(replacement, boxes)
+
+        self.assertEqual(len(boxes), 1, "replacement created a second card")
+        boxes[0].replace_notification.assert_called_once_with(replacement)
+        self.assertIs(self.popup._active_notifications[1], boxes[0])
+
+        self.assertEqual(len(self.service.all_notifications), 1)
+        self.assertEqual(self.service.all_notifications[0]["summary"], "new")
+
+    def test_repeated_replacements_reuse_card_and_history(self):
+        first = make_notification(1, summary="0%")
+        boxes: list[mock.MagicMock] = []
+        self._deliver(first, boxes)
+
+        for percent in (25, 50, 100):
+            replacement = make_notification(1, replaces_id=1, summary=f"{percent}%")
+            self._deliver(replacement, boxes)
+
+        self.assertEqual(len(boxes), 1, "a later replacement stacked a new card")
+        self.assertEqual(len(self.service.all_notifications), 1)
+        self.assertEqual(self.service.all_notifications[0]["summary"], "100%")
+
+    def test_synchronous_hint_updates_card_and_history(self):
+        old = make_notification(1, sync_hint="synchronous", summary="30%")
+        # Same id: the daemon resolves the hint before emitting the signal.
+        replacement = make_notification(1, sync_hint="synchronous", summary="60%")
+
+        boxes: list[mock.MagicMock] = []
+        self._deliver(old, boxes)
+        self._deliver(replacement, boxes)
+
+        self.assertEqual(len(boxes), 1, "sync hint stacked a second card")
+        boxes[0].replace_notification.assert_called_once_with(replacement)
+
+        self.assertEqual(len(self.service.all_notifications), 1)
+        self.assertEqual(self.service.all_notifications[0]["summary"], "60%")
 
 
 if __name__ == "__main__":

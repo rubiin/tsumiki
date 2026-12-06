@@ -126,72 +126,102 @@ class NotificationPopup(BaseWindow):
     def on_new_notification(self, fabric_notification: Notifications, id):
         notification = fabric_notification.get_notification_from_id(id)
 
-        replaces_id = getattr(notification, "replaces_id", 0) or 0
+        # SwayNC resolves the replacement target from either ``replaces_id`` or
+        # a synchronous hint; both must land on the existing card and history.
+        history_target = self._server.replacement_target_id(notification)
+        target_id = history_target
+        # With persistence off the service cannot resolve a history entry, but
+        # the daemon still reuses the id, so the card is keyed by it.
+        if target_id is None and id in self._active_notifications:
+            target_id = id
 
-        # SwayNC parity: a hidden replacement still drops the stale revealer.
+        # SwayNC parity: a hidden replacement still drops the stale revealer and
+        # keeps the control-centre entry current.
         if self._server.dont_disturb or self._is_ignored(notification.app_name):
-            if replaces_id:
-                self._server.drop_registry_entry(replaces_id)
-                old_box = self._active_notifications.pop(replaces_id, None)
-                if old_box is not None:
-                    old_box.notification_box.stop_timeout()
-                    old_box.destroy()
+            if target_id is not None:
+                self._discard_active_notification(target_id)
+            if history_target is not None:
+                self._persist_notification(notification)
             return
 
-        if replaces_id:
-            # Drop the replaced notification so its object doesn't leak.
-            self._server.drop_registry_entry(replaces_id)
+        old_box = None
+        if target_id is not None:
+            # The daemon reuses replaced ids, so only drop an entry that belongs
+            # to a different (evicted) notification.
+            if target_id != id:
+                self._server.drop_registry_entry(target_id)
+            old_box = self._active_notifications.pop(target_id, None)
 
-            old_box = self._active_notifications.pop(replaces_id, None)
-            if old_box is not None:
-                old_box.replace_notification(notification)
-                # Re-register under the new id so cleanup targets the right key.
-                if hasattr(old_box, "_destroy_handler_id"):
-                    old_box.disconnect(old_box._destroy_handler_id)
-                old_box._destroy_handler_id = old_box.connect(
-                    "destroy",
-                    lambda *_: self._unregister_notification(id, old_box),
-                )
-                self._active_notifications[id] = old_box
-                return
-
-        new_box = NotificationRevealer(self.config, notification)
-        self.notifications.add(new_box)
-        new_box.set_reveal_child(True)
-        self._active_notifications[id] = new_box
-        new_box._destroy_handler_id = new_box.connect(
-            "destroy", lambda *_: self._unregister_notification(id, new_box)
-        )
+        if old_box is not None:
+            old_box.replace_notification(notification)
+            # Re-register under the new id so cleanup targets the right key.
+            if hasattr(old_box, "_destroy_handler_id"):
+                old_box.disconnect(old_box._destroy_handler_id)
+            old_box._destroy_handler_id = old_box.connect(
+                "destroy",
+                lambda *_: self._unregister_notification(id, old_box),
+            )
+            self._active_notifications[id] = old_box
+        else:
+            new_box = NotificationRevealer(self.config, notification)
+            self.notifications.add(new_box)
+            new_box.set_reveal_child(True)
+            self._active_notifications[id] = new_box
+            new_box._destroy_handler_id = new_box.connect(
+                "destroy", lambda *_: self._unregister_notification(id, new_box)
+            )
 
         logger.debug(
             f"[Notification] New notification from "
             f"{Colors.OKGREEN}{notification.app_name}"
         )
 
-        if self.persist.get("enabled", _NOTIFICATION_DEFAULTS["persist"]["enabled"]):
-            if notification.urgency == 0 and not self.persist.get(
-                "low", _NOTIFICATION_DEFAULTS["persist"]["low"]
-            ):
-                return
-            if notification.urgency == 1 and not self.persist.get(
-                "normal", _NOTIFICATION_DEFAULTS["persist"]["normal"]
-            ):
-                return
-            if notification.urgency == 2 and not self.persist.get(
-                "critical", _NOTIFICATION_DEFAULTS["persist"]["critical"]
-            ):
-                return
+        self._persist_notification(notification)
 
-            self._server.cache_notification(
-                self.widget_config,
-                notification,
-                self.persist.get(
-                    "max_count", _NOTIFICATION_DEFAULTS["persist"]["max_count"]
-                ),
-            )
-
-        if self.config.get("play_sound", _NOTIFICATION_DEFAULTS["play_sound"]):
+        # A replacement refreshes an existing card; replaying the sound for
+        # every progress tick would be noise (SwayNC only chimes on new ones).
+        if target_id is None and self.config.get(
+            "play_sound", _NOTIFICATION_DEFAULTS["play_sound"]
+        ):
             helpers.play_sound(self.sound_file)
+
+    def _discard_active_notification(self, notification_id: int):
+        """Drop a live revealer without touching persisted history."""
+        old_box = self._active_notifications.pop(notification_id, None)
+        if old_box is not None:
+            old_box.notification_box.stop_timeout()
+            old_box.destroy()
+
+    def _persist_notification(self, notification: Notification):
+        """Store a notification in history when the persist rules allow it.
+
+        Replacement notifications reach this too: the history entry must be
+        refreshed even though the card was updated in place.
+        """
+        if not self.persist.get(
+            "enabled", _NOTIFICATION_DEFAULTS["persist"]["enabled"]
+        ):
+            return
+        if notification.urgency == 0 and not self.persist.get(
+            "low", _NOTIFICATION_DEFAULTS["persist"]["low"]
+        ):
+            return
+        if notification.urgency == 1 and not self.persist.get(
+            "normal", _NOTIFICATION_DEFAULTS["persist"]["normal"]
+        ):
+            return
+        if notification.urgency == 2 and not self.persist.get(
+            "critical", _NOTIFICATION_DEFAULTS["persist"]["critical"]
+        ):
+            return
+
+        self._server.cache_notification(
+            self.widget_config,
+            notification,
+            self.persist.get(
+                "max_count", _NOTIFICATION_DEFAULTS["persist"]["max_count"]
+            ),
+        )
 
 
 class NotificationWidget(EventBox, TeardownMixin):

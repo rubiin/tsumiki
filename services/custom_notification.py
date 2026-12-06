@@ -2,7 +2,7 @@ import threading
 
 from fabric import Signal
 from fabric.notifications import Notification, Notifications, NotificationSerializedData
-from fabric.utils import GdkPixbuf, logger, math, os
+from fabric.utils import GdkPixbuf, GLib, logger, math, os
 
 from utils.constants import (
     NOTIFICATION_CACHE_FILE,
@@ -109,6 +109,9 @@ class CustomNotifications(Notifications):
         self._persist_pending = False
         self._persist_running = False
         self._load_notifications()
+        # Fabric allocates its own ids from zero, but history ids were restored
+        # from disk. Align so a new notification cannot reuse a cached id.
+        self._counter = max(self._counter, self._count)
 
     def _load_notifications(self):
         """Read and validate notifications from the cache file."""
@@ -162,6 +165,74 @@ class CustomNotifications(Notifications):
 
         except (KeyError, ValueError, IndexError) as e:
             logger.exception(f"[Notification] {e}")
+
+    def do_handle_bus_call(
+        self,
+        conn,
+        sender,
+        path,
+        interface,
+        target,
+        params,
+        invocation,
+        user_data=None,
+    ):
+        """Handle ``Notify`` with SwayNC's replacement semantics.
+
+        Fabric always allocates a fresh id, even for a replacement. The spec
+        (and SwayNC) return the replaced id, which is the id clients store and
+        send back on the next update. Without it only the first replacement
+        matches and every later one stacks up as a new notification.
+        """
+        if target != "Notify":
+            return super().do_handle_bus_call(
+                conn, sender, path, interface, target, params, invocation, user_data
+            )
+
+        replaces_id = params.get_child_value(1).unpack()
+        sync_key = self._raw_sync_key(params)
+        notif_id = self._resolve_notification_id(replaces_id, sync_key)
+
+        if sync_key:
+            self._synchronous_ids[sync_key] = notif_id
+
+        self._notifications[notif_id] = Notification(
+            id=notif_id,
+            raw_variant=params,
+            on_closed=self.do_handle_notification_closed,
+            on_action_invoked=self.do_handle_notification_action_invoke,
+        )
+        self.notification_added(notif_id)
+        invocation.return_value(GLib.Variant("(u)", (notif_id,)))
+        return conn.flush()
+
+    def _raw_sync_key(self, params) -> str | None:
+        """Read the synchronous hint straight from the raw ``Notify`` params."""
+        hints = params.get_child_value(6)
+        for hint in _SYNC_HINT_KEYS:
+            variant = hints.lookup_value(hint)
+            if variant is not None:
+                value = variant.unpack()
+                if value:
+                    return str(value)
+        return None
+
+    def _resolve_notification_id(self, replaces_id: int, sync_key: str | None) -> int:
+        """Pick the id for an incoming notification (SwayNC's rules)."""
+        if replaces_id and replaces_id in self._notifications:
+            return replaces_id
+
+        if sync_key:
+            previous_id = self._synchronous_ids.get(sync_key)
+            if previous_id is not None and previous_id in self._notifications:
+                return previous_id
+
+        # Keep a client's id stable even if its target was evicted, as long as
+        # it is within the issued range; only bump for genuinely new ids.
+        if replaces_id and replaces_id <= self._counter:
+            return replaces_id
+
+        return self.new_notification_id()
 
     def remove_notification(self, id: int):
         """Remove a notification by ID, ensuring thread safety."""
@@ -307,6 +378,15 @@ class CustomNotifications(Notifications):
                 return previous_id
         return None
 
+    def replacement_target_id(self, data: Notification) -> int | None:
+        """Return the live history id *data* replaces, or ``None``.
+
+        The popup and the date menu must resolve the target the same way the
+        history does, otherwise a sync-hint replacement updates history in
+        place but stacks a second card in the UI (SwayNC parity).
+        """
+        return self._replacement_target_id(data)
+
     def _replace_notification_in_place(self, target_id: int, data: Notification):
         """Update an existing history entry with a replacement notification.
 
@@ -331,15 +411,19 @@ class CustomNotifications(Notifications):
         self._persist_and_emit()
 
     def _create_serialized_notification(self, data: Notification) -> dict:
-        """Generate a new notification with a unique ID."""
-        self._count += 1
+        """Serialize *data* under the id the daemon already assigned it.
+
+        History and the live registry share one id space, so re-allocating here
+        would desync a later ``replaces_id`` from its history entry.
+        """
         serialized = data.serialize()
         serialized.update(
             {
-                "id": self._count,
+                "id": data.id,
                 "app_name": data.app_name,
             }
         )
+        self._count = max(self._count, data.id)
         return serialized
 
     def _enforce_global_limit(self, max_count: int):

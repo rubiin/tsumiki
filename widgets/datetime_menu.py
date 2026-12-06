@@ -747,12 +747,13 @@ class DateNotificationMenu(Box):
         )
 
         # A replacement supersedes its target, so drop the stale entry.
-        replaces_id = getattr(fabric_notification, "replaces_id", 0) or 0
-        if replaces_id:
+        # Resolve via the service so sync-hint replacements are caught too.
+        target_id = notification_service.replacement_target_id(fabric_notification)
+        if target_id is not None:
             self.all_notifications = [
                 n
                 for n in self.all_notifications
-                if self._notification_id(n) != replaces_id
+                if self._notification_id(n) != target_id
             ]
 
         # The count handler may already have synced this one in.
