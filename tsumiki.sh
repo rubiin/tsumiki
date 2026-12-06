@@ -39,9 +39,25 @@ check_prerequisites() {
 	done
 }
 
+ARCH_DISTROS=(
+	Arch Manjaro EndeavourOS ArcoLinux Garuda Artix RebornOS Archcraft
+	Parabola BlackArch Chakra CachyOS blendOS "Crystal Linux" Asahi
+	XeroLinux StormOS "Exodia OS" BigLinux Omarchy
+)
+
+ARCH_DISTRO_PATTERN=""
+for _distro in "${ARCH_DISTROS[@]}"; do
+	_distro="${_distro,,}"
+	_distro="${_distro%% *}"
+	ARCH_DISTRO_PATTERN+="${ARCH_DISTRO_PATTERN:+|}${_distro}"
+done
+unset _distro
+
 check_arch_distro() {
-	if ! grep -qiE "arch|manjaro|endeavouros|arcolinux|garuda|artix|rebornos|archcraft|parabola|blackarch|chakra|cachyos" /etc/os-release; then
-		log_warning "This script is designed to run on Arch-based systems (Arch, Manjaro, EndeavourOS, ArcoLinux, Garuda, Artix, RebornOS, Archcraft, Parabola, BlackArch, Chakra, CachyOS)."
+	local names
+	printf -v names '%s, ' "${ARCH_DISTROS[@]}"
+	if ! grep -qiE "$ARCH_DISTRO_PATTERN" /etc/os-release; then
+		log_warning "This script is designed to run on Arch-based systems (${names%, })."
 		exit 1
 	fi
 }
