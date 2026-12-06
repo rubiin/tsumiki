@@ -198,6 +198,7 @@ text_nerd_icons = {
         "chain_disconnect": "",
     },
     "ethernet": "󰈀",
+    "vpn": "󰠢",
     "wifi": {
         "connected": "󰤨",
         "disconnected": "󰤩",

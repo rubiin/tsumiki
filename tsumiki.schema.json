@@ -696,6 +696,7 @@
                 "enum": [
                   "wifi",
                   "bluetooth",
+                  "vpn",
                   "power_profiles",
                   "nightlight",
                   "hypridle",
