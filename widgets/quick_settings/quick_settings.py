@@ -78,6 +78,12 @@ class QuickSettingsButtonBox(Box):
                 "BluetoothSubMenu",
                 "BluetoothToggle",
             )
+        if name == "vpn":
+            return self._build_toggle(
+                "widgets.quick_settings.submenu.vpn",
+                "VpnSubMenu",
+                "VpnToggle",
+            )
         if name == "power_profiles":
             return self._build_toggle(
                 "widgets.quick_settings.submenu.power_profiles",

@@ -375,6 +375,174 @@ class Wifi(Service):
         return _DEVICE_STATE_MAP.get(self._device.get_state(), "unknown")
 
 
+_VPN_CONNECTION_TYPES = frozenset({"vpn", "wireguard"})
+_VPN_ACTIVE_STATES = ("activated", "activating")
+
+
+class Vpn(Service):
+    """A service to manage NetworkManager VPN and WireGuard connections."""
+
+    @Signal
+    def changed(self) -> None: ...
+
+    def __init__(self, client: NM.Client, **kwargs):
+        self._client: NM.Client = client
+        self._last_uuid: str | None = None
+        self._watched_active: dict[int, tuple[NM.ActiveConnection, int]] = {}
+        super().__init__(**kwargs)
+
+        bulk_connect(
+            self._client,
+            {
+                "connection-added": self._refresh,
+                "connection-removed": self._refresh,
+                "notify::active-connections": self._refresh,
+            },
+        )
+        self._refresh()
+
+    def _track_active_connections(self):
+        """Follow each active connection's state; the client list only grows."""
+        current = {
+            id(active): active for active in self._client.get_active_connections()
+        }
+
+        for key in list(self._watched_active):
+            if key not in current:
+                active, handler = self._watched_active.pop(key)
+                with contextlib.suppress(Exception):
+                    active.disconnect(handler)
+
+        for key, active in current.items():
+            if key not in self._watched_active:
+                handler = active.connect("notify::state", self._refresh)
+                self._watched_active[key] = (active, handler)
+
+    def _refresh(self, *_):
+        self._track_active_connections()
+        active = next(
+            (c for c in self._connection_entries() if c["state"] in _VPN_ACTIVE_STATES),
+            None,
+        )
+        if active:
+            self._last_uuid = active["uuid"]
+
+        for name in ("connections", "active", "active-name"):
+            self.notify(name)
+        self.emit("changed")
+
+    def _active_states(self) -> dict[str, str]:
+        """Map connection uuid -> state for every active connection."""
+        states: dict[str, str] = {}
+        for active in self._client.get_active_connections():
+            connection = active.get_connection()
+            if connection is None:
+                continue
+            states[connection.get_uuid()] = _ACTIVE_CONN_STATE_MAP.get(
+                active.get_state(), "unknown"
+            )
+        return states
+
+    def _connection_entries(self) -> list[dict]:
+        active = self._active_states()
+        entries = []
+        for connection in self._client.get_connections():
+            kind = connection.get_connection_type()
+            if kind not in _VPN_CONNECTION_TYPES:
+                continue
+            uuid = connection.get_uuid()
+            entries.append(
+                {
+                    "uuid": uuid,
+                    "name": connection.get_id() or uuid,
+                    "kind": kind,
+                    "state": active.get(uuid, "disconnected"),
+                }
+            )
+        return sorted(entries, key=lambda entry: entry["name"].lower())
+
+    def activate(self, uuid: str):
+        """Bring up the VPN profile *uuid* (async; state arrives via signals)."""
+        connection = next(
+            (
+                c
+                for c in self._client.get_connections()
+                if c.get_uuid() == uuid
+                and c.get_connection_type() in _VPN_CONNECTION_TYPES
+            ),
+            None,
+        )
+        if connection is None:
+            logger.warning(f"[VPN] No VPN profile with uuid {uuid}")
+            return
+
+        self._last_uuid = uuid
+        self._client.activate_connection_async(
+            connection, None, None, None, self._on_activate_done
+        )
+
+    def deactivate(self, uuid: str | None = None):
+        """Tear down the active VPN, or only the one matching *uuid*."""
+        for active in self._client.get_active_connections():
+            connection = active.get_connection()
+            if connection is None:
+                continue
+            if connection.get_connection_type() not in _VPN_CONNECTION_TYPES:
+                continue
+            if uuid is not None and connection.get_uuid() != uuid:
+                continue
+            self._client.deactivate_connection_async(
+                active, None, self._on_deactivate_done
+            )
+
+    def toggle(self):
+        """Deactivate the active VPN, else connect the last-used/first profile."""
+        entries = self._connection_entries()
+        active = next(
+            (entry for entry in entries if entry["state"] in _VPN_ACTIVE_STATES),
+            None,
+        )
+        if active is not None:
+            self.deactivate(active["uuid"])
+            return
+
+        uuids = {entry["uuid"] for entry in entries}
+        target = self._last_uuid if self._last_uuid in uuids else None
+        if target is None and entries:
+            target = entries[0]["uuid"]
+        if target is not None:
+            self.activate(target)
+
+    def _on_activate_done(self, client: NM.Client, result, *_):
+        try:
+            client.activate_connection_finish(result)
+        except Exception as e:
+            logger.warning(f"[VPN] Activation failed: {e}")
+
+    def _on_deactivate_done(self, client: NM.Client, result, *_):
+        try:
+            client.deactivate_connection_finish(result)
+        except Exception as e:
+            logger.warning(f"[VPN] Deactivation failed: {e}")
+
+    @Property(object, "readable")
+    def connections(self) -> list[dict]:
+        return self._connection_entries()
+
+    @Property(bool, "readable", default_value=False)
+    def active(self) -> bool:
+        return any(
+            entry["state"] in _VPN_ACTIVE_STATES for entry in self._connection_entries()
+        )
+
+    @Property(str, "readable")
+    def active_name(self) -> str:
+        for entry in self._connection_entries():
+            if entry["state"] in _VPN_ACTIVE_STATES:
+                return entry["name"]
+        return ""
+
+
 class Ethernet(Service):
     """A service to manage ethernet devices"""
 
@@ -445,6 +613,7 @@ class NetworkService(SingletonService):
         self._client: NM.Client | None = None
         self.wifi_device: Wifi | None = None
         self.ethernet_device: Ethernet | None = None
+        self.vpn: Vpn | None = None
         self._last_primary_device: Literal["wifi", "wired"] | None = None
         super().__init__(**kwargs)
         NM.Client.new_async(
@@ -475,6 +644,11 @@ class NetworkService(SingletonService):
         if ethernet_device:
             self.ethernet_device = Ethernet(client=self._client, device=ethernet_device)
             self.emit("device-ready")
+
+        # VPN profiles live on the client, not on a device, and must exist even
+        # on machines with no wifi/ethernet hardware.
+        self.vpn = Vpn(self._client)
+        self.emit("device-ready")
 
         self._notify_primary_device_changed(force=True)
 

@@ -626,9 +626,12 @@ tooltip = true
 A comprehensive quick settings panel with user info, controls, and media.
 
 The `toggles` array selects which quick settings buttons appear. Available
-toggles: wifi, bluetooth, power_profiles, hyprsunset, hypridle, notification,
-darkmode, flightmode, screenshot, recorder. They flow two per row; an empty array hides the toggle
-section entirely. darkmode and flightmode are opt-in and not enabled by default.
+toggles: wifi, bluetooth, vpn, power_profiles, hyprsunset, hypridle,
+notification, darkmode, flightmode, screenshot, recorder. They flow two per
+row; an empty array hides the toggle section entirely. darkmode, flightmode and
+vpn are opt-in and not enabled by default. The vpn tile connects the active
+NetworkManager VPN/WireGuard profile; its submenu lists every profile so you can
+pick one.
 Screenshot and recorder are enabled by default and match the standalone
 [Screenshot](/en/features/widgets#screenshot) and [Screen
 Recording](/en/features/widgets#screen-recording) widgets.
@@ -643,6 +646,7 @@ wifi_list_height = 200 # height of the Wi-Fi network list viewport
 toggles = [
   "wifi",
   "bluetooth",
+  # "vpn",
   "power_profiles",
   "hyprsunset",
   "hypridle",
