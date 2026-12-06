@@ -164,6 +164,13 @@ def get_weather_service():
     return _get_service("weather", WeatherService)
 
 
+def get_polkit_service():
+    """Get the polkit authentication agent (lazy-loaded)."""
+    from .polkit_agent import PolkitAgentService
+
+    return _get_service("polkit", PolkitAgentService)
+
+
 # Backward compatibility - these now trigger lazy loading on access
 class _LazyServiceProxy:
     """Proxy that lazily loads a service on first attribute access (thread-safe)."""
@@ -204,6 +211,7 @@ power_profile_service = _LazyServiceProxy(get_power_profiles_service)
 recorder_service = _LazyServiceProxy(get_recorder_service)
 style_service = _LazyServiceProxy(get_style_service)
 weather_service = _LazyServiceProxy(get_weather_service)
+polkit_service = _LazyServiceProxy(get_polkit_service)
 
 # Additional services that are not yet exposed as top-level lazy proxies
 # (import from the submodule instead; see examples above).

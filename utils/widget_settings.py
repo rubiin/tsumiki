@@ -426,6 +426,19 @@ Screenkey = TypedDict(
 )
 
 
+Polkit = TypedDict(
+    "Polkit",
+    {
+        "enabled": bool,
+        "layer": Layer,
+        "width": int,
+        "icon_size": int,
+        "show_details": bool,
+        "auth_timeout": int,
+    },
+)
+
+
 # Modules configuration
 Modules = TypedDict(
     "Modules",
@@ -441,6 +454,7 @@ Modules = TypedDict(
         "notification": Notification,
         "launcher": Launcher,
         "screenkey": Screenkey,
+        "polkit": Polkit,
         "activate_linux": ActivateLinux,
         "overview": Overview,
         "cheatsheet": CheatsheetModule,

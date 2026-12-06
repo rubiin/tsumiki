@@ -578,6 +578,14 @@ DEFAULT_CONFIG = {
             "mac_symbols": False,
             "selected_device": "all",
         },
+        "polkit": {
+            "enabled": False,
+            "layer": "overlay",
+            "width": 380,
+            "icon_size": 44,
+            "show_details": True,
+            "auth_timeout": 90,
+        },
         "notification": {
             "enabled": True,
             "anchor": "top-right",

@@ -470,6 +470,43 @@ Log out and back in after adding the group. If the tool is missing or the group 
 
 ---
 
+## Polkit
+
+A native **polkit authentication agent**. When a program requests elevated privileges (e.g. `pkexec`, `systemd`, package managers), Tsumiki shows a centered modal asking for the user password, instead of a separate agent like `polkit-gnome-authentication-agent-1`.
+
+```toml
+[modules.polkit]
+enabled = false
+layer = "overlay" # background | bottom | top | overlay
+width = 380 # card width in px
+icon_size = 44 # retained for config compatibility; the reference card uses a fixed avatar
+show_details = true # retained; the reference layout does not show a details expander
+auth_timeout = 90 # seconds per attempt before giving up
+```
+
+- **`enabled`**: Registers Tsumiki on the system bus as `org.freedesktop.PolicyKit1.AuthenticationAgent`. **Off by default**, since only one primary agent can own a session.
+- **`layer`**: Layer-shell layer for the centered dialog.
+- **`auth_timeout`**: Per-attempt timeout; wrong passwords retry in the same dialog.
+
+### Behavior
+
+- Centered modal with identity (avatar + name + host), `Password` field, in-field `→` submit, `Enter unlocks · Esc cancels`.
+- **`Enter`** submits; **`Esc`** cancels (`polkit.dismissed`); `CancelAuthentication` kills the active attempt.
+- Passwords are passed only to the privileged `/usr/lib/polkit-1/polkit-agent-helper-1`; Tsumiki never calls `AuthenticationAgentResponse` itself.
+- Multiple requests are queued FIFO; only resolvable `unix-user` identities are used.
+
+### Requirements
+
+- `polkitd` running on the system bus.
+- `/usr/lib/polkit-1/polkit-agent-helper-1` present, **setuid root** or `polkit-agent-helper.socket` active.
+- Only one primary agent per session: stop/disable any other agent before enabling this one, e.g. `polkit-gnome-authentication-agent-1`. If another agent is primary, Tsumiki registers as a **fallback** and may not receive requests.
+
+```bash
+pkill polkit-gnome-authentication-agent-1 2>/dev/null || true
+```
+
+---
+
 ## Settings GUI
 
 An in-app GUI for editing Tsumiki configuration.

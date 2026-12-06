@@ -1,0 +1,126 @@
+@use "sass:color";
+@use "theme";
+@use "variable";
+
+// PolkitAgentWindow — centered card. Matches the reference dialog: obsidian
+// card, mint-green accent, two-section layout (identity + password), footer.
+// GTK3 CSS only: no text-align / align-items / justify-content / margin:auto.
+
+#polkit-window {
+  #polkit-scrim {
+    background-color: color.change(theme.$background-dark, $alpha: 0.55);
+  }
+
+  #polkit-card {
+    background-color: theme.$background-dark;
+    border: none;
+    border-radius: variable.$radius-6xl;
+    box-shadow: none;
+    padding: 26px;
+    min-width: 440px;
+    min-height: 220px;
+  }
+
+  // ── Header ───────────────────────────────────────────────
+  #polkit-header {
+    margin-bottom: 4px;
+
+    #polkit-avatar {
+      background-color: theme.$surface-neutral;
+      border-radius: variable.$radius-large;
+      color: theme.$text-main;
+      font-size: 17px;
+      font-weight: 500;
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    #polkit-user-name {
+      color: theme.$text-main;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    #polkit-user-hint {
+      color: theme.$text-muted;
+      font-size: 13px;
+      font-weight: 400;
+    }
+  }
+
+  // ── Password form ────────────────────────────────────────
+  #polkit-password-label {
+    color: theme.$text-muted;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  #polkit-password-field {
+    background-color: theme.$background-dark;
+    border: 1.5px solid theme.$accent-green;
+    border-radius: 13px;
+    min-height: 50px;
+    padding: 2px 6px 2px 14px;
+
+    #polkit-password {
+      background-color: transparent;
+      border: none;
+      color: theme.$text-main;
+      caret-color: theme.$text-main;
+      font-size: 15px;
+      padding: 0;
+      border: none;
+      border-style: none;
+      outline: none;
+      box-shadow: none;
+      background-image: none;
+
+      selection {
+        background-color: color.change(theme.$accent-green, $alpha: 0.35);
+        color: theme.$text-main;
+      }
+    }
+
+    #polkit-submit {
+      background-color: theme.$accent-green;
+      border: none;
+      border-radius: 9px;
+      color: theme.$background-dark;
+      font-size: 17px;
+      font-weight: 600;
+      min-height: 36px;
+      min-width: 36px;
+      padding: 0;
+      margin: 0 0 0 16px;
+      background-image: none;
+      box-shadow: none;
+
+      label {
+        color: theme.$background-dark;
+        font-size: 17px;
+        font-weight: 600;
+      }
+
+      &:disabled {
+        opacity: 0.55;
+      }
+    }
+  }
+
+  // ── Hidden error (not in the base layout) ────────────────
+  #polkit-error {
+    #polkit-error-label {
+      color: theme.$accent-red;
+      font-size: 12px;
+    }
+  }
+
+  // ── Footer ───────────────────────────────────────────────
+  #polkit-hint {
+    color: theme.$text-muted;
+    font-size: 12px;
+    font-weight: 400;
+    margin-top: 4px;
+  }
+}
