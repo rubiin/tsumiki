@@ -12,11 +12,18 @@ RED='\033[0;31m'
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+MAGENTA='\033[0;35m'
 BOLD='\033[1m'
 NC='\033[0m'
 
 print_banner() {
-    cat <<'EOF'
+    local colors=("$BLUE" "$CYAN" "$GREEN" "$YELLOW" "$MAGENTA" "$RED")
+    local i=0 line
+    while IFS= read -r line; do
+        printf "%b%s%b\n" "${colors[i]}" "$line" "$NC"
+        i=$(( (i + 1) % ${#colors[@]} ))
+    done <<'EOF'
 ████████╗███████╗██╗   ██╗███╗   ███╗██╗██╗  ██╗██╗
 ╚══██╔══╝██╔════╝██║   ██║████╗ ████║██║██║ ██╔╝██║
    ██║   ███████╗██║   ██║██╔████╔██║██║█████╔╝ ██║
