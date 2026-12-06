@@ -50,7 +50,7 @@ class CustomNotificationsTest(unittest.TestCase):
         self.service.cache_notification({}, make_notification(summary="first"), 100)
 
         self.service.cache_notification(
-            {}, make_notification(replaces_id=999, summary="orphan"), 100
+            {}, make_notification(2, replaces_id=999, summary="orphan"), 100
         )
 
         self.assertEqual(len(self.service.all_notifications), 2)
@@ -93,10 +93,26 @@ class CustomNotificationsTest(unittest.TestCase):
         self.assertEqual(self.service._count, 1)
         self.assertEqual(len(self.service.all_notifications), 1)
 
-        self.service.cache_notification({}, make_notification(summary="fresh"), 100)
+        self.service.cache_notification({}, make_notification(2, summary="fresh"), 100)
         self.assertEqual(self.service._count, 2)
         self.assertEqual(len(self.service.all_notifications), 2)
         self.assertEqual(self.service.all_notifications[1]["id"], 2)
+
+    def test_repeated_replaces_update_one_entry(self):
+        """Clients send the id the daemon returned, which stays constant."""
+        self.service.cache_notification({}, make_notification(summary="0%"), 100)
+
+        for percent in (25, 50, 100):
+            self.service.cache_notification(
+                {},
+                make_notification(replaces_id=1, summary=f"{percent}%"),
+                100,
+            )
+
+        self.assertEqual(len(self.service.all_notifications), 1)
+        self.assertEqual(self.service.all_notifications[0]["id"], 1)
+        self.assertEqual(self.service.all_notifications[0]["summary"], "100%")
+        self.assertEqual(self.service._count, 1)
 
     def test_replacement_respects_per_app_limit(self):
         widget_config = {"notification": {"per_app_limits": {"test-app": 1}}}
@@ -149,6 +165,39 @@ class CustomNotificationsTest(unittest.TestCase):
 
         self.assertNotIn(1, self.service._notifications)
         self.assertEqual(len(self.service.all_notifications), 1)
+
+    def test_counter_is_aligned_with_restored_history_ids(self):
+        """Fabric's counter starts at zero; it must not reuse a cached id."""
+        self.service.cache_notification({}, make_notification(7), 100)
+
+        restored = CustomNotifications()
+
+        self.assertGreaterEqual(restored._counter, 7)
+        self.assertEqual(restored._resolve_notification_id(0, None), 8)
+
+    def test_replaces_id_reuses_the_live_id(self):
+        self.service._counter = 5
+        self.service._notifications[3] = make_notification(3)
+
+        self.assertEqual(self.service._resolve_notification_id(3, None), 3)
+
+    def test_evicted_replaces_id_stays_stable(self):
+        """A client's id stays valid even after the target was dismissed."""
+        self.service._counter = 5
+
+        self.assertEqual(self.service._resolve_notification_id(4, None), 4)
+
+    def test_out_of_range_replaces_id_allocates_a_new_id(self):
+        self.service._counter = 2
+
+        self.assertEqual(self.service._resolve_notification_id(99, None), 3)
+
+    def test_sync_hint_reuses_the_previous_id(self):
+        self.service._counter = 5
+        self.service._notifications[2] = make_notification(2)
+        self.service._synchronous_ids["volume"] = 2
+
+        self.assertEqual(self.service._resolve_notification_id(0, "volume"), 2)
 
     def test_cache_notification_does_not_deserialize_history(self):
         """Adding a notification must not re-deserialize the whole history."""
