@@ -170,6 +170,15 @@ ignore_filter_keys = true
 mac_symbols = false
 selected_device = "all"        # all keyboards (libinput) or /dev/input/eventN (evtest)
 
+# Polkit authentication agent.
+[modules.polkit]
+enabled = false
+layer = "overlay"
+width = 380
+icon_size = 44
+show_details = true
+auth_timeout = 90
+
 # Appearance of the keystroke card.
 [styling.modules.screenkey]
 font_size = 24

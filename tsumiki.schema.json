@@ -3772,6 +3772,48 @@
               "default": "all"
             }
           }
+        },
+        "polkit": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Determines whether the polkit authentication agent is enabled.",
+              "default": false
+            },
+            "layer": {
+              "type": "string",
+              "enum": ["top", "overlay", "bottom", "background"],
+              "description": "Layer on which the authentication dialog is shown.",
+              "default": "overlay"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 200,
+              "maximum": 800,
+              "description": "Width of the authentication dialog card in pixels.",
+              "default": 380
+            },
+            "icon_size": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 128,
+              "description": "Edge length in pixels of the prompt icon.",
+              "default": 44
+            },
+            "show_details": {
+              "type": "boolean",
+              "description": "Show a details expander with request metadata (action id, etc.).",
+              "default": true
+            },
+            "auth_timeout": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 3600,
+              "description": "Timeout in seconds before a single authentication attempt gives up.",
+              "default": 90
+            }
+          }
         }
       }
     },

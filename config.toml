@@ -871,6 +871,17 @@ ignore_filter_keys = true
 mac_symbols = false
 selected_device = "all"        # all keyboards (libinput) or /dev/input/eventN (evtest)
 
+# Polkit authentication agent. Only one agent may be primary per session, so
+# disable other desktop agents (e.g. polkit-gnome-authentication-agent-1)
+# before enabling this one.
+[modules.polkit]
+enabled = true
+layer = "overlay"              # background | bottom | top | overlay
+width = 380
+icon_size = 44
+show_details = true
+auth_timeout = 90              # seconds per attempt before giving up
+
 [modules.launcher]
 enabled = true
 tooltip = true

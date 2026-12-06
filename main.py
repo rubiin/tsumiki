@@ -62,6 +62,7 @@ def main():
         "desktop_clock": ("modules.desktop_clock", "DesktopClock"),
         "osd": ("modules.osd", "OSDContainer"),
         "screenkey": ("modules.screenkey", "ScreenkeyOverlay"),
+        "polkit": ("modules.polkit", "PolkitAgentWindow"),
         # Shares a singleton with the bar button, so it is created once even
         # when the widget reaches for it first.
         "cheatsheet": ("modules.cheatsheet", "CheatSheetWindow"),
