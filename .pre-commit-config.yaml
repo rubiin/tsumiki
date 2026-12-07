@@ -35,13 +35,13 @@ repos:
         args: ["--profile", "black"]
 
   - repo: https://github.com/betterleaks/betterleaks
-    rev: v2.0.0-rc.16
+    rev: v2.0.0-rc.18
     hooks:
       - id: betterleaks
 
   # oxfmt for docs formatting
   - repo: https://github.com/oxc-project/mirrors-oxfmt
-    rev: v0.81.0
+    rev: v0.82.0
     hooks:
       - id: oxfmt
         name: Format docs with oxfmt
