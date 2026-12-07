@@ -3689,7 +3689,7 @@
               "type": "integer",
               "description": "Width of the launcher popup",
               "minimum": 200,
-              "default": 280
+              "default": 560
             },
             "height": {
               "type": "integer",

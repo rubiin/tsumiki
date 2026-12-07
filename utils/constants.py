@@ -570,7 +570,7 @@ DEFAULT_CONFIG = {
             "icon_size": 16,
             "ignored": [],
             "anchor": "center",
-            "width": 280,
+            "width": 560,
             "height": 320,
             "layout": "list",
             "grid_columns": 3,
