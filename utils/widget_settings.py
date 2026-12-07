@@ -615,6 +615,20 @@ WindowTitle = TypedDict(
     },
 )
 
+# AI usage configuration
+AIUsage = TypedDict(
+    "AIUsage",
+    {
+        **BaseConfig.__annotations__,
+        "label_format": str,
+        "refresh_interval": int,
+        "show_reset": bool,
+        "reset_countdown": bool,
+        "providers": dict[str, bool],
+    },
+)
+
+
 # Updates configuration
 Updates = TypedDict(
     "Updates",
@@ -1042,6 +1056,7 @@ Breathe = TypedDict(
 class Widgets(TypedDict):
     """Configuration for all widgets in the bar"""
 
+    ai_usage: AIUsage
     battery: Battery
     settings: Settings
     bluetooth: BlueTooth

@@ -189,6 +189,15 @@ tooltip = true
 }
 ```
 
+**Step 3a — Registration** — Register `my_widget` in `modules/bar.py`, add
+`widgets.my_widget` defaults/config, and add `my_widget` to the widget-name
+`enum` lists in `layout.left_section`, `layout.middle_section`, and
+`layout.right_section` in `tsumiki.schema.json`. Include nested
+`widget_groups` / `collapsible_groups` widget `enum` lists when supported.
+Otherwise config loading rejects `invalid enum value`. Also register
+`$widget-color-types`, matugen palette entries, and per-theme palettes when
+schema-wide theme checks require them.
+
 **Step 4 — Styling** (`styles/_my_widget.scss`, imported via `@use` in
 `styles/main.scss`):
 

@@ -220,6 +220,7 @@ cancellation). Enable the ones you want by listing their `name` in the
 | `/clipboard-history` | `clip`, `cb`              | Search and re-copy clipboard history             | `cliphist`            |
 | `/currency`          | `fx`, `money`, `exchange` | Convert currencies (daily cached rates)          | network               |
 | `/kill`              | `k`, `pkill`              | Search and kill a process (or a port's listener) | —                     |
+| `/port`              | —                         | List listening TCP/UDP ports and owning processes; optional text filter | `ss` or `lsof`        |
 | `/search`            | `s`, `web`                | Web search; Enter opens a result                 | network               |
 | `/history`           | `h`, `hist`               | Search shell command history                     | —                     |
 | `/define`            | `def`, `dict`             | Word definitions (dict.org WordNet)              | network               |

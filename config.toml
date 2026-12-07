@@ -356,6 +356,26 @@ hide_special_workspace_apps = false
 label_format = ""
 notify = false
 
+[widgets.ai_usage]
+label_format = "AI {copilot}"
+tooltip = true
+refresh_interval = 60
+show_reset = true
+reset_countdown = false
+
+[widgets.ai_usage.providers]
+claude = false
+codex = false
+copilot = true
+opencode = true
+zai = false
+kimi = false
+deepseek = false
+openrouter = true
+mistral = false
+grok = false
+antigravity = true
+
 [widgets.updates]
 label_format = "{total}"
 pad_zero = true
@@ -907,6 +927,7 @@ plugins = [
     "emoji",
     "history",
     "kill",
+    "port",
     "search",
     "shorten",
     "translate",

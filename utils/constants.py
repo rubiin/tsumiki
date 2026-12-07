@@ -401,6 +401,29 @@ DEFAULT_CONFIG = {
             "label_format": "",
             "notify": False,  # Whether to show a notification when the theme is changed
         },
+        "ai_usage": {
+            "label_format": "AI {worst}",
+            "tooltip": True,
+            "refresh_interval": 60,
+            "show_reset": True,
+            "reset_countdown": False,
+            "providers": {
+                provider_id: True
+                for provider_id in (
+                    "claude",
+                    "codex",
+                    "copilot",
+                    "opencode",
+                    "zai",
+                    "kimi",
+                    "deepseek",
+                    "openrouter",
+                    "mistral",
+                    "grok",
+                    "antigravity",
+                )
+            },
+        },
         "updates": {
             "label_format": "{total}",
             "pad_zero": True,  # Whether to zero-pad the update count to two digits
