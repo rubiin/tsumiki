@@ -1,12 +1,13 @@
+import shlex
 import time
 
-from fabric.utils import Gdk, GLib, Gtk, os
+from fabric.utils import Gdk, Gtk, os
 
 from shared.widget_container import ButtonWidget
+from utils import process
 from utils.constants import ASSETS_DIR
 from utils.functions import get_defaults
 from utils.i18n import _
-from utils.process import run_command_async
 
 _OCR_DEFAULTS = get_defaults("widgets.ocr", {})
 
@@ -21,8 +22,6 @@ class OCRWidget(ButtonWidget):
         self.initialized = False
         self._langs_cache = None
         self._langs_cache_time = 0.0
-        self._lang_lines: list[str] = []
-        self._lang_finalize_id = 0
 
         self.label_format = self.config.get(
             "label_format", _OCR_DEFAULTS["label_format"]
@@ -57,38 +56,26 @@ class OCRWidget(ButtonWidget):
         if event.button == 3:  # Right click
             self._show_language_menu()
         else:  # Left click
-            run_command_async(base_command, lambda *_: None)
+            process.run_command_async(shlex.split(base_command))
 
     def _show_language_menu(self):
         langs = self._get_cached_languages()
         if langs is not None:
             self._build_language_menu(langs)
             return
-        self._lang_lines = []
-        self._lang_finalize_id = 0
-        run_command_async("tesseract --list-langs", self._on_lang_line)
-
-    def _on_lang_line(self, line):
-        self._lang_lines.append(line)
-        # One stdout line at a time; re-arm so the menu builds after the last.
-        if self._lang_finalize_id:
-            self._unregister_repeater(self._lang_finalize_id)
-            GLib.source_remove(self._lang_finalize_id)
-        self._lang_finalize_id = self._register_repeater(
-            GLib.timeout_add(200, self._finalize_languages)
+        process.run_command_async(
+            ["tesseract", "--list-langs"],
+            self._on_langs_ready,
         )
 
-    def _finalize_languages(self):
-        self._lang_finalize_id = 0
-        lines = self._lang_lines
-        self._lang_lines = []
-        if not lines:
+    def _on_langs_ready(self, _ok: bool, stdout: str, _err: str):
+        lines = [line.strip() for line in stdout.splitlines() if line.strip()]
+        # First line is usually "List of available languages (n):"
+        langs = ["eng"] if not lines else lines[1:] if len(lines) > 1 else lines
+        if not langs:
             langs = ["eng"]
-        else:
-            langs = [lang.strip() for lang in lines[1:] if lang.strip()]
         self._set_cached_languages(langs)
         self._build_language_menu(langs)
-        return False
 
     def _build_language_menu(self, langs):
         menu = Gtk.Menu(visible=True)

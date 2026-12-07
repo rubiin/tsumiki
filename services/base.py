@@ -1,3 +1,4 @@
+import contextlib
 import shlex
 import time
 from collections.abc import Callable, Sequence
@@ -6,8 +7,8 @@ from typing import Any
 from fabric import Service
 from fabric.utils import Gio, GLib, logger
 
-from utils import process
 from utils.functions import find_executable
+from utils.process import run_command_async
 from utils.singleton import SingletonMixin
 
 # Returned by ``parse_line`` for a line that carries no state at all.
@@ -130,29 +131,24 @@ class PollingController:
         self._in_flight = True
         try:
             argv = _as_argv(self._command)
-        except ValueError as e:
+            proc, _stream = run_command_async(argv, self._on_line)
+        except (GLib.Error, OSError, ValueError) as e:
             self._in_flight = False
-            logger.warning(f"[{self._tag}] poll could not start: {e}")
+            message = getattr(e, "message", str(e))
+            logger.warning(f"[{self._tag}] poll could not start: {message}")
             self._arm(generation)
             return
 
-        def _finished(success: bool, stdout: str, stderr: str) -> None:
-            self._on_finished(generation, success, stdout, stderr)
+        _drain_stderr(proc, self._tag)
+        proc.wait_async(
+            None,
+            lambda child, result: self._on_exited(child, result, generation),
+        )
 
-        process.run_command_async_capture(argv, _finished)
-
-    def _on_finished(
-        self, generation: int, success: bool, stdout: str, stderr: str
-    ) -> None:
+    def _on_exited(self, proc, result, generation: int) -> None:
         self._in_flight = False
-        if stderr.strip():
-            for line in stderr.splitlines():
-                logger.debug(f"[{self._tag}] {line.strip()}")
-        if stdout:
-            for line in stdout.splitlines():
-                self._on_line(line)
-        if not success and not stdout and not stderr:
-            logger.debug(f"[{self._tag}] poll command exited unsuccessfully")
+        with contextlib.suppress(GLib.Error):
+            proc.wait_finish(result)
         self._warn_if_overrunning(generation)
         if self._pending and generation == self._generation:
             # A signal asked for a fresher read than the one that just landed.

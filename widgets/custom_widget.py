@@ -5,6 +5,7 @@ import signal
 
 from fabric.utils import (
     Gdk,
+    Gio,
     GLib,
     bulk_connect,
     idle_add,
@@ -16,7 +17,6 @@ from fabric.widgets.label import Label
 from shared.widget_container import ButtonWidget
 from utils import process
 from utils.functions import truncate_text
-from utils.process import run_command_async
 from utils.widget_utils import DelayedRepeater, nerd_font_icon
 
 # Module-level constants - evaluated once at import
@@ -264,9 +264,10 @@ class CustomWidgetExecutor:
         self._do_execute_once()
 
     def _do_execute_once(self):
-        run_command_async(
-            os.path.expanduser(self._exec_cmd),
-            self._on_output,
+        argv = shlex.split(os.path.expanduser(self._exec_cmd))
+        process.run_command_async(
+            argv,
+            lambda _ok, stdout, _err: self._on_output(stdout.strip()),
         )
 
     def _run_condition(self, on_ok):
@@ -308,24 +309,61 @@ class CustomWidgetExecutor:
         restart = self._config.get("restart_interval", 0)
 
         try:
-            process, _ = run_command_async(
-                os.path.expanduser(self._exec_cmd),
-                lambda line: idle_add(self._on_output, line.strip()),
+            argv = shlex.split(os.path.expanduser(self._exec_cmd))
+            proc = process.spawn(argv, process.STDOUT_PIPE | process.STDERR_PIPE)
+            self._process = proc
+
+            stdout = Gio.DataInputStream(
+                base_stream=proc.get_stdout_pipe(),
+                close_base_stream=True,
             )
-            self._process = process
 
-            if process and restart > 0:
+            def reader_loop(stream: Gio.DataInputStream):
+                def read_line(s: Gio.DataInputStream, res: Gio.AsyncResult):
+                    try:
+                        output, *_ = s.read_line_finish_utf8(res)
+                    except GLib.Error:
+                        return
+                    if isinstance(output, str):
+                        idle_add(self._on_output, output.strip())
+                        reader_loop(s)
 
-                def _on_exit(proc, task):
+                stream.read_line_async(GLib.PRIORITY_DEFAULT, None, read_line)
+
+            reader_loop(stdout)
+
+            # Drain stderr so a noisy process cannot block on a full pipe buffer.
+            stderr = Gio.DataInputStream(
+                base_stream=proc.get_stderr_pipe(),
+                close_base_stream=True,
+            )
+
+            def drain_stderr(stream: Gio.DataInputStream):
+                def read_line(s: Gio.DataInputStream, res: Gio.AsyncResult):
+                    try:
+                        line, *_ = s.read_line_finish_utf8(res)
+                    except GLib.Error:
+                        return
+                    if line is None:
+                        return
+                    drain_stderr(s)
+
+                stream.read_line_async(GLib.PRIORITY_DEFAULT, None, read_line)
+
+            drain_stderr(stderr)
+
+            if restart > 0:
+
+                def _on_exit(p, task):
                     with contextlib.suppress(Exception):
-                        proc.wait_finish(task)
+                        p.wait_finish(task)
                     if getattr(self, "_destroyed", False):
                         return
                     self._restart_timer_id = GLib.timeout_add(
                         restart * 1000, self._start_continuous
                     )
 
-                process.wait_async(GLib.PRIORITY_DEFAULT, None, _on_exit)
+                proc.wait_async(GLib.PRIORITY_DEFAULT, None, _on_exit)
         except Exception as err:
             logger.exception(
                 f"[CustomWidget] Failed to start continuous command: {err}"
@@ -513,7 +551,7 @@ class CustomWidget(ButtonWidget):
         if not cmd:
             return False
 
-        run_command_async(os.path.expanduser(cmd), lambda _: None)
+        process.run_command_async(shlex.split(os.path.expanduser(cmd)))
 
         # Re-execute main command if exec_on_event is true
         if self._exec_on_event:
@@ -549,7 +587,7 @@ class CustomWidget(ButtonWidget):
         if not cmd:
             return False
 
-        run_command_async(os.path.expanduser(cmd), lambda _: None)
+        process.run_command_async(shlex.split(os.path.expanduser(cmd)))
 
         if self._exec_on_event:
             self._execute_command()

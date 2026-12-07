@@ -15,10 +15,10 @@ from shared.buttons import HoverButton, ScanButton
 from shared.list import ListBox
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
+from utils import process
 from utils.functions import get_defaults
 from utils.i18n import _
 from utils.icons import get_text_icon
-from utils.process import run_command_async
 from utils.widget_utils import nerd_font_icon
 
 _USB_MANAGER_DEFAULTS = get_defaults("widgets.usb_manager", {})
@@ -40,8 +40,7 @@ class USBManagerMenu(Box, TeardownMixin):
         self.config = config or {}
         self.devices = []
         self._refresh_timer_id: int | None = None
-        self._lsblk_lines: list[str] = []
-        self._lsblk_finalize_id: int | None = None
+        # No streaming state needed; lsblk output is parsed after command exit.
 
         self.title = Label(
             label=_("widget.usb_manager.title"),
@@ -136,10 +135,6 @@ class USBManagerMenu(Box, TeardownMixin):
 
     def _on_destroy(self, *_):
         self._refresh_timer_id = None
-        if self._lsblk_finalize_id is not None:
-            self._unregister_repeater(self._lsblk_finalize_id)
-            GLib.source_remove(self._lsblk_finalize_id)
-            self._lsblk_finalize_id = None
         return None
 
     def close(self, *_):
@@ -194,52 +189,33 @@ class USBManagerMenu(Box, TeardownMixin):
         if animate:
             self.refresh_button.play_animation()
 
-        self._lsblk_lines = []
-        if self._lsblk_finalize_id is not None:
-            self._unregister_repeater(self._lsblk_finalize_id)
-            GLib.source_remove(self._lsblk_finalize_id)
-            self._lsblk_finalize_id = None
+        def _on_done(_ok: bool, stdout: str, _err: str):
+            parsed = self._parse_lsblk_output(stdout)
+            if parsed is None:
+                self.devices = []
+                self._render_devices(error_message="USB scan unavailable")
+                self._update_footer_buttons()
+                if self._parent:
+                    self._parent.update_device_count(0)
+                return
 
-        run_command_async(
-            "lsblk  --output NAME,PATH,TYPE,SIZE,FSTYPE,"
-            "LABEL,MOUNTPOINT,FSUSE%,FSUSED,FSAVAIL,RM,HOTPLUG,TRAN --json",
-            self._on_lsblk_line,
-        )
+            blockdevices = parsed.get("blockdevices", [])
+            self.devices = self._collect_usb_partitions(blockdevices)
 
-    def _on_lsblk_line(self, line: str):
-        """Accumulate lsblk output lines; finalize ~200ms after last line."""
-        self._lsblk_lines.append(line)
-        if self._lsblk_finalize_id is not None:
-            self._unregister_repeater(self._lsblk_finalize_id)
-            GLib.source_remove(self._lsblk_finalize_id)
-        self._lsblk_finalize_id = self._register_repeater(
-            GLib.timeout_add(200, self._finalize_lsblk)
-        )
-
-    def _finalize_lsblk(self):
-        """Parse the accumulated lsblk output and update the device list."""
-        self._lsblk_finalize_id = None
-        output = "\n".join(self._lsblk_lines)
-        self._lsblk_lines = []
-
-        parsed = self._parse_lsblk_output(output)
-
-        if parsed is None:
-            self.devices = []
-            self._render_devices(error_message="USB scan unavailable")
+            self._render_devices()
             self._update_footer_buttons()
             if self._parent:
-                self._parent.update_device_count(0)
-            return
+                self._parent.update_device_count(len(self.devices))
 
-        blockdevices = parsed.get("blockdevices", [])
-        self.devices = self._collect_usb_partitions(blockdevices)
-
-        self._render_devices()
-        self._update_footer_buttons()
-        if self._parent:
-            self._parent.update_device_count(len(self.devices))
-        return False
+        process.run_command_async(
+            [
+                "lsblk",
+                "--output",
+                "NAME,PATH,TYPE,SIZE,FSTYPE,LABEL,MOUNTPOINT,FSUSE%,FSUSED,FSAVAIL,RM,HOTPLUG,TRAN",
+                "--json",
+            ],
+            _on_done,
+        )
 
     @staticmethod
     def _parse_lsblk_output(output: str) -> dict | None:
@@ -509,7 +485,8 @@ class USBManagerMenu(Box, TeardownMixin):
         def on_command_done(*_):
             self._on_action_done()
 
-        run_command_async(command, on_command_done)
+        argv = shlex.split(command) if isinstance(command, str) else list(command)
+        process.run_command_async(argv, on_command_done)
 
     def _on_action_done(self, *_):
         if self._refresh_timer_id is not None:
