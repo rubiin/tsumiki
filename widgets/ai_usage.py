@@ -13,6 +13,7 @@ from fabric.widgets.image import Image
 from fabric.widgets.label import Label
 from fabric.widgets.scrolledwindow import ScrolledWindow
 
+from services import ai_usage_service
 from services.ai_usage import (
     PROVIDER_LABELS,
     PROVIDERS,
@@ -20,7 +21,6 @@ from services.ai_usage import (
     Balance,
     ProviderUsage,
     UsageEntry,
-    ai_usage_service,
     clamp_percent,
     clamp_refresh_interval,
     expire_passed_windows,

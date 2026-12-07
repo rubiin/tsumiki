@@ -19,6 +19,7 @@ from fabric.core.service import Signal
 from fabric.utils import GLib
 
 from services.base import SingletonService
+from utils.constants import HOME_DIR
 from utils.functions import get_http_client
 
 PROVIDER_LABELS = {
@@ -1199,9 +1200,6 @@ class AIUsageService(SingletonService):
             self._timer_id = None
 
 
-ai_usage_service = AIUsageService()
-
-
 # ── Provider fetchers ────────────────────────────────────────────────────────
 
 
@@ -1211,10 +1209,6 @@ def _read_json(path: Path | str) -> Any:
             return json.load(handle)
     except (OSError, ValueError, TypeError):
         return None
-
-
-def _home() -> Path:
-    return Path.home()
 
 
 def _env(name: str) -> str:
@@ -1338,11 +1332,11 @@ def _claude_cache(global_config: Path) -> ProviderUsage | None:
 def fetch_claude() -> ProviderUsage:
     provider_id = "claude"
     configured_home = _env("CLAUDE_CONFIG_DIR")
-    config_dir = Path(configured_home or _home() / ".claude").expanduser()
+    config_dir = Path(configured_home or HOME_DIR / ".claude").expanduser()
     global_config = (
         Path(configured_home) / ".claude.json"
         if configured_home
-        else _home() / ".claude.json"
+        else HOME_DIR / ".claude.json"
     )
     cached = _claude_cache(global_config.expanduser())
     credentials = _read_json(config_dir / ".credentials.json")
@@ -1390,7 +1384,7 @@ def fetch_claude() -> ProviderUsage:
 
 
 def _codex_api_home() -> Path:
-    return Path(_env("CODEX_HOME") or _home() / ".codex").expanduser()
+    return Path(_env("CODEX_HOME") or HOME_DIR / ".codex").expanduser()
 
 
 def fetch_codex() -> ProviderUsage:
@@ -1513,7 +1507,7 @@ def fetch_opencode() -> ProviderUsage:
     provider_id = "opencode"
     key = _env("OPENCODE_GO_API_KEY") or _env("OPENCODE_API_KEY")
     data_dir = Path(
-        _env("OPENCODE_DATA_DIR") or _home() / ".local/share/opencode"
+        _env("OPENCODE_DATA_DIR") or HOME_DIR / ".local/share/opencode"
     ).expanduser()
     if os.environ.get("XDG_DATA_HOME") and not _env("OPENCODE_DATA_DIR"):
         data_dir = Path(os.environ["XDG_DATA_HOME"]) / "opencode"
@@ -1590,8 +1584,8 @@ def fetch_zai() -> ProviderUsage:
 def _kimi_credentials() -> tuple[Path | None, dict]:
     homes = [
         _env("KIMI_CODE_HOME"),
-        str(_home() / ".kimi-code"),
-        str(_home() / ".kimi"),
+        str(HOME_DIR / ".kimi-code"),
+        str(HOME_DIR / ".kimi"),
     ]
     for home in homes:
         if not home:
@@ -1726,7 +1720,7 @@ def fetch_mistral() -> ProviderUsage:
     if key == "vibe-cli-oidc":
         key = ""
     key = key or _vault_key("mistral")
-    vibe_home = Path(_env("VIBE_HOME") or _home() / ".vibe").expanduser()
+    vibe_home = Path(_env("VIBE_HOME") or HOME_DIR / ".vibe").expanduser()
     if not key and vibe_home.is_dir():
         key = _mistral_env_key(vibe_home)
         if key == "vibe-cli-oidc":
@@ -1768,7 +1762,7 @@ def fetch_mistral() -> ProviderUsage:
 def fetch_grok() -> ProviderUsage:
     provider_id = "grok"
     auth = _read_json(
-        Path(_env("GROK_HOME") or _home() / ".grok").expanduser() / "auth.json"
+        Path(_env("GROK_HOME") or HOME_DIR / ".grok").expanduser() / "auth.json"
     )
     access_token = ""
     email = None
@@ -1834,11 +1828,11 @@ def _antigravity_token() -> tuple[str, str] | None:
             pass
     for token_file in (
         sorted(
-            Path(_home() / ".t3").glob(
+            Path(HOME_DIR / ".t3").glob(
                 "userdata/providers/antigravity/*/antigravity-acp/acp_token.json"
             )
         )
-        if (_home() / ".t3").exists()
+        if (HOME_DIR / ".t3").exists()
         else []
     ):
         payload = _read_json(token_file)
@@ -1879,7 +1873,7 @@ def _antigravity_token() -> tuple[str, str] | None:
 def _antigravity_native() -> ProviderUsage | None:
     usage_file = _env("ANTIGRAVITY_USAGE_FILE")
     if not usage_file:
-        cache_home = Path(os.environ.get("XDG_CACHE_HOME", _home() / ".cache"))
+        cache_home = Path(os.environ.get("XDG_CACHE_HOME", HOME_DIR / ".cache"))
         usage_file = str(cache_home / "dms-ai-quotas" / "antigravity-native.json")
     payload = _read_json(usage_file)
     if not isinstance(payload, dict):

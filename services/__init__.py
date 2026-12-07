@@ -115,6 +115,13 @@ def get_cava_service():
     return _get_service("cava", CavaService)
 
 
+def get_ai_service():
+    """Get the ai service (lazy-loaded)."""
+    from .ai_usage import AIUsageService
+
+    return _get_service("ai", AIUsageService)
+
+
 def get_keyboard_service():
     """Get the keyboard service (lazy-loaded)."""
     from .keyboard import KeyboardService
@@ -220,3 +227,4 @@ quotes_service = _LazyServiceProxy(get_quotes_service)
 network_service = _LazyServiceProxy(get_network_service)
 cloudflare_warp_service = _LazyServiceProxy(get_cloudflare_warp_service)
 networkspeed_service = _LazyServiceProxy(get_networkspeed_service)
+ai_usage_service = _LazyServiceProxy(get_ai_service)

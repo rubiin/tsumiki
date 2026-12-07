@@ -4,13 +4,12 @@ semantics, repository sorting, mapping parsing and alert diffing."""
 from __future__ import annotations
 
 import json
-import os
 from concurrent.futures import Future
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
 from utils.decorators import thread
-from utils.functions import ensure_directory, read_json_file, write_json_file
+from utils.functions import read_json_file, write_json_file
 
 # Nerd Font glyphs by codepoint, so they survive editors that strip PUA chars.
 _ICONS = {
@@ -394,18 +393,9 @@ def load_state_file(path: str) -> dict:
     return data if isinstance(data, dict) else {}
 
 
-def _write_state_file(path: str, data: dict) -> None:
-    try:
-        # Callers read the file back right after this future resolves.
-        ensure_directory(os.path.dirname(path), sync=True)
-        write_json_file(path, data, sync=True)
-    except OSError:
-        pass
-
-
 def save_state_file(path: str, data: dict) -> Future[None]:
     """Queue a state write on the thread pool so callers never block on disk."""
-    return thread(_write_state_file, path, data)
+    return thread(write_json_file(path, data, sync=True), path, data)
 
 
 def save_menu_cache(path: str, payload: dict, now: float | None = None) -> Future[None]:
