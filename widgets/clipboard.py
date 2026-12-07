@@ -6,7 +6,6 @@ from urllib.parse import unquote, urlparse
 from fabric.utils import (
     Gdk,
     GdkPixbuf,
-    Gio,
     GLib,
     Gtk,
     bulk_connect,
@@ -25,6 +24,7 @@ from fabric.widgets.scrolledwindow import ScrolledWindow
 from shared.list import ListBox, near_list_end, next_batch_size
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
+from utils import process
 from utils.functions import get_defaults
 from utils.i18n import _
 from utils.icons import get_symbolic_icon
@@ -161,12 +161,12 @@ class ClipHistoryMenu(Box, TeardownMixin):
         if icon_pos == Gtk.EntryIconPosition.SECONDARY:
             self.search_entry.set_text("")
 
-    _launcher_cache: ClassVar[dict[int, Gio.SubprocessLauncher]] = {}
+    _launcher_cache: ClassVar[dict[int, process.SubprocessLauncher]] = {}
 
     def _make_launcher(self, flags):
-        """Return a cached ``Gio.SubprocessLauncher`` for the given flags."""
+        """Return a cached launcher for the given flags."""
         if flags not in self._launcher_cache:
-            self._launcher_cache[flags] = Gio.SubprocessLauncher.new(flags)
+            self._launcher_cache[flags] = process.make_launcher(flags)
         return self._launcher_cache[flags]
 
     def _load_next_batch(self):
@@ -252,10 +252,8 @@ class ClipHistoryMenu(Box, TeardownMixin):
     def _load_clipboard_items_async(self, *_):
         """Load clipboard items asynchronously without blocking UI"""
         try:
-            # Use Gio.Subprocess for true async execution
-            launcher = self._make_launcher(
-                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE
-            )
+            # Use Gio async execution.
+            launcher = self._make_launcher(process.STDOUT_PIPE | process.STDERR_PIPE)
             proc = launcher.spawnv(["cliphist", "list"])
             proc.communicate_async(None, None, self._on_clipboard_list_ready, None)
         except (GLib.Error, OSError) as e:
@@ -531,9 +529,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
             return
 
         try:
-            launcher = self._make_launcher(
-                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE
-            )
+            launcher = self._make_launcher(process.STDOUT_PIPE | process.STDERR_PIPE)
             proc = launcher.spawnv(["cliphist", "decode", item_id])
             proc.communicate_async(None, None, self._on_image_loaded, (item_id, button))
         except (GLib.Error, OSError) as e:
@@ -637,9 +633,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
     def paste_item(self, item_id):
         """Copy the selected item to the clipboard asynchronously"""
         try:
-            launcher = self._make_launcher(
-                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE
-            )
+            launcher = self._make_launcher(process.STDOUT_PIPE | process.STDERR_PIPE)
             proc = launcher.spawnv(["cliphist", "decode", item_id])
             proc.communicate_async(None, None, self._on_paste_decoded, None)
         except (GLib.Error, OSError) as e:
@@ -651,7 +645,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
             _, stdout, _ = proc.communicate_finish(result)
             if stdout:
                 # Now pipe to wl-copy
-                launcher = self._make_launcher(Gio.SubprocessFlags.STDIN_PIPE)
+                launcher = self._make_launcher(process.STDIN_PIPE)
                 wl_proc = launcher.spawnv(["wl-copy"])
                 wl_proc.communicate_async(
                     GLib.Bytes.new(stdout.get_data()),
@@ -675,7 +669,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
         if item_id in self.pinned_item_ids:
             self.pinned_item_ids.discard(item_id)
         try:
-            launcher = self._make_launcher(Gio.SubprocessFlags.NONE)
+            launcher = self._make_launcher(process.NONE)
             proc = launcher.spawnv(["cliphist", "delete", item_id])
             proc.wait_async(None, self._on_delete_complete, None)
         except (GLib.Error, OSError) as e:
@@ -694,7 +688,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
     def clear_history(self, *_):
         """Clear all clipboard history asynchronously"""
         try:
-            launcher = self._make_launcher(Gio.SubprocessFlags.NONE)
+            launcher = self._make_launcher(process.NONE)
             proc = launcher.spawnv(["cliphist", "wipe"])
             proc.wait_async(None, self._on_clear_complete, None)
         except (GLib.Error, OSError) as e:

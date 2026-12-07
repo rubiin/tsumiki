@@ -27,11 +27,11 @@ class SendFileNotificationTest(unittest.TestCase):
 
     def setUp(self):
         patcher = mock.patch.object(
-            screen_record_module.Gio, "Subprocess", autospec=False
+            screen_record_module.process, "spawn", autospec=False
         )
         self.Subprocess = patcher.start()
         self.addCleanup(patcher.stop)
-        self.proc = self.Subprocess.new.return_value
+        self.proc = self.Subprocess.return_value
         self.proc.communicate_utf8_finish.return_value = (None, "view\n", None)
 
         service = make_service()
@@ -63,7 +63,7 @@ class SendFileNotificationTest(unittest.TestCase):
     def test_argv_carries_every_flag_and_action(self):
         self.service._send_file_notification(**self.kwargs)
 
-        argv = self.Subprocess.new.call_args.args[0]
+        argv = self.Subprocess.call_args.args[0]
         self.assertEqual("notify-send", argv[0])
         self.assertIn("files=Show in Files", argv)
         self.assertIn("view=View", argv)
@@ -251,7 +251,7 @@ class NotificationActionMappingTest(unittest.TestCase):
 
     def setUp(self):
         patcher = mock.patch.object(
-            screen_record_module.Gio, "Subprocess", autospec=False
+            screen_record_module.process, "spawn", autospec=False
         )
         self.Subprocess = patcher.start()
         self.addCleanup(patcher.stop)
@@ -260,14 +260,14 @@ class NotificationActionMappingTest(unittest.TestCase):
         self.service._open_path = mock.Mock()
 
     def _fire(self, stdout: str):
-        self.Subprocess.new.return_value.communicate_utf8_finish.return_value = (
+        self.Subprocess.return_value.communicate_utf8_finish.return_value = (
             None,
             stdout,
             None,
         )
-        proc = self.Subprocess.new.return_value
+        proc = self.Subprocess.return_value
         callback = proc.communicate_utf8_async.call_args.args[2]
-        callback(self.Subprocess.new.return_value, mock.Mock())
+        callback(self.Subprocess.return_value, mock.Mock())
 
     def test_screenshot_files_action_opens_its_own_directory(self):
         self.service.send_screenshot_notification(file_path="/tmp/a.png")
@@ -291,8 +291,8 @@ class NotificationActionMappingTest(unittest.TestCase):
     def test_clipboard_capture_sends_a_bare_notification(self):
         self.service.send_screenshot_notification(file_path=None)
 
-        self.Subprocess.new.assert_called_once()
-        argv = self.Subprocess.new.call_args.args[0]
+        self.Subprocess.assert_called_once()
+        argv = self.Subprocess.call_args.args[0]
         self.assertEqual(["notify-send", "Screenshot Sent to Clipboard"], argv)
 
 

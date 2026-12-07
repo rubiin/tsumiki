@@ -340,8 +340,7 @@ class ExecIfTest(unittest.TestCase):
         proc.wait_check_async.side_effect = fake_wait_check_async
         if not exit_ok:
             proc.wait_check_finish.side_effect = Exception("exit 1")
-        with mock.patch("widgets.custom_widget.Gio") as gio:
-            gio.Subprocess.new.return_value = proc
+        with mock.patch("widgets.custom_widget.process.spawn", return_value=proc):
             executor._run_condition(on_ok)
         return on_ok
 
@@ -356,8 +355,9 @@ class ExecIfTest(unittest.TestCase):
         executor = CustomWidgetExecutor(
             {"exec": "echo hi", "exec_if": "not-a-real-command-xyz"}, mock.Mock()
         )
-        with mock.patch("widgets.custom_widget.Gio") as gio:
-            gio.Subprocess.new.side_effect = Exception("spawn failed")
+        with mock.patch(
+            "widgets.custom_widget.process.spawn", side_effect=Exception("spawn failed")
+        ):
             executor._run_condition(on_ok)
 
         on_ok.assert_not_called()
@@ -372,10 +372,9 @@ class ExecIfTest(unittest.TestCase):
         proc.wait_check_async.side_effect = fake_wait_check_async
         proc.wait_check_finish.side_effect = Exception("exit 1")
         with (
-            mock.patch("widgets.custom_widget.Gio") as gio,
+            mock.patch("widgets.custom_widget.process.spawn", return_value=proc),
             mock.patch("widgets.custom_widget.exec_shell_command_async") as run,
         ):
-            gio.Subprocess.new.return_value = proc
             CustomWidgetExecutor(config, mock.Mock()).execute_once()
 
         run.assert_not_called()

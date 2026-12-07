@@ -343,7 +343,7 @@ class CopyToClipboardTest(unittest.TestCase):
         with (
             mock.patch.object(functions, "find_executable", return_value="wl-copy"),
             mock.patch.object(
-                functions.Gio.SubprocessLauncher, "new", return_value=launcher
+                functions.process, "make_launcher", return_value=launcher
             ),
         ):
             copy_to_clipboard("123456", asynchronous=True)
@@ -358,7 +358,7 @@ class CopyToClipboardTest(unittest.TestCase):
         with (
             mock.patch.object(functions, "find_executable", side_effect=find),
             mock.patch.object(
-                functions.Gio.SubprocessLauncher, "new", return_value=launcher
+                functions.process, "make_launcher", return_value=launcher
             ),
         ):
             copy_to_clipboard("123456", asynchronous=True)
@@ -367,7 +367,7 @@ class CopyToClipboardTest(unittest.TestCase):
     def test_no_tool_is_a_noop(self):
         with (
             mock.patch.object(functions, "find_executable", return_value=None),
-            mock.patch.object(functions.Gio.SubprocessLauncher, "new") as launcher_new,
+            mock.patch.object(functions.process, "make_launcher") as launcher_new,
         ):
             copy_to_clipboard("123456", asynchronous=True)
         launcher_new.assert_not_called()

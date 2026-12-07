@@ -1,4 +1,4 @@
-from fabric.utils import Gdk, Gio, GLib, idle_add, logger
+from fabric.utils import Gdk, GLib, idle_add, logger
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.entry import Entry
@@ -7,6 +7,7 @@ from fabric.widgets.stack import Stack
 
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
+from utils import process
 from utils.constants import ASSETS_DIR
 from utils.decorators import run_in_thread
 from utils.functions import get_defaults, read_json_file
@@ -395,7 +396,7 @@ class EmojiPickerMenu(Box):
     def _copy_emoji_to_clipboard(self, emoji_char: str):
         """Copy emoji to clipboard asynchronously."""
         try:
-            launcher = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.STDIN_PIPE)
+            launcher = process.make_launcher(process.STDIN_PIPE)
             proc = launcher.spawnv(["wl-copy"])
             proc.communicate_async(
                 GLib.Bytes.new(emoji_char.encode("utf-8")),

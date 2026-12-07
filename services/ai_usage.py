@@ -6,7 +6,6 @@ import shlex
 import shutil
 import sqlite3
 import string
-import subprocess
 import threading
 import time
 from dataclasses import dataclass, field, replace
@@ -19,6 +18,7 @@ from fabric.core.service import Signal
 from fabric.utils import GLib
 
 from services.base import SingletonService
+from utils import process
 from utils.constants import HOME_DIR
 from utils.functions import get_http_client
 
@@ -1219,16 +1219,13 @@ def _secret_tool(*args: str) -> str:
     if not shutil.which("secret-tool"):
         return ""
     try:
-        completed = subprocess.run(
+        output = process.run_text(
             ["secret-tool", *args],
-            capture_output=True,
-            check=False,
-            text=True,
             timeout=float(os.environ.get("AIQ_VAULT_TIMEOUT", "3")),
         )
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except (OSError, ValueError):
         return ""
-    return completed.stdout.strip() if completed.returncode == 0 else ""
+    return output.strip()
 
 
 def _vault_key(provider: str) -> str:
@@ -1427,16 +1424,10 @@ def _copilot_token() -> str:
     if not shutil.which("gh"):
         return ""
     try:
-        completed = subprocess.run(
-            ["gh", "auth", "token"],
-            capture_output=True,
-            check=False,
-            text=True,
-            timeout=10,
-        )
-    except (OSError, subprocess.SubprocessError):
+        output = process.run_text(["gh", "auth", "token"], timeout=10)
+    except (OSError, ValueError):
         return ""
-    return completed.stdout.strip() if completed.returncode == 0 else ""
+    return output.strip()
 
 
 def fetch_copilot() -> ProviderUsage:

@@ -31,6 +31,7 @@ from fabric.utils import (
     time,
 )
 
+from . import process
 from .constants import (
     BYTES_FACTORS,
     DEFAULT_CONFIG,
@@ -233,7 +234,7 @@ def copy_to_clipboard(text: str, *, asynchronous: bool = False) -> bool:
         return False
 
     try:
-        launcher = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.STDIN_PIPE)
+        launcher = process.make_launcher(process.STDIN_PIPE)
         proc = launcher.spawnv(argv)
         if asynchronous:
             proc.communicate_utf8_async(text or "", None, _on_clipboard_copy_finished)
@@ -245,7 +246,7 @@ def copy_to_clipboard(text: str, *, asynchronous: bool = False) -> bool:
         return False
 
 
-def _on_clipboard_copy_finished(proc: Gio.Subprocess, result: Gio.AsyncResult):
+def _on_clipboard_copy_finished(proc: process.Subprocess, result: process.AsyncResult):
     try:
         proc.communicate_utf8_finish(result)
     except Exception as e:
@@ -599,11 +600,11 @@ def spawn_detached(argv: Sequence[str], cwd: str | None = None) -> None:
     # setsid gives the child its own session so this process exiting cannot signal it.
     if find_executable("setsid"):
         argv.insert(0, "setsid")
-    launcher = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.NONE)
+    launcher = process.make_launcher(process.NONE)
     if cwd:
         launcher.set_cwd(cwd)
     for stream in ("stdin", "stdout", "stderr"):
-        getattr(launcher, f"set_{stream}_file_path")("/dev/null")
+        getattr(launcher, f"set_{stream}_file_path")(os.devnull)
     launcher.spawnv(argv)
 
 
@@ -777,11 +778,11 @@ def _spawn_and_wait(
     """
     argv = shlex.split(cmd) if isinstance(cmd, str) else list(cmd)
     try:
-        process = Gio.Subprocess.new(
+        proc = process.spawn(
             argv,
-            Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE,
+            process.STDOUT_PIPE | process.STDERR_PIPE,
         )
-    except GLib.Error as e:
+    except (GLib.Error, OSError, ValueError, TypeError) as e:
         return None, "", str(e), "missing"
 
     timed_out = False
@@ -790,7 +791,7 @@ def _spawn_and_wait(
         nonlocal timed_out
         timed_out = True
         with contextlib.suppress(GLib.Error):
-            process.force_exit()
+            proc.force_exit()
 
     # A GLib timeout cannot fire while this thread blocks, so the watchdog is a thread.
     watchdog = threading.Timer(timeout, kill) if timeout else None
@@ -798,14 +799,14 @@ def _spawn_and_wait(
         watchdog.daemon = True
         watchdog.start()
     try:
-        _, stdout, stderr = process.communicate_utf8(None, None)
+        _, stdout, stderr = proc.communicate_utf8(None, None)
     finally:
         if watchdog is not None:
             watchdog.cancel()
 
     if timed_out:
         return None, stdout, stderr, "timeout"
-    return process.get_exit_status(), stdout, stderr, None
+    return proc.get_exit_status(), stdout, stderr, None
 
 
 def run_command(

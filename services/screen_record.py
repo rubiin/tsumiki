@@ -4,7 +4,6 @@ from datetime import datetime
 
 from fabric.core.service import Property, Signal
 from fabric.utils import (
-    Gio,
     GLib,
     exec_shell_command,
     exec_shell_command_async,
@@ -14,6 +13,7 @@ from fabric.utils import (
 )
 
 import utils.functions as helpers
+from utils import process
 from utils.constants import APPLICATION_NAME, ASSETS_DIR, HOME_DIR
 from utils.decorators import blocking_thread
 from utils.icons import get_symbolic_icon
@@ -140,17 +140,17 @@ class ScreenRecorderService(SingletonService):
             ]
         )
 
-        proc: Gio.Subprocess = Gio.Subprocess.new(cmd, Gio.SubprocessFlags.STDOUT_PIPE)
+        proc = process.spawn(cmd, process.STDOUT_PIPE)
         handlers = {key: handler for key, _label, handler in actions}
 
-        def _callback(process: Gio.Subprocess, task: Gio.Task):
+        def _callback(child: process.Subprocess, task: process.AsyncResult):
             try:
-                _, stdout, _stderr = process.communicate_utf8_finish(task)
+                _, stdout, _stderr = child.communicate_utf8_finish(task)
             except GLib.Error as err:
                 logger.exception(f"[{log_tag}] Failed read notification action: {err}")
                 return
 
-            if (handler := handlers.get(stdout.strip("\n"))) is not None:
+            if (handler := handlers.get((stdout or "").strip("\n"))) is not None:
                 handler()
 
         proc.communicate_utf8_async(None, None, _callback)
@@ -158,9 +158,8 @@ class ScreenRecorderService(SingletonService):
     def send_screenshot_notification(self, file_path=None):
         if not file_path:
             # Clipboard capture has no file to point at, so no actions or icon hint.
-            proc = Gio.Subprocess.new(
-                ["notify-send", "Screenshot Sent to Clipboard"],
-                Gio.SubprocessFlags.STDOUT_PIPE,
+            proc = process.spawn(
+                ["notify-send", "Screenshot Sent to Clipboard"], process.STDOUT_PIPE
             )
             proc.communicate_utf8_async(None, None, None)
             return

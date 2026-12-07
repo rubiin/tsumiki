@@ -5,7 +5,6 @@ import signal
 
 from fabric.utils import (
     Gdk,
-    Gio,
     GLib,
     bulk_connect,
     exec_shell_command_async,
@@ -16,6 +15,7 @@ from fabric.utils import (
 from fabric.widgets.label import Label
 
 from shared.widget_container import ButtonWidget
+from utils import process
 from utils.functions import truncate_text
 from utils.widget_utils import DelayedRepeater, nerd_font_icon
 
@@ -218,7 +218,7 @@ class CustomWidgetExecutor:
         self._exec_cmd = module_config.get("exec")
         self._exec_if = _get_config_value(module_config, "exec_if", "exec-if")
         self._interval = module_config.get("interval", 0)
-        self._process: Gio.Subprocess | None = None
+        self._process: process.Subprocess | None = None
         self._delayed_repeater: DelayedRepeater | None = None
         self._restart_timer_id: int | None = None
         self._actual_signal: int | None = None
@@ -272,17 +272,17 @@ class CustomWidgetExecutor:
     def _run_condition(self, on_ok):
         """Run ``exec_if``; call ``on_ok`` only when it exits 0."""
         try:
-            proc = Gio.Subprocess.new(
+            proc = process.spawn(
                 shlex.split(os.path.expanduser(self._exec_if)),
-                Gio.SubprocessFlags.NONE,
+                process.NONE,
             )
         except Exception as err:
             logger.warning(f"[CustomWidget] Failed to start exec_if: {err}")
             return
 
-        def _done(process, res):
+        def _done(child, res):
             try:
-                process.wait_check_finish(res)
+                child.wait_check_finish(res)
             except Exception:
                 # Condition not met; skip this update.
                 return

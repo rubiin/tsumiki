@@ -9,9 +9,7 @@ import json
 import mimetypes
 import os
 import re
-from collections.abc import Callable, Sequence
-
-from fabric.utils import Gio, GLib, logger
+from collections.abc import Callable
 
 from .constants import WALLPAPER_DIR, WALLPAPER_STATE_FILE
 from .functions import get_defaults, write_json_file
@@ -160,6 +158,7 @@ def parse_awww_query(text: str) -> dict[str, str]:
         if match:
             active[match.group(1).strip()] = path.strip()
     return active
+
 
 def list_monitors_async(callback: Callable[[list[dict]], None]):
     """Hyprland's monitor list (name, width, height, x, y, ...)."""
