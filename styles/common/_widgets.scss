@@ -497,6 +497,13 @@ $widget-shell-widgets: (
     variable.$bar-widgets-usb_manager-icon_size
   ),
   (
+    "ai_usage",
+    variable.$bar-widgets-ai_usage-border-radius,
+    variable.$bar-widgets-ai_usage-border-enabled,
+    variable.$bar-widgets-ai_usage-border-width,
+    variable.$bar-widgets-ai_usage-icon_size
+  ),
+  (
     "quick_settings",
     variable.$bar-widgets-quick_settings-border-radius,
     variable.$bar-widgets-quick_settings-border-enabled,

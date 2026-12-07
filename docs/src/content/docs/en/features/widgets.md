@@ -133,7 +133,7 @@ grok = true
 antigravity = true
 ```
 
-Credentials come from provider environment variables or existing CLI logins; see `docs/superpowers/specs/2026-12-07-ai-usage-design.md` for provider-specific keys. `{worst}` renders highest available usage percentage; `{worst_provider}` renders its provider; `{available}` renders available provider count. Unknown fields render empty. Percentage values show **used**, not remaining. Balance-only providers render money in the popover. Add `ai_usage` to a bar `layout` section to show it.
+Credentials come from provider environment variables or existing CLI logins; see `docs/superpowers/specs/2026-12-07-ai-usage-design.md` for provider-specific keys. `{worst}` renders highest available usage percentage; `{worst_provider}` renders its provider; `{available}` renders available provider count. Unknown fields render empty. Panel label percentages show **used**; the popover shows **remaining** and selects one provider at a time. Balance-only providers render money in the popover. Add `ai_usage` to a bar `layout` section to show it.
 
 ### Updates
 
