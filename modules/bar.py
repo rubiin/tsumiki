@@ -1,13 +1,14 @@
 import importlib
 
 from fabric import Application
-from fabric.utils import exec_shell_command_async, logger
+from fabric.utils import logger
 from fabric.widgets.box import Box
 from fabric.widgets.centerbox import CenterBox
 from fabric.widgets.eventbox import EventBox
 from fabric.widgets.revealer import Revealer
 
 from shared.widget_container import BaseWindow
+from utils import process
 from utils.constants import ASSETS_DIR
 from utils.widget_settings import BarConfig
 
@@ -213,10 +214,7 @@ class Bar(BaseWindow):
             self._start_hide_timer()
 
         if options["check_updates"]:
-            exec_shell_command_async(
-                f"{ASSETS_DIR}/scripts/barupdate.sh",
-                lambda _: None,
-            )
+            process.run_command_async([f"{ASSETS_DIR}/scripts/barupdate.sh"])
 
     def _on_enter_notify(self, *_):
         """Handle mouse entering the bar area."""

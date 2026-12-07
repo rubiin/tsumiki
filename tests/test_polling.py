@@ -46,7 +46,7 @@ class PollingControllerTest(unittest.TestCase):
     """The next run is armed on exit, and a stopped run never arms one."""
 
     def setUp(self):
-        patcher = mock.patch.object(base_module, "exec_shell_command_async")
+        patcher = mock.patch.object(base_module, "run_command_async")
         self.exec_async = patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -222,7 +222,7 @@ class SlowCycleTest(unittest.TestCase):
         process = mock.Mock()
         with (
             mock.patch.object(base_module, "_drain_stderr"),
-            mock.patch.object(base_module, "exec_shell_command_async") as spawn,
+            mock.patch.object(base_module, "run_command_async") as spawn,
         ):
             spawn.return_value = (process, mock.Mock())
             controller.start()
@@ -254,7 +254,7 @@ class StderrFloodTest(unittest.TestCase):
     def setUp(self):
         self.spawns: list = []
         self.drains: list = []
-        real_exec = base_module.exec_shell_command_async
+        real_exec = base_module.run_command_async
 
         def counting(command, on_line=None):
             self.spawns.append(command)
@@ -265,7 +265,7 @@ class StderrFloodTest(unittest.TestCase):
             return _REAL_DRAIN(process, tag)
 
         for name, replacement in (
-            ("exec_shell_command_async", counting),
+            ("run_command_async", counting),
             ("_drain_stderr", counting_drain),
         ):
             patcher = mock.patch.object(base_module, name, replacement)

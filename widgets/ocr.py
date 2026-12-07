@@ -1,11 +1,12 @@
 import time
 
-from fabric.utils import Gdk, GLib, Gtk, exec_shell_command_async, os
+from fabric.utils import Gdk, GLib, Gtk, os
 
 from shared.widget_container import ButtonWidget
 from utils.constants import ASSETS_DIR
 from utils.functions import get_defaults
 from utils.i18n import _
+from utils.process import run_command_async
 
 _OCR_DEFAULTS = get_defaults("widgets.ocr", {})
 
@@ -56,7 +57,7 @@ class OCRWidget(ButtonWidget):
         if event.button == 3:  # Right click
             self._show_language_menu()
         else:  # Left click
-            exec_shell_command_async(base_command, lambda *_: None)
+            run_command_async(base_command, lambda *_: None)
 
     def _show_language_menu(self):
         langs = self._get_cached_languages()
@@ -65,7 +66,7 @@ class OCRWidget(ButtonWidget):
             return
         self._lang_lines = []
         self._lang_finalize_id = 0
-        exec_shell_command_async("tesseract --list-langs", self._on_lang_line)
+        run_command_async("tesseract --list-langs", self._on_lang_line)
 
     def _on_lang_line(self, line):
         self._lang_lines.append(line)

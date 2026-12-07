@@ -1,8 +1,9 @@
 from functools import partial
 
 from fabric.core.service import Signal
-from fabric.utils import exec_shell_command_async, logger
+from fabric.utils import logger
 
+from utils import process
 from utils.decorators import run_worker_with_idle
 from utils.functions import run_command
 
@@ -73,7 +74,12 @@ class CloudflareWarpService(PolledCommandService):
         if not ok:
             return  # run_command already logged why; the poller keeps state honest.
         self._set_state(connected)
-        exec_shell_command_async("warp-cli status", self._on_line)
+
+        def _on_status(_ok: bool, stdout: str, _err: str) -> None:
+            for line in stdout.splitlines():
+                self._on_line(line)
+
+        process.run_command_async(["warp-cli", "status"], _on_status)
 
     def connect_warp(self) -> None:
         """Start ``warp-cli connect``; ``changed`` fires once it has actually run."""

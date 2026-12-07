@@ -1,6 +1,6 @@
 """Tests for the DNS switch sequencing in ``services/dns_switcher.py``.
 
-Fabric's ``exec_shell_command_async`` does not use a shell, so the steps are
+Fabric's ``run_command_async`` does not use a shell, so the steps are
 run one after another and ``changed`` is published only once they succeed.
 Built via ``__new__`` and stubs: the real service starts a poller.
 """
@@ -95,7 +95,7 @@ class MissingNmcliTest(unittest.TestCase):
         with (
             mock.patch.object(base_module, "find_executable", return_value=None),
             mock.patch.object(dns_module, "NM", None),
-            mock.patch.object(base_module, "exec_shell_command_async") as spawn,
+            mock.patch.object(base_module, "run_command_async") as spawn,
         ):
             DnsSwitcherService()
 
@@ -305,7 +305,7 @@ class RunCommandsTest(unittest.TestCase):
 
     def setUp(self):
         self.service = make_service()
-        patcher = mock.patch.object(dns_module, "exec_shell_command_async")
+        patcher = mock.patch.object(dns_module, "run_command_async")
         self.exec_async = patcher.start()
         self.addCleanup(patcher.stop)
 

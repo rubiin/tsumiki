@@ -73,9 +73,7 @@ class RunCommandBytesAsyncTest(unittest.TestCase):
             done.set()
             loop.quit()
 
-        process.run_command_bytes_async(
-            ["cat"], finished, stdin=b"\x89PNG\xff"
-        )
+        process.run_command_bytes_async(["cat"], finished, stdin=b"\x89PNG\xff")
         loop_thread = threading.Thread(target=loop.run, daemon=True)
         loop_thread.start()
 

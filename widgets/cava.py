@@ -1,4 +1,3 @@
-from fabric.utils import exec_shell_command_async
 from fabric.widgets.box import Box
 from fabric.widgets.label import Label
 
@@ -7,6 +6,7 @@ from services import cava_service
 from shared.widget_container import ButtonWidget
 from utils.constants import BAR_GLYPHS
 from utils.functions import get_defaults, safe_disconnect
+from utils.process import run_command_async
 
 _CAVA_DEFAULTS = get_defaults("widgets.cava", {})
 
@@ -43,7 +43,7 @@ class CavaWidget(ButtonWidget):
 
         self.connect(
             "clicked",
-            lambda _: exec_shell_command_async(
+            lambda _: run_command_async(
                 "kitty --title cava-visualizer sh -c 'cava'", lambda *_: None
             ),
         )

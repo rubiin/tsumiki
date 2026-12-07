@@ -69,7 +69,7 @@ class WarpToggleTest(unittest.TestCase):
         self.pool = ThreadPoolExecutor(max_workers=1)
         self._patch(decorators, "blocking_thread", self.pool.submit)
         self._patch(warp_module, "run_command", self._fake_run_command)
-        self._patch(warp_module, "exec_shell_command_async", mock.Mock())
+        self._patch(warp_module, "run_command_async", mock.Mock())
         self._patch(decorators, "GLib", mock.Mock(idle_add=self._capture_idle))
 
         # Cleanups run last-in-first-out: release the worker, then join it, so it
@@ -163,7 +163,7 @@ class WarpToggleTest(unittest.TestCase):
         self.dispatch()
 
         self.assertEqual(
-            "warp-cli status", warp_module.exec_shell_command_async.call_args.args[0]
+            "warp-cli status", warp_module.run_command_async.call_args.args[0]
         )
 
     def test_a_failed_command_publishes_nothing(self):
@@ -191,7 +191,7 @@ class WarpArgvTest(unittest.TestCase):
         for name, replacement in (
             ("run_worker_with_idle", inline),
             ("run_command", self._record),
-            ("exec_shell_command_async", mock.Mock()),
+            ("run_command_async", mock.Mock()),
         ):
             patcher = mock.patch.object(warp_module, name, replacement)
             self.addCleanup(patcher.stop)

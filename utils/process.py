@@ -1,9 +1,11 @@
 import os
+import shlex
 import shutil
 import signal
 import threading
 from collections.abc import Callable, Sequence
 from contextlib import suppress
+from typing import Any
 
 from fabric.utils import logger
 from gi.repository import Gio, GLib
@@ -35,6 +37,7 @@ __all__ = [
     "make_launcher",
     "returncode",
     "run_command_async",
+    "run_command_async_capture",
     "run_command_bytes_async",
     "spawn",
     "terminate",
@@ -232,16 +235,40 @@ def terminate(proc: Gio.Subprocess, timeout: float = 1.0) -> None:
 
 
 def run_command_async(
+    argv: list[str] | str,
+    callback: Callable[[str], Any] | None = None,
+) -> tuple[Subprocess, Gio.DataInputStream]:
+    """Run *argv* without a shell; call *callback* once per stdout line."""
+    argv_list = shlex.split(argv) if isinstance(argv, str) else list(argv)
+    proc = spawn(argv_list, STDOUT_PIPE | STDERR_PIPE)
+    stream = Gio.DataInputStream(
+        base_stream=proc.get_stdout_pipe(),
+        close_base_stream=True,
+    )
+
+    def read_again(source: Gio.DataInputStream) -> None:
+        source.read_line_async(GLib.PRIORITY_DEFAULT, None, on_line)
+
+    def on_line(source: Gio.DataInputStream, result: Gio.AsyncResult) -> None:
+        try:
+            output, *_ = source.read_line_finish_utf8(result)
+        except GLib.Error:
+            return
+        if output is None:
+            return
+        if callback:
+            callback(output)
+        read_again(source)
+
+    read_again(stream)
+    return proc, stream
+
+
+def run_command_async_capture(
     argv: list[str],
     callback: Callable[[bool, str, str], None] | None = None,
 ):
-    """
-    Run `argv` without a shell and call `callback(success, stdout, stderr)` once
-    the process exits.
-
-    Unlike `fabric.utils.exec_shell_command_async`, the callback fires even when
-    the command prints nothing, and stderr is captured, so failures are visible.
-    """
+    """Capture stdout/stderr and call *callback* once with success, output, error."""
     try:
         process = spawn(argv, STDOUT_PIPE | STDERR_PIPE)
     except (GLib.Error, OSError, ValueError) as e:

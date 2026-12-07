@@ -3,13 +3,13 @@ from datetime import datetime
 
 from fabric.utils import (
     cooldown,
-    exec_shell_command_async,
     logger,
 )
 
 from shared.widget_container import ButtonWidget
 from utils.constants import ASSETS_DIR
 from utils.functions import get_defaults
+from utils.process import run_command_async
 
 _UPDATES_DEFAULTS = get_defaults("widgets.updates", {})
 
@@ -127,7 +127,7 @@ class UpdatesWidget(ButtonWidget):
         )
         logger.debug(f"[Updates] {log_msg}")
 
-        exec_shell_command_async(
+        run_command_async(
             f"{self.base_command}{suffix}",
             self._update_values,
         )

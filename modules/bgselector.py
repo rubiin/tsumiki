@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fabric.utils import exec_shell_command_async, math
+from fabric.utils import math
 from fabric.widgets.box import Box
 from fabric.widgets.image import Image
 from fabric.widgets.revealer import Revealer
@@ -11,6 +11,7 @@ from PIL import ImageFilter, ImageOps
 from shared.animator import Animator
 from shared.widget_container import BaseWindow
 from utils.constants import WALLPAPER_BLURRED_DIR, WALLPAPER_DIR, WALLPAPER_THUMBS_DIR
+from utils import process
 
 SCREEN_SIZE = (1920, 1080)
 SPACING = 20
@@ -185,15 +186,35 @@ class Bgselector(BaseWindow):
             .get_child()
             .get_name()
         )
-        exec_shell_command_async(
-            f"swww img {WALLPAPER_DIR + file_name} "
-            "-t grow --transition-duration 1 --transition-fps 75 -n workspaces",
-            lambda *_: None,
+        process.run_command_async(
+            [
+                "swww",
+                "img",
+                WALLPAPER_DIR + file_name,
+                "-t",
+                "grow",
+                "--transition-duration",
+                "1",
+                "--transition-fps",
+                "75",
+                "-n",
+                "workspaces",
+            ]
         )
-        exec_shell_command_async(
-            f"swww img {WALLPAPER_BLURRED_DIR + file_name} "
-            "-t grow --transition-duration 1 --transition-fps 75 -n overview",
-            lambda *_: None,
+        process.run_command_async(
+            [
+                "swww",
+                "img",
+                WALLPAPER_BLURRED_DIR + file_name,
+                "-t",
+                "grow",
+                "--transition-duration",
+                "1",
+                "--transition-fps",
+                "75",
+                "-n",
+                "overview",
+            ]
         )
         self.toggle()
 

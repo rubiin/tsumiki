@@ -1,3 +1,4 @@
+import shlex
 import tempfile
 from collections.abc import Callable, Sequence
 from datetime import datetime
@@ -6,7 +7,6 @@ from fabric.core.service import Property, Signal
 from fabric.utils import (
     GLib,
     exec_shell_command,
-    exec_shell_command_async,
     idle_add,
     logger,
     os,
@@ -35,7 +35,8 @@ class ScreenRecorderService(SingletonService):
 
     def record_and_emit(self, command):
         self._start_recording_timer_id = None
-        exec_shell_command_async(command, lambda *_: None)
+        argv = shlex.split(command) if isinstance(command, str) else list(command)
+        process.run_command_async(argv)
         self.emit("recording", True)
         return False
 
@@ -100,11 +101,11 @@ class ScreenRecorderService(SingletonService):
         A list, not a shell string: the path is user-configured and must not be
         re-parsed by a shell.
         """
-        exec_shell_command_async(["xdg-open", directory])
+        process.run_command_async(["xdg-open", directory])
 
     def _open_path(self, path: str, *command: str) -> None:
         """Run ``command path`` without a shell - e.g. ``swappy -f <file>``."""
-        exec_shell_command_async([*command, path])
+        process.run_command_async([*command, path])
 
     def _send_file_notification(
         self,
@@ -272,7 +273,7 @@ class ScreenRecorderService(SingletonService):
         def take_screenshot():
             self._screenshot_timer_id = None
             try:
-                exec_shell_command_async(" ".join(command), after_screenshot)
+                process.run_command_async(list(command), after_screenshot)
             except (GLib.Error, OSError):
                 logger.exception(f"[SCREENSHOT] Failed to run command: {command}")
             return False

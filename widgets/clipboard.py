@@ -51,9 +51,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
 
         self._parent = parent
         self.clipboard_service = (
-            clipboard_service
-            if clipboard_service is not None
-            else ClipboardService()
+            clipboard_service if clipboard_service is not None else ClipboardService()
         )
 
         # Create a temporary directory for image icons

@@ -73,7 +73,7 @@ class ClipboardHistoryTest(unittest.TestCase):
         def run(_argv, callback, *, stdin=None):
             callback(
                 True,
-                b"1\thello\n\n2\t<meta http-equiv=\"content-type\" ...>\n3\timage",
+                b'1\thello\n\n2\t<meta http-equiv="content-type" ...>\n3\timage',
                 b"",
             )
 

@@ -1,9 +1,10 @@
-from fabric.utils import Gdk, exec_shell_command_async, os
+from fabric.utils import Gdk, os
 
 from shared.widget_container import ButtonWidget
 from utils.constants import ASSETS_DIR
 from utils.functions import get_defaults
 from utils.i18n import _
+from utils.process import run_command_async
 
 _HYPRPICKER_DEFAULTS = get_defaults("widgets.hyprpicker", {})
 
@@ -48,10 +49,10 @@ class HyprPickerWidget(ButtonWidget):
         if event.type == Gdk.EventType.BUTTON_PRESS:
             if event.button == 1:
                 # Left click: HEX
-                exec_shell_command_async([*base_command, "-hex"])
+                run_command_async([*base_command, "-hex"])
             elif event.button == 2:
                 # Middle click: HSV
-                exec_shell_command_async([*base_command, "-hsv"])
+                run_command_async([*base_command, "-hsv"])
             elif event.button == 3:
                 # Right click: RGB
-                exec_shell_command_async([*base_command, "-rgb"])
+                run_command_async([*base_command, "-rgb"])

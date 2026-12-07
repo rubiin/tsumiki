@@ -3,8 +3,9 @@ from collections.abc import Callable
 
 import gi
 from fabric.core.service import Property, Signal
-from fabric.utils import GLib, exec_shell_command, exec_shell_command_async, logger
+from fabric.utils import GLib, exec_shell_command, logger
 
+from utils import process
 from utils.constants import DEFAULT_PROVIDERS
 from utils.decorators import run_worker_with_idle
 
@@ -176,8 +177,8 @@ class DnsSwitcherService(PolledCommandService):
     ) -> None:
         """Run *commands* one after another, then report whether all succeeded.
 
-        A list, not a ``&&`` chain: ``exec_shell_command_async`` uses no shell, so
-        ``&&`` would arrive as a literal argument and drop every later step.
+        A list, not a ``&&`` chain: ``process.spawn`` uses no shell, so ``&&``
+        would arrive as a literal argument and drop every later step.
         """
 
         def step(index: int):
@@ -187,15 +188,15 @@ class DnsSwitcherService(PolledCommandService):
 
             argv = commands[index]
             try:
-                process, _ = exec_shell_command_async(argv)
+                proc = process.spawn(argv)
             except GLib.Error as e:
                 logger.warning(f"[DNS] {' '.join(argv)} failed to start: {e.message}")
                 on_finished(False)
                 return
 
-            def finished(proc, res, index=index):
+            def finished(p, res, index=index):
                 try:
-                    status = proc.wait_finish(res)
+                    status = p.wait_finish(res)
                 except GLib.Error:
                     status = -1
                 if status != 0:
@@ -206,7 +207,7 @@ class DnsSwitcherService(PolledCommandService):
                     return
                 step(index + 1)
 
-            process.wait_async(None, finished)
+            proc.wait_async(None, finished)
 
         step(0)
 
