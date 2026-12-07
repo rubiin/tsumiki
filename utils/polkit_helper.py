@@ -247,9 +247,7 @@ class PolkitHelperSession:
         while True:
             line = self._read_line(deadline)
             if line == "":
-                return HelperResult(
-                    False, last_error or "Authentication failed."
-                )
+                return HelperResult(False, last_error or "Authentication failed.")
 
             message = parse_helper_line(line)
             if message.kind == "prompt":

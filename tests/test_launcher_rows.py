@@ -205,7 +205,7 @@ class SelectableRowTest(unittest.TestCase):
 
         self.assertEqual("", self.launcher._last_icon)
 
-    def test_port_rows_add_trailing_kill_button(self):
+    def test_port_rows_add_trailing_kill_icon(self):
         result = PluginResult(
             title=":8000  TCP  0.0.0.0",
             subtitle="python3 (PID 204209)",
@@ -219,6 +219,10 @@ class SelectableRowTest(unittest.TestCase):
         button = self.launcher._create_port_result_row(plugin, result)
         kill_button = button._trailing_button
         kill_button.set_sensitive.assert_called_once_with(True)
+        kill_kwargs = self.recorder.of("Button")[-1]
+        self.assertNotIn("label", kill_kwargs)
+        self.assertIsNotNone(kill_kwargs["image"])
+        self.assertEqual("window-close-symbolic", self.launcher._last_icon)
         connected = {
             call[0][0]: call[0][1] for call in kill_button.connect.call_args_list
         }
@@ -236,6 +240,19 @@ class SelectableRowTest(unittest.TestCase):
         button = self.launcher._create_port_result_row(mock.Mock(), result)
 
         button._trailing_button.set_sensitive.assert_called_once_with(False)
+        self.assertEqual("security-high-symbolic", self.launcher._last_icon)
+
+    def test_port_rows_keep_application_list_vertical_metrics(self):
+        styles = (
+            Path(__file__).resolve().parent.parent / "styles" / "_launcher.scss"
+        ).read_text(encoding="utf-8")
+
+        port_block = styles.split(".launcher-list-item.launcher-port-row {", 1)[
+            1
+        ].split("\n}", 1)[0]
+
+        for property_name in ("min-height", "margin", "padding"):
+            self.assertNotIn(property_name, port_block)
 
     def test_execute_port_kill_refreshes_current_query(self):
         result = PluginResult(title=":8000", data=SimpleNamespace(pid=123))

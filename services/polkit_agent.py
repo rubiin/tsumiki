@@ -233,9 +233,7 @@ class PolkitAgentService(SingletonService):
             result = session.run()
             GLib.idle_add(self._on_attempt_done, generation, session, result)
 
-        self._worker = threading.Thread(
-            target=work, name="polkit-helper", daemon=True
-        )
+        self._worker = threading.Thread(target=work, name="polkit-helper", daemon=True)
         self._worker.start()
         return True
 
