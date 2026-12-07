@@ -30,7 +30,7 @@ _REAP_TIMEOUT_SECONDS = 1.0
 class PluginResult:
     """A single selectable row rendered in the launcher for a slash command."""
 
-    __slots__ = ("data", "icon", "subtitle", "title")
+    __slots__ = ("data", "icon", "style_classes", "subtitle", "title")
 
     def __init__(
         self,
@@ -38,11 +38,13 @@ class PluginResult:
         subtitle: str = "",
         icon: str | None = None,
         data: Any = None,
+        style_classes: list[str] | None = None,
     ):
         self.title = title
         self.subtitle = subtitle
         self.icon = icon
         self.data = data
+        self.style_classes = list(style_classes or ())
 
     def __repr__(self) -> str:  # pragma: no cover - debug helper
         return f"<PluginResult title={self.title!r}>"

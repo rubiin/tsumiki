@@ -182,6 +182,28 @@ class SelectableRowTest(unittest.TestCase):
 
         self.assertEqual(["2 + 2"], [kw["label"] for kw in self.recorder.of("Label")])
 
+    def test_a_result_row_can_add_its_own_style_classes(self):
+        result = PluginResult(
+            title=":8080  TCP  0.0.0.0",
+            subtitle="python3 (PID 204209)",
+            icon="",
+            style_classes=["launcher-port-row"],
+        )
+
+        self.launcher._create_plugin_result_row(self.plugin, result)
+
+        item = next(kw for kw in self.recorder.of("Box") if kw.get("name"))
+        self.assertEqual(
+            ["launcher-list-item", "launcher-port-row"], item["style_classes"]
+        )
+
+    def test_an_explicit_empty_icon_suppresses_the_plugin_icon(self):
+        result = PluginResult(title=":8080", icon="")
+
+        self.launcher._create_plugin_result_row(self.plugin, result)
+
+        self.assertEqual("", self.launcher._last_icon)
+
     def test_a_command_row_inserts_its_own_name(self):
         self.launcher._create_command_row(self.plugin)
 

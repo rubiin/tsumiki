@@ -116,6 +116,15 @@ $search-bg-focus: color.mix(theme.$surface-disabled, theme.$background-alt, 80%)
   color: theme.$text-muted;
 }
 
+// Port rows mirror a port table: monospaced so the port, protocol and
+// address columns line up down the list.
+.launcher-list-item.launcher-port-row {
+  .launcher-item-title,
+  .launcher-item-subtitle {
+    font-family: "JetBrainsMono Nerd Font Mono", monospace;
+  }
+}
+
 .launcher-item-icon {
   border-radius: variable.$radius-md;
   -gtk-icon-effect: none;
