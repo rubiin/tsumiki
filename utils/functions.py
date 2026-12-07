@@ -70,6 +70,16 @@ def register_temp_resource(path: str):
     TEMP_PATHS.add(path)
 
 
+def source_is_alive(source_id: int) -> bool:
+    """True if a GLib source id is still armed on the default main context."""
+    if not source_id:
+        return False
+    try:
+        return GLib.MainContext.default().find_source_by_id(source_id) is not None
+    except Exception:
+        return False
+
+
 def truncate_text(text: str, max_length: int) -> str:
     """Truncate text to *max_length* characters, appending an ellipsis."""
     if len(text) <= max_length:

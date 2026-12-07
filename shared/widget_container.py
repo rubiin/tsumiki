@@ -13,6 +13,7 @@ from loguru import logger
 
 from services import style_service
 from utils.functions import safe_disconnect
+from utils.functions import source_is_alive as _source_is_alive
 from utils.icons import get_text_icon
 from utils.widget_colors import (
     build_widget_colors_css,
@@ -23,15 +24,6 @@ from utils.widget_colors import (
 
 if TYPE_CHECKING:
     from utils.widget_utils import DelayedRepeater
-
-
-def _source_is_alive(source_id: int) -> bool:
-    """True while *source_id* is still armed on the default main context.
-
-    ``GLib.source_remove`` on a spent id is a GLib-CRITICAL on stderr, so
-    callers use this to avoid removing a source that ended by itself.
-    """
-    return GLib.MainContext.default().find_source_by_id(source_id) is not None
 
 
 def format_panel_label(template: str, glyph: str = "", **fields: str) -> str:

@@ -550,8 +550,6 @@ class AIUsageMenu(PopoverContentMixin, Box):
         return entry
 
 
-
-
 class AIUsageWidget(ButtonWidget, PopoverMixin):
     """Panel button rendering configurable AI provider usage."""
 

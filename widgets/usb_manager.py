@@ -137,8 +137,6 @@ class USBManagerMenu(Box, TeardownMixin):
         self._refresh_timer_id = None
         return None
 
-
-
     def _is_usb_disk(self, node: dict) -> bool:
         return node.get("type") == "disk" and (
             str(node.get("tran", "")).lower() == "usb"

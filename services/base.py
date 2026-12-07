@@ -266,4 +266,4 @@ class PolledCommandService(SingletonService):
 
     def destroy(self) -> None:
         """Stop the poller; fabric's ``Service`` has no ``destroy`` to chain to."""
-        self._poller.stop()
+        self.pause_polling()

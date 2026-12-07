@@ -364,8 +364,6 @@ class PomodoroMenu(Box, TeardownMixin):
         self.reset_all()
 
 
-
-
 class PomodoroWidget(ButtonWidget, PopoverMixin):
     """Panel widget that opens pomodoro timer popover."""
 

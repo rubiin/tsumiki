@@ -12,13 +12,9 @@ import uuid
 from fabric.utils import GLib, logger
 
 from utils.constants import DESKTOP_NOTES_FILE, NOTE_COLORS
-from utils.functions import write_json_file
+from utils.functions import source_is_alive, write_json_file
 
 SAVE_DELAY_MS = 800
-
-
-def _source_is_alive(source_id: int) -> bool:
-    return GLib.MainContext.default().find_source_by_id(source_id) is not None
 
 
 def _normalise_note(note: dict) -> dict | None:
@@ -96,13 +92,13 @@ class NotesService:
         self.save_soon()
 
     def save_soon(self) -> None:
-        if self._save_id is not None and _source_is_alive(self._save_id):
+        if self._save_id is not None and source_is_alive(self._save_id):
             GLib.source_remove(self._save_id)
         self._save_id = GLib.timeout_add(self.save_delay_ms, self._save)
 
     def flush(self) -> None:
         """Write pending changes now, for teardown and tests."""
-        if self._save_id is not None and _source_is_alive(self._save_id):
+        if self._save_id is not None and source_is_alive(self._save_id):
             GLib.source_remove(self._save_id)
         self._save_id = None
         self._write()
