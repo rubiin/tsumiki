@@ -13,7 +13,7 @@ from fabric.widgets.label import Label
 
 from shared.buttons import HoverButton, ScanButton
 from shared.list import ListBox
-from shared.mixins import PopoverContentMixin, PopoverMixin
+from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
 from utils import process
 from utils.functions import get_defaults

@@ -510,7 +510,7 @@ def check_if_day(
 
 
 def _parse_hhmm_time(time: str) -> tuple[int, int] | None:
-    """Parse ``HHMM`` or ``HH:MM`` into ``(hour, minute)``; return ``None`` if invalid."""
+    """Parse HHMM/HH:MM into (hour, minute); return None if invalid."""
     if not time:
         return None
     s = str(time)

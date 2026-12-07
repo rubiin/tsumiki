@@ -48,18 +48,25 @@ def make_label(
     return label
 
 
+def _normalize_style_classes(
+    base: list[str] | None, style_classes: str | list[str] | None
+) -> list[str]:
+    classes = list(base or [])
+    if style_classes:
+        if isinstance(style_classes, str):
+            classes += style_classes.split()
+        else:
+            classes += list(style_classes)
+    return classes
+
+
 def make_icon(
     icon: str,
     style_classes: str | list[str] | None = None,
     name: str | None = None,
 ) -> Label:
     """A Nerd Font glyph label."""
-    classes = []
-    if style_classes:
-        if isinstance(style_classes, str):
-            classes += style_classes.split()
-        else:
-            classes += list(style_classes)
+    classes = _normalize_style_classes([], style_classes)
     return nerd_font_icon(icon=icon, name=name, props={"style_classes": classes})
 
 
@@ -75,13 +82,7 @@ class ActionIconButton(Button):
         name: str | None = None,
         **kwargs,
     ):
-        classes = ["github-tray-action-btn"]
-        if style_classes:
-            classes += (
-                style_classes.split()
-                if isinstance(style_classes, str)
-                else list(style_classes)
-            )
+        classes = _normalize_style_classes(["github-tray-action-btn"], style_classes)
         options: dict = {}
         if on_clicked is not None:
             options["on_clicked"] = on_clicked
@@ -106,13 +107,7 @@ class Card(Button):
         child=None,
         **kwargs,
     ):
-        classes = ["github-tray-card"]
-        if style_classes:
-            classes += (
-                style_classes.split()
-                if isinstance(style_classes, str)
-                else list(style_classes)
-            )
+        classes = _normalize_style_classes(["github-tray-card"], style_classes)
         options: dict = {}
         if on_clicked is not None:
             options["on_clicked"] = on_clicked
@@ -134,13 +129,7 @@ class CardBox(Box):
         name: str | None = None,
         **kwargs,
     ):
-        classes = ["github-tray-card"]
-        if style_classes:
-            classes += (
-                style_classes.split()
-                if isinstance(style_classes, str)
-                else list(style_classes)
-            )
+        classes = _normalize_style_classes(["github-tray-card"], style_classes)
         super().__init__(
             name=name,
             style_classes=classes,
