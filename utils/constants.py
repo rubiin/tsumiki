@@ -36,7 +36,6 @@ CSS_PATH = f"{APP_DATA_DIRECTORY}/main.css"
 
 ASSETS_DIR = get_relative_path("../assets/")
 
-
 WALLPAPER_DIR = f"{HOME_DIR}/Pictures/Wallpapers"
 WALLPAPER_THUMBS_DIR = f"{WALLPAPER_DIR}/.thumbs"
 WALLPAPER_BLURRED_DIR = f"{WALLPAPER_DIR}/.blurred"

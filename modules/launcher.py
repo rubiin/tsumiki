@@ -28,6 +28,7 @@ from utils.app import AppUtils
 from utils.constants import LAUNCHER_USAGE_FILE, PINNED_APPS_FILE
 from utils.decorators import blocking_thread
 from utils.functions import (
+    ensure_file,
     get_defaults,
     read_json_file,
     ttl_lru_cache,
@@ -370,6 +371,8 @@ class Launcher(PopupWindow):
             if self.config.plugins_enabled
             else None
         )
+
+        ensure_file(LAUNCHER_USAGE_FILE)
         self._plugin_mode = False
         self._plugin_command = ""
         self._plugin_args = ""
@@ -500,8 +503,7 @@ class Launcher(PopupWindow):
             return
         self._usage[key] = self._usage.get(key, 0) + 1
         with suppress(OSError):
-            os.makedirs(os.path.dirname(LAUNCHER_USAGE_FILE), exist_ok=True)
-        write_json_file(LAUNCHER_USAGE_FILE, self._usage)
+            write_json_file(LAUNCHER_USAGE_FILE, self._usage)
 
     def _pinned_apps(self) -> list[DesktopApp]:
         """Resolve the dock's pinned app ids to desktop apps."""
