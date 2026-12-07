@@ -36,7 +36,6 @@ __all__ = [
     "returncode",
     "run_command_async",
     "run_command_bytes_async",
-    "run_text",
     "spawn",
     "terminate",
     "wait",
@@ -172,19 +171,6 @@ def run_command_bytes_async(
             )
 
     proc.communicate_async(stdin_buf, None, on_done, None)
-
-
-def run_text(argv: Sequence[str], timeout: float | None = None) -> str:
-    """Return stdout on success, or `""` on any command failure."""
-    proc: Gio.Subprocess | None = None
-    try:
-        proc = spawn(argv, STDOUT_PIPE | STDERR_PIPE)
-        stdout, _stderr = communicate(proc, timeout=timeout)
-    except (OSError, ValueError, TypeError, GLib.Error, ProcessTimeoutError):
-        return ""
-    if returncode(proc) != 0:
-        return ""
-    return stdout.decode("utf-8", "replace")
 
 
 def returncode(proc: Gio.Subprocess) -> int:
