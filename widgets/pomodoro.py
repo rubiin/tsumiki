@@ -7,7 +7,7 @@ from fabric.widgets.button import Button
 from fabric.widgets.label import Label
 from fabric.widgets.overlay import Overlay
 
-from shared.mixins import PopoverMixin
+from shared.mixins import PopoverContentMixin, PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
 from utils.functions import get_defaults
 from utils.i18n import _
@@ -363,9 +363,7 @@ class PomodoroMenu(Box, TeardownMixin):
         """Reset all progress."""
         self.reset_all()
 
-    def close(self, *_):
-        if self._parent is not None:
-            self._parent.hide_popover()
+
 
 
 class PomodoroWidget(ButtonWidget, PopoverMixin):

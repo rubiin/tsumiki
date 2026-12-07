@@ -8,7 +8,7 @@ from fabric.widgets.scrolledwindow import ScrolledWindow
 
 from services import dns_switcher_service
 from shared.list import ListBox
-from shared.mixins import PopoverMixin
+from shared.mixins import PopoverContentMixin, PopoverMixin
 from shared.widget_container import ButtonWidget
 from utils.constants import DEFAULT_PROVIDERS
 from utils.functions import get_defaults
@@ -19,7 +19,7 @@ from utils.widget_utils import nerd_font_icon
 _DNS_SWITCHER_DEFAULTS = get_defaults("widgets.dns_switcher", {})
 
 
-class DnsSwitcherPopover(Box):
+class DnsSwitcherPopover(PopoverContentMixin, Box):
     """Popover content matching Noctalia DNS Switcher UI."""
 
     def __init__(self, parent=None, **kwargs):
@@ -274,9 +274,7 @@ class DnsSwitcherPopover(Box):
             self._service.disconnect(self._handler_id)
             self._handler_id = None
 
-    def close(self, *_):
-        if self._parent:
-            self._parent.hide_popover()
+
 
 
 class DnsSwitcherWidget(ButtonWidget, PopoverMixin):

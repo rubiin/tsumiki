@@ -30,7 +30,7 @@ from services.ai_usage import (
     label_fields,
     render_label_format,
 )
-from shared.mixins import PopoverMixin
+from shared.mixins import PopoverContentMixin, PopoverMixin
 from shared.widget_container import ButtonWidget
 from utils.constants import ASSETS_DIR
 from utils.functions import get_defaults, safe_disconnect
@@ -272,7 +272,7 @@ def _provider_logo(provider_id: str, size: int) -> Image | Label:
     )
 
 
-class AIUsageMenu(Box):
+class AIUsageMenu(PopoverContentMixin, Box):
     """Selected-provider AI quota breakdown."""
 
     def __init__(self, parent=None, **kwargs):
@@ -549,9 +549,7 @@ class AIUsageMenu(Box):
             entry.add(reset)
         return entry
 
-    def close(self, *_):
-        if self._parent:
-            self._parent.hide_popover()
+
 
 
 class AIUsageWidget(ButtonWidget, PopoverMixin):
