@@ -9,7 +9,7 @@ from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
 from utils.constants import ASSETS_DIR
 from utils.decorators import run_in_thread
-from utils.functions import ensure_file, get_defaults, read_json_file
+from utils.functions import get_defaults, read_json_file
 from utils.i18n import _
 
 # Module-level cache for emoji data — parsed once, reused across picker opens
@@ -43,7 +43,6 @@ class EmojiPickerMenu(Box):
         self._emoji_loading = False  # Loading state flag
         self._pending_query = None  # Query to execute after loading
         self._emoji_file_path = f"{ASSETS_DIR}/emoji.json"
-        ensure_file(self._emoji_file_path)
 
         self.stack = Stack(
             name="viewport",

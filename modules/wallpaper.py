@@ -20,11 +20,9 @@ from shared.buttons import HoverButton
 from shared.popup import PopupWindow
 from shared.rounded_image import RoundedCoverImage
 from utils.config import tsumiki_config
-from utils.constants import WALLPAPER_STATE_FILE
 from utils.decorators import run_in_thread
 from utils.functions import (
     ensure_directory,
-    ensure_file,
     expand_env,
     get_defaults,
     spawn_detached,
@@ -214,8 +212,6 @@ class WallpaperGrid(ScrolledWindow):
         self._tile_radius = tile_radius
         # move keyboard focus to the current wallpaper once hyprpaper says which it is
         self._focus_current = False
-
-        ensure_file(WALLPAPER_STATE_FILE)
 
         self.flowbox = Gtk.FlowBox(
             homogeneous=True,
