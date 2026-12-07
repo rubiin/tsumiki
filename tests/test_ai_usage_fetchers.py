@@ -1,11 +1,15 @@
 import json
 import os
+import shlex
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from services.ai_usage import (
+    _copilot_token,
+    _exec_shell_stdout,
+    _secret_tool,
     fetch_antigravity,
     fetch_claude,
     fetch_codex,
@@ -237,6 +241,63 @@ class FetcherTest(unittest.TestCase):
             "native",
         )
         self.assertEqual(result.entries[0].percent_used, 75)
+
+
+class ShellHelperTest(unittest.TestCase):
+    """Credential lookups use `exec_shell_command`."""
+
+    def test_secret_tool_uses_exec_shell_command_with_quoted_args(self):
+        args = ("lookup", "service name", "user")
+        with (
+            mock.patch(
+                "services.ai_usage.shutil.which", return_value="/bin/secret-tool"
+            ),
+            mock.patch(
+                "services.ai_usage.exec_shell_command", return_value=SECRET
+            ) as exec_command,
+        ):
+            self.assertEqual(SECRET, _secret_tool(*args))
+
+        shell_command = exec_command.call_args.args[0]
+        shell_parts = shlex.split(shell_command)
+        self.assertEqual(["sh", "-c"], shell_parts[:2])
+        quoted_command = shlex.join(["secret-tool", *args])
+        self.assertIn(f"output=$({quoted_command} 2>/dev/null)", shell_parts[2])
+
+    def test_secret_tool_returns_empty_on_failure(self):
+        with (
+            mock.patch(
+                "services.ai_usage.shutil.which", return_value="/bin/secret-tool"
+            ),
+            mock.patch("services.ai_usage.exec_shell_command", return_value=False),
+        ):
+            self.assertEqual("", _secret_tool("lookup"))
+
+    def test_copilot_token_uses_exec_shell_command(self):
+        with (
+            mock.patch("services.ai_usage._env", return_value=""),
+            mock.patch("services.ai_usage.shutil.which", return_value="/bin/gh"),
+            mock.patch(
+                "services.ai_usage.exec_shell_command", return_value=SECRET
+            ) as exec_command,
+        ):
+            self.assertEqual(SECRET, _copilot_token())
+
+        shell_command = exec_command.call_args.args[0]
+        script = shlex.split(shell_command)[2]
+        self.assertIn("output=$(gh auth token 2>/dev/null)", script)
+
+
+class ExecShellStdoutTest(unittest.TestCase):
+    """Shell output is returned only after a successful exit."""
+
+    def test_returns_output_only_when_command_succeeds(self):
+        successful = shlex.join(["sh", "-c", "printf hello; printf err >&2"])
+        failed = shlex.join(["sh", "-c", "printf hello; printf err >&2; exit 3"])
+        failed_stdout = shlex.join(["sh", "-c", "printf hello; exit 3"])
+        self.assertEqual("hello", _exec_shell_stdout(successful))
+        self.assertEqual("", _exec_shell_stdout(failed))
+        self.assertEqual("", _exec_shell_stdout(failed_stdout))
 
 
 if __name__ == "__main__":

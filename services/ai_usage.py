@@ -15,10 +15,9 @@ from typing import Any
 
 import httpx
 from fabric.core.service import Signal
-from fabric.utils import GLib
+from fabric.utils import GLib, exec_shell_command
 
 from services.base import SingletonService
-from utils import process
 from utils.constants import HOME_DIR
 from utils.functions import get_http_client
 
@@ -1215,15 +1214,17 @@ def _env(name: str) -> str:
     return os.environ.get(name, "").strip()
 
 
+def _exec_shell_stdout(command: str) -> str:
+    output = exec_shell_command(command)
+    return output if output else ""
+
+
 def _secret_tool(*args: str) -> str:
     if not shutil.which("secret-tool"):
         return ""
     try:
-        output = process.run_text(
-            ["secret-tool", *args],
-            timeout=float(os.environ.get("AIQ_VAULT_TIMEOUT", "3")),
-        )
-    except (OSError, ValueError):
+        output = _exec_shell_stdout(shlex.join(["secret-tool", *args]))
+    except (OSError, ValueError, TypeError):
         return ""
     return output.strip()
 
@@ -1423,10 +1424,7 @@ def _copilot_token() -> str:
         return token
     if not shutil.which("gh"):
         return ""
-    try:
-        output = process.run_text(["gh", "auth", "token"], timeout=10)
-    except (OSError, ValueError):
-        return ""
+    output = _exec_shell_stdout("gh auth token")
     return output.strip()
 
 

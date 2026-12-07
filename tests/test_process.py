@@ -37,26 +37,6 @@ class ProcessCentralizationTest(unittest.TestCase):
         self.assertEqual([], offenders)
 
 
-class RunTextTest(unittest.TestCase):
-    """Synchronous command output returns only on success."""
-
-    def test_returns_stdout_on_success(self):
-        output = process.run_text(["sh", "-c", "printf hello"], timeout=1)
-        self.assertEqual("hello", output)
-
-    def test_returns_empty_on_nonzero(self):
-        output = process.run_text(["sh", "-c", "printf hello; exit 3"], timeout=1)
-        self.assertEqual("", output)
-
-    def test_returns_empty_on_timeout(self):
-        output = process.run_text(["sleep", "30"], timeout=0.05)
-        self.assertEqual("", output)
-
-    def test_returns_empty_when_command_cannot_start(self):
-        output = process.run_text(["definitely-not-a-real-binary-xyz"], timeout=1)
-        self.assertEqual("", output)
-
-
 class RunCommandAsyncTest(unittest.TestCase):
     """Async commands report output and status through one callback."""
 
