@@ -28,7 +28,6 @@ from utils.app import AppUtils
 from utils.constants import LAUNCHER_USAGE_FILE, PINNED_APPS_FILE
 from utils.decorators import blocking_thread
 from utils.functions import (
-    ensure_file,
     get_defaults,
     read_json_file,
     ttl_lru_cache,
@@ -372,7 +371,6 @@ class Launcher(PopupWindow):
             else None
         )
 
-        ensure_file(LAUNCHER_USAGE_FILE)
         self._plugin_mode = False
         self._plugin_command = ""
         self._plugin_args = ""
