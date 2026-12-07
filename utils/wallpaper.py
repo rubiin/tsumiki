@@ -14,7 +14,7 @@ from collections.abc import Callable, Sequence
 from fabric.utils import Gio, GLib, logger
 
 from utils.constants import WALLPAPER_DIR, WALLPAPER_STATE_FILE
-from utils.functions import ensure_directory, get_defaults, write_json_file
+from utils.functions import get_defaults, write_json_file
 
 _WALLPAPER_DEFAULTS = get_defaults("modules.wallpaper", {})
 BACKENDS = ("hyprpaper", "awww")
@@ -97,7 +97,6 @@ def save_wallpaper(path: str, monitor_names: list[str] | None = None):
         state = _read_state()
         for name in monitor_names:
             state["monitors"][name] = path
-    ensure_directory(os.path.dirname(WALLPAPER_STATE_FILE), sync=True)
     write_json_file(WALLPAPER_STATE_FILE, state, sync=True)
 
 

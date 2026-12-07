@@ -13,8 +13,6 @@ from fabric.widgets.revealer import Revealer
 from services import screenkey_service
 from services.screenkey import mac_symbol
 from shared.widget_container import BaseWindow
-from utils.constants import APP_DATA_DIRECTORY
-from utils.functions import ensure_directory
 
 
 def _rounded_rect(ctx, x, y, width, height, radius):
@@ -68,7 +66,6 @@ class ScreenkeyOverlay(BaseWindow):
     """Keystroke visualizer card on a click-through full-screen surface."""
 
     def __init__(self, config, **kwargs):
-        ensure_directory(APP_DATA_DIRECTORY, sync=True)
         self.config = (config.get("modules", {})).get("screenkey", {})
         self.service = screenkey_service
         self.service.configure(self.config)

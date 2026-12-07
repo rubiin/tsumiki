@@ -11,7 +11,11 @@ from datetime import date
 from typing import ClassVar
 
 from utils.constants import FX_RATES_CACHE_FILE
-from utils.functions import ensure_directory, read_json_file, write_json_file
+from utils.functions import (
+    ensure_file,
+    read_json_file,
+    write_json_file,
+)
 from utils.plugin_manager import (
     LauncherPlugin,
     PluginCancelledError,
@@ -154,7 +158,7 @@ def _write_cache(payload: dict) -> None:
     """Persist the daily rates snapshot (best-effort)."""
     try:
         # sync=True: load_rates() reads this back and would race an async write.
-        ensure_directory(os.path.dirname(FX_RATES_CACHE_FILE), sync=True)
+        ensure_file(FX_RATES_CACHE_FILE)
         write_json_file(FX_RATES_CACHE_FILE, payload, sync=True)
     except OSError:
         pass  # caching is best-effort; conversions still work this session

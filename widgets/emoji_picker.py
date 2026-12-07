@@ -1,4 +1,4 @@
-from fabric.utils import Gdk, Gio, GLib, idle_add, logger, os
+from fabric.utils import Gdk, Gio, GLib, idle_add, logger
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.entry import Entry
@@ -43,7 +43,7 @@ class EmojiPickerMenu(Box):
         self._emoji_loading = False  # Loading state flag
         self._pending_query = None  # Query to execute after loading
         self._emoji_file_path = f"{ASSETS_DIR}/emoji.json"
-        ensure_file(os.path.dirname(self._emoji_file_path))
+        ensure_file(self._emoji_file_path)
 
         self.stack = Stack(
             name="viewport",

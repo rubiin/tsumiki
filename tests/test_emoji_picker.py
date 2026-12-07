@@ -38,6 +38,27 @@ class EmojiPickerJsonLoaderTest(unittest.TestCase):
         self.assertEqual(deferred[0][1], {"😀": {"name": "grinning face"}})
 
 
+class EmojiPickerInitializationTest(unittest.TestCase):
+    """Construction prepares the emoji data file at the correct path."""
+
+    def test_emoji_data_file_is_ensured_as_file(self):
+        parent = mock.Mock()
+        parent.config = {}
+        assets_dir = "/tmp/emoji-assets"
+
+        with (
+            mock.patch("widgets.emoji_picker.ASSETS_DIR", assets_dir),
+            mock.patch("widgets.emoji_picker.Box.__init__", return_value=None),
+            mock.patch("widgets.emoji_picker.Box.add"),
+            mock.patch("widgets.emoji_picker.Stack"),
+            mock.patch("widgets.emoji_picker.Entry"),
+            mock.patch("widgets.emoji_picker.ensure_file") as ensure_file,
+        ):
+            EmojiPickerMenu(parent)
+
+        ensure_file.assert_called_once_with(f"{assets_dir}/emoji.json")
+
+
 class _FakeStyleContext:
     def __init__(self):
         self.classes: set[str] = set()
