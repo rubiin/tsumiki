@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from typing import ClassVar
 
+from fabric.utils import logger
+
+from plugins.kill import kill_process
 from utils.functions import find_executable
 from utils.plugin_manager import (
     LauncherPlugin,
@@ -168,6 +172,7 @@ def _result(info: PortInfo) -> PluginResult:
         title=f":{info.port}  {info.protocol.upper()}  {info.address}",
         subtitle=detail,
         icon="",
+        data=info,
         style_classes=["launcher-port-row"],
     )
 
@@ -216,6 +221,18 @@ class PortPlugin(LauncherPlugin):
                 )
             ]
         return [_result(info) for info in matches]
+
+    def kill(self, result: PluginResult | None = None) -> bool:
+        """Send SIGTERM to a listed process; protect init and this bar."""
+        info = result.data if result is not None else None
+        pid = getattr(info, "pid", None)
+        if pid is None or pid <= 1 or pid == os.getpid():
+            return False
+        error = kill_process(pid)
+        if error is not None:
+            logger.warning(f"[Launcher] /port kill {pid} failed: {error}")
+            return False
+        return True
 
     def execute(self, result: PluginResult | None = None) -> bool:
         return False

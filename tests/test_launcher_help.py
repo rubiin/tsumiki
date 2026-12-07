@@ -1,6 +1,7 @@
 import unittest
 from unittest import mock
 
+from modules import launcher as launcher_module
 from modules.launcher import Launcher
 
 
@@ -25,6 +26,20 @@ def bare_launcher():
 
 class LauncherHelpTest(unittest.TestCase):
     """`/help` lists commands."""
+
+    def test_footer_only_advertises_help(self):
+        launcher = bare_launcher()
+        launcher.plugin_manager = mock.Mock()
+        launcher.plugin_manager.all.return_value = [
+            mock.Mock(name=f"plugin-{index}") for index in range(10)
+        ]
+
+        with mock.patch.object(launcher_module, "Label", side_effect=dict) as label:
+            hints = launcher._footer_hints()
+
+        self.assertEqual(1, len(hints))
+        self.assertEqual("/help", label.call_args.kwargs["label"])
+        launcher.plugin_manager.all.assert_not_called()
 
     def test_help_lists_all_available_commands(self):
         launcher = bare_launcher()

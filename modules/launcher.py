@@ -471,16 +471,16 @@ class Launcher(PopupWindow):
         self.arrange_viewport(entry.get_text())
 
     def _footer_hints(self) -> list[Label]:
-        """Short plugin-command hints shown along the bottom of the launcher."""
+        """Show a single pointer to the launcher's plugin help."""
         if self.plugin_manager is None:
             return []
         return [
             Label(
-                label=f"/ {plugin.name}",
+                label="/help",
                 style_classes="launcher-footer-hint",
                 v_align="center",
+                tooltip_text="Show available plugins",
             )
-            for plugin in self.plugin_manager.all()[:7]
         ]
 
     def _load_usage(self) -> dict[str, int]:
@@ -989,6 +989,9 @@ class Launcher(PopupWindow):
         on_clicked: Callable[[], None],
         ellipsize: bool = True,
         item_style_classes: list[str] | None = None,
+        spacing: int = 12,
+        text_spacing: int = 1,
+        wrap: bool = False,
     ) -> Button:
         """Build one selectable row: an icon, a title and an optional subtitle."""
         children = []
@@ -1003,6 +1006,7 @@ class Launcher(PopupWindow):
                 v_align="center",
                 justification="left",
                 ellipsization="end" if ellipsize else "none",
+                line_wrap="word-char" if wrap else None,
                 style_classes=style_class,
             )
 
@@ -1013,7 +1017,7 @@ class Launcher(PopupWindow):
         children.append(
             Box(
                 orientation="v",
-                spacing=1,
+                spacing=text_spacing,
                 h_expand=True,
                 v_align="center",
                 children=text_children,
@@ -1027,7 +1031,7 @@ class Launcher(PopupWindow):
             child=Box(
                 name=item_name,
                 orientation="h",
-                spacing=12,
+                spacing=spacing,
                 style_classes=["launcher-list-item", *(item_style_classes or ())],
                 children=children,
             ),
@@ -1049,6 +1053,8 @@ class Launcher(PopupWindow):
 
     def _create_plugin_result_row(self, plugin, result: PluginResult) -> Button:
         """Create a selectable row for a single plugin result."""
+        if "launcher-port-row" in result.style_classes:
+            return self._create_port_result_row(plugin, result)
         return self._create_selectable_row(
             item_name="launcher-plugin-item",
             icon=result.icon if result.icon is not None else plugin.icon,
@@ -1057,6 +1063,54 @@ class Launcher(PopupWindow):
             on_clicked=lambda: self._execute_plugin_result(plugin, result),
             item_style_classes=result.style_classes,
         )
+
+    def _create_port_result_row(self, plugin, result: PluginResult) -> Button:
+        """Create a roomier `/port` row with a trailing kill button."""
+        button = self._create_selectable_row(
+            item_name="launcher-plugin-item",
+            icon="",
+            title=result.title,
+            subtitle=result.subtitle,
+            on_clicked=lambda: self._execute_plugin_result(plugin, result),
+            ellipsize=False,
+            item_style_classes=result.style_classes,
+            spacing=24,
+            text_spacing=5,
+            wrap=True,
+        )
+        pid = getattr(result.data, "pid", None)
+        killable = pid is not None and pid > 1 and pid != os.getpid()
+        kill_button = Button(
+            label="Kill",
+            style_classes=["launcher-button", "launcher-port-kill"],
+            h_align="end",
+            v_align="center",
+            v_expand=False,
+            tooltip_text="Send SIGTERM to this process",
+        )
+        kill_button.set_sensitive(killable)
+        kill_button.connect(
+            "clicked", lambda *_: self._execute_port_kill(plugin, result)
+        )
+        button._trailing_button = kill_button
+        return button
+
+    def _execute_port_kill(self, plugin, result: PluginResult):
+        """Kill a port's owning process, then refresh the current `/port` query."""
+        kill = getattr(plugin, "kill", None)
+        if not callable(kill):
+            return
+        try:
+            killed = kill(result)
+        except Exception as exc:
+            logger.warning(f"[Launcher] /port kill failed: {exc}")
+            return
+        if not killed:
+            return
+        command = self._plugin_command or getattr(plugin, "name", "port") or "port"
+        args = self._plugin_args.strip()
+        query = f"/{command} {args}".rstrip()
+        self._arrange_plugins(query)
 
     def _plugin_icon_widget(self, icon: str | None):
         """Build an icon widget from a GTK icon name or a Nerd Font glyph."""
@@ -1083,11 +1137,21 @@ class Launcher(PopupWindow):
         """Add a plugin/command row to the viewport and track selection."""
         index = len(self._plugin_rows)
         self._plugin_rows.append(button)
+        render_target = button
+        trailing_button = button.__dict__.get("_trailing_button")
+        if trailing_button is not None:
+            render_target = Box(
+                orientation="h",
+                spacing=12,
+                h_expand=True,
+                style_classes=["launcher-port-wrapper"],
+                children=[button, trailing_button],
+            )
         if self.config.layout_mode == "grid":
             # Plugin rows span the full width, like list items.
-            self.viewport.attach(button, 0, index, self.config.grid_columns, 1)
+            self.viewport.attach(render_target, 0, index, self.config.grid_columns, 1)
         else:
-            self.viewport.add(button)
+            self.viewport.add(render_target)
         if index == 0:
             button.add_style_class("selected")
 
