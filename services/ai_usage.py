@@ -37,6 +37,7 @@ PROVIDER_LABELS = {
 PROVIDERS = tuple(PROVIDER_LABELS)
 UNAVAILABLE_VALUE = "—"
 
+
 @dataclass
 class UsageEntry:
     """One provider quota window."""

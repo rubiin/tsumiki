@@ -189,7 +189,6 @@ class PolkitAgentWindow(BaseWindow):
         )
         self.scrim.set_name("polkit-scrim")
 
-
     # ── service callbacks ────────────────────────────────────
 
     def _start_service(self) -> bool:

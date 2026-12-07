@@ -158,9 +158,7 @@ class NotificationPopupReplacementTest(unittest.TestCase):
         popup._active_notifications = {}
         return popup
 
-    def _deliver(
-        self, notification: Notification, boxes: list[mock.MagicMock]
-    ) -> None:
+    def _deliver(self, notification: Notification, boxes: list[mock.MagicMock]) -> None:
         """Feed a notification through the same signal path as fabric."""
 
         def make_revealer(*_args, **_kwargs):

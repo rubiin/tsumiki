@@ -989,9 +989,6 @@ class Launcher(PopupWindow):
         on_clicked: Callable[[], None],
         ellipsize: bool = True,
         item_style_classes: list[str] | None = None,
-        spacing: int = 12,
-        text_spacing: int = 1,
-        wrap: bool = False,
     ) -> Button:
         """Build one selectable row: an icon, a title and an optional subtitle."""
         children = []
@@ -1006,7 +1003,6 @@ class Launcher(PopupWindow):
                 v_align="center",
                 justification="left",
                 ellipsization="end" if ellipsize else "none",
-                line_wrap="word-char" if wrap else None,
                 style_classes=style_class,
             )
 
@@ -1017,7 +1013,7 @@ class Launcher(PopupWindow):
         children.append(
             Box(
                 orientation="v",
-                spacing=text_spacing,
+                spacing=1,
                 h_expand=True,
                 v_align="center",
                 children=text_children,
@@ -1031,7 +1027,7 @@ class Launcher(PopupWindow):
             child=Box(
                 name=item_name,
                 orientation="h",
-                spacing=spacing,
+                spacing=12,
                 style_classes=["launcher-list-item", *(item_style_classes or ())],
                 children=children,
             ),
@@ -1065,28 +1061,31 @@ class Launcher(PopupWindow):
         )
 
     def _create_port_result_row(self, plugin, result: PluginResult) -> Button:
-        """Create a roomier `/port` row with a trailing kill button."""
+        """Create a `/port` row with a trailing kill or protected icon."""
         button = self._create_selectable_row(
             item_name="launcher-plugin-item",
             icon="",
             title=result.title,
             subtitle=result.subtitle,
             on_clicked=lambda: self._execute_plugin_result(plugin, result),
-            ellipsize=False,
             item_style_classes=result.style_classes,
-            spacing=24,
-            text_spacing=5,
-            wrap=True,
         )
         pid = getattr(result.data, "pid", None)
         killable = pid is not None and pid > 1 and pid != os.getpid()
+        kill_icon_name = (
+            get_symbolic_icon("ui.window_close")
+            if killable
+            else "security-high-symbolic"
+        )
         kill_button = Button(
-            label="Kill",
+            image=self._plugin_icon_widget(kill_icon_name, 20),
             style_classes=["launcher-button", "launcher-port-kill"],
             h_align="end",
             v_align="center",
             v_expand=False,
-            tooltip_text="Send SIGTERM to this process",
+            tooltip_text=(
+                "Send SIGTERM to this process" if killable else "Protected process"
+            ),
         )
         kill_button.set_sensitive(killable)
         kill_button.connect(
@@ -1112,7 +1111,9 @@ class Launcher(PopupWindow):
         query = f"/{command} {args}".rstrip()
         self._arrange_plugins(query)
 
-    def _plugin_icon_widget(self, icon: str | None):
+    def _plugin_icon_widget(self, icon: str | None, size=None):
+        icon_size = size or self.config.icon_size
+
         """Build an icon widget from a GTK icon name or a Nerd Font glyph."""
         if not icon:
             return None
@@ -1126,7 +1127,7 @@ class Launcher(PopupWindow):
             )
         return Image(
             icon_name=icon,
-            icon_size=self.config.icon_size,
+            icon_size=icon_size,
             name="launcher-plugin-icon",
             style_classes=["launcher-item-icon"],
             h_align="start",
