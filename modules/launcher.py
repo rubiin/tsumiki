@@ -476,10 +476,9 @@ class Launcher(PopupWindow):
             return []
         return [
             Label(
-                label="/help",
+                label="/help for plugins info",
                 style_classes="launcher-footer-hint",
                 v_align="center",
-                tooltip_text="Show available plugins",
             )
         ]
 
