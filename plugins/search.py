@@ -4,11 +4,11 @@ Enter opens the selected result in the default browser.
 """
 
 import re
-import shlex
 from html.parser import HTMLParser
 from typing import ClassVar
 from urllib.parse import parse_qs, urlencode, urlparse
 
+from utils import process
 from utils.plugin_manager import (
     LauncherPlugin,
     PluginCancelledError,
@@ -17,7 +17,6 @@ from utils.plugin_manager import (
     copy_to_clipboard,
     http_request,
 )
-from utils import process
 
 _DDG_HTML_URL = "https://html.duckduckgo.com/html/"
 _MAX_RESULTS = 10

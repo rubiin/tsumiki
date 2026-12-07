@@ -46,22 +46,15 @@ class PollingControllerTest(unittest.TestCase):
     """The next run is armed on exit, and a stopped run never arms one."""
 
     def setUp(self):
-        patcher = mock.patch.object(base_module, "run_command_async")
+        patcher = mock.patch.object(base_module.process, "run_command_async")
         self.exec_async = patcher.start()
         self.addCleanup(patcher.stop)
 
-        self.processes = []
-        self.waits = []
+        self.calls = []
 
-        def spawn(command, on_line):
-            process = mock.Mock()
-            process.wait_finish.return_value = 0
-            # Stay running until told otherwise, so the start/exit window is visible.
-            process.wait_async.side_effect = lambda _c, cb: self.waits.append(
-                (process, cb)
-            )
-            self.processes.append(process)
-            return process, mock.Mock()
+        def spawn(argv, callback):
+            self.calls.append((argv, callback))
+            return None
 
         self.exec_async.side_effect = spawn
 
@@ -71,15 +64,13 @@ class PollingControllerTest(unittest.TestCase):
         remove = mock.patch.object(base_module.GLib, "source_remove")
         self.source_remove = remove.start()
         self.addCleanup(remove.stop)
-        # The mock process has no stderr pipe; the real drain is tested below.
-        drain = mock.patch.object(base_module, "_drain_stderr")
-        self.drain = drain.start()
-        self.addCleanup(drain.stop)
 
-    def finish(self, index: int = 0) -> None:
-        """Let the process started at *index* exit."""
-        process, callback = self.waits[index]
-        callback(process, mock.Mock())
+    def finish(
+        self, index: int = 0, stdout: str = "", stderr: str = "", ok: bool = True
+    ) -> None:
+        """Complete the command started at *index*."""
+        _argv, callback = self.calls[index]
+        callback(ok, stdout, stderr)
 
     def test_start_polls_immediately(self):
         controller = make_controller()

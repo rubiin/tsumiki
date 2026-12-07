@@ -9,7 +9,6 @@ popover content lives in :mod:`widgets.github_tray.popover`.
 from __future__ import annotations
 
 import json
-import shlex
 from contextlib import suppress
 from time import monotonic
 
@@ -789,7 +788,7 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
 
 
 def exec_shell_async_quiet(command: list[str]) -> None:
-    from utils.process import run_command_async
+    from utils import process
 
     with suppress(Exception):
-        run_command_async(" ".join(shlex.quote(part) for part in command))
+        process.run_command_async(list(command))

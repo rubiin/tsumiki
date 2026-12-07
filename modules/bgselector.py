@@ -10,8 +10,8 @@ from PIL import ImageFilter, ImageOps
 
 from shared.animator import Animator
 from shared.widget_container import BaseWindow
-from utils.constants import WALLPAPER_BLURRED_DIR, WALLPAPER_DIR, WALLPAPER_THUMBS_DIR
 from utils import process
+from utils.constants import WALLPAPER_BLURRED_DIR, WALLPAPER_DIR, WALLPAPER_THUMBS_DIR
 
 SCREEN_SIZE = (1920, 1080)
 SPACING = 20
