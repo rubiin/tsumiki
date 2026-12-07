@@ -1,4 +1,4 @@
-from fabric.utils import Gdk, GLib, Gtk, exec_shell_command_async
+from fabric.utils import Gdk, GLib, Gtk
 from fabric.widgets.box import Box
 from fabric.widgets.grid import Grid
 from fabric.widgets.label import Label
@@ -13,6 +13,7 @@ from shared.widget_container import ButtonWidget
 from utils.constants import ASSETS_DIR
 from utils.functions import get_defaults
 from utils.i18n import _
+from utils.process import run_command_async
 
 _POWER_BUTTON_DEFAULTS = get_defaults("widgets.power", {})
 
@@ -275,7 +276,7 @@ class PowerControlButtons(HoverButton):
                 command=self.command,
             ).toggle_popup()
         else:
-            exec_shell_command_async(self.command, lambda *_: None)
+            run_command_async(self.command, lambda *_: None)
 
         return True
 

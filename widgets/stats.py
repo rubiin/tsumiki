@@ -1,7 +1,7 @@
 import json
 from time import monotonic
 
-from fabric.utils import exec_shell_command, exec_shell_command_async, idle_add, logger
+from fabric.utils import exec_shell_command, idle_add, logger
 from fabric.widgets.box import Box
 from fabric.widgets.label import Label
 from fabric.widgets.overlay import Overlay
@@ -12,6 +12,7 @@ from shared.graph import Graph
 from shared.mixins import PopoverMixin, StatDisplayMixin
 from shared.widget_container import ButtonWidget
 from utils.icons import get_text_icon
+from utils.process import run_command_async
 from utils.widget_utils import (
     connect_util_fabricator_changed,
     disconnect_util_fabricator_changed,
@@ -56,7 +57,7 @@ class CpuWidget(FabricatorBoundWidget, StatDisplayMixin):
             **kwargs,
         )
 
-        exec_shell_command_async(
+        run_command_async(
             "bash -c \"lscpu | grep 'Model name' | awk -F: '{print $2}'\"",
             self.set_cpu_name,
         )

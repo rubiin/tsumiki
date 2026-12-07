@@ -7,7 +7,6 @@ from fabric.utils import (
     Gdk,
     GLib,
     bulk_connect,
-    exec_shell_command_async,
     idle_add,
     logger,
     os,
@@ -17,6 +16,7 @@ from fabric.widgets.label import Label
 from shared.widget_container import ButtonWidget
 from utils import process
 from utils.functions import truncate_text
+from utils.process import run_command_async
 from utils.widget_utils import DelayedRepeater, nerd_font_icon
 
 # Module-level constants - evaluated once at import
@@ -264,7 +264,7 @@ class CustomWidgetExecutor:
         self._do_execute_once()
 
     def _do_execute_once(self):
-        exec_shell_command_async(
+        run_command_async(
             os.path.expanduser(self._exec_cmd),
             self._on_output,
         )
@@ -308,7 +308,7 @@ class CustomWidgetExecutor:
         restart = self._config.get("restart_interval", 0)
 
         try:
-            process, _ = exec_shell_command_async(
+            process, _ = run_command_async(
                 os.path.expanduser(self._exec_cmd),
                 lambda line: idle_add(self._on_output, line.strip()),
             )
@@ -513,7 +513,7 @@ class CustomWidget(ButtonWidget):
         if not cmd:
             return False
 
-        exec_shell_command_async(os.path.expanduser(cmd), lambda _: None)
+        run_command_async(os.path.expanduser(cmd), lambda _: None)
 
         # Re-execute main command if exec_on_event is true
         if self._exec_on_event:
@@ -549,7 +549,7 @@ class CustomWidget(ButtonWidget):
         if not cmd:
             return False
 
-        exec_shell_command_async(os.path.expanduser(cmd), lambda _: None)
+        run_command_async(os.path.expanduser(cmd), lambda _: None)
 
         if self._exec_on_event:
             self._execute_command()

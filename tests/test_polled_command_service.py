@@ -84,7 +84,7 @@ class MissingBinaryTest(unittest.TestCase):
         self.assertFalse(self.service._poller.running)
 
     def test_nothing_is_spawned(self):
-        with mock.patch.object(base_module, "exec_shell_command_async") as spawn:
+        with mock.patch.object(base_module, "run_command_async") as spawn:
             self.service.resume_polling()
 
         spawn.assert_not_called()

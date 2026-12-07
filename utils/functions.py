@@ -23,13 +23,14 @@ from fabric.utils import (
     GLib,
     Gtk,
     cooldown,
-    exec_shell_command_async,
     get_relative_path,
     idle_add,
     logger,
     os,
     time,
 )
+
+from utils.process import run_command_async
 
 from . import process
 from .constants import (
@@ -631,7 +632,7 @@ def char_limit_to_px(label_widget, char_limit: int) -> int:
 
 def kill_process(process_name: str):
     # argv, not a shell string, and "--" so a leading-dash name is not an option.
-    exec_shell_command_async(["pkill", "--", process_name])
+    run_command_async(["pkill", "--", process_name])
 
 
 def lazy_load_class(module_name: str, class_name: str):
@@ -642,7 +643,7 @@ def lazy_load_class(module_name: str, class_name: str):
 @cooldown(1)
 def play_sound(file: str):
     # A list, not a shell string: the sound path is user-configured.
-    exec_shell_command_async(["pw-play", file])
+    run_command_async(["pw-play", file])
 
 
 @ttl_lru_cache(600, 10)

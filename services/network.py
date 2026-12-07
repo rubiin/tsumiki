@@ -1,11 +1,11 @@
 import contextlib
-import shlex
 from typing import Any, Literal
 
 import gi
 from fabric.core.service import Property, Service, Signal
-from fabric.utils import Gio, GLib, bulk_connect, exec_shell_command_async, logger, time
+from fabric.utils import Gio, GLib, bulk_connect, logger, time
 
+from utils import process
 from utils.constants import NETWORK_RECENCY_THRESHOLD_SECONDS
 from utils.decorators import replace_timeout
 from utils.exceptions import NetworkManagerNotFoundError
@@ -189,18 +189,23 @@ class Wifi(Service):
         return
 
     def forget_access_point(self, ssid):
-        # List saved connections async; each stdout line arrives as its own call.
-        def _on_connection_line(line):
-            connection_id = line.strip()
-            if not connection_id or connection_id != ssid:
-                return
-            exec_shell_command_async(
-                f"nmcli connection delete id {shlex.quote(connection_id)}",
-                self._log_nmcli,
-            )
-            logger.debug(f"[NetworkService] Deleted saved connection: {connection_id}")
+        # List saved connections, then delete the matching one.
+        def _on_connections(_ok: bool, stdout: str, _err: str):
+            for line in stdout.splitlines():
+                connection_id = line.strip()
+                if not connection_id or connection_id != ssid:
+                    continue
+                process.run_command_async(
+                    ["nmcli", "connection", "delete", "id", connection_id],
+                    self._log_nmcli,
+                )
+                logger.debug(
+                    f"[NetworkService] Deleted saved connection: {connection_id}"
+                )
 
-        exec_shell_command_async("nmcli -g NAME connection show", _on_connection_line)
+        process.run_command_async(
+            ["nmcli", "-g", "NAME", "connection", "show"], _on_connections
+        )
 
     def connect_network(self, ssid: str, password: str = "", remember: bool = True):
         """Connect to a WiFi network (async; connection is a side effect)."""
@@ -219,13 +224,9 @@ class Wifi(Service):
             ]
             if not remember:
                 cmd.append("--temporary")
-            exec_shell_command_async(
-                " ".join(shlex.quote(c) for c in cmd), self._log_nmcli
-            )
+            process.run_command_async(cmd, self._log_nmcli)
         else:
-            exec_shell_command_async(
-                f"nmcli con up {shlex.quote(ssid)}", self._log_nmcli
-            )
+            process.run_command_async(["nmcli", "con", "up", ssid], self._log_nmcli)
 
     def disconnect_network(self, ssid: str):
         """Disconnect from a WiFi network (async; side effect only)."""
@@ -233,9 +234,10 @@ class Wifi(Service):
             logger.exception("[NetworkService] SSID cannot be empty")
             return
         # A list, not a shell string: an SSID is a user-chosen name.
-        exec_shell_command_async(["nmcli", "con", "down", ssid], self._log_nmcli)
+        process.run_command_async(["nmcli", "con", "down", ssid], self._log_nmcli)
 
-    def _log_nmcli(self, out):
+    def _log_nmcli(self, _ok: bool, stdout: str, stderr: str):
+        out = (stdout or stderr or "").strip()
         if out:
             logger.debug(f"[NetworkService] nmcli: {out}")
 

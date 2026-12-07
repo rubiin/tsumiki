@@ -9,8 +9,6 @@ from html.parser import HTMLParser
 from typing import ClassVar
 from urllib.parse import parse_qs, urlencode, urlparse
 
-from fabric.utils import exec_shell_command_async
-
 from utils.plugin_manager import (
     LauncherPlugin,
     PluginCancelledError,
@@ -19,6 +17,7 @@ from utils.plugin_manager import (
     copy_to_clipboard,
     http_request,
 )
+from utils import process
 
 _DDG_HTML_URL = "https://html.duckduckgo.com/html/"
 _MAX_RESULTS = 10
@@ -108,7 +107,7 @@ def _domain(url: str) -> str:
 
 def open_url(url: str):
     """Open *url* in the default browser."""
-    exec_shell_command_async(f"xdg-open {shlex.quote(url)}", lambda *_: None)
+    process.run_command_async(["xdg-open", url])
 
 
 class SearchPlugin(LauncherPlugin):

@@ -2,7 +2,6 @@ from collections.abc import Callable
 
 from fabric.utils import (
     cooldown,
-    exec_shell_command_async,
 )
 from fabric.widgets.scale import Scale
 
@@ -12,6 +11,7 @@ from shared.widget_container import tooltips_enabled
 from utils.functions import is_app_running, toggle_command
 from utils.i18n import _
 from utils.icons import get_text_icon
+from utils.process import run_command_async
 from utils.widget_utils import create_scale
 
 
@@ -47,7 +47,7 @@ class NightLightSubMenu(QuickSubMenu):
     @cooldown(0.1)
     def on_scale_move(self, scale: Scale):
         temperature = int(scale.get_value())
-        exec_shell_command_async(
+        run_command_async(
             f"hyprctl hyprsunset temperature {temperature}",
             lambda *_: self._update_ui(temperature),
         )
@@ -58,7 +58,7 @@ class NightLightSubMenu(QuickSubMenu):
             return True
         if is_app_running("hyprsunset"):
             self.scale.set_sensitive(True)
-            exec_shell_command_async(
+            run_command_async(
                 "hyprctl hyprsunset temperature",
                 self._update_ui,
             )

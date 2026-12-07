@@ -218,7 +218,7 @@ class IntervalUnitsTest(unittest.TestCase):
         executor = CustomWidgetExecutor(
             {"exec": "echo hi", "interval": 2500}, mock.Mock(), arm_repeater
         )
-        with mock.patch("widgets.custom_widget.exec_shell_command_async"):
+        with mock.patch("widgets.custom_widget.run_command_async"):
             executor.start()
 
         arm_repeater.assert_called_once_with(2500, executor._periodic_execute)
@@ -249,7 +249,7 @@ class ClickOnlyButtonTest(unittest.TestCase):
         self.assertTrue(self._warned({}))
 
     def test_nothing_runs_without_an_exec(self):
-        with mock.patch("widgets.custom_widget.exec_shell_command_async") as run:
+        with mock.patch("widgets.custom_widget.run_command_async") as run:
             CustomWidgetExecutor({"on_click": "spotify"}, mock.Mock()).start()
 
         run.assert_not_called()
@@ -373,7 +373,7 @@ class ExecIfTest(unittest.TestCase):
         proc.wait_check_finish.side_effect = Exception("exit 1")
         with (
             mock.patch("widgets.custom_widget.process.spawn", return_value=proc),
-            mock.patch("widgets.custom_widget.exec_shell_command_async") as run,
+            mock.patch("widgets.custom_widget.run_command_async") as run,
         ):
             CustomWidgetExecutor(config, mock.Mock()).execute_once()
 

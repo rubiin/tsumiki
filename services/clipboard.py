@@ -137,7 +137,5 @@ def _history_items(output: bytes | str) -> list[str]:
     if not output:
         return []
     return [
-        line
-        for line in output.splitlines()
-        if line and "<meta http-equiv" not in line
+        line for line in output.splitlines() if line and "<meta http-equiv" not in line
     ]

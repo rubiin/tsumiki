@@ -789,7 +789,7 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
 
 
 def exec_shell_async_quiet(command: list[str]) -> None:
-    from fabric.utils import exec_shell_command_async
+    from utils.process import run_command_async
 
     with suppress(Exception):
-        exec_shell_command_async(" ".join(shlex.quote(part) for part in command))
+        run_command_async(" ".join(shlex.quote(part) for part in command))

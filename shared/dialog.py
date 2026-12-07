@@ -1,8 +1,10 @@
-from fabric.utils import exec_shell_command_async
+import shlex
+
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.label import Label
 
+from utils import process
 from utils.i18n import _
 
 from .popup import PopupWindow
@@ -72,7 +74,12 @@ class Dialog(PopupWindow):
 
     def _on_ok_clicked(self, *_):
         if self._command:
-            exec_shell_command_async(self._command, lambda *_: self.toggle_popup())
+            argv = (
+                shlex.split(self._command)
+                if isinstance(self._command, str)
+                else list(self._command)
+            )
+            process.run_command_async(argv, lambda *_: self.toggle_popup())
 
     def add_content(
         self,

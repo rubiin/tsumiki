@@ -1,12 +1,12 @@
-import contextlib
 import shlex
 import time
 from collections.abc import Callable, Sequence
 from typing import Any
 
 from fabric import Service
-from fabric.utils import Gio, GLib, exec_shell_command_async, logger
+from fabric.utils import Gio, GLib, logger
 
+from utils import process
 from utils.functions import find_executable
 from utils.singleton import SingletonMixin
 
@@ -15,6 +15,13 @@ IGNORED = object()
 
 # Module-level so a test can measure a poll cycle without sleeping.
 _monotonic = time.monotonic
+
+
+def _as_argv(command: Sequence[str] | str) -> list[str]:
+    """Split a shell-style string command into argv; copy a list command."""
+    if isinstance(command, str):
+        return shlex.split(command)
+    return list(command)
 
 
 class SingletonService(SingletonMixin, Service):
@@ -122,25 +129,30 @@ class PollingController:
         self._started_at = _monotonic()
         self._in_flight = True
         try:
-            process, _stdout = exec_shell_command_async(self._command, self._on_line)
-        except GLib.Error as e:
+            argv = _as_argv(self._command)
+        except ValueError as e:
             self._in_flight = False
-            logger.warning(f"[{self._tag}] poll could not start: {e.message}")
+            logger.warning(f"[{self._tag}] poll could not start: {e}")
             self._arm(generation)
             return
 
-        _drain_stderr(process, self._tag)
-        process.wait_async(
-            None,
-            lambda proc, result, generation=generation: self._on_exited(
-                proc, result, generation
-            ),
-        )
+        def _finished(success: bool, stdout: str, stderr: str) -> None:
+            self._on_finished(generation, success, stdout, stderr)
 
-    def _on_exited(self, process, result, generation: int) -> None:
+        process.run_command_async_capture(argv, _finished)
+
+    def _on_finished(
+        self, generation: int, success: bool, stdout: str, stderr: str
+    ) -> None:
         self._in_flight = False
-        with contextlib.suppress(GLib.Error):
-            process.wait_finish(result)
+        if stderr.strip():
+            for line in stderr.splitlines():
+                logger.debug(f"[{self._tag}] {line.strip()}")
+        if stdout:
+            for line in stdout.splitlines():
+                self._on_line(line)
+        if not success and not stdout and not stderr:
+            logger.debug(f"[{self._tag}] poll command exited unsuccessfully")
         self._warn_if_overrunning(generation)
         if self._pending and generation == self._generation:
             # A signal asked for a fresher read than the one that just landed.

@@ -5,7 +5,6 @@ from functools import partial
 from fabric.utils import (
     GLib,
     Gtk,
-    exec_shell_command_async,
     logger,
 )
 from fabric.widgets.box import Box
@@ -19,6 +18,7 @@ from shared.widget_container import ButtonWidget, TeardownMixin
 from utils.functions import get_defaults
 from utils.i18n import _
 from utils.icons import get_text_icon
+from utils.process import run_command_async
 from utils.widget_utils import nerd_font_icon
 
 _USB_MANAGER_DEFAULTS = get_defaults("widgets.usb_manager", {})
@@ -200,7 +200,7 @@ class USBManagerMenu(Box, TeardownMixin):
             GLib.source_remove(self._lsblk_finalize_id)
             self._lsblk_finalize_id = None
 
-        exec_shell_command_async(
+        run_command_async(
             "lsblk  --output NAME,PATH,TYPE,SIZE,FSTYPE,"
             "LABEL,MOUNTPOINT,FSUSE%,FSUSED,FSAVAIL,RM,HOTPLUG,TRAN --json",
             self._on_lsblk_line,
@@ -509,7 +509,7 @@ class USBManagerMenu(Box, TeardownMixin):
         def on_command_done(*_):
             self._on_action_done()
 
-        exec_shell_command_async(command, on_command_done)
+        run_command_async(command, on_command_done)
 
     def _on_action_done(self, *_):
         if self._refresh_timer_id is not None:

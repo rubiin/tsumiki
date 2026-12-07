@@ -1,15 +1,18 @@
 """Service that manages screen and keyboard backlight brightness via brightnessctl."""
 
 import os
+import shlex
 
 from fabric.core.service import Property, Service, Signal
-from fabric.utils import exec_shell_command_async, monitor_file
+from fabric.utils import monitor_file
 from gi.repository import GLib
 from loguru import logger
 
+from utils import process
+
 
 def exec_brightnessctl_async(args: str) -> None:
-    exec_shell_command_async(f"brightnessctl {args}", lambda _: None)
+    process.run_command_async(shlex.split(f"brightnessctl {args}"))
 
 
 SCREEN = next(iter(os.listdir("/sys/class/backlight")), "")
