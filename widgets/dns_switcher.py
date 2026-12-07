@@ -275,8 +275,6 @@ class DnsSwitcherPopover(PopoverContentMixin, Box):
             self._handler_id = None
 
 
-
-
 class DnsSwitcherWidget(ButtonWidget, PopoverMixin):
     """Bar widget showing the current DNS provider as its icon."""
 

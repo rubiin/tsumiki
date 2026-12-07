@@ -106,8 +106,6 @@ class CloudflareWarpPopover(PopoverContentMixin, Box):
             self._handler_id = None
 
 
-
-
 class CloudflareWarpWidget(ButtonWidget, PopoverMixin):
     """Bar widget showing Cloudflare WARP connection status."""
 

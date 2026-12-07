@@ -477,8 +477,6 @@ class NetworkUsagePopover(Box):
         return False
 
 
-
-
 class NetworkUsageWidget(FabricatorBoundWidget, PopoverMixin):
     """A widget to display the current network usage."""
 
