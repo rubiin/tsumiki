@@ -13,6 +13,7 @@ import sys
 import unittest
 from itertools import count
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -203,6 +204,67 @@ class SelectableRowTest(unittest.TestCase):
         self.launcher._create_plugin_result_row(self.plugin, result)
 
         self.assertEqual("", self.launcher._last_icon)
+
+    def test_port_rows_add_trailing_kill_button(self):
+        result = PluginResult(
+            title=":8000  TCP  0.0.0.0",
+            subtitle="python3 (PID 204209)",
+            icon="",
+            data=SimpleNamespace(pid=204209),
+            style_classes=["launcher-port-row"],
+        )
+        plugin = mock.Mock(name="port")
+        plugin.name = "port"
+
+        button = self.launcher._create_port_result_row(plugin, result)
+        kill_button = button._trailing_button
+        kill_button.set_sensitive.assert_called_once_with(True)
+        connected = {
+            call[0][0]: call[0][1] for call in kill_button.connect.call_args_list
+        }
+        with mock.patch.object(self.launcher, "_execute_port_kill") as kill:
+            connected["clicked"](kill_button)
+            kill.assert_called_once_with(plugin, result)
+
+    def test_port_rows_disable_kill_without_owning_pid(self):
+        result = PluginResult(
+            title=":8000  TCP  0.0.0.0",
+            data=SimpleNamespace(pid=None),
+            style_classes=["launcher-port-row"],
+        )
+
+        button = self.launcher._create_port_result_row(mock.Mock(), result)
+
+        button._trailing_button.set_sensitive.assert_called_once_with(False)
+
+    def test_execute_port_kill_refreshes_current_query(self):
+        result = PluginResult(title=":8000", data=SimpleNamespace(pid=123))
+        self.plugin.kill.return_value = True
+        self.plugin.name = "port"
+        self.launcher._plugin_command = "port"
+        self.launcher._plugin_args = "8000"
+
+        with mock.patch.object(self.launcher, "_arrange_plugins") as arrange:
+            self.launcher._execute_port_kill(self.plugin, result)
+
+        self.plugin.kill.assert_called_once_with(result)
+        arrange.assert_called_once_with("/port 8000")
+
+    def test_port_kill_appends_trailing_button_without_changing_selection(self):
+        button = mock.Mock(name="main")
+        button.__dict__["_trailing_button"] = mock.Mock(name="kill")
+        kill_button = button.__dict__["_trailing_button"]
+        self.launcher._plugin_rows = []
+        self.launcher.viewport = mock.Mock()
+        self.launcher.config = mock.Mock(layout_mode="list", grid_columns=1)
+
+        self.launcher._append_plugin_row(button)
+
+        render_target = self.launcher.viewport.add.call_args[0][0]
+        rendered_children = render_target.children
+        self.assertIn(button, rendered_children)
+        self.assertIn(kill_button, rendered_children)
+        button.add_style_class.assert_called_once_with("selected")
 
     def test_a_command_row_inserts_its_own_name(self):
         self.launcher._create_command_row(self.plugin)

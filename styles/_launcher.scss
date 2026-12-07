@@ -119,9 +119,42 @@ $search-bg-focus: color.mix(theme.$surface-disabled, theme.$background-alt, 80%)
 // Port rows mirror a port table: monospaced so the port, protocol and
 // address columns line up down the list.
 .launcher-list-item.launcher-port-row {
+  min-height: 52px;
+  margin-right: 4px;
+  padding: 4px 6px;
+
   .launcher-item-title,
   .launcher-item-subtitle {
     font-family: "JetBrainsMono Nerd Font Mono", monospace;
+  }
+
+  .launcher-item-subtitle {
+    margin-top: 2px;
+  }
+}
+
+.launcher-port-wrapper {
+  margin: 4px 0;
+
+  .launcher-list-button {
+    padding: 9px 12px;
+  }
+}
+
+.launcher-port-kill {
+  min-height: 34px;
+  padding: 7px 14px;
+  border-radius: variable.$radius-md;
+  background-color: color.adjust(theme.$surface-neutral, $alpha: -0.72);
+  color: theme.$text-main;
+
+  &:hover,
+  &:focus {
+    background-color: color.adjust(theme.$accent-purple, $alpha: -0.82);
+  }
+
+  &:disabled {
+    opacity: 0.45;
   }
 }
 

@@ -1,3 +1,4 @@
+import os
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -174,6 +175,34 @@ class PortPluginTest(unittest.TestCase):
         self.assertTrue(
             all("launcher-port-row" in result.style_classes for result in all_results)
         )
+
+    def test_kill_sends_sigterm_to_listed_process(self):
+        info = PortInfo("tcp", "127.0.0.1", 3000, 123, "node")
+        plugin = PortPlugin()
+        with mock.patch("plugins.port.list_ports", return_value=[info]):
+            result = plugin.handle("")[0]
+        with mock.patch("plugins.port.kill_process", return_value=None) as kill:
+            self.assertTrue(plugin.kill(result))
+            kill.assert_called_once_with(123)
+
+    def test_kill_refuses_protected_or_unknown_pids(self):
+        plugin = PortPlugin()
+        for pid in (None, 1, os.getpid()):
+            result = PluginResult(
+                ":3000",
+                data=PortInfo("tcp", "127.0.0.1", 3000, pid, "node"),
+            )
+            with mock.patch("plugins.port.kill_process") as kill:
+                self.assertFalse(plugin.kill(result))
+                kill.assert_not_called()
+
+    def test_kill_reports_permission_or_missing_process(self):
+        result = PluginResult(
+            ":3000", data=PortInfo("tcp", "127.0.0.1", 3000, 123, "node")
+        )
+        plugin = PortPlugin()
+        with mock.patch("plugins.port.kill_process", return_value="permission denied"):
+            self.assertFalse(plugin.kill(result))
 
     def test_no_results_and_cancelled(self):
         plugin = PortPlugin()
