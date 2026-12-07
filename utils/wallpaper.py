@@ -13,8 +13,9 @@ from collections.abc import Callable, Sequence
 
 from fabric.utils import Gio, GLib, logger
 
-from utils.constants import WALLPAPER_DIR, WALLPAPER_STATE_FILE
-from utils.functions import get_defaults, write_json_file
+from .constants import WALLPAPER_DIR, WALLPAPER_STATE_FILE
+from .functions import get_defaults, write_json_file
+from .process import run_command_async
 
 _WALLPAPER_DEFAULTS = get_defaults("modules.wallpaper", {})
 BACKENDS = ("hyprpaper", "awww")
@@ -160,31 +161,6 @@ def parse_awww_query(text: str) -> dict[str, str]:
             active[match.group(1).strip()] = path.strip()
     return active
 
-
-def _run_async(argv: Sequence[str], callback: Callable[[bool, str, str], None]):
-    """Run *argv* and report (ok, stdout, stderr) on the main loop."""
-    try:
-        proc = Gio.Subprocess.new(
-            list(argv),
-            Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE,
-        )
-    except GLib.Error as e:
-        logger.error(f"[Wallpaper] Failed to run {argv[0]}: {e.message}")
-        callback(False, "", e.message)
-        return
-
-    def _done(process: Gio.Subprocess, task: Gio.AsyncResult):
-        try:
-            _ok, stdout, stderr = process.communicate_utf8_finish(task)
-        except GLib.Error as e:
-            logger.error(f"[Wallpaper] {argv[0]} failed: {e.message}")
-            callback(False, "", e.message)
-            return
-        callback(process.get_successful(), stdout or "", stderr or "")
-
-    proc.communicate_utf8_async(None, None, _done)
-
-
 def list_monitors_async(callback: Callable[[list[dict]], None]):
     """Hyprland's monitor list (name, width, height, x, y, ...)."""
     # Imported lazily: tests import this module without a Hyprland socket.
@@ -204,9 +180,9 @@ def apply_wallpaper(
             if on_done:
                 on_done()
             return
-        _run_async(
+        run_command_async(
             ["awww", "img", "-o", ",".join(monitor_names), path],
-            lambda *_args: on_done and on_done(),
+            on_done,
         )
         return
 
@@ -223,7 +199,7 @@ def apply_wallpaper(
             on_done()
 
     for name in monitor_names:
-        _run_async(
+        run_command_async(
             ["hyprctl", "hyprpaper", "wallpaper", f"{name},{path}"],
             done,
         )
@@ -241,9 +217,9 @@ def query_active_wallpapers(callback: Callable[[dict[str, str]], None]):
         return parse_listactive(text)
 
     if wallpaper_backend() == "awww":
-        _run_async(["awww", "query"], on_done)
+        run_command_async(["awww", "query"], on_done)
     else:
-        _run_async(["hyprctl", "hyprpaper", "listactive"], on_done)
+        run_command_async(["hyprctl", "hyprpaper", "listactive"], on_done)
 
 
 def restore_wallpapers():
