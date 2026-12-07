@@ -5,8 +5,6 @@ Consumers ask for levels with ``set_wanted(owner, True)`` and withdraw with
 them, so an idle bar costs no process.
 """
 
-import os
-
 from fabric.core.service import Signal
 from fabric.utils import Gio, GLib, logger
 
@@ -95,7 +93,6 @@ monstercat = {monstercat}
             self.stop()
 
     def _write_config(self, config: dict) -> None:
-        os.makedirs(os.path.dirname(CAVA_CONFIG), exist_ok=True)
         with open(CAVA_CONFIG, "w") as f:
             f.write(
                 self.make_config(

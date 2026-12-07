@@ -95,6 +95,7 @@ class WallpaperCard(HoverButton):
         self._monitors_using: list[str] = []
         self._menu: Gtk.Menu | None = None
         self.tile = RoundedCoverImage(tile_width, tile_height, tile_radius)
+        ensure_directory(wallpaper_thumbs_directory(), sync=True)
 
         self.chips = Box(
             name="wallpaper-monitor-chips",
@@ -185,7 +186,6 @@ class WallpaperCard(HoverButton):
 
     @run_in_thread
     def _create_thumbnail(self, thumb_file: str):
-        ensure_directory(wallpaper_thumbs_directory(), sync=True)
         if _build_thumbnail(self.wp_path, thumb_file):
             GLib.idle_add(self._set_thumbnail, thumb_file)
 
