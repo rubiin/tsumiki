@@ -487,6 +487,7 @@ def parse_copilot_usage(payload: Any) -> ProviderUsage:
             status="unavailable",
             reason="no_subscription",
         )
+
     entries = [
         entry
         for key, name in (
