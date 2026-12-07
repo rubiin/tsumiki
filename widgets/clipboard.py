@@ -1,6 +1,5 @@
 import shutil
 import tempfile
-from typing import ClassVar
 from urllib.parse import unquote, urlparse
 
 from fabric.utils import (
@@ -12,7 +11,6 @@ from fabric.utils import (
     idle_add,
     logger,
     os,
-    re,
 )
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
@@ -21,10 +19,10 @@ from fabric.widgets.image import Image
 from fabric.widgets.label import Label
 from fabric.widgets.scrolledwindow import ScrolledWindow
 
+from services.clipboard import ClipboardService
 from shared.list import ListBox, near_list_end, next_batch_size
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
-from utils import process
 from utils.functions import get_defaults
 from utils.i18n import _
 from utils.icons import get_symbolic_icon
@@ -36,17 +34,11 @@ _CLIPBOARD_DEFAULTS = get_defaults("widgets.clipboard", {})
 class ClipHistoryMenu(Box, TeardownMixin):
     """A widget to display and manage clipboard history."""
 
-    _html_img_re = None
-
-    def _get_html_img_re(self):
-        if self._html_img_re is None:
-            self.__class__._html_img_re = re.compile(r"^\s*<img\s+")
-        return self._html_img_re
-
     def __init__(
         self,
         parent=None,
         config=None,
+        clipboard_service=None,
         **kwargs,
     ):
         super().__init__(
@@ -58,6 +50,11 @@ class ClipHistoryMenu(Box, TeardownMixin):
         )
 
         self._parent = parent
+        self.clipboard_service = (
+            clipboard_service
+            if clipboard_service is not None
+            else ClipboardService()
+        )
 
         # Create a temporary directory for image icons
         self.tmp_dir = tempfile.mkdtemp(prefix="cliphist-")
@@ -161,14 +158,6 @@ class ClipHistoryMenu(Box, TeardownMixin):
         if icon_pos == Gtk.EntryIconPosition.SECONDARY:
             self.search_entry.set_text("")
 
-    _launcher_cache: ClassVar[dict[int, process.SubprocessLauncher]] = {}
-
-    def _make_launcher(self, flags):
-        """Return a cached launcher for the given flags."""
-        if flags not in self._launcher_cache:
-            self._launcher_cache[flags] = process.make_launcher(flags)
-        return self._launcher_cache[flags]
-
     def _load_next_batch(self):
         if self.loading or self.max_items == 0 or self.items_loaded >= self.max_items:
             return
@@ -251,29 +240,13 @@ class ClipHistoryMenu(Box, TeardownMixin):
 
     def _load_clipboard_items_async(self, *_):
         """Load clipboard items asynchronously without blocking UI"""
-        try:
-            # Use Gio async execution.
-            launcher = self._make_launcher(process.STDOUT_PIPE | process.STDERR_PIPE)
-            proc = launcher.spawnv(["cliphist", "list"])
-            proc.communicate_async(None, None, self._on_clipboard_list_ready, None)
-        except (GLib.Error, OSError) as e:
-            logger.exception(f"Error starting cliphist: {e}")
-            self._loading = False
+        self.clipboard_service.list_history(self._on_clipboard_list_ready)
 
-    def _on_clipboard_list_ready(self, proc, result, user_data):
+    def _on_clipboard_list_ready(self, new_items):
         """Callback when clipboard list command completes"""
         try:
-            _, stdout, _ = proc.communicate_finish(result)
-            if stdout:
-                stdout_str = stdout.get_data().decode("utf-8", errors="replace")
-                lines = stdout_str.strip().split("\n")
-                new_items = []
-                for line in lines:
-                    if not line or "<meta http-equiv" in line:
-                        continue
-                    new_items.append(line)
-                self._update_items(new_items)
-        except (GLib.Error, UnicodeDecodeError, ValueError) as e:
+            self._update_items(new_items)
+        except ValueError as e:
             logger.exception(f"Error loading clipboard history: {e}")
         finally:
             self._loading = False
@@ -528,42 +501,39 @@ class ClipHistoryMenu(Box, TeardownMixin):
             idle_add(self._update_image_button, button, self.image_cache[item_id])
             return
 
-        try:
-            launcher = self._make_launcher(process.STDOUT_PIPE | process.STDERR_PIPE)
-            proc = launcher.spawnv(["cliphist", "decode", item_id])
-            proc.communicate_async(None, None, self._on_image_loaded, (item_id, button))
-        except (GLib.Error, OSError) as e:
-            logger.exception(f"Error starting image decode: {e}")
+        self.clipboard_service.decode_item(
+            item_id,
+            lambda data: self._on_image_loaded(item_id, button, data),
+        )
 
-    def _on_image_loaded(self, proc, result, user_data):
+    def _on_image_loaded(self, item_id, button, data):
         """Callback when image decode completes"""
-        item_id, button = user_data
+        if not data:
+            return
         try:
-            _, stdout, _ = proc.communicate_finish(result)
-            if stdout:
-                loader = GdkPixbuf.PixbufLoader()
-                loader.write(stdout.get_data())
-                loader.close()
-                pixbuf = loader.get_pixbuf()
-                width, height = pixbuf.get_width(), pixbuf.get_height()
-                max_size = 72
-                if width > height:
-                    new_width = max_size
-                    new_height = int(height * (max_size / width))
-                else:
-                    new_height = max_size
-                    new_width = int(width * (max_size / height))
-                pixbuf = pixbuf.scale_simple(
-                    new_width, new_height, GdkPixbuf.InterpType.BILINEAR
-                )
-                # Limit cache size to prevent memory bloat
-                if len(self.image_cache) >= self.MAX_IMAGE_CACHE:
-                    # Remove oldest entry (first key)
-                    oldest_key = next(iter(self.image_cache))
-                    del self.image_cache[oldest_key]
-                self.image_cache[item_id] = pixbuf
-                self._update_image_button(button, pixbuf)
-        except (GLib.Error, ValueError, OSError) as e:
+            loader = GdkPixbuf.PixbufLoader()
+            loader.write(data)
+            loader.close()
+            pixbuf = loader.get_pixbuf()
+            width, height = pixbuf.get_width(), pixbuf.get_height()
+            max_size = 72
+            if width > height:
+                new_width = max_size
+                new_height = int(height * (max_size / width))
+            else:
+                new_height = max_size
+                new_width = int(width * (max_size / height))
+            pixbuf = pixbuf.scale_simple(
+                new_width, new_height, GdkPixbuf.InterpType.BILINEAR
+            )
+            # Limit cache size to prevent memory bloat
+            if len(self.image_cache) >= self.MAX_IMAGE_CACHE:
+                # Remove oldest entry (first key)
+                oldest_key = next(iter(self.image_cache))
+                del self.image_cache[oldest_key]
+            self.image_cache[item_id] = pixbuf
+            self._update_image_button(button, pixbuf)
+        except (ValueError, OSError) as e:
             logger.exception(f"Error loading image preview: {e}")
 
     def _update_image_button(self, button, pixbuf):
@@ -607,103 +577,52 @@ class ClipHistoryMenu(Box, TeardownMixin):
         return tooltip_text
 
     def is_file_image(self, content):
-        # Check for common image data patterns
-        return content.startswith("file:///") and content.endswith(
-            (".png", ".jpg", ".jpeg", ".bmp", ".gif")
-        )
+        """Check whether *content* points to an image file URL."""
+        return self.clipboard_service.is_file_image(content)
 
     def is_image_data(self, content):
         """Determine if clipboard content is likely an image"""
-
-        return (
-            content.startswith("data:image/")
-            or content.startswith("\x89PNG")
-            or content.startswith("GIF8")
-            or content.startswith("\xff\xd8\xff")  # JPEG
-            or self._get_html_img_re().match(content) is not None  # HTML image tag
-            or (
-                "binary" in content.lower()
-                and any(
-                    ext in content.lower()
-                    for ext in ["jpg", "jpeg", "png", "bmp", "gif"]
-                )
-            )
-        )
+        return self.clipboard_service.is_image_data(content)
 
     def paste_item(self, item_id):
         """Copy the selected item to the clipboard asynchronously"""
-        try:
-            launcher = self._make_launcher(process.STDOUT_PIPE | process.STDERR_PIPE)
-            proc = launcher.spawnv(["cliphist", "decode", item_id])
-            proc.communicate_async(None, None, self._on_paste_decoded, None)
-        except (GLib.Error, OSError) as e:
-            logger.exception(f"Error starting paste decode: {e}")
+        self.clipboard_service.paste_item(item_id, self._on_paste_complete)
 
-    def _on_paste_decoded(self, proc, result, user_data):
-        """Callback when paste decode completes"""
-        try:
-            _, stdout, _ = proc.communicate_finish(result)
-            if stdout:
-                # Now pipe to wl-copy
-                launcher = self._make_launcher(process.STDIN_PIPE)
-                wl_proc = launcher.spawnv(["wl-copy"])
-                wl_proc.communicate_async(
-                    GLib.Bytes.new(stdout.get_data()),
-                    None,
-                    self._on_paste_complete,
-                    None,
-                )
-        except (GLib.Error, UnicodeDecodeError, ValueError) as e:
-            logger.exception(f"Error decoding paste item: {e}")
-
-    def _on_paste_complete(self, proc, result, user_data):
-        """Callback when wl-copy completes"""
-        try:
-            proc.communicate_finish(result)
+    def _on_paste_complete(self, success):
+        """Callback when restoring clipboard item completes"""
+        if success:
             self.close()
-        except (GLib.Error, OSError) as e:
-            logger.exception(f"Error pasting clipboard item: {e}")
+        else:
+            logger.warning("Error pasting clipboard item")
 
     def delete_item(self, item_id):
         """Delete the selected clipboard item asynchronously"""
         if item_id in self.pinned_item_ids:
             self.pinned_item_ids.discard(item_id)
-        try:
-            launcher = self._make_launcher(process.NONE)
-            proc = launcher.spawnv(["cliphist", "delete", item_id])
-            proc.wait_async(None, self._on_delete_complete, None)
-        except (GLib.Error, OSError) as e:
-            logger.exception(f"Error starting delete: {e}")
+        self.clipboard_service.delete_item(item_id, self._on_delete_complete)
 
-    def _on_delete_complete(self, proc, result, user_data):
+    def _on_delete_complete(self, success):
         """Callback when delete completes"""
-        try:
-            proc.wait_finish(result)
-            self._pending_updates = True
-            if not self._loading:
-                self._load_clipboard_items_async()
-        except (GLib.Error, OSError) as e:
-            logger.exception(f"Error deleting clipboard item: {e}")
+        if not success:
+            logger.warning("Error deleting clipboard item")
+            return
+        self._pending_updates = True
+        if not self._loading:
+            self._load_clipboard_items_async()
 
     def clear_history(self, *_):
         """Clear all clipboard history asynchronously"""
-        try:
-            launcher = self._make_launcher(process.NONE)
-            proc = launcher.spawnv(["cliphist", "wipe"])
-            proc.wait_async(None, self._on_clear_complete, None)
-        except (GLib.Error, OSError) as e:
-            logger.exception(f"Error starting clear: {e}")
+        self.clipboard_service.clear_history(self._on_clear_complete)
 
-    def _on_clear_complete(self, proc, result, user_data):
+    def _on_clear_complete(self, success):
         """Callback when clear completes"""
-        try:
-            proc.wait_finish(result)
-            self.pinned_item_ids.clear()
-            self._pending_updates = True
-            if not self._loading:
-                self._load_clipboard_items_async()
-        except (GLib.Error, OSError) as e:
-            logger.exception(f"Error clearing clipboard history: {e}")
+        if not success:
+            logger.warning("Error clearing clipboard history")
+            return
+        self.pinned_item_ids.clear()
+        self._pending_updates = True
+        if not self._loading:
+            self._load_clipboard_items_async()
 
     def filter_items(self, entry, *_):
         """Filter clipboard items based on search text"""
