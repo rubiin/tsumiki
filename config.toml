@@ -357,23 +357,23 @@ label_format = ""
 notify = false
 
 [widgets.ai_usage]
-label_format = "AI {copilot}"
+label_format = " {copilot}"
 tooltip = true
 refresh_interval = 60
 show_reset = true
 reset_countdown = false
 
 [widgets.ai_usage.providers]
-claude = false
-codex = false
+claude = true
+codex = true
 copilot = true
 opencode = true
-zai = false
-kimi = false
-deepseek = false
+zai = true
+kimi = true
+deepseek = true
 openrouter = true
-mistral = false
-grok = false
+mistral = true
+grok = true
 antigravity = true
 
 [widgets.updates]
@@ -1030,7 +1030,8 @@ left_section = ["@group:workspaces-group"]
 middle_section = [
     "date_time",
     "weather",
-    "mpris"
+    "mpris",
+    "ai_usage"
 ]
 right_section = ["@group:sys-group", "@group:utils-group", "system_tray", "power"]
 
@@ -1209,6 +1210,16 @@ icon_size = "12px"
 spacing = "0.125em"
 
 [styling.bar.widgets.cloudflare_warp.border]
+enabled = false
+radius = "16px"
+width = "1px"
+
+
+[styling.bar.widgets.ai_usage]
+icon_size = "12px"
+spacing = "0.125em"
+
+[styling.bar.widgets.ai_usage.border]
 enabled = false
 radius = "16px"
 width = "1px"

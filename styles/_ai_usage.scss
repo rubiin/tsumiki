@@ -1,0 +1,174 @@
+@use "sass:color";
+@use "theme";
+@use "variable";
+
+#ai-usage-menu {
+  min-width: 400px;
+  padding: 2px 8px 4px;
+}
+
+#ai-usage-header {
+  padding: 0 4px;
+}
+
+#ai-usage-title {
+  color: theme.$text-main;
+  font-size: variable.$font-size-3xl;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+#ai-usage-tabs {
+  padding: 0 2px;
+}
+
+#ai-usage-tabs flowboxchild {
+  padding: 0;
+}
+
+#ai-usage-tabs .ai-usage-tab {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 6px;
+  border: 1px solid theme.$surface-disabled;
+  border-radius: variable.$radius-md;
+  background-color: theme.$background-alt;
+  color: theme.$text-muted;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+
+  &:hover {
+    background-color: theme.$surface-highlight;
+  }
+
+  &.selected {
+    background-color: color.adjust(theme.$accent-blue, $alpha: -0.84);
+    border-color: color.adjust(theme.$accent-blue, $alpha: -0.45);
+  }
+}
+
+.ai-usage-metric-label {
+  color: theme.$text-disabled;
+  font-size: variable.$font-size-sm;
+}
+
+.ai-usage-metric-value {
+  color: theme.$text-main;
+  font-size: variable.$font-size-lg;
+  font-weight: 700;
+}
+
+#ai-usage-card {
+  padding: 12px;
+  border: 1px solid theme.$surface-disabled;
+  border-radius: variable.$radius-xl;
+  background-color: theme.$background-alt;
+}
+
+.ai-usage-provider-title {
+  color: theme.$text-muted;
+  font-size: variable.$font-size-sm;
+  font-weight: 700;
+}
+
+#ai-usage-provider-refresh {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 1px solid theme.$surface-disabled;
+  border-radius: variable.$radius-lg;
+  background-color: theme.$background-main;
+  color: theme.$text-disabled;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+
+  &:hover {
+    background-color: theme.$surface-highlight;
+    border-color: color.adjust(theme.$accent-blue, $alpha: -0.45);
+    color: theme.$accent-blue;
+  }
+}
+
+.ai-usage-notice {
+  color: theme.$accent-yellow;
+  font-size: variable.$font-size-sm;
+}
+
+.ai-usage-entry-name {
+  color: theme.$text-muted;
+  font-size: variable.$font-size-sm;
+}
+
+.ai-usage-entry-value {
+  color: theme.$text-main;
+  font-size: variable.$font-size-3xl;
+  font-weight: 700;
+}
+
+.ai-usage-entry-suffix {
+  color: theme.$text-muted;
+  font-size: variable.$font-size-base;
+}
+
+.ai-usage-detail {
+  color: theme.$text-disabled;
+  font-size: variable.$font-size-sm;
+}
+
+.ai-usage-reset {
+  color: theme.$text-disabled;
+  font-size: variable.$font-size-sm;
+}
+
+.ai-usage-message {
+  color: theme.$text-muted;
+  font-size: variable.$font-size-base;
+}
+
+#ai-usage-progress {
+  min-height: 8px;
+}
+
+#ai-usage-progress trough {
+  min-height: 8px;
+  border-radius: variable.$radius-large;
+  background-color: color.adjust(theme.$text-main, $alpha: -0.82);
+}
+
+#ai-usage-progress progress {
+  min-height: 8px;
+  border-radius: variable.$radius-large;
+  background-color: theme.$accent-blue;
+}
+
+#ai-usage-pin {
+  min-width: 28px;
+  min-height: 28px;
+  border: 1px solid theme.$surface-disabled;
+  border-radius: variable.$radius-lg;
+  background-color: theme.$background-main;
+  color: theme.$text-disabled;
+
+  &:hover {
+    background-color: theme.$surface-highlight;
+  }
+
+  &.pinned {
+    border-color: color.adjust(theme.$accent-blue, $alpha: -0.45);
+    background-color: color.adjust(theme.$accent-blue, $alpha: -0.84);
+    color: theme.$accent-blue;
+  }
+}
+
+#ai-usage-pin-icon {
+  font-size: variable.$font-size-md;
+}
+
+.ai-usage-logo-fallback {
+  color: theme.$text-main;
+  font-size: variable.$font-size-sm;
+  font-weight: 700;
+}
