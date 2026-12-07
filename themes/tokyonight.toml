@@ -34,6 +34,18 @@ lavender = "#c084f0" # Lavender for subtle highlights (light purple)
 bar-background = "rgba(0, 0, 0, 0.2)" # Panel background (semi-transparent deep blue)
 shadow-color = "rgba(0, 0, 0, 0.5)" # Shadow color (soft shadows with high contrast)
 
+[dark.widgets.ai_usage]
+background = "#56b6c2"
+foreground = "#24283b"
+
+[dark.widgets.ai_usage.hover]
+background = "#61afef"
+foreground = "#24283b"
+
+[dark.widgets.ai_usage.active]
+background = "#61afef"
+foreground = "#24283b"
+
 [dark.widgets.updates]
 background = "#56b6c2"
 foreground = "#24283b"
@@ -739,6 +751,18 @@ lavender = "#3f7b0f" # Lavender for subtle highlights (light purple)
 [light.general]
 bar-background = "rgba(255, 255, 255, 0.2)" # Panel background (semi-transparent deep blue)
 shadow-color = "rgba(255, 255, 255, 0.5)" # Shadow color (soft shadows with high contrast)
+
+[light.widgets.ai_usage]
+background = "#9e5010"
+foreground = "#ffffff"
+
+[light.widgets.ai_usage.hover]
+background = "#9e5010"
+foreground = "#ffffff"
+
+[light.widgets.ai_usage.active]
+background = "#9e5010"
+foreground = "#ffffff"
 
 [light.widgets.updates]
 background = "#9e5010"

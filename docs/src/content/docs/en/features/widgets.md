@@ -107,6 +107,34 @@ interval = 2000 # Polling interval in milliseconds
 
 Variables available in `label_format`: `{upload}`, `{download}`.
 
+### AI Usage
+
+Shows usage percentages and balances for Claude, Codex, GitHub Copilot, OpenCode Go, Z.ai, Kimi, DeepSeek, OpenRouter, Mistral, Grok, and Antigravity.
+
+```toml
+[widgets.ai_usage]
+label_format = "AI {worst}" # {claude} {codex} {copilot} {opencode} {zai} {kimi} {deepseek} {openrouter} {mistral} {grok} {antigravity}}
+tooltip = true
+refresh_interval = 60 # 30-300 seconds
+show_reset = true
+reset_countdown = false
+
+[widgets.ai_usage.providers]
+claude = true
+codex = true
+copilot = true
+opencode = true
+zai = true
+kimi = true
+deepseek = true
+openrouter = true
+mistral = true
+grok = true
+antigravity = true
+```
+
+Credentials come from provider environment variables or existing CLI logins; see `docs/superpowers/specs/2026-12-07-ai-usage-design.md` for provider-specific keys. `{worst}` renders highest available usage percentage; `{worst_provider}` renders its provider; `{available}` renders available provider count. Unknown fields render empty. Percentage values show **used**, not remaining. Balance-only providers render money in the popover. Add `ai_usage` to a bar `layout` section to show it.
+
 ### Updates
 
 Checks for system package updates (Arch Linux, Flatpak, Snap, Homebrew).

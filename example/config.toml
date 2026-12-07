@@ -208,7 +208,8 @@ plugins_dir = ""
 # An empty list loads no plugins.
 plugins = [
     "calc",
-    "currency"
+    "currency",
+    "port"
 ]
 
 [modules.desktop_clock]
@@ -459,6 +460,26 @@ mode = "circular"
 unit = "gb"
 
 # --- Updates ---
+[widgets.ai_usage]
+label_format = "AI {worst}"
+tooltip = true
+refresh_interval = 60
+show_reset = true
+reset_countdown = false
+
+[widgets.ai_usage.providers]
+claude = true
+codex = true
+copilot = true
+opencode = true
+zai = true
+kimi = true
+deepseek = true
+openrouter = true
+mistral = true
+grok = true
+antigravity = true
+
 [widgets.updates]
 label_format = "{total}"
 pad_zero = true

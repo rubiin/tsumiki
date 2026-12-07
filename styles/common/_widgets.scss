@@ -490,6 +490,13 @@ $widget-shell-widgets: (
     variable.$bar-widgets-ip_monitor-icon_size
   ),
   (
+    "ai_usage",
+    variable.$bar-widgets-ai_usage-border-radius,
+    variable.$bar-widgets-ai_usage-border-enabled,
+    variable.$bar-widgets-ai_usage-border-width,
+    variable.$bar-widgets-ai_usage-icon_size
+  ),
+  (
     "usb_manager",
     variable.$bar-widgets-usb_manager-border-radius,
     variable.$bar-widgets-usb_manager-border-enabled,
@@ -661,6 +668,7 @@ $widget-shell-widgets: (
 
 // Apply configured type-level color overrides (no output when unset).
 $widget-color-types: (
+  "ai_usage",
   "battery",
   "bluetooth",
   "breathe",

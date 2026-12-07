@@ -368,6 +368,24 @@ def _get_named_format_keys(fmt: str) -> set[str]:
 
 
 _VALID_LABEL_FORMATS = {
+    "ai_usage": {
+        "label_format": {
+            "claude",
+            "codex",
+            "copilot",
+            "opencode",
+            "zai",
+            "kimi",
+            "deepseek",
+            "openrouter",
+            "mistral",
+            "grok",
+            "antigravity",
+            "worst",
+            "worst_provider",
+            "available",
+        }
+    },
     "battery": {
         "label_format": set(
             ["percent", "time_remaining", "capacity", "temperature", "state"]

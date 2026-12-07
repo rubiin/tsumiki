@@ -106,6 +106,13 @@ $general-bar-background: $surface_container_low; // Status bar background
 /* Widget Colors (per-widget)   */
 /* ---------------------------- */
 
+$widgets-ai_usage-background: $accent-blue;
+$widgets-ai_usage-foreground: _readable-on($accent-blue);
+$widgets-ai_usage-hover-background: $surface-highlight;
+$widgets-ai_usage-hover-foreground: _readable-on($surface-highlight);
+$widgets-ai_usage-active-background: $accent-blue;
+$widgets-ai_usage-active-foreground: _readable-on($accent-blue);
+
 $widgets-battery-background: $surface-neutral;
 $widgets-battery-foreground: _readable-on($surface-neutral);
 $widgets-battery-hover-background: $surface-highlight;

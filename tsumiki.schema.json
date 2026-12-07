@@ -962,6 +962,75 @@
           },
           "required": ["label_format", "notify"]
         },
+        "ai_usage": {
+          "type": "object",
+          "properties": {
+            "label_format": {
+              "type": "string",
+              "default": "AI {worst}",
+              "description": "Format string for the panel label. Available Fields: {claude}, {codex}, {copilot}, {opencode}, {zai}, {kimi}, {deepseek}, {openrouter}, {mistral}, {grok}, {antigravity}, {worst}, {worst_provider}, {available}."
+            },
+            "tooltip": {
+              "type": "boolean",
+              "default": true,
+              "description": "Determines whether to show the AI usage tooltip."
+            },
+            "refresh_interval": {
+              "type": "number",
+              "default": 60,
+              "minimum": 30,
+              "maximum": 300,
+              "description": "How often to fetch provider usage, in seconds."
+            },
+            "show_reset": {
+              "type": "boolean",
+              "default": true,
+              "description": "Show reset times in the popover."
+            },
+            "reset_countdown": {
+              "type": "boolean",
+              "default": false,
+              "description": "Show reset countdowns instead of reset dates."
+            },
+            "providers": {
+              "type": "object",
+              "properties": {
+                "claude": { "type": "boolean", "default": true },
+                "codex": { "type": "boolean", "default": true },
+                "copilot": { "type": "boolean", "default": true },
+                "opencode": { "type": "boolean", "default": true },
+                "zai": { "type": "boolean", "default": true },
+                "kimi": { "type": "boolean", "default": true },
+                "deepseek": { "type": "boolean", "default": true },
+                "openrouter": { "type": "boolean", "default": true },
+                "mistral": { "type": "boolean", "default": true },
+                "grok": { "type": "boolean", "default": true },
+                "antigravity": { "type": "boolean", "default": true }
+              },
+              "required": [
+                "claude",
+                "codex",
+                "copilot",
+                "opencode",
+                "zai",
+                "kimi",
+                "deepseek",
+                "openrouter",
+                "mistral",
+                "grok",
+                "antigravity"
+              ]
+            }
+          },
+          "required": [
+            "label_format",
+            "tooltip",
+            "refresh_interval",
+            "show_reset",
+            "reset_countdown",
+            "providers"
+          ]
+        },
         "updates": {
           "type": "object",
           "properties": {
@@ -2162,6 +2231,7 @@
               {
                 "type": "string",
                 "enum": [
+                  "ai_usage",
                   "launcher_button",
                   "github_tray",
                   "ip_monitor",
@@ -2250,6 +2320,7 @@
               {
                 "type": "string",
                 "enum": [
+                  "ai_usage",
                   "launcher_button",
                   "github_tray",
                   "ip_monitor",
@@ -2338,6 +2409,7 @@
               {
                 "type": "string",
                 "enum": [
+                  "ai_usage",
                   "launcher_button",
                   "github_tray",
                   "ip_monitor",
@@ -2434,6 +2506,7 @@
                 {
                   "type": "string",
                   "enum": [
+                    "ai_usage",
                     "launcher_button",
                     "github_tray",
                     "ip_monitor",
@@ -2560,6 +2633,7 @@
                 {
                   "type": "string",
                   "enum": [
+                    "ai_usage",
                     "launcher_button",
                     "battery",
                     "bluetooth",

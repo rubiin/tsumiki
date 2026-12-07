@@ -215,6 +215,8 @@ Bundled plugins:
 - **`/kill`** — search running processes and kill the selected one
   (SIGTERM, or SIGKILL with `-9`), e.g. `/kill firefox`. A numeric query is
   treated as a port — `/kill 3000` kills whatever is listening on port 3000.
+- **`/port`** — list listening TCP/UDP ports, addresses, processes and PIDs;
+  optional argument filters results, e.g. `/port 3000`.
 - **`/search`** — search the web (DuckDuckGo, no API key) and open a result
   in your browser while copying its URL to the clipboard, e.g.
   `/search fabric hyprland`.
