@@ -80,5 +80,32 @@ class RunCommandAsyncTest(unittest.TestCase):
         self.assertEqual({"success": True, "stdout": "out", "stderr": "err"}, result)
 
 
+class RunCommandBytesAsyncTest(unittest.TestCase):
+    """Async commands can exchange raw bytes."""
+
+    def test_returns_raw_output_and_accepts_raw_stdin(self):
+        done = threading.Event()
+        result = {}
+        loop = GLib.MainLoop()
+
+        def finished(success, stdout, stderr):
+            result.update(success=success, stdout=stdout, stderr=stderr)
+            done.set()
+            loop.quit()
+
+        process.run_command_bytes_async(
+            ["cat"], finished, stdin=b"\x89PNG\xff"
+        )
+        loop_thread = threading.Thread(target=loop.run, daemon=True)
+        loop_thread.start()
+
+        self.assertTrue(done.wait(5))
+        loop.quit()
+        loop_thread.join(timeout=1)
+        self.assertEqual(
+            {"success": True, "stdout": b"\x89PNG\xff", "stderr": b""}, result
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

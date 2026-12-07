@@ -35,6 +35,7 @@ __all__ = [
     "make_launcher",
     "returncode",
     "run_command_async",
+    "run_command_bytes_async",
     "run_text",
     "spawn",
     "terminate",
@@ -132,6 +133,45 @@ def communicate(
     if timed_out:
         raise ProcessTimeoutError
     return _output_bytes(stdout), _output_bytes(stderr)
+
+
+def run_command_bytes_async(
+    argv: list[str],
+    callback: Callable[[bool, bytes, bytes], None] | None = None,
+    *,
+    stdin: str | bytes | None = None,
+):
+    """Run *argv*, returning raw stdout/stderr bytes to *callback*."""
+    flags = STDOUT_PIPE | STDERR_PIPE
+    if stdin is not None:
+        flags |= STDIN_PIPE
+    try:
+        proc = spawn(argv, flags)
+    except (GLib.Error, OSError, ValueError, TypeError) as e:
+        message = getattr(e, "message", str(e))
+        logger.error(f"[PROCESS] Failed to start {argv[0]}: {message}")
+        if callback:
+            callback(False, b"", str(message).encode("utf-8", "replace"))
+        return
+    if isinstance(stdin, str):
+        stdin = stdin.encode("utf-8")
+    stdin_buf = GLib.Bytes.new(stdin) if stdin is not None else None
+
+    def on_done(child: Gio.Subprocess, task: Gio.AsyncResult, _user_data):
+        try:
+            _ok, stdout, stderr = child.communicate_finish(task)
+        except GLib.Error as e:
+            if callback:
+                callback(False, b"", e.message.encode("utf-8", "replace"))
+            return
+        if callback:
+            callback(
+                child.get_successful(),
+                _output_bytes(stdout),
+                _output_bytes(stderr),
+            )
+
+    proc.communicate_async(stdin_buf, None, on_done, None)
 
 
 def run_text(argv: Sequence[str], timeout: float | None = None) -> str:
