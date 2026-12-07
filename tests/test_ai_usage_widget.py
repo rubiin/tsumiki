@@ -204,14 +204,6 @@ class WidgetRenderingTest(unittest.TestCase):
         self.assertEqual(format_percent(remaining_percent(38)), "62%")
         self.assertEqual(format_percent(remaining_percent(120)), "0%")
 
-    def test_first_quota_is_pinned_by_default(self):
-        menu = AIUsageMenu.__new__(AIUsageMenu)
-        menu._pins = {}
-
-        pinned = menu._pinned_keys("claude", ["5h", "Weekly"])
-
-        self.assertEqual(pinned, {"5h"})
-
 
 if __name__ == "__main__":
     unittest.main()

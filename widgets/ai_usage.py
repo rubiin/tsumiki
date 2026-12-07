@@ -197,7 +197,6 @@ def usage_rows(provider: ProviderUsage | None) -> list[dict[str, Any]]:
         percent = remaining_percent(entry.percent_used)
         rows.append(
             {
-                "pin_key": entry.name,
                 "label": limit_label(provider.id, entry),
                 "is_balance": False,
                 "value": format_percent(percent),
@@ -209,7 +208,6 @@ def usage_rows(provider: ProviderUsage | None) -> list[dict[str, Any]]:
         )
     rows.extend(
         {
-            "pin_key": "balance",
             "label": "Available balance",
             "is_balance": True,
             "value": format_money(balance.total, balance.currency),
@@ -286,7 +284,6 @@ class AIUsageMenu(Box):
         )
         self._parent = parent
         self._selected_provider = ""
-        self._pins: dict[str, set[str]] = {}
 
         header = Box(orientation="h", spacing=8, name="ai-usage-header")
         header.add(_label("AI Quotas", "ai-usage-title"))
@@ -479,17 +476,8 @@ class AIUsageMenu(Box):
             )
             return card
 
-        pinned = self._pinned_keys(provider_id, [row["pin_key"] for row in rows])
         for row in rows:
-            card.add(
-                self._row(
-                    provider_id,
-                    row,
-                    row["pin_key"] in pinned,
-                    show_reset,
-                    countdown,
-                )
-            )
+            card.add(self._row(provider_id, row, show_reset, countdown))
         return card
 
     def _on_refresh(self, provider_id: str) -> None:
@@ -515,27 +503,10 @@ class AIUsageMenu(Box):
                 return "Availability unknown"
         return ""
 
-    def _pinned_keys(self, provider_id: str, keys: list[str]) -> set[str]:
-        current = self._pins.get(provider_id)
-        if current is None:
-            self._pins[provider_id] = set(keys[:1])
-        else:
-            current.intersection_update(keys)
-        return self._pins[provider_id]
-
-    def _toggle_pin(self, provider_id: str, key: str) -> None:
-        pinned = self._pins.setdefault(provider_id, set())
-        if key in pinned:
-            pinned.remove(key)
-        else:
-            pinned.add(key)
-        self.render()
-
     def _row(
         self,
         provider_id: str,
         row: dict[str, Any],
-        pinned: bool,
         show_reset: bool,
         countdown: bool,
     ) -> Box:
@@ -560,21 +531,6 @@ class AIUsageMenu(Box):
         for detail in row["details"]:
             text.add(_label(str(detail), "ai-usage-detail"))
         top.add(text)
-
-        pin = Button(
-            child=Label(
-                label="󰐃",
-                name="ai-usage-pin-icon",
-                h_align="center",
-                v_align="center",
-            ),
-            name="ai-usage-pin",
-            style_classes=["ai-usage-pin", "pinned"] if pinned else ["ai-usage-pin"],
-            size=(30, 30),
-            tooltip_text="Unpin quota" if pinned else "Pin quota",
-        )
-        pin.connect("clicked", lambda *_: self._toggle_pin(provider_id, row["pin_key"]))
-        top.add(pin)
         entry.add(top)
 
         if not row["is_balance"]:

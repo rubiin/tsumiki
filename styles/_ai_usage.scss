@@ -144,29 +144,6 @@
   background-color: theme.$accent-blue;
 }
 
-#ai-usage-pin {
-  min-width: 28px;
-  min-height: 28px;
-  border: 1px solid theme.$surface-disabled;
-  border-radius: variable.$radius-lg;
-  background-color: theme.$background-main;
-  color: theme.$text-disabled;
-
-  &:hover {
-    background-color: theme.$surface-highlight;
-  }
-
-  &.pinned {
-    border-color: color.adjust(theme.$accent-blue, $alpha: -0.45);
-    background-color: color.adjust(theme.$accent-blue, $alpha: -0.84);
-    color: theme.$accent-blue;
-  }
-}
-
-#ai-usage-pin-icon {
-  font-size: variable.$font-size-md;
-}
-
 .ai-usage-logo-fallback {
   color: theme.$text-main;
   font-size: variable.$font-size-sm;
