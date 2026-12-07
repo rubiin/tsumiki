@@ -194,8 +194,9 @@ plugins = ["calc", "emoji"] # allowlist of plugins to load (empty = none)
 
 ### Slash Commands & Plugins
 
-Type `/` in the search box to browse the available slash commands, or use one
-straight away, e.g. `/calc 2+2` or `/translate bonjour`. Only plugins listed
+Type `/` in the search box to browse the available slash commands, or type
+`/help` (optionally `/help <filter>`); use one straight away, e.g.
+`/calc 2+2` or `/translate bonjour`. Only plugins listed
 under `plugins` in `[modules.launcher]` are loaded — an empty list means no
 slash commands are available. Plugins are written in Python — drop a `.py`
 file (or a package directory) into `plugins/`, add its name to `plugins`,
@@ -215,8 +216,8 @@ Bundled plugins:
 - **`/kill`** — search running processes and kill the selected one
   (SIGTERM, or SIGKILL with `-9`), e.g. `/kill firefox`. A numeric query is
   treated as a port — `/kill 3000` kills whatever is listening on port 3000.
-- **`/port`** — list listening TCP/UDP ports, addresses, processes and PIDs;
-  optional argument filters results, e.g. `/port 3000`.
+- **`/port`** — list listening TCP/UDP ports with address, process name and
+  PID; optional argument filters results, e.g. `/port 3000`.
 - **`/search`** — search the web (DuckDuckGo, no API key) and open a result
   in your browser while copying its URL to the clipboard, e.g.
   `/search fabric hyprland`.

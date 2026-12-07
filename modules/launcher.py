@@ -844,6 +844,10 @@ class Launcher(PopupWindow):
             self._render_command_list("")
             return 0
 
+        if command == "help":
+            self._render_command_list(args.strip().casefold())
+            return 0
+
         plugin = self.plugin_manager.get(command)
         if plugin is None:
             matches = self.plugin_manager.match(command)
@@ -984,6 +988,7 @@ class Launcher(PopupWindow):
         subtitle: str | None,
         on_clicked: Callable[[], None],
         ellipsize: bool = True,
+        item_style_classes: list[str] | None = None,
     ) -> Button:
         """Build one selectable row: an icon, a title and an optional subtitle."""
         children = []
@@ -1023,7 +1028,7 @@ class Launcher(PopupWindow):
                 name=item_name,
                 orientation="h",
                 spacing=12,
-                style_classes=["launcher-list-item"],
+                style_classes=["launcher-list-item", *(item_style_classes or ())],
                 children=children,
             ),
         )
@@ -1046,10 +1051,11 @@ class Launcher(PopupWindow):
         """Create a selectable row for a single plugin result."""
         return self._create_selectable_row(
             item_name="launcher-plugin-item",
-            icon=result.icon or plugin.icon,
+            icon=result.icon if result.icon is not None else plugin.icon,
             title=result.title,
             subtitle=result.subtitle,
             on_clicked=lambda: self._execute_plugin_result(plugin, result),
+            item_style_classes=result.style_classes,
         )
 
     def _plugin_icon_widget(self, icon: str | None):

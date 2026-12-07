@@ -212,20 +212,20 @@ implementations of the full API (local work, network requests, subprocesses,
 cancellation). Enable the ones you want by listing their `name` in the
 `plugins` allowlist.
 
-| Command              | Aliases                   | What it does                                     | Requires              |
-| -------------------- | ------------------------- | ------------------------------------------------ | --------------------- |
-| `/calc`              | `calculator`, `math`      | Evaluate math, units and currency                | `qalc` (libqalculate) |
-| `/translate`         | `tr`, `t`                 | Translate text (auto-detected source)            | network               |
-| `/emoji`             | `emo`                     | Search and copy an emoji                         | — (offline)           |
-| `/clipboard-history` | `clip`, `cb`              | Search and re-copy clipboard history             | `cliphist`            |
-| `/currency`          | `fx`, `money`, `exchange` | Convert currencies (daily cached rates)          | network               |
-| `/kill`              | `k`, `pkill`              | Search and kill a process (or a port's listener) | —                     |
-| `/port`              | —                         | List listening TCP/UDP ports and owning processes; optional text filter | `ss` or `lsof`        |
-| `/search`            | `s`, `web`                | Web search; Enter opens a result                 | network               |
-| `/history`           | `h`, `hist`               | Search shell command history                     | —                     |
-| `/define`            | `def`, `dict`             | Word definitions (dict.org WordNet)              | network               |
-| `/shorten`           | `short`, `tiny`           | Shorten a URL (is.gd / TinyURL)                  | network               |
-| `/unicode`           | `uni`, `char`             | Search and copy a Unicode character              | — (offline)           |
+| Command              | Aliases                   | What it does                                                              | Requires              |
+| -------------------- | ------------------------- | ------------------------------------------------------------------------- | --------------------- |
+| `/calc`              | `calculator`, `math`      | Evaluate math, units and currency                                         | `qalc` (libqalculate) |
+| `/translate`         | `tr`, `t`                 | Translate text (auto-detected source)                                     | network               |
+| `/emoji`             | `emo`                     | Search and copy an emoji                                                  | — (offline)           |
+| `/clipboard-history` | `clip`, `cb`              | Search and re-copy clipboard history                                      | `cliphist`            |
+| `/currency`          | `fx`, `money`, `exchange` | Convert currencies (daily cached rates)                                   | network               |
+| `/kill`              | `k`, `pkill`              | Search and kill a process (or a port's listener)                          | —                     |
+| `/port`              | —                         | List listening TCP/UDP ports with address, process + PID; optional filter | `ss` or `lsof`        |
+| `/search`            | `s`, `web`                | Web search; Enter opens a result                                          | network               |
+| `/history`           | `h`, `hist`               | Search shell command history                                              | —                     |
+| `/define`            | `def`, `dict`             | Word definitions (dict.org WordNet)                                       | network               |
+| `/shorten`           | `short`, `tiny`           | Shorten a URL (is.gd / TinyURL)                                           | network               |
+| `/unicode`           | `uni`, `char`             | Search and copy a Unicode character                                       | — (offline)           |
 
 ### `/calc` — math, units & currency
 
