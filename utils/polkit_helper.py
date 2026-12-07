@@ -18,13 +18,17 @@ Text is escaped with ``g_strescape`` and must be unescaped before display.
 from __future__ import annotations
 
 import contextlib
+import os
 import pwd
 import select
-import subprocess
 import threading
 from dataclasses import dataclass
 from time import monotonic
 from typing import Literal
+
+from gi.repository import GLib
+
+from utils import process
 
 HELPER_PATH = "/usr/lib/polkit-1/polkit-agent-helper-1"
 DEFAULT_TIMEOUT = 90.0
@@ -152,7 +156,7 @@ class PolkitHelperSession:
         self._helper_path = helper_path
         self._lock = threading.Lock()
         self._cancelled = False
-        self._process: subprocess.Popen | None = None
+        self._process: process.Subprocess | None = None
         self._writer = None
         self._reader = None
         self._reader_fd = -1
@@ -175,8 +179,9 @@ class PolkitHelperSession:
             return HelperResult(False, "Authentication cancelled.")
         except TimeoutError:
             return HelperResult(False, "Authentication timed out.")
-        except OSError as error:
-            return HelperResult(False, f"Could not start the polkit helper: {error}")
+        except (OSError, ValueError, TypeError, GLib.Error) as error:
+            message = getattr(error, "message", str(error))
+            return HelperResult(False, f"Could not start the polkit helper: {message}")
         finally:
             self._close()
 
@@ -184,17 +189,25 @@ class PolkitHelperSession:
         self._spawn_helper()
 
     def _spawn_helper(self) -> None:
-        process = subprocess.Popen(
+        proc = process.spawn(
             [self._helper_path, self._username],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            close_fds=True,
+            process.STDIN_PIPE | process.STDOUT_PIPE | process.STDERR_SILENCE,
         )
-        self._process = process
-        self._reader = process.stdout
-        self._writer = process.stdin
-        self._reader_fd = process.stdout.fileno()
+        reader_source = proc.get_stdout_pipe()
+        writer_source = proc.get_stdin_pipe()
+        if reader_source is None or writer_source is None:
+            proc.force_exit()
+            raise OSError("helper is not connected")
+        reader_fd = reader_source.get_fd()
+        writer_fd = writer_source.get_fd()
+        self._process = proc
+        self._reader = os.fdopen(os.dup(reader_fd), "rb")
+        self._writer = os.fdopen(os.dup(writer_fd), "wb", buffering=0)
+        self._reader_fd = self._reader.fileno()
+        with contextlib.suppress(OSError, ValueError, GLib.Error):
+            reader_source.close(None)
+        with contextlib.suppress(OSError, ValueError, GLib.Error):
+            writer_source.close(None)
 
     def _write(self, text: str) -> None:
         if self._cancelled:
@@ -266,7 +279,7 @@ class PolkitHelperSession:
                 return HelperResult(False, last_error or "Authentication failed.")
 
     def _close(self, *, force: bool = False) -> None:
-        process = self._process
+        proc = self._process
         reader = self._reader
         writer = self._writer
         self._process = None
@@ -280,13 +293,10 @@ class PolkitHelperSession:
             with contextlib.suppress(OSError, ValueError):
                 stream.close()
 
-        if process is not None:
-            try:
-                process.terminate()
-                process.wait(timeout=1)
-            except (ProcessLookupError, subprocess.TimeoutExpired, OSError):
-                try:
-                    process.kill()
-                    process.wait(timeout=1)
-                except (ProcessLookupError, subprocess.TimeoutExpired, OSError):
-                    pass
+        if proc is None:
+            return
+        if force:
+            with contextlib.suppress(OSError, ValueError, GLib.Error):
+                proc.force_exit()
+            return
+        process.terminate(proc, timeout=1)

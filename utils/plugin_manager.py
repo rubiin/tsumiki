@@ -6,25 +6,20 @@ import functools
 import importlib.util
 import inspect
 import os
-import signal
-import subprocess
 import sys
 import threading
-from contextlib import suppress
 from typing import Any, ClassVar
 
 from fabric.utils import logger
+from gi.repository import GLib
 
+from utils import process
 from utils.functions import copy_to_clipboard as copy_to_clipboard_fn
 from utils.functions import get_http_client
 from utils.ttl_cache import CACHE_MISS, TTLCache
 
 # Prefix for imported plugin modules so a plugin file cannot shadow a stdlib one.
 _PLUGIN_MODULE_PREFIX = "tsumiki_plugin_"
-
-#: Grace period for reaping a killed process; the group is already gone, this
-#: only bounds how long we wait for the direct child to be collected.
-_REAP_TIMEOUT_SECONDS = 1.0
 
 
 class PluginResult:
@@ -51,7 +46,7 @@ class PluginResult:
 
 
 class SubprocessResult:
-    """Output of :func:`run_subprocess` (like ``subprocess.CompletedProcess``)."""
+    """Output of :func:`run_subprocess`."""
 
     __slots__ = ("args", "returncode", "stderr", "stdout")
 
@@ -78,14 +73,9 @@ class SubprocessTimeoutError(TimeoutError):
         super().__init__(f"command timed out after {timeout}s: {args!r}")
 
 
-def _kill_process_group(proc: subprocess.Popen) -> None:
-    """SIGKILL the group the child leads, grandchild processes included.
-
-    Killing only the direct child leaves anything that inherited the output pipe
-    holding it open, and the caller's read would block forever.
-    """
-    with suppress(OSError):
-        os.killpg(proc.pid, signal.SIGKILL)
+def _kill_process_group(proc: process.Subprocess) -> None:
+    """SIGKILL the group the child leads, grandchild processes included."""
+    process.kill_process_group(proc)
 
 
 def _spawn_subprocess(
@@ -93,27 +83,30 @@ def _spawn_subprocess(
     *,
     input: str | None = None,
     env: dict | None = None,
-) -> subprocess.Popen:
+) -> process.Subprocess:
     """Spawn *args* as the leader of a new session, surfacing failures as OSError.
 
     The new session is what makes :func:`_kill_process_group` safe: without it
     the child shares this process's group and a timeout would kill the bar.
     """
+    flags = process.STDOUT_PIPE | process.STDERR_PIPE
+    if input is not None:
+        flags |= process.STDIN_PIPE
     try:
-        return subprocess.Popen(
+        return process.spawn(
             list(args),
-            stdin=subprocess.PIPE if input is not None else subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            flags,
             env=env,
-            start_new_session=True,
+            process_group=True,
+            stdin_devnull=input is None,
         )
-    except OSError as exc:
-        raise OSError(f"failed to spawn {' '.join(args)}: {exc}") from exc
+    except (OSError, ValueError, TypeError, GLib.Error) as exc:
+        message = getattr(exc, "message", str(exc))
+        raise OSError(f"failed to spawn {' '.join(args)}: {message}") from exc
 
 
 def _communicate_subprocess(
-    proc: subprocess.Popen,
+    proc: process.Subprocess,
     args: list[str],
     *,
     input: str | None = None,
@@ -121,29 +114,22 @@ def _communicate_subprocess(
     text: bool = True,
 ) -> SubprocessResult:
     """Wait for *proc* to finish; raises SubprocessTimeoutError on timeout."""
-    stdout: bytes = b""
-    stderr: bytes = b""
-    timed_out = False
     try:
-        stdout, stderr = proc.communicate(input, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        timed_out = True
+        stdout, stderr = process.communicate(proc, stdin=input, timeout=timeout)
+    except process.ProcessTimeoutError as exc:
         _kill_process_group(proc)
-        # The group is gone, so this only collects the child; bound it anyway.
-        with suppress(subprocess.TimeoutExpired, OSError, ValueError):
-            stdout, stderr = proc.communicate(timeout=_REAP_TIMEOUT_SECONDS)
-        with suppress(subprocess.TimeoutExpired, OSError):
-            proc.wait(timeout=_REAP_TIMEOUT_SECONDS)
-    if timed_out:
-        raise SubprocessTimeoutError(args, timeout)
+        raise SubprocessTimeoutError(args, timeout) from exc
+    except (OSError, ValueError, GLib.Error) as exc:
+        raise OSError(f"process communication failed: {exc}") from exc
+    returncode = process.returncode(proc)
     if text:
         return SubprocessResult(
             args,
-            proc.returncode,
+            returncode,
             stdout.decode("utf-8", "replace"),
             stderr.decode("utf-8", "replace"),
         )
-    return SubprocessResult(args, proc.returncode, stdout, stderr)
+    return SubprocessResult(args, returncode, stdout, stderr)
 
 
 def run_subprocess(
@@ -155,11 +141,11 @@ def run_subprocess(
     env: dict | None = None,
     capture_output: bool = True,
 ) -> SubprocessResult:
-    """``subprocess.run`` for plugins; returns a :class:`SubprocessResult`.
+    """Run a command for plugins; returns a :class:`SubprocessResult`.
 
-    ``capture_output`` and ``text`` are accepted for call compatibility with
-    ``subprocess.run``: output is always captured, and ``text=False`` returns it
-    as bytes. Any other keyword is a TypeError rather than a silent no-op.
+    ``capture_output`` and ``text`` are accepted for call compatibility:
+    output is always captured, and ``text=False`` returns it as bytes. Any
+    other keyword is a TypeError rather than a silent no-op.
     """
     del capture_output
     proc = _spawn_subprocess(args, input=input, env=env)
@@ -217,7 +203,7 @@ class LauncherPlugin:
 
     def __init__(self) -> None:
         self._cancel_event = threading.Event()
-        self._subprocess: subprocess.Popen | None = None
+        self._subprocess: process.Subprocess | None = None
         #: Session cache of ``handle()`` results, keyed by args.
         self._cache = TTLCache(maxsize=_CACHE_MAX_ENTRIES)
 

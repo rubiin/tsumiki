@@ -35,7 +35,7 @@ def make_polling_service() -> DnsSwitcherService:
 
 
 def fake_process(status: int) -> mock.Mock:
-    """A Gio.Subprocess stand-in; ``wait_async`` calls back immediately."""
+    """A process stand-in; ``wait_async`` calls back immediately."""
     process = mock.Mock()
     process.wait_finish.return_value = status
 

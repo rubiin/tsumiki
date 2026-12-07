@@ -8,6 +8,7 @@ them, so an idle bar costs no process.
 from fabric.core.service import Signal
 from fabric.utils import Gio, GLib, logger
 
+from utils import process
 from utils.constants import CAVA_CONFIG
 from utils.functions import find_executable
 
@@ -69,7 +70,7 @@ monstercat = {monstercat}
         self.bars: list[float] = [0.0] * 64
         self._bar_count = 64
         self.available = find_executable("cava") is not None
-        self._process: Gio.Subprocess | None = None
+        self._process: process.Subprocess | None = None
         self._stream: Gio.DataInputStream | None = None
         self._cancellable: Gio.Cancellable | None = None
         self._wanted_by: set[str] = set()
@@ -117,9 +118,9 @@ monstercat = {monstercat}
         self.bars = [0.0] * self._bar_count
         try:
             self._write_config(config)
-            self._process = Gio.Subprocess.new(
+            self._process = process.spawn(
                 ["cava", "-p", CAVA_CONFIG],
-                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE,
+                process.STDOUT_PIPE | process.STDERR_SILENCE,
             )
         except (GLib.Error, OSError) as e:
             logger.warning(f"[Cava] Couldn't start cava: {e}")

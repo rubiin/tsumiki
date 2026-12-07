@@ -9,13 +9,13 @@ import contextlib
 import grp
 import os
 import re
-import subprocess
 import threading
 
 from fabric.core.service import Signal
 from fabric.utils import GLib, logger
 
 from services.base import SingletonService
+from utils import process
 from utils.constants import SCREENKEY_STATE_FILE
 from utils.functions import (
     find_executable,
@@ -536,40 +536,56 @@ class ScreenkeyService(SingletonService):
             )
             return
         try:
-            proc = subprocess.Popen(
+            proc = process.spawn(
                 command,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                bufsize=1,
-                start_new_session=True,
+                process.STDOUT_PIPE | process.STDERR_PIPE,
+                process_group=True,
             )
-        except OSError as error:
-            logger.warning(f"[Screenkey] Could not start {binary}: {error}")
+        except (OSError, ValueError, TypeError, GLib.Error) as error:
+            message = getattr(error, "message", str(error))
+            logger.warning(f"[Screenkey] Could not start {binary}: {message}")
             return
         if mouse:
             self._mouse_proc = proc
         else:
             self._proc = proc
-        threading.Thread(target=self._read_lines, args=(proc,), daemon=True).start()
+        stdout_source = proc.get_stdout_pipe()
+        stderr_source = proc.get_stderr_pipe()
+        if stdout_source is None or stderr_source is None:
+            process.terminate(proc, timeout=1)
+            return
+        stdout = os.fdopen(
+            os.dup(stdout_source.get_fd()), encoding="utf-8", errors="replace"
+        )
+        stderr = os.fdopen(
+            os.dup(stderr_source.get_fd()), encoding="utf-8", errors="replace"
+        )
+        with contextlib.suppress(OSError, ValueError, GLib.Error):
+            stdout_source.close(None)
+        with contextlib.suppress(OSError, ValueError, GLib.Error):
+            stderr_source.close(None)
+        threading.Thread(target=self._read_lines, args=(stdout,), daemon=True).start()
         threading.Thread(
-            target=self._watch_errors, args=(proc, binary), daemon=True
+            target=self._watch_errors, args=(stderr, proc, binary), daemon=True
         ).start()
 
-    def _read_lines(self, proc):
-        if proc.stdout is None:
+    def _read_lines(self, stream):
+        if stream is None:
             return
         try:
-            for line in proc.stdout:
+            for line in stream:
                 GLib.idle_add(self._consume, line)
         except (OSError, ValueError):
             return
+        finally:
+            with contextlib.suppress(OSError, ValueError):
+                stream.close()
 
     @staticmethod
-    def _watch_errors(proc, binary):
+    def _watch_errors(stream, proc, binary):
         """Log permission/tool errors instead of discarding stderr."""
-        if proc.stderr is not None:
-            for line in proc.stderr:
+        if stream is not None:
+            for line in stream:
                 message = line.strip()
                 if not message:
                     continue
@@ -577,7 +593,15 @@ class ScreenkeyService(SingletonService):
                     logger.warning(f"[Screenkey] {message}")
                 else:
                     logger.debug(f"[Screenkey] {message}")
-        code = proc.wait()
+            with contextlib.suppress(OSError, ValueError):
+                stream.close()
+        proc.wait(None)
+        if proc.get_if_exited():
+            code = proc.get_exit_status()
+        elif proc.get_if_signaled():
+            code = -proc.get_term_sig()
+        else:
+            code = 1
         if code not in (0, -15):
             logger.warning(
                 f"[Screenkey] {binary} exited with {code}; "
@@ -589,12 +613,8 @@ class ScreenkeyService(SingletonService):
             proc = getattr(self, attr)
             if proc is None:
                 continue
-            try:
-                proc.terminate()
-                proc.wait(timeout=1)
-            except (OSError, subprocess.TimeoutExpired):
-                with contextlib.suppress(OSError):
-                    proc.kill()
+            with contextlib.suppress(OSError, ValueError, GLib.Error):
+                process.terminate(proc, timeout=1)
             setattr(self, attr, None)
 
     # ── events ────────────────────────────────────────────────
