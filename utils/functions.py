@@ -509,28 +509,36 @@ def check_if_day(
     return current_time_obj >= sunrise_time_obj or current_time_obj < sunset_time_obj
 
 
+def _parse_hhmm_time(time: str) -> tuple[int, int] | None:
+    """Parse ``HHMM`` or ``HH:MM`` into ``(hour, minute)``; return ``None`` if invalid."""
+    if not time:
+        return None
+    s = str(time)
+    try:
+        if ":" in s:
+            hour, minute = map(int, s.split(":", 1))
+        else:
+            time_int = int(s)
+            hour = time_int // 100
+            minute = time_int % 100
+    except (ValueError, IndexError, TypeError):
+        return None
+    return hour, minute
+
+
 # wttr.in reports times as "HHMM" (e.g. "1200"); accept "HH:MM" too (Open-Meteo).
 def convert_to_12hr_format(time: str) -> str:
     if not time:
         return time or ""
-
-    if ":" in str(time):
-        try:
-            hour, minute = map(int, str(time).split(":"))
-        except (ValueError, IndexError):
-            return str(time)
-    else:
-        time_int = int(time)
-        hour = time_int // 100
-        minute = time_int % 100
-
+    parsed = _parse_hhmm_time(time)
+    if parsed is None:
+        return str(time)
+    hour, minute = parsed
     period = "AM" if hour < 12 else "PM"
-
     if hour == 0:
         hour = 12
     elif hour > 12:
         hour -= 12
-
     return f"{hour}:{minute:02d} {period}"
 
 
@@ -538,17 +546,10 @@ def convert_to_12hr_format(time: str) -> str:
 def convert_to_24hr_format(time: str) -> str:
     if not time:
         return time or ""
-
-    if ":" in str(time):
-        try:
-            hour, minute = map(int, str(time).split(":"))
-        except (ValueError, IndexError):
-            return str(time)
-    else:
-        time_int = int(time)
-        hour = time_int // 100
-        minute = time_int % 100
-
+    parsed = _parse_hhmm_time(time)
+    if parsed is None:
+        return str(time)
+    hour, minute = parsed
     return f"{hour:02d}:{minute:02d}"
 
 

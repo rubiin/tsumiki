@@ -72,6 +72,17 @@ class PopoverMixin:
         self._popup = value
 
 
+class PopoverContentMixin:
+    """Mixin for popover/menu content that closes its parent popover."""
+
+    def close(self, *_):
+        parent = getattr(self, "_parent", None)
+        if parent is not None:
+            hide = getattr(parent, "hide_popover", None)
+            if callable(hide):
+                hide()
+
+
 class StatDisplayMixin:
     """Mixin for stat widgets sharing the label/graph/progress display modes."""
 

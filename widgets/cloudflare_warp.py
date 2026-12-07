@@ -4,7 +4,7 @@ from fabric.widgets.button import Button
 from fabric.widgets.label import Label
 
 from services import cloudflare_warp_service
-from shared.mixins import PopoverMixin
+from shared.mixins import PopoverContentMixin, PopoverMixin
 from shared.widget_container import ButtonWidget
 from utils.exceptions import ExecutableNotFoundError
 from utils.functions import check_executable_exists, get_defaults
@@ -15,7 +15,7 @@ from utils.widget_utils import nerd_font_icon
 _CLOUDFLARE_WARP_DEFAULTS = get_defaults("widgets.cloudflare_warp", {})
 
 
-class CloudflareWarpPopover(Box):
+class CloudflareWarpPopover(PopoverContentMixin, Box):
     """Popover content with WARP connection controls and status details."""
 
     def __init__(self, parent=None, **kwargs):
@@ -105,9 +105,7 @@ class CloudflareWarpPopover(Box):
             self._service.disconnect(self._handler_id)
             self._handler_id = None
 
-    def close(self, *_):
-        if self._parent:
-            self._parent.hide_popover()
+
 
 
 class CloudflareWarpWidget(ButtonWidget, PopoverMixin):
