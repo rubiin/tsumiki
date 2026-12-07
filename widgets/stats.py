@@ -9,7 +9,7 @@ from fabric.widgets.overlay import Overlay
 import utils.functions as helpers
 from services import networkspeed_service
 from shared.graph import Graph
-from shared.mixins import PopoverContentMixin, PopoverMixin, StatDisplayMixin
+from shared.mixins import PopoverMixin, StatDisplayMixin
 from shared.widget_container import ButtonWidget
 from utils.icons import get_text_icon
 from utils.process import run_command_async
