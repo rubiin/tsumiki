@@ -5,33 +5,17 @@ from fabric.widgets.scale import Scale
 
 from ..animator import cubic_bezier
 from ..widget_container import BaseWidget
+from .base import AnimatedBase
 
 
-class AnimatedScale(Scale, BaseWidget):
+class AnimatedScale(AnimatedBase, Scale, BaseWidget):
     """A widget to display a scale with animated transitions."""
 
     def __init__(self, name, curve, duration=0.8, **kwargs):
         super().__init__(name=name, **kwargs)
-        self.curve = curve
-        self.duration = duration
-        self.animator = None
+        self._init_animation_state(duration=duration, curve=curve)
         self._pending_value = None
-        self._destroyed = False
-
         self._animation_timeout = None
-
-        self.connect("destroy", self._on_destroy)
-
-    def _on_destroy(self, *_):
-        # An animation can outlive the widget; set_value would touch freed memory.
-        self._destroyed = True
-        if self.animator is not None:
-            self.animator.pause()
-
-    def set_notify_value(self, p, *_):
-        if self._destroyed or p.value == self.value:
-            return
-        self.set_value(p.value)
 
     def _execute_animation(self):
         if self._destroyed:

@@ -1340,6 +1340,54 @@ def _mapped_usage_result(
     return _http_failure(provider_id, code, service)
 
 
+def _env_or_vault(*env_names: str, vault: str = "") -> str:
+    """Return the first configured env value, then a vault lookup."""
+    for env_name in env_names:
+        value = _env(env_name)
+        if value:
+            return value
+    return _vault_key(vault) if vault else ""
+
+
+def _fetch_bearer_usage(
+    provider_id: str,
+    *,
+    key: str,
+    missing: str,
+    url: str,
+    parser,
+    service: str,
+    auth_expired: str = "",
+    access_denied: str | None = None,
+    unavailable_codes: tuple[int, ...] = (),
+    unavailable_message: str | None = None,
+    headers: dict[str, str] | None = None,
+    auth_failed_message: str | None = None,
+) -> ProviderUsage:
+    """GET JSON with bearer auth and map it to ProviderUsage."""
+    if not key:
+        return _unavailable(provider_id, missing)
+    request_headers = {"Authorization": f"Bearer {key}"}
+    if headers:
+        request_headers.update(headers)
+    code, body = request_json(url, request_headers)
+    if auth_failed_message is not None:
+        if 200 <= code < 300:
+            return parser(body)
+        return _auth_failed(provider_id, auth_failed_message, code, service)
+    return _mapped_usage_result(
+        provider_id,
+        code,
+        body,
+        parser,
+        service=service,
+        auth_expired=auth_expired,
+        access_denied=access_denied,
+        unavailable_codes=unavailable_codes,
+        unavailable_message=unavailable_message,
+    )
+
+
 def _claude_cache(global_config: Path) -> ProviderUsage | None:
     payload = _read_json(global_config)
     if not isinstance(payload, dict) or not isinstance(
@@ -1424,23 +1472,20 @@ def fetch_codex() -> ProviderUsage:
     if not isinstance(tokens, dict):
         tokens = {}
     access_token = tokens.get("access_token", "")
-    if not isinstance(access_token, str) or not access_token:
-        return _unavailable(
-            provider_id, "Codex is not logged in. Run codex login in a terminal."
-        )
-    headers = {"Authorization": f"Bearer {access_token}", "User-Agent": "codex-cli"}
+    headers = {"User-Agent": "codex-cli"}
     account_id = tokens.get("account_id")
     if isinstance(account_id, str) and account_id:
         headers["ChatGPT-Account-Id"] = account_id
-    code, body = request_json("https://chatgpt.com/backend-api/wham/usage", headers)
-    return _mapped_usage_result(
+    return _fetch_bearer_usage(
         provider_id,
-        code,
-        body,
-        parse_codex_usage,
+        key=access_token if isinstance(access_token, str) else "",
+        missing="Codex is not logged in. Run codex login in a terminal.",
+        url="https://chatgpt.com/backend-api/wham/usage",
+        parser=parse_codex_usage,
         service="the Codex usage service",
         auth_expired="Codex login expired. Run codex login again.",
         access_denied="Codex usage access was denied for this account.",
+        headers=headers,
     )
 
 
@@ -1531,19 +1576,14 @@ def fetch_opencode() -> ProviderUsage:
                 key = entry["key"].strip()
     if not key:
         key = _vault_key("opencode")
-    if not key:
-        return _unavailable(
-            provider_id,
-            "OpenCode Go is not connected. Run opencode /connect or set an API key.",
-        )
-    code, body = request_json(
-        "https://opencode.ai/zen/go/v1/usage", {"Authorization": f"Bearer {key}"}
-    )
-    return _mapped_usage_result(
+    return _fetch_bearer_usage(
         provider_id,
-        code,
-        body,
-        parse_opencode_usage,
+        key=key,
+        missing=(
+            "OpenCode Go is not connected. Run opencode /connect or set an API key."
+        ),
+        url="https://opencode.ai/zen/go/v1/usage",
+        parser=parse_opencode_usage,
         service="the OpenCode Go usage service",
         auth_expired="OpenCode Go rejected the API key. Run opencode /connect again.",
         access_denied="OpenCode Go usage access was denied for this key.",
@@ -1652,42 +1692,28 @@ def fetch_kimi() -> ProviderUsage:
 
 
 def fetch_deepseek() -> ProviderUsage:
-    provider_id = "deepseek"
-    key = _env("DEEPSEEK_API_KEY") or _vault_key("deepseek")
-    if not key:
-        return _unavailable(
-            provider_id, "Set DEEPSEEK_API_KEY for DeepSeek balance access."
-        )
-    code, body = request_json(
-        "https://api.deepseek.com/user/balance", {"Authorization": f"Bearer {key}"}
-    )
-    if 200 <= code < 300:
-        return parse_deepseek_usage(body)
-    return _auth_failed(
-        provider_id,
-        "DeepSeek rejected this API key. Check DEEPSEEK_API_KEY.",
-        code,
-        "the DeepSeek API",
+    return _fetch_bearer_usage(
+        "deepseek",
+        key=_env_or_vault("DEEPSEEK_API_KEY", vault="deepseek"),
+        missing="Set DEEPSEEK_API_KEY for DeepSeek balance access.",
+        url="https://api.deepseek.com/user/balance",
+        parser=parse_deepseek_usage,
+        service="the DeepSeek API",
+        auth_failed_message="DeepSeek rejected this API key. Check DEEPSEEK_API_KEY.",
     )
 
 
 def fetch_openrouter() -> ProviderUsage:
-    provider_id = "openrouter"
-    key = _env("OPENROUTER_API_KEY") or _vault_key("openrouter")
-    if not key:
-        return _unavailable(
-            provider_id, "Set OPENROUTER_API_KEY for OpenRouter credit access."
-        )
-    code, body = request_json(
-        "https://openrouter.ai/api/v1/credits", {"Authorization": f"Bearer {key}"}
-    )
-    if 200 <= code < 300:
-        return parse_openrouter_usage(body)
-    return _auth_failed(
-        provider_id,
-        "OpenRouter rejected this API key. Check OPENROUTER_API_KEY.",
-        code,
-        "the OpenRouter API",
+    return _fetch_bearer_usage(
+        "openrouter",
+        key=_env_or_vault("OPENROUTER_API_KEY", vault="openrouter"),
+        missing="Set OPENROUTER_API_KEY for OpenRouter credit access.",
+        url="https://openrouter.ai/api/v1/credits",
+        parser=parse_openrouter_usage,
+        service="the OpenRouter API",
+        auth_failed_message=(
+            "OpenRouter rejected this API key. Check OPENROUTER_API_KEY."
+        ),
     )
 
 

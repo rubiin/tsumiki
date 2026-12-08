@@ -3,29 +3,15 @@ from functools import partial
 from fabric.widgets.circularprogressbar import CircularProgressBar
 
 from ..animator import cubic_bezier
+from .base import AnimatedBase
 
 
-class AnimatedCircularProgressBar(CircularProgressBar):
+class AnimatedCircularProgressBar(AnimatedBase, CircularProgressBar):
     """A circular progress bar widget with animation support."""
 
     def __init__(self, duration=0.6, curve=(0.34, 1.56, 0.64, 1.0), **kwargs):
         super().__init__(**kwargs)
-        self.duration = duration
-        self.curve = curve
-        self.animator = None
-        self._destroyed = False
-
-        self.connect("destroy", self._on_destroy)
-
-    def _on_destroy(self, *_):
-        self._destroyed = True
-        if self.animator is not None:
-            self.animator.pause()
-
-    def set_notify_value(self, p, *_):
-        if self._destroyed or p.value == self.value:
-            return
-        self.set_value(p.value)
+        self._init_animation_state(duration=duration, curve=curve)
 
     def animate_value(self, value: float):
         if self._destroyed:

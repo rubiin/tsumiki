@@ -390,5 +390,45 @@ class ExecIfTest(unittest.TestCase):
         self.assertEqual("which pamixer", executor._exec_if)
 
 
+class EventCommandDispatchTest(unittest.TestCase):
+    """Event handlers share command dispatch."""
+
+    def test_run_event_command_dispatches_and_reexecutes(self):
+        import types
+
+        from widgets.custom_widget import CustomWidget
+
+        widget = types.SimpleNamespace(
+            module_config={"on_click": "echo hi"},
+            _exec_on_event=True,
+            _execute_command=mock.Mock(),
+        )
+
+        with mock.patch("widgets.custom_widget.process.run_command_async") as run:
+            handled = CustomWidget._run_event_command(widget, "on_click")
+
+        self.assertTrue(handled)
+        run.assert_called_once_with(["echo", "hi"])
+        widget._execute_command.assert_called_once()
+
+    def test_run_event_command_returns_false_when_unconfigured(self):
+        import types
+
+        from widgets.custom_widget import CustomWidget
+
+        widget = types.SimpleNamespace(
+            module_config={},
+            _exec_on_event=True,
+            _execute_command=mock.Mock(),
+        )
+
+        with mock.patch("widgets.custom_widget.process.run_command_async") as run:
+            handled = CustomWidget._run_event_command(widget, "on_click")
+
+        self.assertFalse(handled)
+        run.assert_not_called()
+        widget._execute_command.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

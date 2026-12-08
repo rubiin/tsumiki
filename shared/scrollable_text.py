@@ -95,6 +95,15 @@ class ScrollingLabel(Gtk.DrawingArea):
         self.animator.play()
         return GLib.SOURCE_REMOVE
 
+    def _reset_animation(self):
+        self.animator.pause()
+        if self._pause_source_id:
+            GLib.source_remove(self._pause_source_id)
+            self._pause_source_id = None
+        self.animator.value = 0.0
+        self.animator.min_value = 0.0
+        self.animator.max_value = 1.0
+
     def on_enter_notify(self, *_):
 
         self._hovered = True
@@ -104,14 +113,7 @@ class ScrollingLabel(Gtk.DrawingArea):
     def on_leave_notify(self, *_):
 
         self._hovered = False
-        if self.animator.playing:
-            self.animator.pause()
-        if self._pause_source_id:
-            GLib.source_remove(self._pause_source_id)
-            self._pause_source_id = None
-        self.animator.value = 0.0
-        self.animator.min_value = 0.0
-        self.animator.max_value = 1.0
+        self._reset_animation()
         self.queue_draw()
         return False
 
@@ -121,16 +123,7 @@ class ScrollingLabel(Gtk.DrawingArea):
     def set_text(self, new_text):
         if self.text != str(new_text):
             self.text = str(new_text)
-
-            self.animator.pause()
-            if self._pause_source_id:
-                GLib.source_remove(self._pause_source_id)
-                self._pause_source_id = None
-
-            self.animator.min_value = 0.0
-            self.animator.max_value = 1.0
-            self.animator.value = 0.0
-
+            self._reset_animation()
             self.queue_resize()
 
     def do_get_preferred_width(self):
@@ -180,27 +173,14 @@ class ScrollingLabel(Gtk.DrawingArea):
                 self.animator.duration = target_duration
 
             if self.scroll_on_hover and not self._hovered:
-                if self.animator.playing:
-                    self.animator.pause()
-                if self._pause_source_id:
-                    GLib.source_remove(self._pause_source_id)
-                    self._pause_source_id = None
-                self.animator.value = 0.0
-                self.animator.min_value = 0.0
-                self.animator.max_value = 1.0
+                self._reset_animation()
                 x_offset = 0
             else:
                 if not self.animator.playing and self._pause_source_id is None:
                     self.animator.play()
                 x_offset = max_scroll * self.animator.value
         else:
-            self.animator.pause()
-            if self._pause_source_id:
-                GLib.source_remove(self._pause_source_id)
-                self._pause_source_id = None
-            self.animator.value = 0.0
-            self.animator.min_value = 0.0
-            self.animator.max_value = 1.0
+            self._reset_animation()
             x_offset = 0
 
         cr.set_source_rgba(rgba.red, rgba.green, rgba.blue, rgba.alpha)
