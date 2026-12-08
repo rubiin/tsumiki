@@ -6,26 +6,19 @@ from fabric.widgets.label import Label
 
 from utils import process
 from utils.i18n import _
+from utils.singleton import SingletonMixin
 
 from .popup import PopupWindow
 
 
-class Dialog(PopupWindow):
+class Dialog(SingletonMixin, PopupWindow):
     """A dialog box to display a message."""
-
-    _instance = None
-
-    def __new__(cls):
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-        return cls._instance
 
     def __init__(
         self,
         **kwargs,
     ):
-        # __new__ caches the instance, so without this the second caller would
-        # redo layer-shell setup and layout on a window the app already holds.
+        # SingletonMixin caches the instance; retain per-class init separately.
         if getattr(self, "_initialized", False):
             return
         self._initialized = True

@@ -20,6 +20,7 @@ from shared.buttons import HoverButton
 from utils.config import configuration, tsumiki_config
 from utils.constants import ASSETS_DIR
 from utils.functions import send_notification, write_toml_file
+from utils.singleton import SingletonMixin
 from utils.types import (
     Anchor,
     Bar_Location,
@@ -53,16 +54,10 @@ def _create_entry(text: str, on_changed: Callable[[Entry], None]) -> Entry:
     return entry
 
 
-class SettingsGUI(Window):
+class SettingsGUI(SingletonMixin, Window):
     """Settings window for Tsumiki configuration."""
 
-    _instance = None
     _visible = False
-
-    def __new__(cls, *args, **kwargs):
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-        return cls._instance
 
     def __init__(self, **kwargs):
         if hasattr(self, "_initialized") and self._initialized:

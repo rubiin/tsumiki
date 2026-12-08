@@ -12,6 +12,7 @@ from gi.repository import GtkLayerShell
 from shared.widget_container import BaseWindow
 from utils.functions import get_defaults, safe_disconnect
 from utils.hyprland import hyprland_service
+from utils.singleton import SingletonMixin
 
 POPOVER_DEFAULTS = get_defaults("general.popover", {})
 
@@ -45,15 +46,8 @@ def coerce_non_negative(value, default: int) -> int:
         return default
 
 
-class PopoverManager:
+class PopoverManager(SingletonMixin):
     """Singleton manager to handle shared resources for popovers."""
-
-    _instance = None
-
-    def __new__(cls):
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-        return cls._instance
 
     def __init__(self):
         if hasattr(self, "_initialized"):
