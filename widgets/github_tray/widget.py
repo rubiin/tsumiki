@@ -166,35 +166,28 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
         interval = int(self.config.get("notification_interval", 60))
         return max(MIN_NOTIFY_INTERVAL, interval)
 
-    def _once(self, delay_ms: int, callback):
-        timer_id = GLib.timeout_add(delay_ms, callback)
-        self._register_repeater(timer_id)
-        return timer_id
-
     def _start_timers(self):
-        def _on_first(_=None):
-            self._unregister_repeater(self._first_timer)
-            self._first_timer = None
+        def _on_first():
             self.refresh(manual=False)
             return False
 
-        self._first_timer = self._once(1500, _on_first)
+        self._add_repeater(1500, _on_first)
 
-        def _notify_tick(_=None):
+        def _notify_tick():
             self.refresh(manual=False)
             return True
 
-        self._refresh_timer = GLib.timeout_add_seconds(
-            self.notify_interval, _notify_tick
+        self._register_repeater(
+            GLib.timeout_add_seconds(self.notify_interval, _notify_tick)
         )
-        self._register_repeater(self._refresh_timer)
 
-        def _repo_tick(_=None):
+        def _repo_tick():
             self.refresh_repos(manual=False)
             return True
 
-        self._repo_timer = GLib.timeout_add_seconds(REPOS_REFRESH_SECONDS, _repo_tick)
-        self._register_repeater(self._repo_timer)
+        self._register_repeater(
+            GLib.timeout_add_seconds(REPOS_REFRESH_SECONDS, _repo_tick)
+        )
 
     # -- refresh orchestration --
     def _menu_due(self) -> bool:
