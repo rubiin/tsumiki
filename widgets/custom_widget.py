@@ -536,12 +536,8 @@ class CustomWidget(ButtonWidget):
         """Handle plain text output."""
         self._presenter._handle_text_output(output)
 
-    def _on_button_press(self, widget, event) -> bool:
-        """Handle button press events."""
-        handler_key = _BUTTON_HANDLERS.get(event.button)
-        if not handler_key:
-            return False
-
+    def _run_event_command(self, handler_key: str) -> bool:
+        """Run a configured event command and optionally refresh the widget."""
         cmd = _get_config_value(
             self.module_config,
             handler_key,
@@ -552,12 +548,16 @@ class CustomWidget(ButtonWidget):
             return False
 
         process.run_command_async(shlex.split(os.path.expanduser(cmd)))
-
-        # Re-execute main command if exec_on_event is true
         if self._exec_on_event:
             self._execute_command()
-
         return True
+
+    def _on_button_press(self, widget, event) -> bool:
+        """Handle button press events."""
+        handler_key = _BUTTON_HANDLERS.get(event.button)
+        if not handler_key:
+            return False
+        return self._run_event_command(handler_key)
 
     def _on_scroll(self, widget, event) -> bool:
         """Handle scroll events (both discrete and smooth scrolling)."""
@@ -578,21 +578,7 @@ class CustomWidget(ButtonWidget):
             if not handler_key:
                 return False
 
-        cmd = _get_config_value(
-            self.module_config,
-            handler_key,
-            handler_key.replace("_", "-"),
-            default=None,
-        )
-        if not cmd:
-            return False
-
-        process.run_command_async(shlex.split(os.path.expanduser(cmd)))
-
-        if self._exec_on_event:
-            self._execute_command()
-
-        return True
+        return self._run_event_command(handler_key)
 
     def _on_destroy(self, *_):
         """Stop the command timers and kill the subprocess; runs for C destroys."""
