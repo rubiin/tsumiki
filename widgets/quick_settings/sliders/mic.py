@@ -1,5 +1,7 @@
 from utils.icons import get_text_icon
 
+from .audio_device import AudioDeviceSlider
+
 
 class MicrophoneSlider(AudioDeviceSlider):
     """A widget to display a scale for microphone settings."""

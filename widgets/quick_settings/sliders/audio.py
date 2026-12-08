@@ -1,5 +1,6 @@
 from utils.widget_utils import get_audio_icon_name
-from widgets.quick_settings.sliders.audio_device import AudioDeviceSlider
+
+from .audio_device import AudioDeviceSlider
 
 
 class AudioSlider(AudioDeviceSlider):
