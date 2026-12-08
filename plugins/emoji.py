@@ -60,6 +60,7 @@ class EmojiPlugin(LauncherPlugin):
     name = "emoji"
     description = "Search and copy an emoji"
     aliases: ClassVar[list[str]] = ["emo"]
+    icon = "face-smile-big-symbolic"
 
     def handle(self, args: str) -> list[PluginResult]:
         query = args.strip()
