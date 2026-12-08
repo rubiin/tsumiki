@@ -193,147 +193,154 @@ class DateNotificationMenu(Box):
         self._vadj_handler = None
 
         if self.notification_enabled:
-            self.all_notifications: list[Notification] = []
-            # Seeded so the first post-load count event is not mistaken for a change.
-            self._last_synced_count = None
-            self._notifications_loaded = False
-
-            self.notifications_listbox = ListBox(
-                name="notification-list",
-                h_align="center",
-                h_expand=True,
-                visible=False,
-            )
-
-            self.loaded_count = 0
-            self.loading = False
-            self.batch_size = 8  # how many to load per scroll
-            self.grouped_entries: list[tuple[str, list[Notification]]] = []
-            self._app_expand_state: dict[str, bool] = {}
-
-            # Placeholder for when there are no notifications
-            self.placeholder = Box(
-                style_classes="placeholder",
-                orientation="v",
-                h_align="center",
-                v_align="center",
-                v_expand=True,
-                h_expand=True,
-                visible=True,
-                children=(
-                    nerd_font_icon(
-                        icon=get_text_icon("notifications.checked"),
-                        props={
-                            "style_classes": ["panel-font-icon", "placeholder-icon"],
-                        },
-                    ),
-                    Label(
-                        label=_("widget.date_time.all_caught_up"),
-                        style_classes="placeholder-text",
-                    ),
-                ),
-            )
-
-            self.dnd_switch = Gtk.Switch(
-                name="notification-switch",
-                active=False,
-                valign=Gtk.Align.CENTER,
-                visible=True,
-            )
-
-            notification_column_header = Box(
-                style_classes="header",
-                orientation="h",
-                children=(
-                    Label(label=_("widget.date_time.dnd"), name="dnd-text"),
-                    self.dnd_switch,
-                ),
-            )
-
-            self.clear_icon = nerd_font_icon(
-                name="clear-icon",
-                icon=get_text_icon("trash.empty"),
-                props={"style_classes": ["panel-font-icon"]},
-            )
-
-            self.clear_button = HoverButton(
-                name="clear-button",
-                v_align="center",
-                child=self.clear_icon,
-                on_clicked=self._handle_clear_click,
-            )
-            notification_column_header.pack_end(
-                self.clear_button,
-                False,
-                False,
-                0,
-            )
-
-            self.scrolled_window = ScrolledWindow(
-                v_expand=True,
-                style_classes="notification-scrollable",
-                v_scrollbar_policy="automatic",
-                h_scrollbar_policy="never",
-                # Layer-shell windows keep their initial size; leaking natural
-                # height here makes the popover revealer clip the menu top.
-                propagate_height=False,
-                child=Box(children=(self.placeholder, self.notifications_listbox)),
-            )
-
-            vadj = self.scrolled_window.get_vadjustment()
-            self._vadj_handler = vadj.connect("value-changed", self.on_scroll)
-            self.connect("destroy", self._on_destroy)
-            self.connect("map", self._on_map)
-
-            notification_column = Box(
-                name="notification-column",
-                orientation="v",
-                children=(
-                    notification_column_header,
-                    self.scrolled_window,
-                ),
-            )
-            self.add(notification_column)
+            self._build_notification_column()
             self.add(Separator())
 
         if config.get("calendar", True):
-            date_column = Box(
-                style_classes="date-column",
-                orientation="v",
-                children=(
-                    DateTime(
-                        dropdown_clock_format(self.config),
-                        name="clock",
-                    ),
-                    Box(
-                        style_classes="calendar",
-                        v_expand=True,
-                        children=(
-                            Gtk.Calendar(
-                                visible=True,
-                                hexpand=True,
-                                halign=Gtk.Align.CENTER,
-                            )
-                        ),
-                    ),
-                ),
-            )
-
-            self.add(date_column)
+            self.add(self._build_date_column())
 
         if self.notification_enabled:
-            bulk_connect(
-                notification_service,
-                {
-                    "notification-added": self.on_new_notification,
-                    "notification-closed": self.on_notification_closed,
-                    "notification_count": self.on_notification_count,
-                    "clear_all": self.on_clear_all_notifications,
-                    "dnd": self.on_dnd_switch,
-                },
-            )
+            self._connect_notification_signals()
 
-            self.dnd_switch.connect("notify::active", self.on_dnd_switch_toggled)
+    def _build_notification_column(self):
+        self.all_notifications: list[Notification] = []
+        # Seeded so the first post-load count event is not mistaken for a change.
+        self._last_synced_count = None
+        self._notifications_loaded = False
+
+        self.notifications_listbox = ListBox(
+            name="notification-list",
+            h_align="center",
+            h_expand=True,
+            visible=False,
+        )
+
+        self.loaded_count = 0
+        self.loading = False
+        self.batch_size = 8  # how many to load per scroll
+        self.grouped_entries: list[tuple[str, list[Notification]]] = []
+        self._app_expand_state: dict[str, bool] = {}
+
+        # Placeholder for when there are no notifications
+        self.placeholder = Box(
+            style_classes="placeholder",
+            orientation="v",
+            h_align="center",
+            v_align="center",
+            v_expand=True,
+            h_expand=True,
+            visible=True,
+            children=(
+                nerd_font_icon(
+                    icon=get_text_icon("notifications.checked"),
+                    props={
+                        "style_classes": ["panel-font-icon", "placeholder-icon"],
+                    },
+                ),
+                Label(
+                    label=_("widget.date_time.all_caught_up"),
+                    style_classes="placeholder-text",
+                ),
+            ),
+        )
+
+        self.dnd_switch = Gtk.Switch(
+            name="notification-switch",
+            active=False,
+            valign=Gtk.Align.CENTER,
+            visible=True,
+        )
+
+        notification_column_header = Box(
+            style_classes="header",
+            orientation="h",
+            children=(
+                Label(label=_("widget.date_time.dnd"), name="dnd-text"),
+                self.dnd_switch,
+            ),
+        )
+
+        self.clear_icon = nerd_font_icon(
+            name="clear-icon",
+            icon=get_text_icon("trash.empty"),
+            props={"style_classes": ["panel-font-icon"]},
+        )
+
+        self.clear_button = HoverButton(
+            name="clear-button",
+            v_align="center",
+            child=self.clear_icon,
+            on_clicked=self._handle_clear_click,
+        )
+        notification_column_header.pack_end(
+            self.clear_button,
+            False,
+            False,
+            0,
+        )
+
+        self.scrolled_window = ScrolledWindow(
+            v_expand=True,
+            style_classes="notification-scrollable",
+            v_scrollbar_policy="automatic",
+            h_scrollbar_policy="never",
+            # Layer-shell windows keep their initial size; leaking natural
+            # height here makes the popover revealer clip the menu top.
+            propagate_height=False,
+            child=Box(children=(self.placeholder, self.notifications_listbox)),
+        )
+
+        vadj = self.scrolled_window.get_vadjustment()
+        self._vadj_handler = vadj.connect("value-changed", self.on_scroll)
+        self.connect("destroy", self._on_destroy)
+        self.connect("map", self._on_map)
+
+        notification_column = Box(
+            name="notification-column",
+            orientation="v",
+            children=(
+                notification_column_header,
+                self.scrolled_window,
+            ),
+        )
+        self.add(notification_column)
+
+    def _build_date_column(self):
+        return Box(
+            style_classes="date-column",
+            orientation="v",
+            children=(
+                DateTime(
+                    dropdown_clock_format(self.config),
+                    name="clock",
+                ),
+                Box(
+                    style_classes="calendar",
+                    v_expand=True,
+                    children=(
+                        Gtk.Calendar(
+                            visible=True,
+                            hexpand=True,
+                            halign=Gtk.Align.CENTER,
+                        )
+                    ),
+                ),
+            ),
+        )
+
+    def _connect_notification_signals(self):
+        bulk_connect(
+            notification_service,
+            {
+                "notification-added": self.on_new_notification,
+                "notification-closed": self.on_notification_closed,
+                "notification_count": self.on_notification_count,
+                "clear_all": self.on_clear_all_notifications,
+                "dnd": self.on_dnd_switch,
+            },
+        )
+
+        self.dnd_switch.connect("notify::active", self.on_dnd_switch_toggled)
 
     def _on_map(self, *_):
         """Populate notifications lazily when the popover content is first shown."""
@@ -515,52 +522,13 @@ class DateNotificationMenu(Box):
                 # Each removal re-syncs the list via notification_count.
                 notification_service.remove_notification(nid)
 
-        # Unified expanded group header: icon + name + collapse + close-all
-        collapse_button = Button(
-            name="notification-group-collapse-button",
-            v_align="center",
-            child=nerd_font_icon(
-                icon=get_text_icon("ui.fold"),
-                props={"style_classes": ["panel-font-icon"]},
-            ),
-            on_clicked=_toggle_group,
+        group_header = self._build_group_header(
+            app_name=app_name,
+            count=len(notifications),
+            expanded=expanded,
+            on_toggle=_toggle_group,
+            on_close=_close_group,
         )
-
-        # Shares the shared builder; the name keeps the group-deck styling.
-        close_all_button = close_button(
-            _close_group,
-            name="notification-group-close-all-button",
-        )
-
-        count = len(notifications)
-
-        count_label = Label(
-            label=str(count),
-            style_classes="notification-group-count",
-        )
-
-        # Every row carries its own app icon, so the header only labels the group.
-        group_header = header(
-            leading=[
-                Label(
-                    label=app_name,
-                    h_expand=True,
-                    h_align="start",
-                    style_classes="notification-group-title",
-                ),
-            ],
-            trailing=[
-                count_label,
-                collapse_button,
-                close_all_button,
-            ],
-            spacing=6,
-            style_classes="notification-group-header",
-            name="notification-group-header",
-            h_expand=True,
-            visible=expanded,
-        )
-
         top_notification = DateMenuNotification(
             notification=notifications[0],
             id=self._notification_id(notifications[0]) or 0,
@@ -568,52 +536,15 @@ class DateNotificationMenu(Box):
             on_close=_close_group,
             icon_size=self.notification_icon_size,
         )
-
-        peek_layer_count = max(
-            0,
-            min(self.NUM_STACKED_NOTIFICATIONS, count) - 1,
-        )
-        peek_layers = tuple(
-            Box(
-                style_classes=[
-                    "notification-group-peek-layer",
-                    f"notification-group-peek-layer-depth-{index + 1}",
-                ],
-            )
-            for index in range(peek_layer_count)
-        )
-
-        peek_box = Box(
-            name="notification-group-peek",
-            orientation="v",
-            spacing=3,
-            visible=(not expanded and count > 1),
-            children=peek_layers,
-        )
-
+        peek_box = self._build_group_peek(len(notifications), expanded)
         collapsed_stack = Box(
             name="notification-group-collapsed-stack",
             orientation="v",
             spacing=0,
             children=(top_notification, peek_box),
         )
-
-        items_box = Box(
-            name="notification-group-items",
-            orientation="v",
-            spacing=8,
-            children=tuple(
-                DateMenuNotification(
-                    notification=notification,
-                    id=self._notification_id(notification) or 0,
-                    icon_size=self.notification_icon_size,
-                )
-                for notification in notifications[1:]
-            ),
-        )
-
         revealer = Revealer(
-            child=items_box,
+            child=self._build_group_items(notifications[1:]),
             reveal_child=expanded,
             transition_type="slide_down",
             transition_duration=600,
@@ -625,20 +556,11 @@ class DateNotificationMenu(Box):
             spacing=0,
             children=(group_header, collapsed_stack, revealer),
         )
-
         if expanded:
             deck.add_style_class("group-expanded")
 
         click_surface = EventBox()
         click_surface.add(deck)
-
-        row = Gtk.ListBoxRow(
-            visible=True,
-            selectable=False,
-            activatable=False,
-            name="notification-group-row",
-            child=click_surface,
-        )
 
         def _on_group_press(*_):
             if not self._app_expand_state.get(app_name, False):
@@ -646,7 +568,86 @@ class DateNotificationMenu(Box):
 
         click_surface.connect("button-press-event", _on_group_press)
 
-        return row
+        return Gtk.ListBoxRow(
+            visible=True,
+            selectable=False,
+            activatable=False,
+            name="notification-group-row",
+            child=click_surface,
+        )
+
+    def _build_group_header(self, *, app_name, count, expanded, on_toggle, on_close):
+        collapse_button = Button(
+            name="notification-group-collapse-button",
+            v_align="center",
+            child=nerd_font_icon(
+                icon=get_text_icon("ui.fold"),
+                props={"style_classes": ["panel-font-icon"]},
+            ),
+            on_clicked=on_toggle,
+        )
+
+        # Shares the shared builder; the name keeps the group-deck styling.
+        close_all_button = close_button(
+            on_close,
+            name="notification-group-close-all-button",
+        )
+
+        # Every row carries its own app icon, so the header only labels the group.
+        return header(
+            leading=[
+                Label(
+                    label=app_name,
+                    h_expand=True,
+                    h_align="start",
+                    style_classes="notification-group-title",
+                ),
+            ],
+            trailing=[
+                Label(label=str(count), style_classes="notification-group-count"),
+                collapse_button,
+                close_all_button,
+            ],
+            spacing=6,
+            style_classes="notification-group-header",
+            name="notification-group-header",
+            h_expand=True,
+            visible=expanded,
+        )
+
+    def _build_group_peek(self, count: int, expanded: bool) -> Box:
+        peek_layer_count = max(0, min(self.NUM_STACKED_NOTIFICATIONS, count) - 1)
+        peek_layers = tuple(
+            Box(
+                style_classes=[
+                    "notification-group-peek-layer",
+                    f"notification-group-peek-layer-depth-{index + 1}",
+                ],
+            )
+            for index in range(peek_layer_count)
+        )
+        return Box(
+            name="notification-group-peek",
+            orientation="v",
+            spacing=3,
+            visible=(not expanded and count > 1),
+            children=peek_layers,
+        )
+
+    def _build_group_items(self, notifications: list[Notification]) -> Box:
+        return Box(
+            name="notification-group-items",
+            orientation="v",
+            spacing=8,
+            children=tuple(
+                DateMenuNotification(
+                    notification=notification,
+                    id=self._notification_id(notification) or 0,
+                    icon_size=self.notification_icon_size,
+                )
+                for notification in notifications
+            ),
+        )
 
     def _load_next_batch(self):
         """Load the next batch of notifications into the listbox."""
