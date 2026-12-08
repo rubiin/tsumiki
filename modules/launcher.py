@@ -23,6 +23,11 @@ from fabric.widgets.image import Image
 from fabric.widgets.label import Label
 from fabric.widgets.scrolledwindow import ScrolledWindow
 
+from modules.launcher_search import (
+    AppSearch,
+    _SectionHeader,
+)
+from modules.launcher_search import _app_ignore_keys as _app_ignore_keys
 from shared.popup import PopupWindow
 from utils.app import AppUtils
 from utils.constants import LAUNCHER_USAGE_FILE, PINNED_APPS_FILE
@@ -80,22 +85,6 @@ def _score_app_match(
         if ratio >= threshold:
             best = max(best, ratio)
     return best * 100.0
-
-
-def _app_ignore_keys(app: DesktopApp) -> set[str]:
-    """Names an ``ignored`` entry may use for *app*: desktop id, name, wm class."""
-    keys = {
-        value.casefold()
-        for value in (app.name, app.display_name, app.window_class)
-        if value
-    }
-    with suppress(Exception):
-        # The desktop file id (e.g. "firefox.desktop") sits behind _app.
-        desktop_id = app._app.get_id()
-        if desktop_id:
-            keys.add(desktop_id.casefold())
-            keys.add(desktop_id.removesuffix(".desktop").casefold())
-    return keys
 
 
 class LauncherConfig:
@@ -309,15 +298,6 @@ class AppWidgetFactory:
         )
 
 
-class _SectionHeader:
-    """Sentinel yielded by the default view to interleave a list header."""
-
-    __slots__ = ("title",)
-
-    def __init__(self, title: str):
-        self.title = title
-
-
 class HandlerManager:
     """Context manager for handling GTK handlers safely."""
 
@@ -485,76 +465,45 @@ class Launcher(PopupWindow):
 
     def _load_usage(self) -> dict[str, int]:
         """Launch counts used to build the Frequent section, keyed by app name."""
-        data = read_json_file(LAUNCHER_USAGE_FILE)
-        if not isinstance(data, dict):
-            return {}
-        return {
-            str(key): int(value)
-            for key, value in data.items()
-            if isinstance(value, (int, float)) and int(value) > 0
-        }
+        return AppSearch.load_usage(read_json_file, LAUNCHER_USAGE_FILE)
 
     def _record_launch(self, app: DesktopApp):
         """Increment *app*'s launch count and persist it for the next session."""
-        key = app.name or app.display_name
-        if not key:
-            return
-        self._usage[key] = self._usage.get(key, 0) + 1
-        with suppress(OSError):
-            write_json_file(LAUNCHER_USAGE_FILE, self._usage)
+        AppSearch.record_launch(
+            self._usage, app, write_json_file, LAUNCHER_USAGE_FILE
+        )
 
     def _pinned_apps(self) -> list[DesktopApp]:
         """Resolve the dock's pinned app ids to desktop apps."""
-        ids = read_json_file(PINNED_APPS_FILE)
-        if not isinstance(ids, list):
-            return []
-        apps: list[DesktopApp] = []
-        seen: set[str] = set()
-        for app_id in ids:
-            if len(apps) >= self.config.PINNED_LIMIT:
-                break
-            app = self.app_util.find_app(str(app_id))
-            if app is None or not app.name or app.name in seen:
-                continue
-            seen.add(app.name)
-            apps.append(app)
-        return apps
+        return AppSearch.pinned_apps(
+            self.app_util.find_app,
+            read_json_file,
+            PINNED_APPS_FILE,
+            self.config.PINNED_LIMIT,
+        )
 
     def _frequent_apps(self, excluded: set[str]) -> list[DesktopApp]:
         """Most-launched apps, skipping names already shown elsewhere."""
-        apps: list[DesktopApp] = []
-        seen = set(excluded)
-        for name, count in sorted(
-            self._usage.items(), key=lambda item: item[1], reverse=True
-        ):
-            if count <= 0 or len(apps) >= self.config.FREQUENT_LIMIT:
-                break
-            app = self.app_util.find_app(name)
-            if app is None or not app.name or app.name in seen:
-                continue
-            seen.add(app.name)
-            apps.append(app)
-        return apps
+        return AppSearch.frequent_apps(
+            self._usage,
+            excluded,
+            self.app_util.find_app,
+            self.config.FREQUENT_LIMIT,
+        )
 
     def _default_view(self) -> Iterator[DesktopApp | _SectionHeader]:
         """Empty-query view: Pinned, Frequent, then every app under All apps."""
-        pinned = self._pinned_apps()
-        pinned_names = {app.name for app in pinned if app.name}
-        frequent = self._frequent_apps(pinned_names)
-        frequent_names = {app.name for app in frequent if app.name}
-        shown = pinned_names | frequent_names
-        rest = [app for app in self._all_apps if app.name not in shown]
-
-        self._first_app = (pinned or frequent or rest or [None])[0]
-
-        if pinned:
-            yield _SectionHeader("Pinned")
-            yield from pinned
-        if frequent:
-            yield _SectionHeader("Frequent")
-            yield from frequent
-        yield _SectionHeader("All apps")
-        yield from rest
+        items, first_app = AppSearch.default_view(
+            self._all_apps,
+            self.app_util.find_app,
+            read_json_file,
+            PINNED_APPS_FILE,
+            self._usage,
+            self.config.PINNED_LIMIT,
+            self.config.FREQUENT_LIMIT,
+        )
+        self._first_app = first_app
+        yield from items
 
     def close_launcher(self):
         """Close the launcher."""
@@ -744,34 +693,18 @@ class Launcher(PopupWindow):
 
     def _load_apps(self) -> list[DesktopApp]:
         """All desktop apps minus the ones the config hides from search."""
-        ignored = self.config.ignored
-        if not ignored:
-            return self.app_util.all_applications
-        return [
-            app
-            for app in self.app_util.all_applications
-            if ignored.isdisjoint(_app_ignore_keys(app))
-        ]
+        return AppSearch.load_apps(
+            self.app_util.all_applications, self.config.ignored
+        )
 
     def _filter_applications(self, query: str) -> Iterator[DesktopApp]:
         """Filter applications by query, best first; ties keep source order."""
-        query_lower = query.casefold()
-        if not query_lower:
-            filtered_apps = list(self._all_apps)
-        else:
-            scored = [
-                (
-                    self._match_score(
-                        app,
-                        query_lower,
-                        self.config.fuzzy_match_threshold,
-                    ),
-                    app,
-                )
-                for app in self._all_apps
-            ]
-            scored.sort(key=lambda pair: pair[0], reverse=True)
-            filtered_apps = [app for score, app in scored if score > 0]
+        filtered_apps = AppSearch.filter_applications(
+            self._all_apps,
+            query,
+            self.config.fuzzy_match_threshold,
+            self._match_score,
+        )
         self._first_app = filtered_apps[0] if filtered_apps else None
         return iter(filtered_apps)
 
