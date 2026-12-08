@@ -8,10 +8,11 @@ from __future__ import annotations
 
 from time import monotonic
 
-from fabric.utils import GLib
 from fabric.widgets.box import Box
 from fabric.widgets.label import Label
 from fabric.widgets.scrolledwindow import ScrolledWindow
+
+from shared.widget_container import TeardownMixin
 
 from . import state as tray_state
 from .components import ActionIconButton, Card, SkeletonRow, hbox, make_icon, make_label
@@ -19,7 +20,7 @@ from .views import DetailView, HeroView, InboxView, ReposView, StatusView
 
 
 class GitHubTrayPopoverContent(
-    HeroView, StatusView, InboxView, ReposView, DetailView, Box
+    HeroView, StatusView, InboxView, ReposView, DetailView, TeardownMixin, Box
 ):
     """Popover content: hero, tabs, lists, detail views, toasts."""
 
@@ -39,7 +40,6 @@ class GitHubTrayPopoverContent(
         self._notify_page = 0
         self._last_notification_key: tuple = ()
         self._last_render_key: tuple | None = None
-        self._toast_timer: int | None = None
 
         self._body = ScrolledWindow(
             name="github-tray-scroller",
@@ -115,12 +115,9 @@ class GitHubTrayPopoverContent(
     def show_toast(self, message: str):
         self.toast_label.set_label(f"󰄬  {message}")
         self.toast_label.set_visible(True)
-        if self._toast_timer is not None:
-            GLib.source_remove(self._toast_timer)
-        self._toast_timer = GLib.timeout_add(2200, self._hide_toast)
+        self._schedule_timeout("toast", 2200, self._hide_toast, replace=True)
 
     def _hide_toast(self):
-        self._toast_timer = None
         self.toast_label.set_visible(False)
         return False
 
