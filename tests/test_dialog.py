@@ -1,6 +1,6 @@
 """Tests for the shared confirmation dialog.
 
-``Dialog.__new__`` caches one instance, so ``__init__`` runs again on every
+``SingletonMixin`` caches one instance, so ``__init__`` runs again on every
 ``Dialog()`` call. Without a guard the second caller re-ran layer-shell setup
 and rebuilt the widget tree of a window the application already holds.
 """
@@ -29,7 +29,7 @@ class DialogSingleInitTest(unittest.TestCase):
         from shared.dialog import Dialog
 
         self.dialog_class = Dialog
-        self.addCleanup(setattr, Dialog, "_instance", None)
+        self.addCleanup(Dialog.reset_instance)
 
     def test_the_second_caller_reuses_the_first_window(self):
         first = self.dialog_class()

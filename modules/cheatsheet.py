@@ -16,6 +16,7 @@ from shared.buttons import HoverButton
 from shared.popup import PopupWindow
 from utils.functions import get_defaults
 from utils.icons import get_text_icon
+from utils.singleton import SingletonMixin
 from utils.widget_settings import BarConfig
 from utils.widget_utils import nerd_font_icon
 
@@ -118,17 +119,8 @@ def paginate(sections: list[dict], groups_per_page: int) -> list[list[dict]]:
     ]
 
 
-class CheatSheetWindow(PopupWindow):
+class CheatSheetWindow(SingletonMixin, PopupWindow):
     """Centered overlay listing the configured keybind sections."""
-
-    _instance: "CheatSheetWindow | None" = None
-
-    def __new__(cls, *args, **kwargs):
-        # One window per process: the module registry and the bar button both
-        # reach for it, and a second surface would fight over the same anchor.
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-        return cls._instance
 
     def __init__(self, config: BarConfig):
         if getattr(self, "_initialized", False):
