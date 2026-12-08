@@ -1308,6 +1308,29 @@ def _auth_failed(
     return _http_failure(provider_id, code, service)
 
 
+def _mapped_usage_result(
+    provider_id: str,
+    code: int,
+    body: Any,
+    parser,
+    *,
+    service: str,
+    auth_expired: str,
+    access_denied: str | None = None,
+    unavailable_codes: tuple[int, ...] = (),
+    unavailable_message: str | None = None,
+) -> ProviderUsage:
+    if 200 <= code < 300:
+        return parser(body)
+    if code == 401:
+        return _failure(provider_id, auth_expired, reason="auth_expired")
+    if code in unavailable_codes and unavailable_message:
+        return _unavailable(provider_id, unavailable_message, reason="no_access")
+    if code == 403 and access_denied:
+        return _failure(provider_id, access_denied, reason="access_denied")
+    return _http_failure(provider_id, code, service)
+
+
 def _claude_cache(global_config: Path) -> ProviderUsage | None:
     payload = _read_json(global_config)
     if not isinstance(payload, dict) or not isinstance(
@@ -1401,21 +1424,15 @@ def fetch_codex() -> ProviderUsage:
     if isinstance(account_id, str) and account_id:
         headers["ChatGPT-Account-Id"] = account_id
     code, body = request_json("https://chatgpt.com/backend-api/wham/usage", headers)
-    if 200 <= code < 300:
-        return parse_codex_usage(body)
-    if code == 401:
-        return _failure(
-            provider_id,
-            "Codex login expired. Run codex login again.",
-            reason="auth_expired",
-        )
-    if code == 403:
-        return _failure(
-            provider_id,
-            "Codex usage access was denied for this account.",
-            reason="access_denied",
-        )
-    return _http_failure(provider_id, code, "the Codex usage service")
+    return _mapped_usage_result(
+        provider_id,
+        code,
+        body,
+        parse_codex_usage,
+        service="the Codex usage service",
+        auth_expired="Codex login expired. Run codex login again.",
+        access_denied="Codex usage access was denied for this account.",
+    )
 
 
 def _copilot_token() -> str:
@@ -1447,21 +1464,16 @@ def fetch_copilot() -> ProviderUsage:
         "X-GitHub-Api-Version": "2025-04-01",
     }
     code, body = request_json("https://api.github.com/copilot_internal/user", headers)
-    if 200 <= code < 300:
-        return parse_copilot_usage(body)
-    if code == 401:
-        return _failure(
-            provider_id,
-            "GitHub Copilot login expired. Run gh auth login again.",
-            reason="auth_expired",
-        )
-    if code in (403, 404):
-        return _unavailable(
-            provider_id,
-            "This GitHub login has no Copilot usage data.",
-            reason="no_access",
-        )
-    return _http_failure(provider_id, code, "the GitHub Copilot usage service")
+    return _mapped_usage_result(
+        provider_id,
+        code,
+        body,
+        parse_copilot_usage,
+        service="the GitHub Copilot usage service",
+        auth_expired="GitHub Copilot login expired. Run gh auth login again.",
+        unavailable_codes=(403, 404),
+        unavailable_message="This GitHub login has no Copilot usage data.",
+    )
 
 
 def _opencode_db_key(data_dir: Path) -> str:
@@ -1518,21 +1530,15 @@ def fetch_opencode() -> ProviderUsage:
     code, body = request_json(
         "https://opencode.ai/zen/go/v1/usage", {"Authorization": f"Bearer {key}"}
     )
-    if 200 <= code < 300:
-        return parse_opencode_usage(body)
-    if code == 401:
-        return _failure(
-            provider_id,
-            "OpenCode Go rejected the API key. Run opencode /connect again.",
-            reason="auth_expired",
-        )
-    if code == 403:
-        return _failure(
-            provider_id,
-            "OpenCode Go usage access was denied for this key.",
-            reason="access_denied",
-        )
-    return _http_failure(provider_id, code, "the OpenCode Go usage service")
+    return _mapped_usage_result(
+        provider_id,
+        code,
+        body,
+        parse_opencode_usage,
+        service="the OpenCode Go usage service",
+        auth_expired="OpenCode Go rejected the API key. Run opencode /connect again.",
+        access_denied="OpenCode Go usage access was denied for this key.",
+    )
 
 
 def fetch_zai() -> ProviderUsage:
