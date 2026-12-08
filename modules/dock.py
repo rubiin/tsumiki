@@ -138,134 +138,10 @@ def build_bezel_row(dock_box: Box, *, is_vertical: bool, size: int) -> Box:
     )
 
 
-class AppBar(BoxWidget):
-    """A simple app bar widget for the dock."""
+class DockSyncMixin:
+    """Hyprland event/sync pipeline and active-window state."""
 
     _SYNC_TIMER = "sync-clients"
-
-    @property
-    def app_util(self) -> AppUtils:
-        """Lazy-load AppUtils on first access."""
-        if self._app_util is None:
-            self._app_util = AppUtils()
-        return self._app_util
-
-    def on_launcher_clicked(self, *_):
-        """Toggle the app launcher visibility."""
-        if self.launcher is None:
-            from modules.launcher import Launcher
-
-            self.launcher = Launcher(tsumiki_config)
-        self.launcher.toggle()
-
-    def _bake_button(self, **kwargs) -> Button:
-        return Button(
-            style_classes=["buttons-basic", "buttons-transition", "dock-button"],
-            **kwargs,
-        )
-
-    def __init__(self, parent):
-        self._parent = parent
-        self._is_dragging = False
-        self._dragging_box = None  # Track which box is being dragged
-
-        self._app_util = None  # Lazy-load on first use
-
-        self.config = parent.config
-        self.menu = None
-        self.launcher = None
-        self.icon_size = self.config.get("icon_size", _DOCK_DEFAULTS["icon_size"])
-        self.orientation = self.config.get("orientation", _DOCK_DEFAULTS["orientation"])
-        self._group_apps = self.config.get("group_apps", _DOCK_DEFAULTS["group_apps"])
-        self.show_launcher = self.config.get(
-            "show_launcher", _DOCK_DEFAULTS["show_launcher"]
-        )
-        self.launcher_position = self.config.get(
-            "launcher_position", _DOCK_DEFAULTS["launcher_position"]
-        )
-
-        self.truncation_size = self.config.get(
-            "truncation_size", _DOCK_DEFAULTS["truncation_size"]
-        )
-
-        # Track grouped apps: app_id -> {box, button, indicator, clients: []}
-        self._app_groups = {}
-        self._clients_by_address = {}
-        self._running_app_boxes = {}
-        self._active_address = None
-        self._running_app_count = 0
-        self._sync_in_progress = False
-        self._icon_resolver = IconResolver()
-
-        # Determine orientation for boxes
-        is_vertical = self.orientation == "vertical"
-        box_orientation = "vertical" if is_vertical else "horizontal"
-
-        super().__init__(
-            spacing=10,
-            orientation=box_orientation,
-            name="dock-bar",
-            style_classes=[
-                "window-basic",
-                "sleek-border",
-                f"dock-{self.orientation}",
-                *(["dock-bezels"] if self.config.get("bezels", False) else []),
-            ],
-        )
-
-        if self.show_launcher:
-            launcher_style = (
-                "margin-bottom: 8px;" if is_vertical else "margin-right: 8px;"
-            )
-
-            launcher_button = Button(
-                style=launcher_style,
-                image=Image(
-                    icon_name=get_symbolic_icon("ui.app_grid"),
-                    icon_size=self.icon_size,
-                ),
-                on_button_press_event=self.on_launcher_clicked,
-            )
-            self.add(launcher_button)
-
-        self.pinned_apps = read_json_file(PINNED_APPS_FILE) or []
-        self._button_base_classes = [
-            "buttons-basic",
-            "buttons-transition",
-            "dock-button",
-        ]
-        self._service = hyprland_service
-        self._hyprland_connection = self._service.connection
-
-        self.pinned_apps_container = Box(
-            spacing=7,
-            orientation=box_orientation,
-            **{"h_align" if is_vertical else "v_align": "center"},
-        )
-        self.add(self.pinned_apps_container)
-
-        self._pinned_app_buttons = {}  # app_id -> Button widget
-        self._populate_pinned_apps(self.pinned_apps)
-
-        self._register_handlers(
-            self._hyprland_connection,
-            {
-                "event::openwindow": self._on_hyprland_event,
-                "event::closewindow": self._on_hyprland_event,
-                "event::movewindow": self._on_hyprland_event,
-                "event::activewindow": self._on_active_window_event,
-                "event::activewindowv2": self._on_active_window_event,
-                "event::windowtitle": self._on_hyprland_event,
-            },
-        )
-
-        if self._hyprland_connection.ready:
-            self._sync_clients()
-        else:
-            self._register_handlers(
-                self._hyprland_connection,
-                {"event::ready": self._on_hyprland_ready},
-            )
 
     def _on_hyprland_ready(self, *_):
         self._schedule_sync_clients(delay_ms=0)
@@ -406,6 +282,151 @@ class AppBar(BoxWidget):
         finally:
             self._sync_in_progress = False
 
+
+class DockMenuMixin:
+    """Context menu construction for dock clients."""
+
+    def _make_item(self, label: str, callback):
+        mi = Gtk.MenuItem(label=label)
+        mi.connect("activate", lambda *_: callback())
+        return mi
+
+    def _init_menu(self):
+        """Initialize or clear the context menu."""
+        if not self.menu:
+            self.menu = Gtk.Menu()
+        else:
+            for item in self.menu.get_children():
+                self.menu.remove(item)
+                item.destroy()
+
+    def _build_client_submenu(self, client: HyprlandClient) -> Gtk.Menu:
+        """Build a submenu for a single client with toggle, close, workspace."""
+        submenu = Gtk.Menu()
+        submenu.add(self._make_item("Activate", client.activate))
+        submenu.add(
+            self._make_item("Toggle Floating", lambda: self._toggle_floating(client))
+        )
+
+        fs_label = (
+            "Exit Full Screen" if client.get_fullscreen() else "Toggle Full Screen"
+        )
+        submenu.add(self._make_item(fs_label, lambda: self._toggle_fullscreen(client)))
+        submenu.add(self._make_item("Close", lambda: self._close_running_app(client)))
+        submenu.add(Gtk.SeparatorMenuItem())
+
+        for i in range(1, 9):
+            submenu.add(
+                self._make_item(
+                    f"Move to Workspace {i}",
+                    lambda i=i: self._move_to_workspace(client, i),
+                )
+            )
+        return submenu
+
+    def _build_common_menu_items(
+        self, client: HyprlandClient, clients: list | None = None
+    ):
+        """Build common menu items (close all, pin/unpin, new window)."""
+        items = []
+        clients = clients or [client]
+
+        def close_all():
+            for c in list(clients):
+                self._close_running_app(c)
+
+        items.append(self._make_item("Close All", close_all))
+
+        if self._check_if_pinned(client):
+            items.append(self._make_item("Unpin", lambda: self._unpin_app(client)))
+        else:
+            items.append(self._make_item("Pin", lambda: self._pin_running_app(client)))
+
+        items.append(
+            self._make_item("New Window", lambda: self._open_new_window(client))
+        )
+        return items
+
+    def _render_context_menu(self, menu_spec: dict):
+        """Render a context menu from a declarative specification."""
+        self._init_menu()
+
+        for instance in menu_spec.get("instances", []):
+            item = Gtk.MenuItem(label=instance["label"])
+            item.set_submenu(self._build_client_submenu(instance["client"]))
+            self.menu.add(item)
+
+        common_items = menu_spec.get("common_items", [])
+        if common_items:
+            self.menu.add(Gtk.SeparatorMenuItem())
+            for item in common_items:
+                self.menu.add(item)
+
+        self.menu.show_all()
+
+    def _show_context_menu(self, clients: list[HyprlandClient]):
+        app_id = clients[0].get_app_id() if clients else ""
+        self._render_context_menu(
+            {
+                "instances": [
+                    {
+                        "label": truncate(
+                            c.get_title() or app_id, self.truncation_size
+                        ),
+                        "client": c,
+                    }
+                    for c in clients
+                ],
+                "common_items": self._build_common_menu_items(clients[0], clients),
+            }
+        )
+
+
+class DockDragDropMixin:
+    """Drag-and-drop reordering for dock entries."""
+
+    def _on_drag_begin(self, widget, context, box, client_image):
+        """Handle drag start."""
+        self._is_dragging = True
+        self._dragging_box = box
+        # Use the app's actual icon as drag icon
+        pixbuf = client_image.get_pixbuf()
+        if pixbuf:
+            Gtk.drag_set_icon_pixbuf(context, pixbuf, 0, 0)
+        else:
+            Gtk.drag_set_icon_name(context, "application-x-executable", 0, 0)
+
+    def _on_drag_end(self, widget, context, box):
+        """Handle drag end."""
+        self._is_dragging = False
+        self._dragging_box = None
+
+    def _on_drag_data_get(self, widget, context, data, info, time, address: str):
+        """Provide the dragged client's address for identification."""
+        try:
+            data.set(data.get_target(), 8, address.encode())
+        except Exception as e:
+            logger.exception(f"[Dock] Failed to get drag data: {e}")
+
+    def _on_drag_data_received(self, widget, context, x, y, data, info, time):
+        """Handle drop - reorder the dock apps."""
+        source_box = self._dragging_box
+        if source_box is None or source_box == widget:
+            return
+
+        self.reorder_child(source_box, self._get_child_position(widget))
+
+    def _get_child_position(self, widget):
+        """Get the position of a widget in the box."""
+        try:
+            return self.get_children().index(widget)
+        except ValueError:
+            return -1
+
+
+class DockPresentationMixin:
+    """Pinned apps, window actions, and grouped/ungrouped dock rendering."""
+
     def _populate_pinned_apps(self, apps: list):
         """Initial population of pinned apps (only called once at startup)."""
         for app in self.pinned_apps_container.get_children():
@@ -493,84 +514,6 @@ class AppBar(BoxWidget):
                     hyprland_service.close_windows_by_class(app_id)
             except Exception:
                 logger.exception(f"[Dock] Failed to close client {app_id}")
-
-    def _make_item(self, label: str, callback):
-        mi = Gtk.MenuItem(label=label)
-        mi.connect("activate", lambda *_: callback())
-        return mi
-
-    def _init_menu(self):
-        """Initialize or clear the context menu."""
-        if not self.menu:
-            self.menu = Gtk.Menu()
-        else:
-            for item in self.menu.get_children():
-                self.menu.remove(item)
-                item.destroy()
-
-    def _build_client_submenu(self, client: HyprlandClient) -> Gtk.Menu:
-        """Build a submenu for a single client with toggle, close, workspace."""
-        submenu = Gtk.Menu()
-        submenu.add(self._make_item("Activate", client.activate))
-        submenu.add(
-            self._make_item("Toggle Floating", lambda: self._toggle_floating(client))
-        )
-
-        fs_label = (
-            "Exit Full Screen" if client.get_fullscreen() else "Toggle Full Screen"
-        )
-        submenu.add(self._make_item(fs_label, lambda: self._toggle_fullscreen(client)))
-        submenu.add(self._make_item("Close", lambda: self._close_running_app(client)))
-        submenu.add(Gtk.SeparatorMenuItem())
-
-        for i in range(1, 9):
-            submenu.add(
-                self._make_item(
-                    f"Move to Workspace {i}",
-                    lambda i=i: self._move_to_workspace(client, i),
-                )
-            )
-        return submenu
-
-    def _build_common_menu_items(
-        self, client: HyprlandClient, clients: list | None = None
-    ):
-        """Build common menu items (close all, pin/unpin, new window)."""
-        items = []
-        clients = clients or [client]
-
-        def close_all():
-            for c in list(clients):
-                self._close_running_app(c)
-
-        items.append(self._make_item("Close All", close_all))
-
-        if self._check_if_pinned(client):
-            items.append(self._make_item("Unpin", lambda: self._unpin_app(client)))
-        else:
-            items.append(self._make_item("Pin", lambda: self._pin_running_app(client)))
-
-        items.append(
-            self._make_item("New Window", lambda: self._open_new_window(client))
-        )
-        return items
-
-    def _render_context_menu(self, menu_spec: dict):
-        """Render a context menu from a declarative specification."""
-        self._init_menu()
-
-        for instance in menu_spec.get("instances", []):
-            item = Gtk.MenuItem(label=instance["label"])
-            item.set_submenu(self._build_client_submenu(instance["client"]))
-            self.menu.add(item)
-
-        common_items = menu_spec.get("common_items", [])
-        if common_items:
-            self.menu.add(Gtk.SeparatorMenuItem())
-            for item in common_items:
-                self.menu.add(item)
-
-        self.menu.show_all()
 
     def _save_pinned_apps(self):
         """Save pinned apps to file."""
@@ -812,23 +755,6 @@ class AppBar(BoxWidget):
             client = entry["client"]
             self._set_active_state(entry["button"], client.get_activated())
 
-    def _show_context_menu(self, clients: list[HyprlandClient]):
-        app_id = clients[0].get_app_id() if clients else ""
-        self._render_context_menu(
-            {
-                "instances": [
-                    {
-                        "label": truncate(
-                            c.get_title() or app_id, self.truncation_size
-                        ),
-                        "client": c,
-                    }
-                    for c in clients
-                ],
-                "common_items": self._build_common_menu_items(clients[0], clients),
-            }
-        )
-
     def _on_button_press(self, widget, event, address: str):
         client = self._clients_by_address.get(address)
         if not client:
@@ -849,43 +775,166 @@ class AppBar(BoxWidget):
             return True
         return False
 
-    def _on_drag_begin(self, widget, context, box, client_image):
-        """Handle drag start."""
-        self._is_dragging = True
-        self._dragging_box = box
-        # Use the app's actual icon as drag icon
-        pixbuf = client_image.get_pixbuf()
-        if pixbuf:
-            Gtk.drag_set_icon_pixbuf(context, pixbuf, 0, 0)
-        else:
-            Gtk.drag_set_icon_name(context, "application-x-executable", 0, 0)
 
-    def _on_drag_end(self, widget, context, box):
-        """Handle drag end."""
+class AppBar(
+    DockSyncMixin,
+    DockMenuMixin,
+    DockDragDropMixin,
+    DockPresentationMixin,
+    BoxWidget,
+):
+    """A simple app bar widget for the dock."""
+
+    @property
+    def app_util(self) -> AppUtils:
+        """Lazy-load AppUtils on first access."""
+        if self._app_util is None:
+            self._app_util = AppUtils()
+        return self._app_util
+
+    def on_launcher_clicked(self, *_):
+        """Toggle the app launcher visibility."""
+        if self.launcher is None:
+            from modules.launcher import Launcher
+
+            self.launcher = Launcher(tsumiki_config)
+        self.launcher.toggle()
+
+    def _bake_button(self, **kwargs) -> Button:
+        return Button(
+            style_classes=["buttons-basic", "buttons-transition", "dock-button"],
+            **kwargs,
+        )
+
+    def __init__(self, parent):
+        self._parent = parent
         self._is_dragging = False
-        self._dragging_box = None
+        self._dragging_box = None  # Track which box is being dragged
 
-    def _on_drag_data_get(self, widget, context, data, info, time, address: str):
-        """Provide the dragged client's address for identification."""
-        try:
-            data.set(data.get_target(), 8, address.encode())
-        except Exception as e:
-            logger.exception(f"[Dock] Failed to get drag data: {e}")
+        self._app_util = None  # Lazy-load on first use
 
-    def _on_drag_data_received(self, widget, context, x, y, data, info, time):
-        """Handle drop - reorder the dock apps."""
-        source_box = self._dragging_box
-        if source_box is None or source_box == widget:
-            return
+        self.config = parent.config
+        self.menu = None
+        self.launcher = None
+        self.icon_size = self.config.get("icon_size", _DOCK_DEFAULTS["icon_size"])
+        self.orientation = self.config.get("orientation", _DOCK_DEFAULTS["orientation"])
+        self._group_apps = self.config.get("group_apps", _DOCK_DEFAULTS["group_apps"])
+        self.show_launcher = self.config.get(
+            "show_launcher", _DOCK_DEFAULTS["show_launcher"]
+        )
+        self.launcher_position = self.config.get(
+            "launcher_position", _DOCK_DEFAULTS["launcher_position"]
+        )
 
-        self.reorder_child(source_box, self._get_child_position(widget))
+        self.truncation_size = self.config.get(
+            "truncation_size", _DOCK_DEFAULTS["truncation_size"]
+        )
 
-    def _get_child_position(self, widget):
-        """Get the position of a widget in the box."""
-        try:
-            return self.get_children().index(widget)
-        except ValueError:
-            return -1
+        # Track grouped apps: app_id -> {box, button, indicator, clients: []}
+        self._app_groups = {}
+        self._clients_by_address = {}
+        self._running_app_boxes = {}
+        self._active_address = None
+        self._running_app_count = 0
+        self._sync_in_progress = False
+        self._icon_resolver = IconResolver()
+
+        # Determine orientation for boxes
+        is_vertical = self.orientation == "vertical"
+        box_orientation = "vertical" if is_vertical else "horizontal"
+
+        super().__init__(
+            spacing=10,
+            orientation=box_orientation,
+            name="dock-bar",
+            style_classes=[
+                "window-basic",
+                "sleek-border",
+                f"dock-{self.orientation}",
+                *(["dock-bezels"] if self.config.get("bezels", False) else []),
+            ],
+        )
+
+        if self.show_launcher:
+            launcher_style = (
+                "margin-bottom: 8px;" if is_vertical else "margin-right: 8px;"
+            )
+
+            launcher_button = Button(
+                style=launcher_style,
+                image=Image(
+                    icon_name=get_symbolic_icon("ui.app_grid"),
+                    icon_size=self.icon_size,
+                ),
+                on_button_press_event=self.on_launcher_clicked,
+            )
+            self.add(launcher_button)
+
+        self.pinned_apps = read_json_file(PINNED_APPS_FILE) or []
+        self._button_base_classes = [
+            "buttons-basic",
+            "buttons-transition",
+            "dock-button",
+        ]
+        self._service = hyprland_service
+        self._hyprland_connection = self._service.connection
+
+        self.pinned_apps_container = Box(
+            spacing=7,
+            orientation=box_orientation,
+            **{"h_align" if is_vertical else "v_align": "center"},
+        )
+        self.add(self.pinned_apps_container)
+
+        self._pinned_app_buttons = {}  # app_id -> Button widget
+        self._populate_pinned_apps(self.pinned_apps)
+
+        self._register_handlers(
+            self._hyprland_connection,
+            {
+                "event::openwindow": self._on_hyprland_event,
+                "event::closewindow": self._on_hyprland_event,
+                "event::movewindow": self._on_hyprland_event,
+                "event::activewindow": self._on_active_window_event,
+                "event::activewindowv2": self._on_active_window_event,
+                "event::windowtitle": self._on_hyprland_event,
+            },
+        )
+
+        if self._hyprland_connection.ready:
+            self._sync_clients()
+        else:
+            self._register_handlers(
+                self._hyprland_connection,
+                {"event::ready": self._on_hyprland_ready},
+            )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 class Dock(BaseWindow):
