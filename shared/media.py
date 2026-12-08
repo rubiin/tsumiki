@@ -252,7 +252,17 @@ class PlayerBox(Box, TeardownMixin):
         # GTK destroys children from C, so cleanup hangs off the signal.
         self.connect("destroy", self._on_destroy)
 
-        # ─── Track Info ───
+        self._build_track_info()
+        self._build_controls()
+        self._build_layout()
+        self._bind_player()
+
+        # Seed the seekbar, then tick only while playback advances.
+        if self.player is not None:
+            self._sync_seekbar()
+        self._start_seekbar_timer()
+
+    def _build_track_info(self):
         self.title_label = Label(
             name="player-title",
             label=_("widget.mpris.no_title"),
@@ -262,7 +272,7 @@ class PlayerBox(Box, TeardownMixin):
         )
         self.player_icon = Image(
             name="player-icon",
-            pixbuf=IconResolver().resolve_icon_pixbuf(player.player_name, 20),
+            pixbuf=IconResolver().resolve_icon_pixbuf(self.player.player_name, 20),
             visible=self.config.get("show_player_icon", True),
         )
         self.title_row = Box(
@@ -285,60 +295,22 @@ class PlayerBox(Box, TeardownMixin):
             visible=self.config.get("show_time", True),
         )
 
-        for prop, widget in [
-            ("title", self.title_label),
-            ("artist", self.artist_label),
-        ]:
-            fallback = f"No {prop.title()}"
-            self.player.bind_property(
-                prop,
-                widget,
-                "label",
-                GObject.BindingFlags.DEFAULT,
-                lambda _, x, f=fallback: NEWLINE_RE.sub(" ", x) if x else f,
-            )
-
-        # ─── Progress Bar ───
+    def _build_controls(self):
         self.progress_bar = SineWaveSlider(
             name="player-slider",
             h_expand=True,
             value=0.0,
             on_change=self._on_seek,
         )
-
-        # ─── Bottom Controls Row ───
-        prev_icon = nerd_font_icon(
-            icon=get_text_icon("mpris.previous"),
-            props={"style_classes": ["player-icon-sm"]},
+        self.prev_btn = self._make_control_button(
+            "player-prev", "mpris.previous", self.player.previous
         )
-        self.prev_btn = HoverButton(
-            name="player-prev",
-            child=prev_icon,
-            on_clicked=self.player.previous,
+        self.next_btn = self._make_control_button(
+            "player-next", "mpris.next", self.player.next
         )
-        self.player.bind_property("can_go_previous", self.prev_btn, "sensitive")
-
-        next_icon = nerd_font_icon(
-            icon=get_text_icon("mpris.next"),
-            props={"style_classes": ["player-icon-sm"]},
+        self.shuffle_btn = self._make_control_button(
+            "player-shuffle", "mpris.shuffle", self.player.toggle_shuffle
         )
-        self.next_btn = HoverButton(
-            name="player-next",
-            child=next_icon,
-            on_clicked=self.player.next,
-        )
-        self.player.bind_property("can_go_next", self.next_btn, "sensitive")
-
-        shuffle_icon = nerd_font_icon(
-            icon=get_text_icon("mpris.shuffle"),
-            props={"style_classes": ["player-icon-sm"]},
-        )
-        self.shuffle_btn = HoverButton(
-            name="player-shuffle",
-            child=shuffle_icon,
-            on_clicked=self.player.toggle_shuffle,
-        )
-        self.player.bind_property("can_shuffle", self.shuffle_btn, "sensitive")
 
         self.controls_row = Box(
             name="player-controls-row",
@@ -353,21 +325,6 @@ class PlayerBox(Box, TeardownMixin):
             ],
         )
 
-        # ─── Center Column ───
-        self.meta_col = Box(
-            name="player-meta-col",
-            orientation="v",
-            spacing=3,
-            v_align="center",
-            h_expand=True,
-            children=[
-                self.title_row,
-                self.artist_label,
-                self.time_label,
-            ],
-        )
-
-        # ─── Play/Pause Button ───
         self.play_pause_icon = nerd_font_icon(
             icon=get_text_icon("mpris.paused"),
             props={"style_classes": ["player-icon-lg"]},
@@ -378,25 +335,57 @@ class PlayerBox(Box, TeardownMixin):
             on_clicked=self.player.play_pause,
             v_align="start",
         )
-        self.player.bind_property("can_pause", self.play_pause_btn, "sensitive")
 
-        # ─── Main Row ───
+    def _make_control_button(self, name, icon_key, on_clicked):
+        return HoverButton(
+            name=name,
+            child=nerd_font_icon(
+                icon=get_text_icon(icon_key),
+                props={"style_classes": ["player-icon-sm"]},
+            ),
+            on_clicked=on_clicked,
+        )
+
+    def _build_layout(self):
+        self.meta_col = Box(
+            name="player-meta-col",
+            orientation="v",
+            spacing=3,
+            v_align="center",
+            h_expand=True,
+            children=[self.title_row, self.artist_label, self.time_label],
+        )
         self.main_row = Box(
             name="player-main-row",
             spacing=12,
             children=[self.meta_col, self.play_pause_btn],
         )
-
-        # ─── Player Dot Navigation ───
         self.dot_box = Box(
             name="player-dot-box",
             spacing=4,
             h_align="center",
         )
-
         self.children = [self.main_row, self.controls_row, self.dot_box]
 
-        # ─── Signals ───
+    def _bind_player(self):
+        for prop, widget in [
+            ("title", self.title_label),
+            ("artist", self.artist_label),
+        ]:
+            fallback = f"No {prop.title()}"
+            self.player.bind_property(
+                prop,
+                widget,
+                "label",
+                GObject.BindingFlags.DEFAULT,
+                lambda _, x, f=fallback: NEWLINE_RE.sub(" ", x) if x else f,
+            )
+
+        self.player.bind_property("can_go_previous", self.prev_btn, "sensitive")
+        self.player.bind_property("can_go_next", self.next_btn, "sensitive")
+        self.player.bind_property("can_shuffle", self.shuffle_btn, "sensitive")
+        self.player.bind_property("can_pause", self.play_pause_btn, "sensitive")
+
         bulk_connect(
             self.player,
             {
@@ -406,11 +395,6 @@ class PlayerBox(Box, TeardownMixin):
                 "notify::shuffle": self.on_shuffle_change,
             },
         )
-
-        # Seed the seekbar, then tick only while playback advances.
-        if self.player is not None:
-            self._sync_seekbar()
-        self._start_seekbar_timer()
 
     # ─── Metadata ─────────────────────────────────────────────────────────────
 
