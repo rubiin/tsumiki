@@ -249,6 +249,50 @@ class QuickSettingsMenu(Box, TeardownMixin):
         user_config = self.config.get("user", {})
         controls_config = self.config.get("controls", {})
 
+        self.user_box, uptime_label = self._build_user_box(user_config)
+        sliders_box = self._build_sliders_box(controls_config)
+
+        main_box = Box(
+            orientation="v",
+            spacing=10,
+            h_expand=True,
+            v_expand=True,
+            style_classes="section-box",
+        )
+        main_box.add(sliders_box)
+
+        toggles = self.config.get("toggles", _QUICK_SETTINGS_DEFAULTS["toggles"])
+
+        # The displays row always shows; an empty toggles list only hides the grid.
+        start_children = [
+            self.user_box,
+            QuickSettingsButtonBox(
+                popup=popup,
+                toggles=toggles,
+                footer_toggles=(DisplaysToggle(submenu_factory=DisplaysSubMenu),),
+            ),
+        ]
+
+        box = CenterBox(
+            orientation="v",
+            style_classes="quick-settings-box",
+            start_children=Box(
+                orientation="v",
+                spacing=10,
+                v_align="center",
+                style_classes="section-box",
+                children=start_children,
+            ),
+            center_children=main_box,
+        )
+
+        if self.config.get("media", {}).get("enabled", False):
+            box.end_children = (self._build_media_section(),)
+
+        self.add(box)
+        self._start_uptime_timer(uptime_label)
+
+    def _build_user_box(self, user_config):
         raw_avatar_path = user_config.get("avatar", "$HOME/.face")
         avatar_path = expand_env(raw_avatar_path)
         default_image = f"{ASSETS_DIR}/images/banner.jpg"
@@ -279,7 +323,7 @@ class QuickSettingsMenu(Box, TeardownMixin):
         )
         self._last_uptime_text = uptime_label.get_label()
 
-        self.user_box = Grid(
+        user_box = Grid(
             column_spacing=10,
             name="user-box-grid",
             h_expand=True,
@@ -290,13 +334,7 @@ class QuickSettingsMenu(Box, TeardownMixin):
             size=65,
         )
 
-        self.user_box.attach(
-            avatar,
-            0,
-            0,
-            2,
-            2,
-        )
+        user_box.attach(avatar, 0, 0, 2, 2)
 
         button_box = Box(
             orientation="h",
@@ -330,23 +368,20 @@ class QuickSettingsMenu(Box, TeardownMixin):
             0,
         )
 
-        self.user_box.attach_next_to(
-            username_label, avatar, Gtk.PositionType.RIGHT, 1, 1
-        )
-
-        self.user_box.attach_next_to(
+        user_box.attach_next_to(username_label, avatar, Gtk.PositionType.RIGHT, 1, 1)
+        user_box.attach_next_to(
             uptime_label, username_label, Gtk.PositionType.BOTTOM, 1, 1
         )
-
-        self.user_box.attach_next_to(
+        user_box.attach_next_to(
             button_box,
             username_label,
             Gtk.PositionType.RIGHT,
             4,
             4,
         )
+        return user_box, uptime_label
 
-        # Create sliders container
+    def _build_sliders_box(self, controls_config):
         sliders_box = Box(
             orientation="v",
             spacing=10,
@@ -385,59 +420,25 @@ class QuickSettingsMenu(Box, TeardownMixin):
             sliders_box.audio_submenu = self.audio_submenu
             sliders_box.add(self.audio_submenu)
 
-        main_box = Box(
+        return sliders_box
+
+    def _build_media_section(self):
+        media_config = self.config.get("media", {})
+
+        # The stack hides the whole section too, so no empty frame is left.
+        media_section = LazyWidgetContainer(
             orientation="v",
             spacing=10,
-            h_expand=True,
-            v_expand=True,
-            style_classes="section-box",
-        )
-        main_box.add(sliders_box)
-
-        toggles = self.config.get("toggles", _QUICK_SETTINGS_DEFAULTS["toggles"])
-
-        # The displays row always shows; an empty toggles list only hides the grid.
-        start_children = [
-            self.user_box,
-            QuickSettingsButtonBox(
-                popup=popup,
-                toggles=toggles,
-                footer_toggles=(DisplaysToggle(submenu_factory=DisplaysSubMenu),),
+            style_classes=["section-box", "quicksettings-media-section"],
+            factory=lambda: lazy_load_class("shared.media", "PlayerBoxStack")(
+                lazy_load_class("services.mpris", "MprisPlayerManager")(),
+                config=media_config,
+                section=media_section,
             ),
-        ]
-
-        box = CenterBox(
-            orientation="v",
-            style_classes="quick-settings-box",
-            start_children=Box(
-                orientation="v",
-                spacing=10,
-                v_align="center",
-                style_classes="section-box",
-                children=start_children,
-            ),
-            center_children=main_box,
         )
+        return media_section
 
-        if self.config.get("media", {}).get("enabled", False):
-            media_config = self.config.get("media", {})
-
-            # The stack hides the whole section too, so no empty frame is left.
-            media_section = LazyWidgetContainer(
-                orientation="v",
-                spacing=10,
-                style_classes=["section-box", "quicksettings-media-section"],
-                factory=lambda: lazy_load_class("shared.media", "PlayerBoxStack")(
-                    lazy_load_class("services.mpris", "MprisPlayerManager")(),
-                    config=media_config,
-                    section=media_section,
-                ),
-            )
-
-            box.end_children = (media_section,)
-
-        self.add(box)
-
+    def _start_uptime_timer(self, uptime_label):
         def _update_uptime(*_):
             uptime_text = f"{_HOURGLASS_ICON} {uptime()}"
             if uptime_text == self._last_uptime_text:

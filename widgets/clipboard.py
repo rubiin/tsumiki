@@ -53,7 +53,11 @@ class ClipHistoryMenu(Box, TeardownMixin):
         self.clipboard_service = (
             clipboard_service if clipboard_service is not None else ClipboardService()
         )
+        self._init_state(config)
+        self._build_ui()
+        self.connect("destroy", self._on_destroy)
 
+    def _init_state(self, config):
         # Create a temporary directory for image icons
         self.tmp_dir = tempfile.mkdtemp(prefix="cliphist-")
         self.image_cache = {}  # Cache for image previews (limited to MAX_IMAGE_CACHE)
@@ -87,7 +91,9 @@ class ClipHistoryMenu(Box, TeardownMixin):
         self.max_items = 0  # Will be set when items are loaded
 
         self._item_widgets: dict[str, Button] = {}  # Cache of item_id -> button widget
+        self._search_timer_id = None
 
+    def _build_ui(self):
         self.viewport = ListBox(
             name="viewport",
             v_align="fill",
@@ -148,8 +154,6 @@ class ClipHistoryMenu(Box, TeardownMixin):
         )
 
         self.children = [self.header_box, self.scrolled_window]
-        self.connect("destroy", self._on_destroy)
-        self._search_timer_id = None
 
     def on_icon_press(self, entry, icon_pos, event):
         if icon_pos == Gtk.EntryIconPosition.SECONDARY:
