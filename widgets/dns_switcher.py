@@ -9,7 +9,7 @@ from fabric.widgets.scrolledwindow import ScrolledWindow
 from services import dns_switcher_service
 from shared.list import ListBox
 from shared.mixins import PopoverContentMixin, PopoverMixin
-from shared.widget_container import ButtonWidget
+from shared.widget_container import ButtonWidget, TeardownMixin
 from utils.constants import DEFAULT_PROVIDERS
 from utils.functions import get_defaults
 from utils.i18n import _
@@ -19,7 +19,7 @@ from utils.widget_utils import nerd_font_icon
 _DNS_SWITCHER_DEFAULTS = get_defaults("widgets.dns_switcher", {})
 
 
-class DnsSwitcherPopover(PopoverContentMixin, Box):
+class DnsSwitcherPopover(PopoverContentMixin, TeardownMixin, Box):
     """Popover content matching Noctalia DNS Switcher UI."""
 
     def __init__(self, parent=None, **kwargs):
@@ -157,10 +157,11 @@ class DnsSwitcherPopover(PopoverContentMixin, Box):
             self._reset_btn,
         ]
 
-        self._handler_id = self._service.connect(
-            "notify::current", self._on_current_changed
+        self._register_handler(
+            self._service,
+            self._service.connect("notify::current", self._on_current_changed),
         )
-        self.connect("destroy", self._on_destroy)
+        self.connect("destroy", lambda *_: self._service.pause_polling())
         self._service.resume_polling()
 
         self._on_current_changed()
@@ -267,12 +268,6 @@ class DnsSwitcherPopover(PopoverContentMixin, Box):
 
     def _on_reset(self):
         self._service.reset_to_default()
-
-    def _on_destroy(self, *_):
-        self._service.pause_polling()
-        if self._handler_id:
-            self._service.disconnect(self._handler_id)
-            self._handler_id = None
 
 
 class DnsSwitcherWidget(ButtonWidget, PopoverMixin):

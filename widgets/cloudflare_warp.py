@@ -1,11 +1,10 @@
-from fabric.utils import GLib
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.label import Label
 
 from services import cloudflare_warp_service
 from shared.mixins import PopoverContentMixin, PopoverMixin
-from shared.widget_container import ButtonWidget
+from shared.widget_container import ButtonWidget, TeardownMixin
 from utils.exceptions import ExecutableNotFoundError
 from utils.functions import check_executable_exists, get_defaults
 from utils.i18n import _
@@ -15,7 +14,7 @@ from utils.widget_utils import nerd_font_icon
 _CLOUDFLARE_WARP_DEFAULTS = get_defaults("widgets.cloudflare_warp", {})
 
 
-class CloudflareWarpPopover(PopoverContentMixin, Box):
+class CloudflareWarpPopover(PopoverContentMixin, TeardownMixin, Box):
     """Popover content with WARP connection controls and status details."""
 
     def __init__(self, parent=None, **kwargs):
@@ -60,10 +59,10 @@ class CloudflareWarpPopover(PopoverContentMixin, Box):
         # ── Layout ──
         self.children = [status_box, self._toggle_btn]
 
-        self._destroyed = False
-        self._re_enable_timer_id = None
-        self._handler_id = self._service.connect("changed", self._on_status_changed)
-        self.connect("destroy", self._on_destroy)
+        self._register_handler(
+            self._service, self._service.connect("changed", self._on_status_changed)
+        )
+        self.connect("destroy", lambda *_: self._service.pause_polling())
 
         self._on_status_changed()
 
@@ -86,24 +85,12 @@ class CloudflareWarpPopover(PopoverContentMixin, Box):
     def _on_toggle(self):
         self._toggle_btn.set_sensitive(False)
         self._service.toggle_warp()
-        # Re-enable after a short delay
-        self._re_enable_timer_id = GLib.timeout_add(
-            2000, lambda: self._re_enable_btn() or False
-        )
+        # Re-enable after a short delay.
+        self._schedule_timeout("reenable", 2000, self._re_enable_btn, replace=True)
 
     def _re_enable_btn(self):
-        if not self._destroyed:
-            self._toggle_btn.set_sensitive(True)
-
-    def _on_destroy(self, *_):
-        self._destroyed = True
-        self._service.pause_polling()
-        if self._re_enable_timer_id is not None:
-            GLib.source_remove(self._re_enable_timer_id)
-            self._re_enable_timer_id = None
-        if self._handler_id:
-            self._service.disconnect(self._handler_id)
-            self._handler_id = None
+        self._toggle_btn.set_sensitive(True)
+        return False
 
 
 class CloudflareWarpWidget(ButtonWidget, PopoverMixin):
