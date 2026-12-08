@@ -67,19 +67,22 @@ class CloudflareWarpPopover(PopoverContentMixin, TeardownMixin, Box):
         self._on_status_changed()
 
     def _on_status_changed(self, *_args):
-        if self._service.connected:
-            self._status_icon.set_label(get_text_icon("ui.chain"))
-            self._status_icon.set_style_classes(["warp-status-icon", "warp-connected"])
-            self._status_label.set_label(_("widget.cloudflare_warp.connected"))
-            self._toggle_btn.set_label(_("widget.cloudflare_warp.disconnect"))
+        connected = self._service.connected
+        if connected:
+            icon = get_text_icon("ui.chain")
+            style = "warp-connected"
+            status = _("widget.cloudflare_warp.connected")
+            action = _("widget.cloudflare_warp.disconnect")
         else:
-            self._status_icon.set_label(get_text_icon("ui.chain_disconnect"))
-            self._status_icon.set_style_classes(
-                ["warp-status-icon", "warp-disconnected"]
-            )
-            self._status_label.set_label(_("widget.cloudflare_warp.disconnected"))
-            self._toggle_btn.set_label(_("widget.cloudflare_warp.connect"))
+            icon = get_text_icon("ui.chain_disconnect")
+            style = "warp-disconnected"
+            status = _("widget.cloudflare_warp.disconnected")
+            action = _("widget.cloudflare_warp.connect")
 
+        self._status_icon.set_label(icon)
+        self._status_icon.set_style_classes(["warp-status-icon", style])
+        self._status_label.set_label(status)
+        self._toggle_btn.set_label(action)
         self._toggle_btn.set_sensitive(True)
 
     def _on_toggle(self):
@@ -156,11 +159,11 @@ class CloudflareWarpWidget(ButtonWidget, PopoverMixin):
     def _on_status_changed(self, *_args):
         if not self._available:
             return
-        if self._service.connected:
-            self.refresh_formatted_label(self._connected_icon, state=self._state_name())
-            self.set_tooltip_text(_("widget.cloudflare_warp.status_connected"))
-        else:
-            self.refresh_formatted_label(
-                self._disconnected_icon, state=self._state_name()
-            )
-            self.set_tooltip_text(_("widget.cloudflare_warp.status_disconnected"))
+        connected = self._service.connected
+        icon = self._connected_icon if connected else self._disconnected_icon
+        self.refresh_formatted_label(icon, state=self._state_name())
+        self.set_tooltip_text(
+            _("widget.cloudflare_warp.status_connected")
+            if connected
+            else _("widget.cloudflare_warp.status_disconnected")
+        )
