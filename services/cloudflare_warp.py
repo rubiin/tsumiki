@@ -79,7 +79,7 @@ class CloudflareWarpService(PolledCommandService):
             for line in stdout.splitlines():
                 self._on_line(line)
 
-        process.run_command_async(["warp-cli", "status"], _on_status)
+        process.run_command_async_capture(["warp-cli", "status"], _on_status)
 
     def connect_warp(self) -> None:
         """Start ``warp-cli connect``; ``changed`` fires once it has actually run."""

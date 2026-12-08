@@ -9,7 +9,7 @@ from utils.plugin_manager import (
     PluginCancelledError,
     PluginResult,
     cached_handle,
-    copy_to_clipboard,
+    copy_result,
     http_request,
 )
 
@@ -108,7 +108,4 @@ class ShortenPlugin(LauncherPlugin):
             )
         ]
 
-    def execute(self, result: PluginResult | None = None) -> bool:
-        if result is not None and result.data:
-            copy_to_clipboard(str(result.data))
-        return False  # close the launcher after copying
+    execute = staticmethod(copy_result)

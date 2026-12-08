@@ -56,6 +56,27 @@ _FUZZY_MATCH_THRESHOLD = 0.6
 _DEFAULTS = get_defaults("modules.launcher", {})
 
 
+def _make_label(text: str, style_class: str, **props: str) -> Label:
+    """Build a start-aligned launcher text label."""
+    return Label(
+        label=text,
+        h_align="start",
+        v_align="center",
+        style_classes=style_class,
+        **props,
+    )
+
+
+def _make_grid(spacing: int) -> Grid:
+    """Build a launcher grid with symmetric row and column spacing."""
+    return Grid(
+        column_homogeneous=True,
+        row_homogeneous=False,
+        column_spacing=spacing,
+        row_spacing=spacing,
+    )
+
+
 # The dataclass is unhashable, so its text fields must be the cache key.
 @ttl_lru_cache(seconds_to_live=3600, maxsize=4096)
 def _score_app_match(
@@ -253,24 +274,20 @@ class AppWidgetFactory:
         """Create horizontal layout for list mode: icon, title and subtitle."""
         subtitle = app.description or app.generic_name or ""
         text_children = [
-            Label(
-                label=app.display_name or "Unknown",
-                v_align="center",
-                h_align="start",
+            _make_label(
+                app.display_name or "Unknown",
+                "launcher-item-title",
                 justification="left",
                 ellipsization="end",
-                style_classes="launcher-item-title",
             )
         ]
         if subtitle:
             text_children.append(
-                Label(
-                    label=subtitle,
-                    v_align="center",
-                    h_align="start",
+                _make_label(
+                    subtitle,
+                    "launcher-item-subtitle",
                     justification="left",
                     ellipsization="end",
-                    style_classes="launcher-item-subtitle",
                 )
             )
 
@@ -365,12 +382,7 @@ class Launcher(PopupWindow):
         self._completion_index = -1
 
         if self.config.layout_mode == "grid":
-            self.viewport = Grid(
-                column_homogeneous=True,
-                row_homogeneous=False,
-                column_spacing=self.config.grid_spacing,
-                row_spacing=self.config.grid_spacing,
-            )
+            self.viewport = _make_grid(self.config.grid_spacing)
         else:
             self.viewport = Box(spacing=2, orientation="v")
         self.search_entry = Entry(
@@ -457,7 +469,7 @@ class Launcher(PopupWindow):
             return []
         return [
             Label(
-                label="/help for plugins info",
+                label="/help",
                 style_classes="launcher-footer-hint",
                 v_align="center",
             )
@@ -654,12 +666,7 @@ class Launcher(PopupWindow):
                     f"Warning: Grid clear failed ({e}), recreating viewport"
                 )
                 try:
-                    self.viewport = Grid(
-                        column_homogeneous=True,
-                        row_homogeneous=False,
-                        column_spacing=self.config.grid_spacing,
-                        row_spacing=self.config.grid_spacing,
-                    )
+                    self.viewport = _make_grid(self.config.grid_spacing)
                     self.scrolled_window.set_child(self.viewport)
                 except Exception as fallback_error:
                     logger.exception(
@@ -882,23 +889,9 @@ class Launcher(PopupWindow):
 
     def _render_plugin_hint(self, title: str, subtitle: str = ""):
         """Render a non-interactive status row (hint/error/working)."""
-        children = [
-            Label(
-                label=title,
-                h_align="start",
-                v_align="center",
-                style_classes="launcher-item-title",
-            )
-        ]
+        children = [_make_label(title, "launcher-item-title")]
         if subtitle:
-            children.append(
-                Label(
-                    label=subtitle,
-                    h_align="start",
-                    v_align="center",
-                    style_classes="launcher-item-subtitle",
-                )
-            )
+            children.append(_make_label(subtitle, "launcher-item-subtitle"))
         box = Box(
             name="launcher-plugin-hint",
             orientation="v",
@@ -928,19 +921,23 @@ class Launcher(PopupWindow):
         if icon_widget is not None:
             children.append(icon_widget)
 
-        def make_label(text: str, style_class: str) -> Label:
-            return Label(
-                label=text,
-                h_align="start",
-                v_align="center",
+        text_children = [
+            _make_label(
+                title,
+                "launcher-item-title",
                 justification="left",
                 ellipsization="end" if ellipsize else "none",
-                style_classes=style_class,
             )
-
-        text_children = [make_label(title, "launcher-item-title")]
+        ]
         if subtitle:
-            text_children.append(make_label(subtitle, "launcher-item-subtitle"))
+            text_children.append(
+                _make_label(
+                    subtitle,
+                    "launcher-item-subtitle",
+                    justification="left",
+                    ellipsization="end" if ellipsize else "none",
+                )
+            )
         # Same tree as an application row so both lists lay out identically.
         children.append(
             Box(

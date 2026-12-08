@@ -45,6 +45,14 @@ _INT_MAX = 100
 _THEME_INT_MAX = 10000
 
 
+def _create_entry(text: str, on_changed: Callable[[Entry], None]) -> Entry:
+    """Build a compact text entry wired to *on_changed*."""
+    entry = Entry(text=text, h_expand=False)
+    entry.set_width_chars(15)
+    entry.connect("changed", on_changed)
+    return entry
+
+
 class SettingsGUI(Window):
     """Settings window for Tsumiki configuration."""
 
@@ -427,13 +435,10 @@ class SettingsGUI(Window):
                         p, k, cb.get_active_text()
                     ),
                 )
-            entry = Entry(text=value, h_expand=False)
-            entry.set_width_chars(15)
-            entry.connect(
-                "changed",
+            return _create_entry(
+                value,
                 lambda e, p=path, k=key: self._update_config(p, k, e.get_text()),
             )
-            return entry
         return Label(label=str(value), h_align="start")
 
     def _get_enum_options(self, key: str, path: str = "") -> list | None:
@@ -573,13 +578,10 @@ class SettingsGUI(Window):
                         p, k, cb.get_active_text()
                     ),
                 )
-            entry = Entry(text=value, h_expand=False)
-            entry.set_width_chars(15)
-            entry.connect(
-                "changed",
+            return _create_entry(
+                value,
                 lambda e, p=path, k=key: self._update_theme(p, k, e.get_text()),
             )
-            return entry
         return Label(label=str(value), h_align="start")
 
     def _create_wallpaper_picker(self, path: str, key: str, value: str) -> Gtk.Widget:

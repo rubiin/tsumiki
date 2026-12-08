@@ -46,17 +46,27 @@ class PollingControllerTest(unittest.TestCase):
     """The next run is armed on exit, and a stopped run never arms one."""
 
     def setUp(self):
-        patcher = mock.patch.object(base_module.process, "run_command_async")
+        patcher = mock.patch.object(base_module, "run_command_async")
         self.exec_async = patcher.start()
         self.addCleanup(patcher.stop)
 
         self.calls = []
+        self.waits = []
 
         def spawn(argv, callback):
             self.calls.append((argv, callback))
-            return None
+            proc = mock.Mock()
+            proc.wait_finish.return_value = 0
+            proc.wait_async.side_effect = lambda _cancellable, done: self.waits.append(
+                (proc, done)
+            )
+            return proc, mock.Mock()
 
         self.exec_async.side_effect = spawn
+
+        drain = mock.patch.object(base_module, "_drain_stderr")
+        drain.start()
+        self.addCleanup(drain.stop)
 
         timeout = mock.patch.object(base_module.GLib, "timeout_add", return_value=7)
         self.timeout_add = timeout.start()
@@ -65,12 +75,10 @@ class PollingControllerTest(unittest.TestCase):
         self.source_remove = remove.start()
         self.addCleanup(remove.stop)
 
-    def finish(
-        self, index: int = 0, stdout: str = "", stderr: str = "", ok: bool = True
-    ) -> None:
+    def finish(self, index: int = 0) -> None:
         """Complete the command started at *index*."""
-        _argv, callback = self.calls[index]
-        callback(ok, stdout, stderr)
+        proc, callback = self.waits[index]
+        callback(proc, mock.Mock())
 
     def test_start_polls_immediately(self):
         controller = make_controller()
@@ -112,7 +120,7 @@ class PollingControllerTest(unittest.TestCase):
     def test_the_tick_starts_the_next_run_and_repeats(self):
         controller = make_controller()
         controller.start()
-        self.processes[0].wait_async.call_args.args[1](self.processes[0], mock.Mock())
+        self.finish()
 
         self.assertFalse(controller._tick())
         self.assertEqual(2, self.exec_async.call_count)
@@ -187,8 +195,8 @@ class PollingControllerTest(unittest.TestCase):
         controller = make_controller(on_line=on_line)
 
         controller.start()
-        # Fabric calls the per-line callback itself.
-        on_line("STATUS Connected")
+        _argv, on_line_from_poll = self.calls[0]
+        on_line_from_poll("STATUS Connected")
 
         on_line.assert_called_once_with("STATUS Connected")
 

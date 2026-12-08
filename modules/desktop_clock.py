@@ -141,14 +141,7 @@ class CookieClockFace(Gtk.DrawingArea, TeardownMixin):
         cr.arc(x, y, radius, 0, 2 * math.pi)
         cr.fill()
 
-        cr.set_source_rgba(1, 1, 1, alpha)
-        cr.select_font_face("Sans", 0, 1)
-        cr.set_font_size(font_size)
-        ext = cr.text_extents(text)
-        tx = x - (ext.width / 2 + ext.x_bearing)
-        ty = y - (ext.height / 2 + ext.y_bearing)
-        cr.move_to(tx, ty)
-        cr.show_text(text)
+        self._draw_centered_text(cr, x, y, text, font_size, (1, 1, 1, alpha))
 
     @staticmethod
     def _draw_centered_text(cr, x, y, text, font_size, color):

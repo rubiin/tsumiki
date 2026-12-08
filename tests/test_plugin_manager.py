@@ -769,7 +769,7 @@ class CurrencyPluginTest(unittest.TestCase):
 
         from utils.plugin_manager import PluginResult
 
-        with unittest.mock.patch("plugins.currency.copy_to_clipboard") as mock_copy:
+        with unittest.mock.patch("utils.plugin_manager.copy_to_clipboard") as mock_copy:
             self.plugin.execute(PluginResult("x", data="87.39 EUR"))
         mock_copy.assert_called_once_with("87.39 EUR")
 
@@ -1877,7 +1877,7 @@ class HistoryPluginTest(unittest.TestCase):
 
         from utils.plugin_manager import PluginResult
 
-        with unittest.mock.patch("plugins.history.copy_to_clipboard") as mock_copy:
+        with unittest.mock.patch("utils.plugin_manager.copy_to_clipboard") as mock_copy:
             self.plugin.execute(PluginResult("git push", data="git push"))
         mock_copy.assert_called_once_with("git push")
 
@@ -2001,7 +2001,7 @@ class DefinePluginTest(unittest.TestCase):
 
         from utils.plugin_manager import PluginResult
 
-        with unittest.mock.patch("plugins.define.copy_to_clipboard") as mock_copy:
+        with unittest.mock.patch("utils.plugin_manager.copy_to_clipboard") as mock_copy:
             self.plugin.execute(PluginResult("x", data="serendipity: ..."))
         mock_copy.assert_called_once_with("serendipity: ...")
 
@@ -2095,7 +2095,7 @@ class ShortenPluginTest(unittest.TestCase):
 
         from utils.plugin_manager import PluginResult
 
-        with unittest.mock.patch("plugins.shorten.copy_to_clipboard") as mock_copy:
+        with unittest.mock.patch("utils.plugin_manager.copy_to_clipboard") as mock_copy:
             self.plugin.execute(PluginResult("x", data="https://is.gd/x"))
         mock_copy.assert_called_once_with("https://is.gd/x")
 

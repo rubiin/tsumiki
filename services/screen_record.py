@@ -273,7 +273,7 @@ class ScreenRecorderService(SingletonService):
         def take_screenshot():
             self._screenshot_timer_id = None
             try:
-                process.run_command_async(list(command), after_screenshot)
+                process.run_command_async_capture(list(command), after_screenshot)
             except (GLib.Error, OSError):
                 logger.exception(f"[SCREENSHOT] Failed to run command: {command}")
             return False

@@ -393,9 +393,13 @@ def load_state_file(path: str) -> dict:
     return data if isinstance(data, dict) else {}
 
 
+def _write_state_file(path: str, data: dict) -> None:
+    write_json_file(path, data, sync=True)
+
+
 def save_state_file(path: str, data: dict) -> Future[None]:
     """Queue a state write on the thread pool so callers never block on disk."""
-    return thread(write_json_file(path, data, sync=True), path, data)
+    return thread(_write_state_file, path, data)
 
 
 def save_menu_cache(path: str, payload: dict, now: float | None = None) -> Future[None]:

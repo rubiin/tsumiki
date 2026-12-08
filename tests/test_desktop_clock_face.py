@@ -121,6 +121,7 @@ class _BadgeProbe:
     """The fade ramp on a plain object; no display, no Gtk init."""
 
     _draw_badge = CookieClockFace._draw_badge
+    _draw_centered_text = staticmethod(CookieClockFace._draw_centered_text)
     _advance_badge_fade = CookieClockFace._advance_badge_fade
 
     def __init__(self, alpha=1.0):

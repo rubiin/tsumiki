@@ -78,7 +78,7 @@ def make_launcher(recorder) -> Launcher:
     launcher._execute_plugin_result = lambda p, r: launcher.executed.append((p, r))
     launcher._last_icon = None
 
-    def icon_widget(icon):
+    def icon_widget(icon, size=None):
         launcher._last_icon = icon
         return mock.Mock(name="icon") if icon else None
 

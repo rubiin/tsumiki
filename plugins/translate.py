@@ -12,7 +12,7 @@ from utils.plugin_manager import (
     PluginCancelledError,
     PluginResult,
     cached_handle,
-    copy_to_clipboard,
+    copy_result,
 )
 
 _TRANSLATE_URL = "https://translate.googleapis.com/translate_a/single"
@@ -259,7 +259,4 @@ class TranslatePlugin(LauncherPlugin):
             )
         ]
 
-    def execute(self, result: PluginResult | None = None) -> bool:
-        if result is not None and result.data:
-            copy_to_clipboard(str(result.data))
-        return False  # close the launcher after copying
+    execute = staticmethod(copy_result)

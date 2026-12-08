@@ -5,6 +5,8 @@ screen corner. The card renders shortcuts as keycaps, typed text, mouse clicks
 and held modifiers; ``services.screenkey`` owns the input process and state.
 """
 
+import os
+
 from fabric.utils import Gtk
 from fabric.widgets.box import Box
 from fabric.widgets.label import Label
@@ -13,6 +15,8 @@ from fabric.widgets.revealer import Revealer
 from services import screenkey_service
 from services.screenkey import mac_symbol
 from shared.widget_container import BaseWindow
+from utils.constants import SCREENKEY_STATE_FILE
+from utils.functions import ensure_directory
 
 
 def _rounded_rect(ctx, x, y, width, height, radius):
@@ -68,6 +72,7 @@ class ScreenkeyOverlay(BaseWindow):
     def __init__(self, config, **kwargs):
         self.config = (config.get("modules", {})).get("screenkey", {})
         self.service = screenkey_service
+        ensure_directory(os.path.dirname(SCREENKEY_STATE_FILE), sync=True)
         self.service.configure(self.config)
 
         super().__init__(

@@ -244,48 +244,43 @@ class FetcherTest(unittest.TestCase):
 
 
 class ShellHelperTest(unittest.TestCase):
-    """Credential lookups use `exec_shell_command`."""
+    """Credential lookups use `_exec_shell_stdout`."""
 
-    def test_secret_tool_uses_exec_shell_command_with_quoted_args(self):
+    def test_secret_tool_quotes_every_argument(self):
         args = ("lookup", "service name", "user")
         with (
             mock.patch(
                 "services.ai_usage.shutil.which", return_value="/bin/secret-tool"
             ),
             mock.patch(
-                "services.ai_usage.exec_shell_command", return_value=SECRET
+                "services.ai_usage._exec_shell_stdout", return_value=SECRET
             ) as exec_command,
         ):
             self.assertEqual(SECRET, _secret_tool(*args))
 
         shell_command = exec_command.call_args.args[0]
-        shell_parts = shlex.split(shell_command)
-        self.assertEqual(["sh", "-c"], shell_parts[:2])
-        quoted_command = shlex.join(["secret-tool", *args])
-        self.assertIn(f"output=$({quoted_command} 2>/dev/null)", shell_parts[2])
+        self.assertEqual(shlex.join(["secret-tool", *args]), shell_command)
 
     def test_secret_tool_returns_empty_on_failure(self):
         with (
             mock.patch(
                 "services.ai_usage.shutil.which", return_value="/bin/secret-tool"
             ),
-            mock.patch("services.ai_usage.exec_shell_command", return_value=False),
+            mock.patch("services.ai_usage._exec_shell_stdout", return_value=""),
         ):
             self.assertEqual("", _secret_tool("lookup"))
 
-    def test_copilot_token_uses_exec_shell_command(self):
+    def test_copilot_token_uses_shell_stdout(self):
         with (
             mock.patch("services.ai_usage._env", return_value=""),
             mock.patch("services.ai_usage.shutil.which", return_value="/bin/gh"),
             mock.patch(
-                "services.ai_usage.exec_shell_command", return_value=SECRET
+                "services.ai_usage._exec_shell_stdout", return_value=SECRET
             ) as exec_command,
         ):
             self.assertEqual(SECRET, _copilot_token())
 
-        shell_command = exec_command.call_args.args[0]
-        script = shlex.split(shell_command)[2]
-        self.assertIn("output=$(gh auth token 2>/dev/null)", script)
+        exec_command.assert_called_once_with("gh auth token")
 
 
 class ExecShellStdoutTest(unittest.TestCase):

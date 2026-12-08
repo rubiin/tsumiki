@@ -265,7 +265,7 @@ class CustomWidgetExecutor:
 
     def _do_execute_once(self):
         argv = shlex.split(os.path.expanduser(self._exec_cmd))
-        process.run_command_async(
+        process.run_command_async_capture(
             argv,
             lambda _ok, stdout, _err: self._on_output(stdout.strip()),
         )
