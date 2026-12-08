@@ -511,34 +511,25 @@ class AppBar(BoxWidget):
     def _build_client_submenu(self, client: HyprlandClient) -> Gtk.Menu:
         """Build a submenu for a single client with toggle, close, workspace."""
         submenu = Gtk.Menu()
-
-        # Activate
-        submenu.add(self._make_item("Activate", lambda: client.activate()))
-
-        # Toggle Floating
+        submenu.add(self._make_item("Activate", client.activate))
         submenu.add(
             self._make_item("Toggle Floating", lambda: self._toggle_floating(client))
         )
 
-        # Toggle Fullscreen
         fs_label = (
             "Exit Full Screen" if client.get_fullscreen() else "Toggle Full Screen"
         )
         submenu.add(self._make_item(fs_label, lambda: self._toggle_fullscreen(client)))
-
-        # Close
         submenu.add(self._make_item("Close", lambda: self._close_running_app(client)))
-
         submenu.add(Gtk.SeparatorMenuItem())
 
-        # Workspace move options (1-8)
         for i in range(1, 9):
-            ws_item = Gtk.MenuItem(label=f"Move to Workspace {i}")
-            ws_item.connect(
-                "activate", lambda *_, i=i: self._move_to_workspace(client, i)
+            submenu.add(
+                self._make_item(
+                    f"Move to Workspace {i}",
+                    lambda i=i: self._move_to_workspace(client, i),
+                )
             )
-            submenu.add(ws_item)
-
         return submenu
 
     def _build_common_menu_items(
@@ -548,25 +539,20 @@ class AppBar(BoxWidget):
         items = []
         clients = clients or [client]
 
-        # Close All
-        items.append(
-            self._make_item(
-                "Close All",
-                lambda: [self._close_running_app(c) for c in clients.copy()],
-            )
-        )
+        def close_all():
+            for c in list(clients):
+                self._close_running_app(c)
 
-        # Pin / Unpin
+        items.append(self._make_item("Close All", close_all))
+
         if self._check_if_pinned(client):
             items.append(self._make_item("Unpin", lambda: self._unpin_app(client)))
         else:
             items.append(self._make_item("Pin", lambda: self._pin_running_app(client)))
 
-        # New Window
         items.append(
             self._make_item("New Window", lambda: self._open_new_window(client))
         )
-
         return items
 
     def _render_context_menu(self, menu_spec: dict):
