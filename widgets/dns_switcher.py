@@ -171,10 +171,6 @@ class DnsSwitcherPopover(PopoverContentMixin, TeardownMixin, Box):
         self._provider_rows.clear()
 
         for idx, prov in enumerate(DEFAULT_PROVIDERS):
-
-            def make_cb(i):
-                return lambda *_: self._on_select_provider(i)
-
             radio = nerd_font_icon(
                 icon="",
                 props={"style_classes": ["dns-radio-icon"]},
@@ -201,7 +197,7 @@ class DnsSwitcherPopover(PopoverContentMixin, TeardownMixin, Box):
                         ),
                     ],
                 ),
-                on_clicked=make_cb(idx),
+                on_clicked=lambda *_, i=idx: self._on_select_provider(i),
             )
 
             row = Gtk.ListBoxRow(
@@ -233,24 +229,30 @@ class DnsSwitcherPopover(PopoverContentMixin, TeardownMixin, Box):
     def _on_current_changed(self, *_args):
         current = self._service.current
         self._update_active_state()
-        if current and current != "Default":
-            self._header_status.set_label(current)
-            self._header_status.set_style_classes(["dns-status-active"])
-        else:
-            self._header_status.set_label(_("widget.dns_switcher.default"))
-            self._header_status.set_style_classes(["dns-status-default"])
+        active = bool(current and current != "Default")
+        self._header_status.set_label(
+            current if active else _("widget.dns_switcher.default")
+        )
+        self._header_status.set_style_classes(
+            ["dns-status-active" if active else "dns-status-default"]
+        )
+
+    def _reset_add_form(self):
+        self._is_adding = False
+        self._add_form.set_reveal_child(False)
+        self._add_btn_label.set_label(_("widget.dns_switcher.add_custom"))
+        self._add_btn.set_style_classes([])
+        self._name_entry.set_text("")
+        self._ip_entry.set_text("")
 
     def _toggle_add_section(self):
-        self._is_adding = not self._is_adding
-        self._add_form.set_reveal_child(self._is_adding)
         if self._is_adding:
-            self._add_btn_label.set_label(_("common.cancel"))
-            self._add_btn.set_style_classes(["dns-cancel-btn"])
-        else:
-            self._add_btn_label.set_label(_("widget.dns_switcher.add_custom"))
-            self._add_btn.set_style_classes([])
-            self._name_entry.set_text("")
-            self._ip_entry.set_text("")
+            self._reset_add_form()
+            return
+        self._is_adding = True
+        self._add_form.set_reveal_child(True)
+        self._add_btn_label.set_label(_("common.cancel"))
+        self._add_btn.set_style_classes(["dns-cancel-btn"])
 
     def _on_save_custom(self):
         name = self._name_entry.get_text().strip()
@@ -259,12 +261,7 @@ class DnsSwitcherPopover(PopoverContentMixin, TeardownMixin, Box):
             # For now, just switch to first IP as a custom DNS
             primary = ip.split()[0]
             self._service.set_dns(primary, " ".join(ip.split()[1:]))
-            self._is_adding = False
-            self._add_form.set_reveal_child(False)
-            self._add_btn_label.set_label(_("widget.dns_switcher.add_custom"))
-            self._add_btn.set_style_classes([])
-            self._name_entry.set_text("")
-            self._ip_entry.set_text("")
+            self._reset_add_form()
 
     def _on_reset(self):
         self._service.reset_to_default()
@@ -296,17 +293,20 @@ class DnsSwitcherWidget(ButtonWidget, PopoverMixin):
 
         self.setup_popover(lambda: DnsSwitcherPopover(parent=self))
 
-    def _current_dns_text(self) -> str:
-        """The active provider, or the default label when DNS is untouched."""
+    def _active_provider(self) -> str | None:
         current = self._service.current
         if current and current != "Default":
             return current
-        return _("widget.dns_switcher.default")
+        return None
+
+    def _current_dns_text(self) -> str:
+        """The active provider, or the default label when DNS is untouched."""
+        return self._active_provider() or _("widget.dns_switcher.default")
 
     def _on_current_changed(self, *_args):
-        current = self._service.current
+        provider = self._active_provider()
         self.refresh_formatted_label(current_dns=self._current_dns_text())
-        if current and current != "Default":
-            self.set_tooltip_text(_("widget.dns_switcher.current", provider=current))
+        if provider:
+            self.set_tooltip_text(_("widget.dns_switcher.current", provider=provider))
         else:
             self.set_tooltip_text(_("widget.dns_switcher.default"))
