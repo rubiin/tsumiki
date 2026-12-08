@@ -13,7 +13,7 @@ from collections.abc import Callable
 
 from .constants import WALLPAPER_DIR, WALLPAPER_STATE_FILE
 from .functions import get_defaults, write_json_file
-from .process import run_command_async
+from .process import run_command_async_capture
 
 _WALLPAPER_DEFAULTS = get_defaults("modules.wallpaper", {})
 BACKENDS = ("hyprpaper", "awww")
@@ -168,6 +168,13 @@ def list_monitors_async(callback: Callable[[list[dict]], None]):
     hyprland_service.get_monitors_async(lambda monitors: callback(monitors or []))
 
 
+def _run_async(
+    argv: list[str],
+    callback: Callable[[bool, str, str], None] | None = None,
+) -> None:
+    run_command_async_capture(argv, callback)
+
+
 def apply_wallpaper(
     path: str,
     monitor_names: list[str],
@@ -179,9 +186,9 @@ def apply_wallpaper(
             if on_done:
                 on_done()
             return
-        run_command_async(
+        _run_async(
             ["awww", "img", "-o", ",".join(monitor_names), path],
-            on_done,
+            (lambda *_: on_done()) if on_done else None,
         )
         return
 
@@ -198,7 +205,7 @@ def apply_wallpaper(
             on_done()
 
     for name in monitor_names:
-        run_command_async(
+        _run_async(
             ["hyprctl", "hyprpaper", "wallpaper", f"{name},{path}"],
             done,
         )
@@ -216,9 +223,9 @@ def query_active_wallpapers(callback: Callable[[dict[str, str]], None]):
         return parse_listactive(text)
 
     if wallpaper_backend() == "awww":
-        run_command_async(["awww", "query"], on_done)
+        _run_async(["awww", "query"], on_done)
     else:
-        run_command_async(["hyprctl", "hyprpaper", "listactive"], on_done)
+        _run_async(["hyprctl", "hyprpaper", "listactive"], on_done)
 
 
 def restore_wallpapers():

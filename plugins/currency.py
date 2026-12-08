@@ -21,7 +21,7 @@ from utils.plugin_manager import (
     LauncherPlugin,
     PluginCancelledError,
     PluginResult,
-    copy_to_clipboard,
+    copy_result,
     http_request,
 )
 
@@ -331,7 +331,4 @@ class CurrencyPlugin(LauncherPlugin):
             )
         ]
 
-    def execute(self, result: PluginResult | None = None) -> bool:
-        if result is not None and result.data:
-            copy_to_clipboard(str(result.data))
-        return False  # close the launcher after copying
+    execute = staticmethod(copy_result)

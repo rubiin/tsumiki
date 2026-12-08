@@ -50,7 +50,9 @@ class RunCommandAsyncTest(unittest.TestCase):
             done.set()
             loop.quit()
 
-        process.run_command_async(["sh", "-c", "printf out; printf err >&2"], finished)
+        process.run_command_async_capture(
+            ["sh", "-c", "printf out; printf err >&2"], finished
+        )
         loop_thread = threading.Thread(target=loop.run, daemon=True)
         loop_thread.start()
 

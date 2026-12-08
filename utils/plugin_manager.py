@@ -354,6 +354,13 @@ def http_request(
 copy_to_clipboard = copy_to_clipboard_fn
 
 
+def copy_result(result: PluginResult | None = None) -> bool:
+    """Copy truthy result data as text; close the launcher."""
+    if result is not None and result.data:
+        copy_to_clipboard(str(result.data))
+    return False
+
+
 class PluginManager:
     """Loads launcher plugins from a directory and registers their commands."""
 

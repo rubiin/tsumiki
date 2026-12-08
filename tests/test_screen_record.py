@@ -109,7 +109,7 @@ class AnnotatedScreenshotTest(unittest.TestCase):
         self.tempfile.return_value.__enter__.return_value.name = self.TEMP_PATH
 
         patcher = mock.patch.object(
-            screen_record_module, "run_command_async", autospec=False
+            screen_record_module.process, "run_command_async_capture", autospec=False
         )
         self.exec_async = patcher.start()
         self.addCleanup(patcher.stop)

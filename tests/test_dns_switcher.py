@@ -305,15 +305,13 @@ class RunCommandsTest(unittest.TestCase):
 
     def setUp(self):
         self.service = make_service()
-        patcher = mock.patch.object(dns_module, "run_command_async")
+        patcher = mock.patch.object(dns_module.process, "spawn")
         self.exec_async = patcher.start()
         self.addCleanup(patcher.stop)
 
     def _queue(self, *statuses: int):
         """Make exec return one process per call, reporting *statuses*."""
-        self.exec_async.side_effect = [
-            (fake_process(status), mock.Mock()) for status in statuses
-        ]
+        self.exec_async.side_effect = [fake_process(status) for status in statuses]
 
     def _run(self, commands, results):
         with mock.patch.object(DnsSwitcherService, "_on_switch_finished") as done:
