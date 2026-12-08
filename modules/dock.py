@@ -656,15 +656,20 @@ class DockPresentationMixin:
             return
 
         group["indicator"].set_count(len(clients))
-        group["image"].set_from_pixbuf(
-            self._icon_resolver.resolve_icon_pixbuf(app_id, self.icon_size)
-        )
+        if not group.get("_icon_loaded"):
+            group["image"].set_from_pixbuf(
+                self._icon_resolver.resolve_icon_pixbuf(app_id, self.icon_size)
+            )
+            group["_icon_loaded"] = True
 
         if tooltips_enabled():
             active = next((c for c in clients if c.get_activated()), clients[0])
-            group["button"].set_tooltip_text(active.get_title())
+            title = active.get_title()
         else:
-            group["button"].set_tooltip_text(None)
+            title = None
+        if group.get("_tooltip") != title:
+            group["button"].set_tooltip_text(title)
+            group["_tooltip"] = title
 
         self._set_active_state(group["button"], any(c.get_activated() for c in clients))
 
@@ -694,8 +699,9 @@ class DockPresentationMixin:
 
     def _add_ungrouped_client(self, client: HyprlandClient):
         client_image = Image(size=self.icon_size)
+        app_id = client.get_app_id()
         client_image.set_from_pixbuf(
-            self._icon_resolver.resolve_icon_pixbuf(client.get_app_id(), self.icon_size)
+            self._icon_resolver.resolve_icon_pixbuf(app_id, self.icon_size)
         )
 
         address = client.get_address_str()
@@ -715,6 +721,8 @@ class DockPresentationMixin:
             "button": client_button,
             "image": client_image,
             "client": client,
+            "_app_id": app_id,
+            "_tooltip": None,
         }
         self._running_app_count += 1
         self.add(box)
@@ -737,22 +745,24 @@ class DockPresentationMixin:
             self._running_app_count -= 1
 
         for address, client in target.items():
-            if address in self._running_app_boxes:
-                entry = self._running_app_boxes[address]
-                entry["client"] = client
-                entry["image"].set_from_pixbuf(
-                    self._icon_resolver.resolve_icon_pixbuf(
-                        client.get_app_id(), self.icon_size
-                    )
-                )
-                entry["button"].set_tooltip_text(
-                    client.get_title() if tooltips_enabled() else None
-                )
-            else:
+            entry = self._running_app_boxes.get(address)
+            if entry is None:
                 self._add_ungrouped_client(client)
-
-        for entry in self._running_app_boxes.values():
-            client = entry["client"]
+                entry = self._running_app_boxes.get(address)
+                if entry is None:
+                    continue
+            else:
+                entry["client"] = client
+                app_id = client.get_app_id()
+                if entry.get("_app_id") != app_id:
+                    entry["image"].set_from_pixbuf(
+                        self._icon_resolver.resolve_icon_pixbuf(app_id, self.icon_size)
+                    )
+                    entry["_app_id"] = app_id
+                title = client.get_title() if tooltips_enabled() else None
+                if entry.get("_tooltip") != title:
+                    entry["button"].set_tooltip_text(title)
+                    entry["_tooltip"] = title
             self._set_active_state(entry["button"], client.get_activated())
 
     def _on_button_press(self, widget, event, address: str):
