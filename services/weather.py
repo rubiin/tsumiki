@@ -172,6 +172,61 @@ class WeatherService(SingletonService):
 
         return None
 
+    @staticmethod
+    def _openmeteo_hour_index(hourly: dict, current_time: str) -> int:
+        if not current_time:
+            return 0
+        try:
+            return hourly["time"].index(current_time)
+        except ValueError:
+            return 0
+
+    @staticmethod
+    def _daily_time_value(daily: dict, key: str) -> str:
+        values = daily.get(key)
+        if not values:
+            return ""
+        return values[0].split("T")[1]
+
+    def _openmeteo_current(
+        self, current_weather: dict, hourly: dict, current_index: int
+    ) -> dict:
+        temp_c = int(current_weather.get("temperature", 0))
+        wind_ms = current_weather.get("windspeed", 0)
+        return {
+            "weatherDesc": [
+                {
+                    "value": self._get_weather_description(
+                        current_weather.get("weathercode", 0)
+                    )
+                }
+            ],
+            "humidity": str(hourly["relative_humidity_2m"][current_index]),
+            "windspeedKmph": str(int(wind_ms * 3.6)),  # m/s to km/h
+            "windspeedMiles": str(int(wind_ms * 2.237)),  # m/s to mph
+            "temp_C": str(temp_c),
+            "temp_F": str(int(temp_c * 9 / 5 + 32)),
+            "weatherCode": str(
+                self._map_weather_code(current_weather.get("weathercode", 0))
+            ),
+        }
+
+    def _openmeteo_hourly(self, hourly: dict) -> list[dict]:
+        items = []
+        for i in range(min(24, len(hourly["time"]))):
+            temp_c = int(hourly["temperature_2m"][i])
+            items.append(
+                {
+                    "time": hourly["time"][i].split("T")[1].replace(":", ""),
+                    "weatherCode": str(
+                        self._map_weather_code(hourly["weathercode"][i])
+                    ),
+                    "tempC": str(temp_c),
+                    "tempF": str(int(temp_c * 9 / 5 + 32)),
+                }
+            )
+        return items
+
     def _fetch_openmeteo_weather(
         self, location: str, retries: int = 3, delay: float = 2.0
     ) -> Optional[dict]:
@@ -179,14 +234,11 @@ class WeatherService(SingletonService):
         from utils.functions import get_http_client
 
         session = get_http_client()
-
-        # First, geocode the location
         coords = self._geocode_location(location)
         if not coords:
             return None
 
         lat, lon = coords
-
         params = {
             "latitude": lat,
             "longitude": lon,
@@ -206,86 +258,31 @@ class WeatherService(SingletonService):
                 response.raise_for_status()
                 data = response.json()
 
-                # Transform Open-Meteo data to wttr.in compatible format
                 current_weather = data.get("current_weather", {})
                 hourly = data.get("hourly", {})
                 daily = data.get("daily", {})
-
                 if not current_weather or not hourly:
                     time.sleep(backoff)
                     continue
 
-                # Get current time index
-                current_time = current_weather.get("time", "")
-                if current_time:
-                    # Find the index of current time in hourly data
-                    try:
-                        current_index = hourly["time"].index(current_time)
-                    except ValueError:
-                        current_index = 0
-                else:
-                    current_index = 0
-
-                # Build wttr.in compatible structure
-                weather_data = {
+                current_index = self._openmeteo_hour_index(
+                    hourly, current_weather.get("time", "")
+                )
+                return {
                     "location": location.title(),
-                    "current": {
-                        "weatherDesc": [
-                            {
-                                "value": self._get_weather_description(
-                                    current_weather.get("weathercode", 0)
-                                )
-                            }
-                        ],
-                        "humidity": str(hourly["relative_humidity_2m"][current_index]),
-                        "windspeedKmph": str(
-                            int(current_weather.get("windspeed", 0) * 3.6)
-                        ),  # m/s to km/h
-                        "windspeedMiles": str(
-                            int(current_weather.get("windspeed", 0) * 2.237)
-                        ),  # m/s to mph
-                        "temp_C": str(int(current_weather.get("temperature", 0))),
-                        "temp_F": str(
-                            int(current_weather.get("temperature", 0) * 9 / 5 + 32)
-                        ),
-                        "weatherCode": str(
-                            self._map_weather_code(
-                                current_weather.get("weathercode", 0)
-                            )
-                        ),
-                    },
-                    "hourly": [],
+                    "current": self._openmeteo_current(
+                        current_weather, hourly, current_index
+                    ),
+                    "hourly": self._openmeteo_hourly(hourly),
                     "astronomy": {
                         "sunrise": convert_to_12hr_format(
-                            daily.get("sunrise", [""])[0].split("T")[1]
-                            if daily.get("sunrise")
-                            else ""
+                            self._daily_time_value(daily, "sunrise")
                         ),
                         "sunset": convert_to_12hr_format(
-                            daily.get("sunset", [""])[0].split("T")[1]
-                            if daily.get("sunset")
-                            else ""
+                            self._daily_time_value(daily, "sunset")
                         ),
                     },
                 }
-
-                # Build hourly forecast (next 24 hours)
-                for i in range(min(24, len(hourly["time"]))):
-                    hour_time = (
-                        hourly["time"][i].split("T")[1].replace(":", "")
-                    )  # HHMM format
-                    weather_data["hourly"].append(
-                        {
-                            "time": hour_time,
-                            "weatherCode": str(
-                                self._map_weather_code(hourly["weathercode"][i])
-                            ),
-                            "tempC": str(int(hourly["temperature_2m"][i])),
-                            "tempF": str(int(hourly["temperature_2m"][i] * 9 / 5 + 32)),
-                        }
-                    )
-
-                return weather_data
 
             except (
                 httpx.RequestError,
