@@ -102,6 +102,7 @@ enabled = false
 message = ""
 
 [widgets.quick_settings]
+tooltip = true
 hover_reveal = false
 wifi_list_height = 200
 toggles = ["wifi", "bluetooth", "power_profiles", "nightlight", "hypridle", "notification"]

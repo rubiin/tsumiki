@@ -418,6 +418,7 @@ logout = "loginctl terminate-user $USER"
 
 # --- Quick Settings ---
 [widgets.quick_settings]
+tooltip = true
 hover_reveal = false
 wifi_list_height = 200            # Height of the Wi-Fi list viewport
 toggles = ["wifi", "bluetooth", "power_profiles", "nightlight", "hypridle", "notification", "recorder", "screenshot"]

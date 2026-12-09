@@ -682,6 +682,11 @@
               "default": false,
               "description": "Determines whether to reveal the quick settings on hover."
             },
+            "tooltip": {
+              "type": "boolean",
+              "default": true,
+              "description": "Determines whether to show a tooltip on the quick settings panel button."
+            },
             "wifi_list_height": {
               "type": "integer",
               "minimum": 80,
@@ -815,7 +820,7 @@
               ]
             }
           },
-          "required": ["hover_reveal", "toggles", "user", "controls", "media"]
+          "required": ["tooltip", "hover_reveal", "toggles", "user", "controls", "media"]
         },
         "stopwatch": {
           "type": "object",

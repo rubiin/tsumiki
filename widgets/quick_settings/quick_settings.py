@@ -528,6 +528,11 @@ class QuickSettingsButtonWidget(ButtonWidget, PopoverMixin):
             {"changed": self.check_mute},
         )
 
+        # Status is read live on hover, so a stale tooltip survives no longer
+        # than the pointer takes to reach the button.
+        self.connect("enter-notify-event", self._update_tooltip)
+        self._update_tooltip()
+
         self.setup_popover(
             lambda: QuickSettingsMenu(config=self.config, popup=self._popup),
             connect_clicked=True,
@@ -536,6 +541,64 @@ class QuickSettingsButtonWidget(ButtonWidget, PopoverMixin):
 
         # GTK destroys panel widgets from C, so cleanup hangs off the signal.
         self.connect("destroy", self._on_destroy)
+
+    def _network_tooltip_line(self):
+        try:
+            service = self.network_service
+            if service.primary_device == "wired" and service.ethernet_device:
+                return (
+                    f"{_('widget.quick_settings.ethernet')}: "
+                    f"{_('widget.quick_settings.connected')}"
+                )
+
+            wifi = service.wifi_device
+            if not wifi:
+                return None
+
+            title = _("widget.quick_settings.wifi.title")
+            if not wifi.enabled:
+                return f"{title}: {_('widget.quick_settings.wifi.disabled')}"
+            if wifi.state != "activated":
+                return f"{title}: {_('widget.quick_settings.wifi.disconnected')}"
+
+            ssid = wifi.ssid
+            if wifi.strength >= 0:
+                return f"{title}: {ssid} ({wifi.strength}%)"
+            return f"{title}: {ssid}"
+        except Exception:
+            return None
+
+    def _audio_tooltip_line(self):
+        speaker = self.audio_service.speaker
+        if not speaker:
+            return None
+
+        value = (
+            _("widget.quick_settings.muted")
+            if speaker.muted
+            else f"{round(speaker.volume)}%"
+        )
+        return f"{_('widget.quick_settings.volume')}: {value}"
+
+    def _brightness_tooltip_line(self):
+        try:
+            percent = round(self.brightness_service.screen_brightness_percentage)
+        except Exception:
+            return None
+        return _("widget.brightness.tooltip", percent=percent)
+
+    def _update_tooltip(self, *_):
+        lines = [
+            line
+            for line in (
+                self._network_tooltip_line(),
+                self._audio_tooltip_line(),
+                self._brightness_tooltip_line(),
+            )
+            if line
+        ]
+        if lines:
+            self.set_tooltip_if_enabled("\n".join(lines), default=True)
 
     def _get_network_icon(self, *_):
         # Check if the network service is ready
