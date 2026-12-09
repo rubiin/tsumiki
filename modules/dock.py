@@ -76,25 +76,6 @@ class MultiDotIndicator(Gtk.DrawingArea):
             cr.fill()
 
 
-class DotIndicator(Gtk.DrawingArea):
-    """A simple dot indicator widget."""
-
-    def __init__(self, size=5):
-        super().__init__(
-            visible=True,
-        )
-        self.set_size_request(size, size)
-        self.connect("draw", self.on_draw)
-
-    def on_draw(self, area, cr):
-        alloc = self.get_allocation()
-        radius = min(alloc.width, alloc.height) / 2 - 1
-        cr.arc(alloc.width / 2, alloc.height / 2, radius, 0, 2 * 3.14)
-
-        cr.set_source_rgb(1.0, 1.0, 1.0)  # white dot
-        cr.fill()
-
-
 def dock_padding(*, is_vertical: bool, bezels: bool) -> str:
     """Content padding for the dock wrapper.
 
@@ -710,7 +691,7 @@ class DockPresentationMixin:
 
         box, client_button = self._bake_entry(
             client_image,
-            DotIndicator(),
+            MultiDotIndicator(),
             address,
             lambda w, e, addr=address: self._on_button_press(w, e, addr),
             lambda w, e, addr=address: self._on_button_release(w, e, addr),
