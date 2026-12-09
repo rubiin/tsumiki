@@ -536,7 +536,7 @@ class DockPresentationMixin:
     def _bake_entry(
         self,
         image: Image,
-        indicator,
+        indicator: MultiDotIndicator,
         drag_id: str,
         on_press,
         on_release,
