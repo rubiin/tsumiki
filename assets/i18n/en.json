@@ -150,6 +150,10 @@
       "tooltip": "Pomodoro Timer"
     },
     "quick_settings": {
+      "ethernet": "Ethernet",
+      "connected": "Connected",
+      "volume": "Volume",
+      "muted": "Muted",
       "uptime": "System Uptime",
       "wifi": {
         "disabled": "Wifi Disabled",

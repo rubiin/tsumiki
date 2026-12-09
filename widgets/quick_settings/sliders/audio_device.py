@@ -41,7 +41,7 @@ class AudioDeviceSlider(SettingSlider):
                 child=self.chevron_icon,
                 on_clicked=self.on_button_click,
             )
-            self.scale.center_box.end_children = (self.chevron_btn,)
+            self.center_box.end_children = (self.chevron_btn,)
 
         if not audio_stream:
             self.client.connect("changed", self.init_device_audio)
