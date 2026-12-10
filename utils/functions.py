@@ -282,6 +282,7 @@ def get_path(d, path, sep=".", fallback=""):
         d = d.get(key, {})
     return d or fallback
 
+
 def get_defaults(name: str, fallback):
     return get_path(DEFAULT_CONFIG, name, fallback=fallback)
 
