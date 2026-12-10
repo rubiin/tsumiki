@@ -56,10 +56,7 @@ class AppSearch:
         if not query_lower:
             return list(apps)
 
-        scored = [
-            (match_score(app, query_lower, threshold), app)
-            for app in apps
-        ]
+        scored = [(match_score(app, query_lower, threshold), app) for app in apps]
         scored.sort(key=lambda pair: pair[0], reverse=True)
         return [app for score, app in scored if score > 0]
 
@@ -120,9 +117,7 @@ class AppSearch:
         frequent_limit: int,
     ) -> tuple[list[DesktopApp | _SectionHeader], DesktopApp | None]:
         """Build empty-query Pinned, Frequent, All apps sections and Enter target."""
-        pinned = AppSearch.pinned_apps(
-            find_app, read_json, pinned_file, pinned_limit
-        )
+        pinned = AppSearch.pinned_apps(find_app, read_json, pinned_file, pinned_limit)
         pinned_names = {app.name for app in pinned if app.name}
         frequent = AppSearch.frequent_apps(
             usage, pinned_names, find_app, frequent_limit

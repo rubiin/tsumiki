@@ -14,7 +14,7 @@ from collections import Counter
 from collections.abc import Sequence
 from datetime import datetime
 from functools import lru_cache
-from typing import Any, Callable, Literal, Optional
+from typing import Any, Callable, Iterable, Literal, Optional
 
 import gi
 from fabric.hyprland import HyprlandReply
@@ -224,6 +224,17 @@ def format_relative_timestamp(ts: float | None) -> str:
         return ""
 
 
+def toggle_class(widget, class_name: str | Iterable[str], condition: bool):
+    if isinstance(class_name, str):
+        class_name = [class_name]
+    if condition:
+        for cls in class_name:
+            widget.add_style_class(cls)
+    else:
+        for cls in class_name:
+            widget.remove_style_class(cls)
+
+
 def _clipboard_argv() -> list[str] | None:
     """Return the argv of the first available clipboard tool, or None."""
     if find_executable("wl-copy"):
@@ -270,6 +281,13 @@ def get_path(d, path, sep=".", fallback=""):
             return fallback
         d = d.get(key, {})
     return d or fallback
+
+
+def toggle_class(widget, class_name: str, enabled: bool) -> None:
+    if enabled:
+        widget.add_style_class(class_name)
+    else:
+        widget.remove_style_class(class_name)
 
 
 def get_defaults(name: str, fallback):
