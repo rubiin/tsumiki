@@ -178,6 +178,13 @@ def get_polkit_service():
     return _get_service("polkit", PolkitAgentService)
 
 
+def get_todoist_service():
+    """Get the todoist service (lazy-loaded)."""
+    from .todoist import TodoistService
+
+    return _get_service("todoist", TodoistService)
+
+
 # Backward compatibility - these now trigger lazy loading on access
 class _LazyServiceProxy:
     """Proxy that lazily loads a service on first attribute access (thread-safe)."""
@@ -219,6 +226,7 @@ recorder_service = _LazyServiceProxy(get_recorder_service)
 style_service = _LazyServiceProxy(get_style_service)
 weather_service = _LazyServiceProxy(get_weather_service)
 polkit_service = _LazyServiceProxy(get_polkit_service)
+todoist_service = _LazyServiceProxy(get_todoist_service)
 
 # Additional services that are not yet exposed as top-level lazy proxies
 # (import from the submodule instead; see examples above).

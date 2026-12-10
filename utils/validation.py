@@ -482,6 +482,9 @@ _VALID_LABEL_FORMATS = {
     "kanban": {
         "label_format": set(),
     },
+    "todoist": {
+        "label_format": set(),
+    },
     "launcher_button": {
         "label_format": set(),
     },

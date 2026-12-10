@@ -357,6 +357,18 @@ foreground = "#ffffff"
 background = "#89b4fa"
 foreground = "#1f1a26"
 
+[dark.widgets.todoist]
+background = "#a6e3a1"
+foreground = "#1f1a26"
+
+[dark.widgets.todoist.hover]
+background = "#6d6f82"
+foreground = "#ffffff"
+
+[dark.widgets.todoist.active]
+background = "#89b4fa"
+foreground = "#1f1a26"
+
 [dark.widgets.keyboard]
 background = "#b4befe"
 foreground = "#1f1a26"
@@ -1073,6 +1085,18 @@ background = "#92907d"
 foreground = "#23281b"
 
 [light.widgets.kanban.active]
+background = "#764b05"
+foreground = "#e0e5d9"
+
+[light.widgets.todoist]
+background = "#591c5e"
+foreground = "#e0e5d9"
+
+[light.widgets.todoist.hover]
+background = "#92907d"
+foreground = "#23281b"
+
+[light.widgets.todoist.active]
 background = "#764b05"
 foreground = "#e0e5d9"
 

@@ -73,6 +73,14 @@ per_column = 4
 label_format = "󱞁"
 tooltip = true
 
+[widgets.todoist]
+label_format = "󰝖"
+tooltip = true
+# "active" | "total" | "done" | "hidden"
+count_mode = "active"
+max_items = 200
+max_text_length = 500
+
 [widgets.battery]
 full_battery_level = 100
 hide_when_missing = false
@@ -1032,7 +1040,7 @@ middle_section = [
     "date_time",
     "weather",
     "mpris",
-    "ai_usage"
+    "todoist"
 ]
 right_section = ["@group:sys-group", "@group:utils-group", "system_tray", "power"]
 
@@ -1462,6 +1470,15 @@ icon_size = "12px"
 spacing = "0.125em"
 
 [styling.bar.widgets.kanban.border]
+enabled = false
+radius = "16px"
+width = "1px"
+
+[styling.bar.widgets.todoist]
+icon_size = "14px"
+spacing = "0.125em"
+
+[styling.bar.widgets.todoist.border]
 enabled = false
 radius = "16px"
 width = "1px"

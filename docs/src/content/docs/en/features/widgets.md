@@ -792,6 +792,28 @@ label_format = "󱞁"
 tooltip = true
 ```
 
+### Todoist
+
+A locally saved todo list with unlimited nesting, filters, inline edit,
+subtask composing and drag-and-drop reordering.
+
+```toml
+[widgets.todoist]
+label_format = "󰝖"
+tooltip = true
+# "active" | "total" | "done" | "hidden"
+count_mode = "active"
+max_items = 200
+max_text_length = 500
+```
+
+- **`count_mode`**: What the bar pill shows — active todos, total, done, or nothing.
+- **Storage**: Saved to `$XDG_DATA_HOME/tsumiki/todoist.json`. Deleted items stay in the file with a `deletedAt` timestamp and are hidden from the list.
+- **`max_items`**: Cap on visible todos (minimum 10).
+- **`max_text_length`**: Characters stored per todo (minimum 40).
+
+Drag the handle to reorder: drop in the top or bottom quarter of a row to place the todo before or after it, or in the middle to make it a subtask.
+
 ### Pomodoro Timer
 
 A Pomodoro productivity timer.

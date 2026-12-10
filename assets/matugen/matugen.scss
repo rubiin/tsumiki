@@ -267,6 +267,13 @@ $widgets-kanban-hover-foreground: _readable-on($surface-highlight);
 $widgets-kanban-active-background: $accent-blue;
 $widgets-kanban-active-foreground: _readable-on($accent-blue);
 
+$widgets-todoist-background: $accent-green;
+$widgets-todoist-foreground: _readable-on($accent-green);
+$widgets-todoist-hover-background: $surface-highlight;
+$widgets-todoist-hover-foreground: _readable-on($surface-highlight);
+$widgets-todoist-active-background: $accent-blue;
+$widgets-todoist-active-foreground: _readable-on($accent-blue);
+
 $widgets-keyboard-background: $accent-teal;
 $widgets-keyboard-foreground: _readable-on($accent-teal);
 $widgets-keyboard-hover-background: $surface-highlight;

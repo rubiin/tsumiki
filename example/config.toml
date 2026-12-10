@@ -782,6 +782,15 @@ label_format = " {language}"
 label_format = "󱞁"
 tooltip = true
 
+# --- Todoist ---
+[widgets.todoist]
+label_format = "󰝖"
+tooltip = true
+# "active" | "total" | "done" | "hidden"
+count_mode = "active"
+max_items = 200
+max_text_length = 500
+
 # --- Cheatsheet ---
 [widgets.cheatsheet]
 label_format = "󰌌"
