@@ -282,14 +282,6 @@ def get_path(d, path, sep=".", fallback=""):
         d = d.get(key, {})
     return d or fallback
 
-
-def toggle_class(widget, class_name: str, enabled: bool) -> None:
-    if enabled:
-        widget.add_style_class(class_name)
-    else:
-        widget.remove_style_class(class_name)
-
-
 def get_defaults(name: str, fallback):
     return get_path(DEFAULT_CONFIG, name, fallback=fallback)
 
