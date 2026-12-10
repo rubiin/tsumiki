@@ -1,9 +1,16 @@
+"""Todoist bar widget.
+
+Fresh re-implementation of the DMS ``dms-dank-todo`` plugin as a Tsumiki widget:
+a locally saved todo list with filters, toggle/delete, inline edit/subtask
+composer, and drag-and-drop reordering/grouping.
+"""
 
 import contextlib
 
 from fabric.utils import Gdk, GLib, Gtk, bulk_connect
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
+from fabric.widgets.entry import Entry
 from fabric.widgets.eventbox import EventBox
 from fabric.widgets.label import Label
 from fabric.widgets.scrolledwindow import ScrolledWindow
@@ -12,7 +19,7 @@ from services import todoist_service
 from services.todoist import COUNT_MODES
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
-from utils.functions import get_defaults
+from utils.functions import get_defaults, toggle_class
 from utils.i18n import _
 from utils.icons import get_text_icon
 from utils.widget_utils import create_surface_from_widget, nerd_font_icon
@@ -25,13 +32,6 @@ _FILTERS = (
     ("all", "All"),
     ("done", "Done"),
 )
-
-
-def _toggle_class(widget, class_name: str, enabled: bool) -> None:
-    if enabled:
-        widget.add_style_class(class_name)
-    else:
-        widget.remove_style_class(class_name)
 
 
 class TodoistRow(EventBox, TeardownMixin):
@@ -59,10 +59,7 @@ class TodoistRow(EventBox, TeardownMixin):
         self.handle.set_size_request(20, 20)
         self.handle.set_valign(Gtk.Align.CENTER)
         self.handle.add(
-            Label(
-                name="todoist-handle-icon",
-                label=get_text_icon("ui.drag"),
-            )
+            Label(name="todoist-handle-icon", label=get_text_icon("ui.drag"))
         )
 
         completed = bool(item.get("completed"))
@@ -72,7 +69,7 @@ class TodoistRow(EventBox, TeardownMixin):
             "Toggle todo",
             lambda *_: self.menu.service.toggle(item["id"]),
         )
-        _toggle_class(self.toggle_btn.get_child(), "completed", completed)
+        toggle_class(self.toggle_btn.get_child(), "completed", completed)
 
         self.text_label = Label(
             name="todoist-text",
@@ -86,6 +83,18 @@ class TodoistRow(EventBox, TeardownMixin):
         if completed:
             self.text_label.add_style_class("completed")
 
+        self.edit_btn = self._icon_button(
+            "todoist-edit",
+            get_text_icon("ui.edit"),
+            "Edit todo",
+            lambda *_: self.menu.start_editing(item["id"]),
+        )
+        self.subtask_btn = self._icon_button(
+            "todoist-subtask",
+            get_text_icon("ui.subtask"),
+            "Add subtask",
+            lambda *_: self.menu.start_adding_child(item["id"]),
+        )
         self.delete_btn = self._icon_button(
             "todoist-delete",
             get_text_icon("trash.full"),
@@ -97,6 +106,8 @@ class TodoistRow(EventBox, TeardownMixin):
             self.handle,
             self.toggle_btn,
             self.text_label,
+            self.edit_btn,
+            self.subtask_btn,
             self.delete_btn,
         )
         self.add(self.card)
@@ -226,6 +237,8 @@ class TodoistMenu(Box, TeardownMixin):
         self._parent = parent
         self.service = service or todoist_service
         self.filter = "active"
+        self.editing_id: str | None = None
+        self.adding_child_of_id: str | None = None
         self.drag_source_id: str | None = None
         self._rows: list[TodoistRow] = []
         self._refresh_pending = False
@@ -252,6 +265,50 @@ class TodoistMenu(Box, TeardownMixin):
             orientation="v",
             spacing=2,
             children=[self.title_label, self.details_label],
+        )
+
+        self.target_icon = Label(
+            name="todoist-target-icon", label=get_text_icon("ui.edit")
+        )
+        self.target_text = Label(
+            name="todoist-target-text",
+            h_expand=True,
+            h_align="start",
+            ellipsize="end",
+        )
+        self.target_close = Button(
+            name="todoist-target-close",
+            child=Label(label=get_text_icon("ui.window_close")),
+            v_align="center",
+            on_clicked=lambda *_: self.cancel_composer(),
+        )
+        self.target_chip = Box(
+            name="todoist-target",
+            spacing=6,
+            visible=False,
+            children=[self.target_icon, self.target_text, self.target_close],
+        )
+
+        self.entry = Entry(
+            name="todoist-entry",
+            placeholder="Add a todo and press Enter",
+            h_expand=True,
+            max_length=self.service.store.max_text_length,
+            on_activate=self._submit_composer,
+        )
+        self.entry.connect("key-press-event", self._on_entry_key_press)
+
+        self.add_btn = Button(
+            name="todoist-add",
+            child=Label(name="todoist-add-icon", label=get_text_icon("ui.plus")),
+            size=(40, 40),
+            on_clicked=lambda *_: self._submit_composer(),
+        )
+
+        composer = Box(
+            name="todoist-composer",
+            spacing=8,
+            children=[self.entry, self.add_btn],
         )
 
         self.chip_labels: dict[str, Label] = {}
@@ -290,10 +347,12 @@ class TodoistMenu(Box, TeardownMixin):
         self.scroll = ScrolledWindow(
             name="todoist-scroll",
             child=self.rows_box,
-            min_content_size=(380, 48),
-            max_content_size=(380, 320),
+            min_content_size=(400, 220),
+            max_content_size=(400, 560),
             h_scrollbar_policy="never",
             v_scrollbar_policy="automatic",
+            h_expand=True,
+            v_expand=True,
         )
 
         self.clear_btn = Button(
@@ -309,7 +368,102 @@ class TodoistMenu(Box, TeardownMixin):
             children=[self.clear_btn],
         )
 
-        self.children = [header, chip_row, self.scroll, self.clear_row]
+        self.children = [
+            header,
+            self.target_chip,
+            composer,
+            chip_row,
+            self.scroll,
+            self.clear_row,
+        ]
+
+    # ── Composer state ──────────────────────────────────────────
+
+    def _composer_target_text(self) -> str:
+        if self.editing_id:
+            item = self.service.find(self.editing_id)
+            return f"Editing: {item['text']}" if item else ""
+        if self.adding_child_of_id:
+            item = self.service.find(self.adding_child_of_id)
+            return f"Subtask of: {item['text']}" if item else ""
+        return ""
+
+    def _update_composer(self):
+        editing = bool(self.editing_id)
+        adding = bool(self.adding_child_of_id)
+        visible = editing or adding
+        self.target_chip.set_visible(visible)
+        if visible:
+            self.target_icon.set_label(
+                get_text_icon("ui.edit") if editing else get_text_icon("ui.subtask")
+            )
+            self.target_text.set_label(self._composer_target_text())
+
+        if editing:
+            placeholder = "Edit and press Enter"
+        elif adding:
+            placeholder = "Subtask text and press Enter"
+        else:
+            placeholder = "Add a todo and press Enter"
+        self.entry.set_placeholder_text(placeholder)
+        self.add_btn.get_child().set_label(
+            get_text_icon("ui.tick") if editing else get_text_icon("ui.plus")
+        )
+
+    def start_editing(self, todo_id: str):
+        item = self.service.find(todo_id)
+        if item is None:
+            return
+        self.adding_child_of_id = None
+        self.editing_id = todo_id
+        self.entry.set_text(item["text"])
+        self.entry.select_region(0, -1)
+        self._focus_entry()
+
+    def start_adding_child(self, todo_id: str):
+        if self.service.find(todo_id) is None:
+            return
+        self.editing_id = None
+        self.adding_child_of_id = todo_id
+        self.entry.set_text("")
+        self._focus_entry()
+
+    def cancel_composer(self):
+        if self.editing_id:
+            self.editing_id = None
+            self.entry.set_text("")
+        elif self.adding_child_of_id:
+            self.adding_child_of_id = None
+        self._update_composer()
+
+    def _submit_composer(self, *_):
+        text = self.entry.get_text()
+        if self.editing_id:
+            todo_id = self.editing_id
+            if self.service.edit(todo_id, text):
+                self.editing_id = None
+                self.entry.set_text("")
+        else:
+            parent_id = self.adding_child_of_id
+            if self.service.add(text, parent_id):
+                self.adding_child_of_id = None
+                self.entry.set_text("")
+        self._update_composer()
+        self._focus_entry()
+
+    def _focus_entry(self):
+        GLib.idle_add(self._grab_entry_focus)
+
+    def _grab_entry_focus(self) -> bool:
+        if not self._destroyed:
+            self.entry.grab_focus()
+        return False
+
+    def _on_entry_key_press(self, _widget, event):
+        if event.keyval == Gdk.KEY_Escape:
+            self.cancel_composer()
+            return True
+        return False
 
     # ── List state ──────────────────────────────────────────────
 
@@ -341,6 +495,8 @@ class TodoistMenu(Box, TeardownMixin):
             row.set_drop_zone(None)
 
     def _refresh(self):
+        self._drop_composer_if_missing()
+
         active = self.service.active_count
         visible = self.service.visible_count
         done = self.service.done_count
@@ -354,9 +510,10 @@ class TodoistMenu(Box, TeardownMixin):
         counts = {"active": active, "all": visible, "done": done}
         for key, label in _FILTERS:
             self.chip_labels[key].set_label(f"{label} ({counts[key]})")
-            _toggle_class(self.chip_buttons[key], "active", key == self.filter)
+            toggle_class(self.chip_buttons[key], "active", key == self.filter)
 
         self.clear_row.set_visible(done > 0)
+        self._update_composer()
 
         for row in self._rows:
             row.destroy()
@@ -376,6 +533,16 @@ class TodoistMenu(Box, TeardownMixin):
             self._rows.append(row)
             self.rows_box.add(row)
         self.rows_box.show_all()
+
+    def _drop_composer_if_missing(self):
+        if self.editing_id and self.service.find(self.editing_id) is None:
+            self.editing_id = None
+            self.entry.set_text("")
+        if (
+            self.adding_child_of_id
+            and self.service.find(self.adding_child_of_id) is None
+        ):
+            self.adding_child_of_id = None
 
     # ── Lifecycle ───────────────────────────────────────────────
 
@@ -421,7 +588,7 @@ class TodoistWidget(ButtonWidget, PopoverMixin):
         self.icon.set_label(
             _ICON_CHECKLIST if active > 0 else get_text_icon("ui.check_circle")
         )
-        _toggle_class(self.icon, "active", active > 0)
+        toggle_class(self.icon, "active", active > 0)
 
         text = self.service.store.count_label(self.count_mode)
         self.count_label.set_label(text)

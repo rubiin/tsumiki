@@ -205,10 +205,6 @@
     font-size: 18px;
     color: theme.$text-muted;
 
-    .active {
-      color: theme.$text-muted;
-    }
-
     .completed {
       color: theme.$accent-blue;
     }
@@ -228,16 +224,12 @@
   #todoist-empty {
     color: theme.$text-muted;
     font-size: variable.$font-size-sm;
-    padding: 12px 0;
-  }
-
-  #todoist-clear-row {
-    min-height: 30px;
+    padding: 20px 0;
   }
 
   #todoist-clear {
     min-height: 30px;
-    padding: 0 12px;
+    padding: 0 10px;
     border: 1px solid theme.$surface-highlight;
     border-radius: variable.$radius-md;
     background-color: transparent;

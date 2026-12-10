@@ -572,9 +572,7 @@ class DockPresentationMixin:
             {
                 "button-press-event": on_press,
                 "button-release-event": on_release,
-                "drag-begin": partial(
-                    self._on_drag_begin, box=box, client_image=image
-                ),
+                "drag-begin": partial(self._on_drag_begin, box=box, client_image=image),
                 "drag-data-get": partial(self._on_drag_data_get, address=drag_id),
                 "drag-end": partial(self._on_drag_end, box=box),
             },
@@ -901,33 +899,6 @@ class AppBar(
                 self._hyprland_connection,
                 {"event::ready": self._on_hyprland_ready},
             )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 class Dock(BaseWindow):

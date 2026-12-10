@@ -481,9 +481,7 @@ class Launcher(PopupWindow):
 
     def _record_launch(self, app: DesktopApp):
         """Increment *app*'s launch count and persist it for the next session."""
-        AppSearch.record_launch(
-            self._usage, app, write_json_file, LAUNCHER_USAGE_FILE
-        )
+        AppSearch.record_launch(self._usage, app, write_json_file, LAUNCHER_USAGE_FILE)
 
     def _pinned_apps(self) -> list[DesktopApp]:
         """Resolve the dock's pinned app ids to desktop apps."""
@@ -700,9 +698,7 @@ class Launcher(PopupWindow):
 
     def _load_apps(self) -> list[DesktopApp]:
         """All desktop apps minus the ones the config hides from search."""
-        return AppSearch.load_apps(
-            self.app_util.all_applications, self.config.ignored
-        )
+        return AppSearch.load_apps(self.app_util.all_applications, self.config.ignored)
 
     def _filter_applications(self, query: str) -> Iterator[DesktopApp]:
         """Filter applications by query, best first; ties keep source order."""
