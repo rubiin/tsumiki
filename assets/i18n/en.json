@@ -105,6 +105,10 @@
       "label": "Kanban",
       "tooltip": "Kanban Board"
     },
+    "todoist": {
+      "label": "Todoist",
+      "tooltip": "Todoist"
+    },
     "keyboard": {
       "label": "keyboard"
     },

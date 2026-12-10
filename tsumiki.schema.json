@@ -1908,6 +1908,39 @@
           },
           "required": ["label_format", "tooltip"]
         },
+        "todoist": {
+          "type": "object",
+          "properties": {
+            "label_format": {
+              "type": "string",
+              "default": "󰝖",
+              "description": "Format string for the panel label. Available No fields."
+            },
+            "tooltip": {
+              "type": "boolean",
+              "default": true
+            },
+            "count_mode": {
+              "type": "string",
+              "enum": ["active", "total", "done", "hidden"],
+              "default": "active",
+              "description": "Which count the bar pill shows: active todos, total, done, or nothing."
+            },
+            "max_items": {
+              "type": "integer",
+              "minimum": 10,
+              "default": 200,
+              "description": "Maximum number of visible todos."
+            },
+            "max_text_length": {
+              "type": "integer",
+              "minimum": 40,
+              "default": 500,
+              "description": "Maximum characters stored per todo; longer text is truncated."
+            }
+          },
+          "required": ["label_format", "tooltip", "count_mode", "max_items", "max_text_length"]
+        },
         "emoji_picker": {
           "type": "object",
           "properties": {
@@ -2254,6 +2287,7 @@
                   "emoji_picker",
                   "settings",
                   "kanban",
+                  "todoist",
                   "divider",
                   "hypridle",
                   "hyprsunset",
@@ -2343,6 +2377,7 @@
                   "emoji_picker",
                   "settings",
                   "kanban",
+                  "todoist",
                   "divider",
                   "hypridle",
                   "hyprsunset",
@@ -2432,6 +2467,7 @@
                   "emoji_picker",
                   "settings",
                   "kanban",
+                  "todoist",
                   "divider",
                   "hypridle",
                   "hyprsunset",
@@ -2529,6 +2565,7 @@
                     "emoji_picker",
                     "settings",
                     "kanban",
+                    "todoist",
                     "divider",
                     "hypridle",
                     "hyprsunset",
@@ -2654,6 +2691,7 @@
                     "emoji_picker",
                     "settings",
                     "kanban",
+                    "todoist",
                     "divider",
                     "hypridle",
                     "hyprsunset",

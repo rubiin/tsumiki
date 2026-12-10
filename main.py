@@ -173,6 +173,56 @@ def main():
         except Exception as e:
             return f"Error: {e}"
 
+    # ── Todoist IPC ─────────────────────────────────────────────
+    # Mirrors the dms-dank-todo plugin commands:
+    #   tsumiki.sh -ipc invoke todoist-add "Buy milk"
+
+    def _todoist_service():
+        from services.todoist import get_todoist_service
+
+        return get_todoist_service()
+
+    @Application.action()
+    def todoist_add(text: str):
+        return "OK" if _todoist_service().add(text) else "FAILED"
+
+    @Application.action()
+    def todoist_add_child(text: str, parent_id: str):
+        return "OK" if _todoist_service().add(text, parent_id) else "FAILED"
+
+    @Application.action()
+    def todoist_toggle(todo_id: str):
+        _todoist_service().toggle(todo_id)
+        return "OK"
+
+    @Application.action()
+    def todoist_edit(todo_id: str, text: str):
+        _todoist_service().edit(todo_id, text)
+        return "OK"
+
+    @Application.action()
+    def todoist_remove(todo_id: str):
+        _todoist_service().delete(todo_id)
+        return "OK"
+
+    @Application.action()
+    def todoist_move(source_id: str, target_id: str, position: str):
+        _todoist_service().move(source_id, target_id, position)
+        return "OK"
+
+    @Application.action()
+    def todoist_clear_done():
+        _todoist_service().clear_completed()
+        return "OK"
+
+    @Application.action()
+    def todoist_list():
+        return _todoist_service().as_json()
+
+    @Application.action()
+    def todoist_count():
+        return _todoist_service().count_text()
+
     app.run()
 
 

@@ -94,6 +94,7 @@ LAZY_WIDGETS_LIST = {
     "hyprsunset": "widgets.hyprsunset.HyprSunsetWidget",
     "ip_monitor": "widgets.ip_monitor.IPMonitorWidget",
     "kanban": "widgets.kanban.KanbanWidget",
+    "todoist": "widgets.todoist.TodoistWidget",
     "keyboard": "widgets.keyboard_widget.KeyboardWidget",
     "language": "widgets.language.LanguageWidget",
     "memory": "widgets.stats.MemoryWidget",

@@ -422,6 +422,14 @@ $widget-shell-widgets: (
     variable.$bar-widgets-kanban-spacing
   ),
   (
+    "todoist",
+    variable.$bar-widgets-todoist-border-radius,
+    variable.$bar-widgets-todoist-border-enabled,
+    variable.$bar-widgets-todoist-border-width,
+    variable.$bar-widgets-todoist-icon_size,
+    variable.$bar-widgets-todoist-spacing
+  ),
+  (
     "emoji_picker",
     variable.$bar-widgets-emoji_picker-border-radius,
     variable.$bar-widgets-emoji_picker-border-enabled,
@@ -692,6 +700,7 @@ $widget-color-types: (
   "hyprsunset",
   "ip_monitor",
   "kanban",
+  "todoist",
   "keyboard",
   "language",
   "launcher_button",

@@ -25,6 +25,7 @@ FX_RATES_CACHE_FILE = f"{APP_DATA_DIRECTORY}/fx_rates.json"
 QUOTES_CACHE_FILE = f"{APP_DATA_DIRECTORY}/quotes.json"
 ICON_CACHE_FILE = f"{APP_DATA_DIRECTORY}/icons.json"
 PINNED_APPS_FILE = f"{APP_DATA_DIRECTORY}/pinned_apps.json"
+TODOIST_FILE = f"{APP_DATA_DIRECTORY}/todoist.json"
 LAUNCHER_USAGE_FILE = f"{APP_DATA_DIRECTORY}/launcher_usage.json"
 KANBAN_FILE = f"{APP_DATA_DIRECTORY}/kanban.json"
 DESKTOP_NOTES_FILE = f"{APP_DATA_DIRECTORY}/desktop_notes.json"
@@ -88,6 +89,13 @@ DEFAULT_CONFIG = {
         "kanban": {
             "label_format": "󱞁",
             "tooltip": True,
+        },
+        "todoist": {
+            "label_format": "\U000f0756",
+            "tooltip": True,
+            "count_mode": "active",
+            "max_items": 200,
+            "max_text_length": 500,
         },
         "battery": {
             "full_battery_level": 100,
@@ -925,6 +933,12 @@ DEFAULT_CONFIG = {
                 "kanban": {
                     "border": {"enabled": False, "radius": "16px", "width": "1px"},
                     "icon_size": "12px",
+                    "spacing": "0.125em",
+                    "colors": {},
+                },
+                "todoist": {
+                    "border": {"enabled": False, "radius": "16px", "width": "1px"},
+                    "icon_size": "14px",
                     "spacing": "0.125em",
                     "colors": {},
                 },

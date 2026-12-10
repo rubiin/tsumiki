@@ -741,6 +741,17 @@ ClipBoard = TypedDict(
 
 Kanban = TypedDict("kanban", {**BaseConfig.__annotations__, "label_format": str})
 
+Todoist = TypedDict(
+    "todoist",
+    {
+        **BaseConfig.__annotations__,
+        "label_format": str,
+        "count_mode": str,
+        "max_items": int,
+        "max_text_length": int,
+    },
+)
+
 EmojiPicker = TypedDict(
     "emoji_picker",
     {
@@ -1070,6 +1081,7 @@ class Widgets(TypedDict):
     custom_widget: list[CustomWidgetConfig]
     emoji_picker: EmojiPicker
     kanban: Kanban
+    todoist: Todoist
     date_time: DateTimeMenu
     hypridle: HyprIdle
     hyprsunset: HyprSunset
