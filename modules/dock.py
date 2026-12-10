@@ -566,15 +566,17 @@ class DockPresentationMixin:
                 children=[button, indicator],
             )
 
-        # One bulk_connect: partial binds the trailing args the drag handlers need.
+        # Bind extra args by keyword; partial otherwise fills leading params.
         bulk_connect(
             button,
             {
                 "button-press-event": on_press,
                 "button-release-event": on_release,
-                "drag-begin": partial(self._on_drag_begin, box, image),
-                "drag-data-get": partial(self._on_drag_data_get, drag_id),
-                "drag-end": partial(self._on_drag_end, box),
+                "drag-begin": partial(
+                    self._on_drag_begin, box=box, client_image=image
+                ),
+                "drag-data-get": partial(self._on_drag_data_get, address=drag_id),
+                "drag-end": partial(self._on_drag_end, box=box),
             },
         )
 
