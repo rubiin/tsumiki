@@ -59,11 +59,69 @@ def make_appbar(orientation: str = "horizontal") -> AppBar:
     return bar
 
 
+class DockDragDropTest(unittest.TestCase):
+    """Drag callback argument forwarding."""
+
+    def capture_drag_signals(self):
+        bar = make_appbar()
+        button = mock.Mock(name="button")
+        bar._bake_button = mock.Mock(return_value=button)
+        image = mock.Mock(name="image")
+
+        with (
+            mock.patch.object(dock_module, "Box") as box_mock,
+            mock.patch.object(dock_module, "bulk_connect") as bulk_connect,
+        ):
+            bar._bake_entry(
+                image,
+                mock.Mock(name="indicator"),
+                "drag-id",
+                mock.Mock(name="on_press"),
+                mock.Mock(name="on_release"),
+            )
+            signals = bulk_connect.call_args.args[1]
+
+        return bar, button, box_mock.return_value, image, signals
+
+    def test_drag_begin_forwards_runtime_and_bound_args(self):
+        bar, button, box, image, signals = self.capture_drag_signals()
+        context = mock.Mock(name="context")
+
+        signals["drag-begin"](button, context)
+
+        call = bar._on_drag_begin.call_args
+        self.assertEqual((button, context), call.args)
+        self.assertEqual({"box": box, "client_image": image}, call.kwargs)
+
+    def test_drag_data_get_forwards_runtime_and_bound_args(self):
+        bar, button, _, _, signals = self.capture_drag_signals()
+        context = mock.Mock(name="context")
+        data = mock.Mock(name="data")
+        info = mock.Mock(name="info")
+        time = 123
+
+        signals["drag-data-get"](button, context, data, info, time)
+
+        call = bar._on_drag_data_get.call_args
+        self.assertEqual((button, context, data, info, time), call.args)
+        self.assertEqual({"address": "drag-id"}, call.kwargs)
+
+    def test_drag_end_forwards_runtime_and_bound_args(self):
+        bar, button, box, _, signals = self.capture_drag_signals()
+        context = mock.Mock(name="context")
+
+        signals["drag-end"](button, context)
+
+        call = bar._on_drag_end.call_args
+        self.assertEqual((button, context), call.args)
+        self.assertEqual({"box": box}, call.kwargs)
+
+
 class DockEntryTest(unittest.TestCase):
     """The entry wiring must match the previous per-signal connects exactly."""
 
     def setUp(self):
-        for name in ("Box", "Image", "Button", "DotIndicator", "MultiDotIndicator"):
+        for name in ("Box", "Image", "Button", "MultiDotIndicator"):
             patcher = mock.patch.object(dock_module, name)
             setattr(self, f"{name}_mock", patcher.start())
             self.addCleanup(patcher.stop)
@@ -76,27 +134,6 @@ class DockEntryTest(unittest.TestCase):
     def _drag_signals(self, button):
         """The signal name -> handler recorded in the bulk_connect call."""
         return self.bulk_connect.call_args.args[1]
-
-    def test_drag_handlers_receive_the_same_arguments_as_before(self):
-        """Pin the bound tail args the partial drag handlers now receive."""
-        bar = make_appbar()
-        bar._create_app_group("firefox", [FakeClient()])
-
-        signals = self.bulk_connect.call_args.args[1]
-        entry = bar._app_groups["firefox"]
-        box, image = entry["box"], entry["image"]
-
-        # _on_drag_begin(self, widget, context, box, client_image)
-        self.assertEqual(
-            (box, image), signals["drag-begin"].args, "drag-begin bound args"
-        )
-        # _on_drag_data_get(..., data, info, time, address)
-        self.assertEqual(("firefox",), signals["drag-data-get"].args)
-        # _on_drag_end(self, widget, context, box)
-        self.assertEqual((box,), signals["drag-end"].args)
-        # press/release are the callers' own handlers, passed through as-is
-        self.assertTrue(callable(signals["button-press-event"]))
-        self.assertTrue(callable(signals["button-release-event"]))
 
     def test_press_and_release_are_wired_to_the_callers_handlers(self):
         bar = make_appbar()
@@ -115,7 +152,7 @@ class DockEntryTest(unittest.TestCase):
         bar._create_app_group("firefox", [FakeClient()])
 
         signals = self._drag_signals(None)
-        self.assertEqual(("firefox",), signals["drag-data-get"].args)
+        self.assertEqual("firefox", signals["drag-data-get"].keywords["address"])
 
     def test_ungrouped_entry_drag_id_is_the_client_address(self):
         bar = make_appbar()
@@ -123,7 +160,7 @@ class DockEntryTest(unittest.TestCase):
         bar._add_ungrouped_client(FakeClient(address="0xdead"))
 
         signals = self._drag_signals(None)
-        self.assertEqual(("0xdead",), signals["drag-data-get"].args)
+        self.assertEqual("0xdead", signals["drag-data-get"].keywords["address"])
 
     def test_both_entries_wire_the_same_drag_signals(self):
         bar = make_appbar()
@@ -168,14 +205,13 @@ class DockEntryTest(unittest.TestCase):
             [button, self.MultiDotIndicator_mock.return_value], kwargs["children"]
         )
 
-    def test_group_uses_a_multi_dot_indicator_and_a_single_client_a_dot(self):
+    def test_grouped_and_ungrouped_entries_use_multi_dot_indicator(self):
         bar = make_appbar()
 
         bar._create_app_group("firefox", [FakeClient(), FakeClient()])
         bar._add_ungrouped_client(FakeClient(address="0xdead"))
 
-        self.MultiDotIndicator_mock.assert_called_once()
-        self.DotIndicator_mock.assert_called_once()
+        self.assertEqual(2, self.MultiDotIndicator_mock.call_count)
 
     def test_bookkeeping_stays_with_each_caller(self):
         bar = make_appbar()
