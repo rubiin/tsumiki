@@ -1,0 +1,230 @@
+@use "sass:color";
+@use "common";
+@use "theme";
+@use "variable";
+
+#ambient-menu {
+  padding: 12px;
+
+  .ambient-icon {
+    font-size: 18px;
+    color: theme.$text-main;
+  }
+
+  .ambient-preset-button {
+    background-color: color.adjust(theme.$surface-neutral, $alpha: -0.25);
+    border: 1px solid color.adjust(theme.$surface-highlight, $alpha: -0.55);
+    border-radius: variable.$radius-xl;
+    min-height: 34px;
+    padding: 0 12px;
+    transition: background-color variable.$duration-fast variable.$ease-standard;
+
+    &:hover {
+      background-color: theme.$surface-highlight;
+    }
+  }
+
+  .ambient-preset-name {
+    color: theme.$text-main;
+    font-size: variable.$font-size-lg;
+  }
+
+  .ambient-preset-chevron {
+    color: theme.$text-muted;
+    font-size: 14px;
+  }
+
+  .ambient-preset-list {
+    background-color: theme.$background-alt;
+    border: 1px solid color.adjust(theme.$surface-highlight, $alpha: -0.35);
+    border-radius: variable.$radius-lg;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    padding: 4px;
+  }
+
+  .ambient-preset-item {
+    border-radius: variable.$radius-md;
+    color: theme.$text-main;
+    font-size: variable.$font-size-base;
+    padding: 6px 10px;
+
+    &:hover {
+      background-color: theme.$surface-highlight;
+    }
+
+    &.active {
+      background-color: color.adjust(theme.$accent-teal, $alpha: -0.25);
+      color: theme.$background-dark;
+    }
+  }
+
+  .ambient-preset-empty {
+    color: theme.$text-muted;
+    font-size: variable.$font-size-sm;
+    padding: 6px 10px;
+  }
+
+  .ambient-round-button {
+    background-color: color.adjust(theme.$surface-neutral, $alpha: -0.25);
+    border-radius: variable.$radius-large;
+    min-height: 34px;
+    min-width: 34px;
+    padding: 0;
+    transition: background-color variable.$duration-fast variable.$ease-standard;
+
+    &:hover {
+      background-color: theme.$surface-highlight;
+    }
+
+    &.active {
+      background-color: theme.$accent-teal;
+
+      .ambient-icon {
+        color: theme.$background-dark;
+      }
+    }
+
+    &.muted .ambient-icon {
+      color: theme.$accent-red;
+    }
+
+    &.dim {
+      opacity: 0.4;
+    }
+  }
+
+  .ambient-play-button {
+    background-color: color.adjust(theme.$accent-teal, $alpha: -0.1);
+
+    .ambient-icon {
+      color: theme.$background-dark;
+    }
+
+    &:hover {
+      background-color: theme.$accent-teal;
+    }
+  }
+
+  .ambient-danger-button:hover {
+    background-color: color.adjust(theme.$accent-red, $alpha: -0.2);
+  }
+
+  #ambient-rename-entry {
+    background-color: color.adjust(theme.$surface-neutral, $alpha: -0.25);
+    border: 1px solid color.adjust(theme.$surface-highlight, $alpha: -0.55);
+    border-radius: variable.$radius-xl;
+    color: theme.$text-main;
+    font-size: variable.$font-size-base;
+    min-height: 34px;
+    padding: 0 10px;
+  }
+
+  .ambient-timer-badge {
+    background-color: theme.$accent-teal;
+    border-radius: variable.$radius-large;
+    color: theme.$background-dark;
+    font-size: 9px;
+    font-weight: 700;
+    min-height: 14px;
+    padding: 0 4px;
+  }
+
+  #ambient-grid-scroll {
+    background-color: transparent;
+    border: none;
+
+    viewport {
+      background-color: transparent;
+    }
+
+    scrollbar {
+      background-color: transparent;
+      border: none;
+      min-width: 4px;
+    }
+
+    slider {
+      background-color: color.adjust(theme.$text-main, $alpha: -0.6);
+      border-radius: variable.$radius-large;
+      min-width: 4px;
+    }
+  }
+
+  .ambient-tile {
+    background-color: color.mix(theme.$surface-neutral, theme.$background-main, 14%);
+    border-radius: variable.$radius-3xl;
+    transition: background-color variable.$duration-fast variable.$ease-standard;
+
+    &.hover {
+      background-color: color.mix(theme.$surface-neutral, theme.$background-main, 32%);
+    }
+
+    &.active {
+      background-color: theme.$accent-teal;
+    }
+  }
+
+  .ambient-tile-icon {
+    color: theme.$text-secondary;
+    font-size: 22px;
+  }
+
+  .ambient-tile-title {
+    color: theme.$text-muted;
+    font-size: variable.$font-size-base;
+  }
+
+  .ambient-tile.active .ambient-tile-icon,
+  .ambient-tile.active .ambient-tile-title {
+    color: theme.$background-dark;
+  }
+
+  .ambient-master {
+    @include common.slider(
+      $highlight-color: theme.$accent-teal,
+      $slider-color: color.adjust(theme.$surface-neutral, $alpha: -0.2),
+      $knob: true,
+      $height: 12px,
+      $min-length: 180px
+    );
+  }
+
+  .ambient-timer-panel {
+    background-color: color.adjust(theme.$surface-neutral, $alpha: -0.35);
+    border-radius: variable.$radius-xl;
+    padding: 8px;
+  }
+
+  .ambient-section-title {
+    color: theme.$text-muted;
+    font-size: variable.$font-size-xs;
+    font-weight: 600;
+  }
+
+  .ambient-button,
+  .ambient-chip {
+    background-color: color.adjust(theme.$surface-neutral, $alpha: -0.25);
+    border: none;
+    border-radius: variable.$radius-md;
+    color: theme.$text-main;
+    font-size: variable.$font-size-sm;
+    min-height: 26px;
+    padding: 2px 10px;
+    transition: background-color variable.$duration-fast variable.$ease-standard;
+
+    &:hover {
+      background-color: theme.$surface-highlight;
+    }
+
+    &.active {
+      background-color: theme.$accent-teal;
+      color: theme.$background-dark;
+    }
+  }
+
+  .ambient-chip {
+    font-size: variable.$font-size-xs;
+    min-height: 22px;
+    padding: 1px 8px;
+  }
+}

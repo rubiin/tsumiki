@@ -484,6 +484,13 @@ $widget-shell-widgets: (
     variable.$bar-widgets-pomodoro-icon_size
   ),
   (
+    "ambient_sounds",
+    variable.$bar-widgets-ambient_sounds-border-radius,
+    variable.$bar-widgets-ambient_sounds-border-enabled,
+    variable.$bar-widgets-ambient_sounds-border-width,
+    variable.$bar-widgets-ambient_sounds-icon_size
+  ),
+  (
     "github_tray",
     variable.$bar-widgets-github_tray-border-radius,
     variable.$bar-widgets-github_tray-border-enabled,
@@ -711,6 +718,7 @@ $widget-color-types: (
   "ocr",
   "overview",
   "overview_button",
+  "ambient_sounds",
   "pomodoro",
   "power",
   "quick_settings",

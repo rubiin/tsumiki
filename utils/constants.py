@@ -30,6 +30,7 @@ LAUNCHER_USAGE_FILE = f"{APP_DATA_DIRECTORY}/launcher_usage.json"
 KANBAN_FILE = f"{APP_DATA_DIRECTORY}/kanban.json"
 DESKTOP_NOTES_FILE = f"{APP_DATA_DIRECTORY}/desktop_notes.json"
 SCREENKEY_STATE_FILE = f"{APP_DATA_DIRECTORY}/screenkey.json"
+AMBIENT_SOUNDS_FILE = f"{APP_DATA_DIRECTORY}/ambient_sounds.json"
 GITHUB_STATE_FILE = f"{APP_DATA_DIRECTORY}/github_tray_state.json"
 GITHUB_MENU_CACHE_FILE = f"{APP_DATA_DIRECTORY}/github_tray_menu_cache.json"
 GITHUB_STATE_INFO_FILE = f"{APP_DATA_DIRECTORY}/github_tray_state_info.json"
@@ -266,6 +267,19 @@ DEFAULT_CONFIG = {
         "pomodoro": {
             "label_format": "🍅",
             "tooltip": True,
+        },
+        "ambient_sounds": {
+            "label_format": "🎵",
+            "tooltip": True,
+            "default_volume": 75,
+            "volume_step": 5,
+            "middle_click_preset": "",
+            "sleep_timer": True,
+            "sleep_timer_minutes": 30,
+            "auto_start": "off",
+            "auto_start_preset": "",
+            "auto_start_sounds": [],
+            "startup_delay": 2,
         },
         "ip_monitor": {
             "tooltip": True,
@@ -1003,6 +1017,12 @@ DEFAULT_CONFIG = {
                     "colors": {},
                 },
                 "pomodoro": {
+                    "border": {"enabled": False, "radius": "16px", "width": "1px"},
+                    "icon_size": "12px",
+                    "spacing": "0.125em",
+                    "colors": {},
+                },
+                "ambient_sounds": {
                     "border": {"enabled": False, "radius": "16px", "width": "1px"},
                     "icon_size": "12px",
                     "spacing": "0.125em",

@@ -598,7 +598,7 @@ class QuickSettingsButtonWidget(ButtonWidget, PopoverMixin):
             if line
         ]
         if lines:
-            self.set_tooltip_if_enabled("\n".join(lines), default=True)
+            self.set_tooltip_if_enabled("\n".join(lines), default=_QUICK_SETTINGS_DEFAULTS["tooltip"])
 
     def _get_network_icon(self, *_):
         # Check if the network service is ready

@@ -11,6 +11,7 @@ repos:
       - id: check-yaml # Catches invalid .mergify.yml / workflow YAML
       - id: check-added-large-files # Warns on large files being committed
         args: ["--maxkb=500"] # Adjust the size limit as needed
+        exclude: ^assets/ambient_sounds/ # Bundled ambient tracks are the payload
       - id: check-executables-have-shebangs
       - id: debug-statements
       - id: end-of-file-fixer # Ensures files end with a newline

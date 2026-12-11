@@ -455,6 +455,20 @@ tooltip = true
 label_format = "🍅"
 tooltip = true
 
+# --- Ambient Sounds ---
+[widgets.ambient_sounds]
+label_format = "🎵"
+tooltip = true
+default_volume = 75
+volume_step = 5
+middle_click_preset = ""
+sleep_timer = true
+sleep_timer_minutes = 30
+auto_start = "off"
+auto_start_preset = ""
+auto_start_sounds = []
+startup_delay = 2
+
 [widgets.dns_switcher]
 # {current_dns} -> active provider, or the default label
 label_format = "󰚘"
@@ -1040,7 +1054,7 @@ middle_section = [
     "date_time",
     "weather",
     "mpris",
-    "todoist"
+    "ambient_sounds"
 ]
 right_section = ["@group:sys-group", "@group:utils-group", "system_tray", "power"]
 
