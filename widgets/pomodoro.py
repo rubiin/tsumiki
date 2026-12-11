@@ -375,6 +375,8 @@ class PomodoroWidget(ButtonWidget, PopoverMixin):
         )
         self.add_formatted_label(self.label_format)
 
-        self.set_tooltip_if_enabled(_("widget.pomodoro.tooltip"), default=True)
+        self.set_tooltip_if_enabled(
+            _("widget.pomodoro.tooltip"), default=_POMODORO_DEFAULTS["tooltip"]
+        )
 
         self.setup_popover(lambda: PomodoroMenu(parent=self))

@@ -284,7 +284,9 @@ class DnsSwitcherWidget(ButtonWidget, PopoverMixin):
             current_dns=self._current_dns_text(),
         )
 
-        self.set_tooltip_if_enabled(_("widget.dns_switcher.tooltip"), default=True)
+        self.set_tooltip_if_enabled(
+            _("widget.dns_switcher.tooltip"), default=_DNS_SWITCHER_DEFAULTS["tooltip"]
+        )
 
         self._register_handlers(
             self._service,

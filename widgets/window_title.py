@@ -52,7 +52,7 @@ class WindowTitleWidget(HyprlandActiveWindow, BaseWidget):
         if text is None:
             self.set_tooltip_text(None)
         else:
-            self.set_tooltip_if_enabled(text, default=True)
+            self.set_tooltip_if_enabled(text, default=_WINDOW_TITLE_DEFAULTS["tooltip"])
 
     def _get_title(self, win_title: str, win_class: str):
         # Fabric reports "unknown" when j/activewindow has no class key.

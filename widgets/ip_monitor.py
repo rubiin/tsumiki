@@ -313,7 +313,9 @@ class IPMonitorWidget(ButtonWidget, PopoverMixin):
         )
         self.add_formatted_label(self.label_format)
 
-        self.set_tooltip_if_enabled(_("widget.ip_monitor.tooltip"), default=True)
+        self.set_tooltip_if_enabled(
+            _("widget.ip_monitor.tooltip"), default=_IP_MONITOR_DEFAULTS["tooltip"]
+        )
 
         self.setup_popover(
             lambda: IPMonitorPopoverContent(parent=self),

@@ -125,6 +125,7 @@ DEFAULT_CONFIG = {
             },
         },
         "quick_settings": {
+            "tooltip": True,
             "hover_reveal": False,
             "wifi_list_height": 200,
             "toggles": [
@@ -179,7 +180,7 @@ DEFAULT_CONFIG = {
             "monstercat": 0,
         },
         "overview_button": {"tooltip": True, "label_format": "󰡃"},
-        "click_counter": {"count": 0},
+        "click_counter": {"count": 0, "tooltip": True},
         "dns_switcher": {
             "tooltip": True,
             "label_format": "󰚘",

@@ -101,7 +101,9 @@ class UpdatesWidget(ButtonWidget):
             self.refresh_formatted_label(icon, total=self._format_total(total))
 
             # Tooltip
-            self.set_tooltip_if_enabled(data.get("tooltip", ""), default=True)
+            self.set_tooltip_if_enabled(
+                data.get("tooltip", ""), default=_UPDATES_DEFAULTS["tooltip"]
+            )
 
             # Auto-hide logic
             if (

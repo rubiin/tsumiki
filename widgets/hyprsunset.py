@@ -31,7 +31,9 @@ class HyprSunsetWidget(CommandSwitcher):
             "disabled_icon", _HYPRSUNSET_DEFAULTS["disabled_icon"]
         )
         self.refresh_formatted_label(self.enabled_icon)
-        self.set_tooltip_if_enabled("Adjust screen temperature", default=_HYPRSUNSET_DEFAULTS["tooltip"])
+        self.set_tooltip_if_enabled(
+            "Adjust screen temperature", default=_HYPRSUNSET_DEFAULTS["tooltip"]
+        )
         # Pass the configured temperature and gamma to hyprsunset.
         temperature = self.config.get(
             "temperature", _HYPRSUNSET_DEFAULTS["temperature"]

@@ -1524,6 +1524,11 @@
         "click_counter": {
           "type": "object",
           "properties": {
+            "tooltip": {
+              "type": "boolean",
+              "default": true,
+              "description": "Determines whether to show a tooltip on the click counter."
+            },
             "count": {
               "type": "number",
               "default": 0,

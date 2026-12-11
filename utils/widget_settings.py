@@ -156,7 +156,7 @@ Battery = TypedDict(
 )
 
 # ClickCounter configuration
-ClickCounter = TypedDict("ClickCounter", {"count": int})
+ClickCounter = TypedDict("ClickCounter", {"count": int, "tooltip": bool})
 
 # StopWatch configuration
 StopWatch = TypedDict(

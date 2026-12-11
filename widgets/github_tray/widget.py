@@ -33,6 +33,8 @@ from . import state as tray_state
 from .client import GitHubClient, GitHubClientError
 from .popover import GitHubTrayPopoverContent
 
+_GITHUB_TRAY_DEFAULTS = helpers.get_defaults("widgets.github_tray", {})
+
 # In-memory throttle used when the disk cache is disabled (``cache_ttl = 0``).
 REPOS_REFRESH_SECONDS = 300
 BADGE_APPEAR_MS = 260
@@ -137,7 +139,9 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
         self._base_tooltip = str(
             self.config.get("tooltip_text", _("widget.github_tray.label"))
         )
-        self.set_tooltip_if_enabled(self._base_tooltip, default=True)
+        self.set_tooltip_if_enabled(
+            self._base_tooltip, default=_GITHUB_TRAY_DEFAULTS["tooltip"]
+        )
 
         self.connect("button-press-event", self._on_press)
         # connect_clicked is off so on_click refreshes stale data before toggling.
@@ -568,13 +572,18 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
             self.refresh_formatted_label(unread=capped)
             # Routed through the per-widget flag, and restorable when the count
             # drops back to zero.
-            self.set_tooltip_if_enabled(f"GitHub Tray — {count} unread", default=True)
+            self.set_tooltip_if_enabled(
+                f"GitHub Tray — {count} unread",
+                default=_GITHUB_TRAY_DEFAULTS["tooltip"],
+            )
         else:
             self._badge_count = 0
             self.badge_label.set_visible(False)
             self.badge_label.set_label("")
             self.refresh_formatted_label(unread="")
-            self.set_tooltip_if_enabled(self._base_tooltip, default=True)
+            self.set_tooltip_if_enabled(
+                self._base_tooltip, default=_GITHUB_TRAY_DEFAULTS["tooltip"]
+            )
 
     def _animate_badge(self, count: int) -> None:
         """Fade the badge in on appear; ring-pulse it when the count grows."""

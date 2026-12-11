@@ -1,5 +1,8 @@
 from shared.widget_container import ButtonWidget
+from utils.functions import get_defaults
 from utils.i18n import _
+
+_LAUNCHER_BUTTON_DEFAULTS = get_defaults("widgets.launcher_button", {})
 
 
 class LauncherButton(ButtonWidget):
@@ -13,7 +16,10 @@ class LauncherButton(ButtonWidget):
         self.label_format = self.config.get("label_format", "\uf003b")
         self.add_formatted_label(self.label_format)
 
-        self.set_tooltip_if_enabled(_("widget.launcher_button.tooltip"), default=True)
+        self.set_tooltip_if_enabled(
+            _("widget.launcher_button.tooltip"),
+            default=_LAUNCHER_BUTTON_DEFAULTS["tooltip"],
+        )
 
         self.connect("clicked", self.on_click)
 
