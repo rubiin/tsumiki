@@ -228,6 +228,7 @@ class Popover(Widget):
             else resolve_transition(options["transition_type"], self._animate)
         )
         self._transition_duration = transition_duration if self._animate else 0
+        self._suppress_focus_out = False
 
         self._manager = PopoverManager()
 
@@ -566,8 +567,18 @@ class Popover(Widget):
         self._activate_popover()
         return True
 
+    def set_suppress_focus_out(self, suppress: bool) -> None:
+        """Prevent focus-out from auto-closing the popover (e.g. during DnD)."""
+        self._suppress_focus_out = bool(suppress)
+        if not suppress and self._focus_out_timeout_id is not None:
+            # A focus-out may have been queued before suppression took effect.
+            GLib.source_remove(self._focus_out_timeout_id)
+            self._focus_out_timeout_id = None
+
     def on_popover_focus_out(self, widget, event):
         # This helps with keyboard focus issues
+        if getattr(self, "_suppress_focus_out", False):
+            return False
         if self._focus_out_timeout_id is not None:
             GLib.source_remove(self._focus_out_timeout_id)
         self._focus_out_timeout_id = GLib.timeout_add(
@@ -577,6 +588,8 @@ class Popover(Widget):
 
     def _hide_after_focus_out(self):
         self._focus_out_timeout_id = None
+        if getattr(self, "_suppress_focus_out", False):
+            return False
         return self.hide_popover()
 
     def hide_popover(self):

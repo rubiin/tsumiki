@@ -164,6 +164,7 @@ class TodoistRow(EventBox, TeardownMixin):
 
     def _on_drag_begin(self, _widget, drag_context):
         self.menu.drag_source_id = self.item["id"]
+        self.menu.set_drag_active(True)
         self.card.add_style_class("dragging")
         with contextlib.suppress(Exception):
             surface = create_surface_from_widget(self.card)
@@ -175,6 +176,7 @@ class TodoistRow(EventBox, TeardownMixin):
 
     def _on_drag_end(self, *_):
         self.menu.drag_source_id = None
+        self.menu.set_drag_active(False)
         self.card.remove_style_class("dragging")
         self.menu.clear_drop_zones()
 
@@ -494,6 +496,13 @@ class TodoistMenu(Box, TeardownMixin):
         for row in self._rows:
             row.set_drop_zone(None)
 
+    def set_drag_active(self, active: bool) -> None:
+        """Keep the popover open while a todo row is being dragged."""
+        parent = self._parent
+        popup = getattr(parent, "_popup", None) if parent is not None else None
+        if popup is not None and hasattr(popup, "set_suppress_focus_out"):
+            popup.set_suppress_focus_out(active)
+
     def _refresh(self):
         self._drop_composer_if_missing()
 
@@ -548,6 +557,7 @@ class TodoistMenu(Box, TeardownMixin):
 
     def _on_destroy(self, *_):
         self._destroyed = True
+        self.set_drag_active(False)
 
     def close(self, *_):
         if self._parent is not None:
