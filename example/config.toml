@@ -729,6 +729,7 @@ monstercat = 0
 
 # --- Click Counter ---
 [widgets.click_counter]
+tooltip = true
 count = 0
 
 # --- Stopwatch ---

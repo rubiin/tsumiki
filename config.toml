@@ -169,6 +169,7 @@ label_format = "󰡃"
 tooltip = true
 
 [widgets.click_counter]
+tooltip = true
 count = 0
 
 [widgets.cpu]

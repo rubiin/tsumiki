@@ -587,7 +587,9 @@ class TodoistWidget(ButtonWidget, PopoverMixin):
         self.count_label = Label(style_classes="panel-text")
         self.container_box.children = (self.icon, self.count_label)
 
-        self.set_tooltip_if_enabled(_("widget.todoist.tooltip"), default=True)
+        self.set_tooltip_if_enabled(
+            _("widget.todoist.tooltip"), default=_TODOIST_DEFAULTS["tooltip"]
+        )
         self._register_handlers(self.service, {"changed": self._refresh_pill})
         self._refresh_pill()
 

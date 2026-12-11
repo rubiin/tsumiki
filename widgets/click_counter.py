@@ -16,7 +16,10 @@ class ClickCounterWidget(ButtonWidget):
 
         self.connect("button-press-event", self.on_button_press)
 
-        self.set_tooltip_if_enabled(_("widget.click_counter.tooltip"), default=True)
+        self.set_tooltip_if_enabled(
+            _("widget.click_counter.tooltip"),
+            default=_CLICK_COUNTER_DEFAULTS["tooltip"],
+        )
 
     def _increment(self, *_):
         self.count = self.count + 1

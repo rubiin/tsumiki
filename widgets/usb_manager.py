@@ -556,7 +556,9 @@ class USBManagerWidget(ButtonWidget, PopoverMixin):
         )
         self.add_formatted_label(self.label_format)
 
-        self.set_tooltip_if_enabled(_("widget.usb_manager.tooltip"), default=True)
+        self.set_tooltip_if_enabled(
+            _("widget.usb_manager.tooltip"), default=_USB_MANAGER_DEFAULTS["tooltip"]
+        )
 
         self.setup_popover(self._build_popover)
 
@@ -574,6 +576,6 @@ class USBManagerWidget(ButtonWidget, PopoverMixin):
         text = _("widget.usb_manager.tooltip")
         if count:
             text = f"{text} ({count})"
-        self.set_tooltip_if_enabled(text, default=True)
+        self.set_tooltip_if_enabled(text, default=_USB_MANAGER_DEFAULTS["tooltip"])
         # The panel only learns a count once the popover has been opened once.
         self.refresh_formatted_label(count=str(count) if count else "")

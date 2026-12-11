@@ -118,7 +118,8 @@ class BatteryWidget(ButtonWidget):
             self._last_state = None
             icon = get_text_icon("battery.low")
             self.set_tooltip_if_enabled(
-                f"{icon} {_('widget.battery.no_battery')}", default=True
+                f"{icon} {_('widget.battery.no_battery')}",
+                default=_BATTERY_DEFAULTS["tooltip"],
             )
             self.battery_icon.set_text("N/A")
             return True
