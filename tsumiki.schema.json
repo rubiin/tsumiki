@@ -1893,6 +1893,116 @@
           },
           "required": ["label_format", "tooltip"]
         },
+        "ambient_sounds": {
+          "type": "object",
+          "properties": {
+            "label_format": {
+              "type": "string",
+              "default": "🎵",
+              "description": "Format string for the panel label. Available fields: {state} (idle, playing, muted), {volume}, {count}, {sound} (first playing sound) and {sounds} (all playing sounds)."
+            },
+            "tooltip": {
+              "type": "boolean",
+              "default": true
+            },
+            "default_volume": {
+              "type": "integer",
+              "default": 75,
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Master volume for a fresh state file."
+            },
+            "volume_step": {
+              "type": "integer",
+              "default": 5,
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Volume change per scroll wheel notch."
+            },
+            "middle_click_preset": {
+              "type": "string",
+              "default": "",
+              "description": "Preset toggled by middle click. Empty uses the first preset."
+            },
+            "sleep_timer": {
+              "type": "boolean",
+              "default": true,
+              "description": "Start the sleep timer alongside auto-start playback."
+            },
+            "sleep_timer_minutes": {
+              "type": "integer",
+              "default": 30,
+              "minimum": 1,
+              "maximum": 1440,
+              "description": "Default sleep timer length in minutes."
+            },
+            "auto_start": {
+              "type": "string",
+              "enum": ["off", "preset", "sounds"],
+              "default": "off",
+              "description": "What to play when the bar starts."
+            },
+            "auto_start_preset": {
+              "type": "string",
+              "default": "",
+              "description": "Preset name used when auto_start is preset."
+            },
+            "auto_start_sounds": {
+              "type": "array",
+              "default": [],
+              "description": "Sound ids played when auto_start is sounds.",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "rain",
+                  "storm",
+                  "wind",
+                  "waves",
+                  "stream",
+                  "birds",
+                  "forest",
+                  "summer-night",
+                  "fireplace",
+                  "coffee-shop",
+                  "city",
+                  "train",
+                  "boat",
+                  "guitar",
+                  "warm-piano",
+                  "ambient-music",
+                  "lofi-beats",
+                  "fan",
+                  "airplane",
+                  "laundry-room",
+                  "white-noise",
+                  "pink-noise",
+                  "brown-noise",
+                  "green-noise"
+                ]
+              }
+            },
+            "startup_delay": {
+              "type": "integer",
+              "default": 2,
+              "minimum": 0,
+              "maximum": 600,
+              "description": "Seconds to wait before auto-start playback."
+            }
+          },
+          "required": [
+            "label_format",
+            "tooltip",
+            "default_volume",
+            "volume_step",
+            "middle_click_preset",
+            "sleep_timer",
+            "sleep_timer_minutes",
+            "auto_start",
+            "auto_start_preset",
+            "auto_start_sounds",
+            "startup_delay"
+          ]
+        },
         "kanban": {
           "type": "object",
           "properties": {
@@ -2299,6 +2409,7 @@
                   "network_usage",
                   "clipboard",
                   "cheatsheet",
+                  "ambient_sounds",
                   "pomodoro",
                   "ocr",
                   "power",
@@ -2389,6 +2500,7 @@
                   "network_usage",
                   "clipboard",
                   "cheatsheet",
+                  "ambient_sounds",
                   "pomodoro",
                   "ocr",
                   "power",
@@ -2479,6 +2591,7 @@
                   "network_usage",
                   "clipboard",
                   "cheatsheet",
+                  "ambient_sounds",
                   "pomodoro",
                   "ocr",
                   "power",
@@ -2577,6 +2690,7 @@
                     "network_usage",
                     "clipboard",
                     "cheatsheet",
+                    "ambient_sounds",
                     "pomodoro",
                     "ocr",
                     "power",
@@ -2703,6 +2817,7 @@
                     "network_usage",
                     "clipboard",
                     "cheatsheet",
+                    "ambient_sounds",
                     "pomodoro",
                     "ocr",
                     "power",

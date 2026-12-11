@@ -185,6 +185,13 @@ def get_todoist_service():
     return _get_service("todoist", TodoistService)
 
 
+def get_ambient_sounds_service():
+    """Get the ambient sounds service (lazy-loaded)."""
+    from .ambient_sounds import AmbientSoundsService
+
+    return _get_service("ambient_sounds", AmbientSoundsService)
+
+
 # Backward compatibility - these now trigger lazy loading on access
 class _LazyServiceProxy:
     """Proxy that lazily loads a service on first attribute access (thread-safe)."""
@@ -227,6 +234,7 @@ style_service = _LazyServiceProxy(get_style_service)
 weather_service = _LazyServiceProxy(get_weather_service)
 polkit_service = _LazyServiceProxy(get_polkit_service)
 todoist_service = _LazyServiceProxy(get_todoist_service)
+ambient_sounds_service = _LazyServiceProxy(get_ambient_sounds_service)
 
 # Additional services that are not yet exposed as top-level lazy proxies
 # (import from the submodule instead; see examples above).

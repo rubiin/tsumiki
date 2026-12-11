@@ -344,6 +344,13 @@ $widgets-overview_button-hover-foreground: _readable-on($surface-highlight);
 $widgets-overview_button-active-background: $accent-blue;
 $widgets-overview_button-active-foreground: _readable-on($accent-blue);
 
+$widgets-ambient_sounds-background: $accent-green;
+$widgets-ambient_sounds-foreground: _readable-on($accent-green);
+$widgets-ambient_sounds-hover-background: $surface-highlight;
+$widgets-ambient_sounds-hover-foreground: _readable-on($surface-highlight);
+$widgets-ambient_sounds-active-background: $accent-blue;
+$widgets-ambient_sounds-active-foreground: _readable-on($accent-blue);
+
 $widgets-pomodoro-background: $accent-teal;
 $widgets-pomodoro-foreground: _readable-on($accent-teal);
 $widgets-pomodoro-hover-background: $surface-highlight;

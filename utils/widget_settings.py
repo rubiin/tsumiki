@@ -1018,6 +1018,24 @@ Pomodoro = TypedDict(
 )
 
 
+AmbientSounds = TypedDict(
+    "AmbientSounds",
+    {
+        **BaseConfig.__annotations__,
+        "label_format": str,
+        "default_volume": int,
+        "volume_step": int,
+        "middle_click_preset": str,
+        "sleep_timer": bool,
+        "sleep_timer_minutes": int,
+        "auto_start": str,
+        "auto_start_preset": str,
+        "auto_start_sounds": list[str],
+        "startup_delay": int,
+    },
+)
+
+
 GitHubTray = TypedDict(
     "GitHubTray",
     {
@@ -1097,6 +1115,7 @@ class Widgets(TypedDict):
     ocr: OCR
     ip_monitor: IpMonitor
     pomodoro: Pomodoro
+    ambient_sounds: AmbientSounds
     overview_button: Overview_Button
     wallpaper: WallPaper
     power: PowerButton

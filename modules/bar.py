@@ -73,6 +73,7 @@ class LazyWidgetDict(dict):
 # Imported on demand to speed up startup: "widget_name" -> "module.path.Class"
 LAZY_WIDGETS_LIST = {
     "ai_usage": "widgets.ai_usage.AIUsageWidget",
+    "ambient_sounds": "widgets.ambient_sounds.AmbientSoundsWidget",
     "launcher_button": "widgets.launcher_button.LauncherButton",
     "battery": "widgets.battery.BatteryWidget",
     "bluetooth": "widgets.bluetooth.BlueToothWidget",

@@ -801,6 +801,22 @@ tooltip = true
 label_format = "🥅"
 tooltip = true
 
+# --- Ambient Sounds ---
+[widgets.ambient_sounds]
+# {state} -> idle | playing | muted, {volume} -> master volume,
+# {count} -> playing sounds, {sound}/{sounds} -> playing sound names
+label_format = "🎵"
+tooltip = true
+default_volume = 75
+volume_step = 5
+middle_click_preset = ""
+sleep_timer = true
+sleep_timer_minutes = 30
+auto_start = "off"
+auto_start_preset = ""
+auto_start_sounds = []
+startup_delay = 2
+
 # --- OCR ---
 [widgets.ocr]
 tooltip = true
