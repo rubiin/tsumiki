@@ -648,6 +648,7 @@ Updates = TypedDict(
         "flatpak": bool,
         "snap": bool,
         "brew": bool,
+        "mise": bool,
     },
 )
 

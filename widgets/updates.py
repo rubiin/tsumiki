@@ -61,7 +61,7 @@ class UpdatesWidget(ButtonWidget):
         command.extend(
             [
                 f"--{opt}"
-                for opt in ("flatpak", "snap", "brew")
+                for opt in ("flatpak", "snap", "brew", "mise")
                 if self.config.get(opt, False)
             ]
         )
