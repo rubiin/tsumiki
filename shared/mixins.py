@@ -3,8 +3,17 @@
 from collections import deque
 from typing import Callable
 
+from fabric.utils import Gdk, logger
 from fabric.widgets.label import Label
 
+from shared.click_action import (
+    _NAME_RE,
+    button_slot,
+    dispatch_dropdown,
+    register_popover,
+    scroll_slot,
+    unregister_popover,
+)
 from utils.icons import get_text_icon
 from utils.widget_utils import create_progress, get_bar_graph, nerd_font_icon
 
@@ -14,19 +23,99 @@ class PopoverMixin:
 
     _popup = None
     _popover_content_factory: Callable | None = None
+    _popover_on_close: Callable | None = None
+    _popover_name: str | None = None
+    _popover_wired = False
 
     def setup_popover(
         self,
         content_factory: Callable,
         connect_clicked: bool = True,
         on_close_callback: Callable | None = None,
+        popover_name: str | None = None,
     ) -> None:
         """Register the popover content factory; the popover is built on first use."""
         self._popover_content_factory = content_factory
         self._popover_on_close = on_close_callback
 
+        name = self._registered_popover_name(popover_name)
+        previous = getattr(self, "_popover_name", None)
+        if previous is not None and previous != name:
+            unregister_popover(self, previous)
+        self._popover_name = name
+        register_popover(self, name)
+
+        if self._popover_wired:
+            return
+        self._popover_wired = True
+
+        if callable(getattr(self, "add_events", None)):
+            self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+            self.add_events(
+                Gdk.EventMask.SCROLL_MASK | Gdk.EventMask.SMOOTH_SCROLL_MASK
+            )
+
         if connect_clicked:
-            self.connect("clicked", self.show_popover)
+            self.connect("button-press-event", self._on_popover_button_press)
+        self.connect("scroll-event", self._on_popover_scroll)
+        self.connect(
+            "destroy",
+            lambda *_: unregister_popover(self, self._popover_name or name),
+        )
+
+    def _widget_name(self) -> str:
+        """Return the widget's own name, falling back to ``"popover"``."""
+        name = getattr(self, "name", None)
+        if isinstance(name, str) and name:
+            return name
+        get_name = getattr(self, "get_name", None)
+        if callable(get_name):
+            try:
+                gtk_name = get_name()
+            except Exception:
+                gtk_name = None
+            if isinstance(gtk_name, str) and gtk_name:
+                return gtk_name
+        return "popover"
+
+    def _registered_popover_name(self, explicit: str | None) -> str:
+        """Resolve the registry name: explicit arg, config, then widget name."""
+        configured = explicit
+        if configured is None:
+            config = getattr(self, "config", None)
+            configured = (
+                config.get("popover_name", "") if isinstance(config, dict) else ""
+            )
+        if configured:
+            if isinstance(configured, str) and _NAME_RE.fullmatch(configured):
+                return configured
+            logger.warning(
+                f"Invalid popover_name {configured!r}; falling back to widget name"
+            )
+        widget_name = self._widget_name()
+        return widget_name if _NAME_RE.fullmatch(widget_name) else "popover"
+
+    def _on_popover_button_press(self, _, event) -> bool:
+        slot = button_slot(event)
+        if slot is None:
+            return False
+        if dispatch_dropdown(self, slot):
+            return True
+        if slot == "left_click":
+            config = getattr(self, "config", None)
+            action = (
+                config.get("left_click", "") if isinstance(config, dict) else ""
+            )
+            if action in (None, ""):
+                self.show_popover()
+                return True
+        return False
+
+    def _on_popover_scroll(self, _, event) -> bool:
+        slot = scroll_slot(event)
+        if slot is None:
+            return False
+        return dispatch_dropdown(self, slot)
 
     def show_popover(self, *_) -> None:
         """Show the popover, creating it lazily on first use."""
@@ -37,6 +126,9 @@ class PopoverMixin:
             self._popup = Popover(point_to=self)
             self._popup.set_content(self._popover_content_factory())
 
+            on_opened = getattr(self, "_on_popover_opened", None)
+            if callable(on_opened):
+                self._popup.connect("popover-opened", on_opened)
             if self._popover_on_close:
                 self._popup.connect("popover-closed", self._popover_on_close)
             else:

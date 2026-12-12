@@ -36,6 +36,24 @@
               "type": "string",
               "default": "󰚘",
               "description": "Format string for the panel label. Available Fields: {current_dns}."
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:dns_switcher",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           }
         },
@@ -61,6 +79,24 @@
               "type": "string",
               "default": "",
               "description": "Nerd Font icon when WARP is disconnected."
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:cloudflare_warp",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           }
         },
@@ -239,6 +275,24 @@
               },
               "description": "Map of owner/repository to a local absolute path.",
               "default": {}
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:github_tray",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           }
         },
@@ -254,6 +308,24 @@
               "type": "string",
               "default": "󰖟",
               "description": "Format string for the panel label. Available No fields."
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:ip_monitor",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           }
         },
@@ -416,6 +488,24 @@
               },
               "default": ["system reserved", "recovery", "winre tools", "efi", "esp"],
               "description": "Volume labels hidden from the removable-drive list."
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:usb_manager",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           },
           "required": ["label_format", "tooltip"]
@@ -662,6 +752,24 @@
               "type": "boolean",
               "default": false,
               "description": "Use compact speed formatting: whole numbers, no bytes, and promotes units before four digits."
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:network_usage",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           },
           "required": [
@@ -818,6 +926,24 @@
                 "show_time",
                 "show_time_tooltip"
               ]
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:quick_settings",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           },
           "required": ["tooltip", "hover_reveal", "toggles", "user", "controls", "media"]
@@ -915,6 +1041,24 @@
               "type": "boolean",
               "default": true,
               "description": "Determines whether to show the tooltip for the system tray icons."
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:system_tray",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           },
           "required": ["icon_size", "ignored", "hidden", "overrides", "hide_when_empty"]
@@ -1025,6 +1169,24 @@
                 "grok",
                 "antigravity"
               ]
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:ai_usage",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           },
           "required": [
@@ -1241,6 +1403,24 @@
               "enum": ["open-meteo", "wttr"],
               "default": "open-meteo",
               "description": "The weather API provider to use."
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:weather",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           },
           "required": [
@@ -1678,6 +1858,24 @@
                 }
               },
               "required": ["enabled", "count", "hide_count_on_zero", "notification_grouping"]
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:date_time",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           },
           "required": ["date_format", "calendar", "clock_format", "notification"]
@@ -1870,6 +2068,24 @@
             "enable_pinning": {
               "type": "boolean",
               "default": true
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:clipboard",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           },
           "required": ["label_format", "tooltip"]
@@ -1900,6 +2116,24 @@
             "tooltip": {
               "type": "boolean",
               "default": true
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:pomodoro",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           },
           "required": ["label_format", "tooltip"]
@@ -2025,6 +2259,24 @@
             "tooltip": {
               "type": "boolean",
               "default": true
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:kanban",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           },
           "required": ["label_format", "tooltip"]
@@ -2084,6 +2336,24 @@
               "type": "number",
               "default": 4,
               "description": "The number of emoji to display per column."
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:emoji_picker",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           },
           "required": ["label_format", "tooltip", "per_row", "per_column"]
@@ -2194,6 +2464,24 @@
               },
               "default": [],
               "description": "Ordered glob patterns for MPRIS player selection; the first match wins and unmatched players come last."
+            },
+            "left_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "dropdown:mpris",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "right_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+            },
+            "middle_click": {
+              "type": "string",
+              "pattern": "^(dropdown:[\\w-]+)?$",
+              "default": "",
+              "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           },
           "required": [
@@ -2900,6 +3188,24 @@
             "items": {
               "type": "string"
             }
+          },
+          "left_click": {
+            "type": "string",
+            "pattern": "^(dropdown:[\\w-]+)?$",
+            "default": "dropdown:collapsible_group",
+            "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+          },
+          "right_click": {
+            "type": "string",
+            "pattern": "^(dropdown:[\\w-]+)?$",
+            "default": "",
+            "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
+          },
+          "middle_click": {
+            "type": "string",
+            "pattern": "^(dropdown:[\\w-]+)?$",
+            "default": "",
+            "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
           }
         },
         "required": ["widgets", "spacing", "tooltip", "style_classes"]

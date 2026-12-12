@@ -990,6 +990,29 @@ Variables available in `label_format`: `{location}`, `{temperature}`, `{conditio
 
 ---
 
+## Popover Click Actions
+
+Popover widgets support configurable click actions. Each slot accepts:
+
+- `""` - keep the widget's built-in behavior
+- `dropdown:<name>` - toggle the target popover (registered by widget name, same bar/toplevel)
+
+Slots: `left_click`, `right_click`, `middle_click`.
+
+```toml
+[widgets.date_time]
+left_click = "dropdown:weather" # left click opens weather
+right_click = "" # keep calendar toggle
+middle_click = "" # no-op
+
+[widgets.weather]
+left_click = "dropdown:weather" # default: toggle own popover
+```
+
+Conflicted widgets (weather, date_time, system_tray, ip_monitor, ai_usage, github_tray, collapsible groups) keep legacy behavior when a slot is set to `""`. `dropdown:<name>` replaces only that slot.
+
+---
+
 ## Layout & Grouping Widgets
 
 ### Divider

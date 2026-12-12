@@ -112,6 +112,9 @@ spacing = 4
 label_format = "󰍽"
 tooltip = "Utility Tools"
 style_classes = ["utility-tools"]
+left_click = "dropdown:collapsible_group"
+right_click = ""
+middle_click = ""
 ```
 
 `label_format` is the toggle button's whole label, with its glyph written straight into the string, so `"󰍽 Tools"` adds a caption next to the glyph.

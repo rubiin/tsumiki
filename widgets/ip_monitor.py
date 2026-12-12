@@ -9,6 +9,7 @@ from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.label import Label
 
+from shared.click_action import button_slot, dispatch_dropdown
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
 from utils.functions import (
@@ -321,10 +322,17 @@ class IPMonitorWidget(ButtonWidget, PopoverMixin):
             lambda: IPMonitorPopoverContent(parent=self),
             connect_clicked=False,
         )
-        self.connect("clicked", self._on_click)
+        self.connect("button-press-event", self._on_button_press)
 
-    def _on_click(self, *_):
-        popup = self.popup
-        if popup and hasattr(popup, "content") and hasattr(popup.content, "refresh"):
-            popup.content.refresh(force=False)
-        self.toggle_popover()
+    def _on_button_press(self, _, event) -> bool:
+        slot = button_slot(event)
+        if slot and dispatch_dropdown(self, slot):
+            return True
+        if slot == "left_click":
+            popup = self.popup
+            content = popup.content if popup and hasattr(popup, "content") else None
+            if content is not None and hasattr(content, "refresh"):
+                content.refresh(force=False)
+            self.toggle_popover()
+            return True
+        return False

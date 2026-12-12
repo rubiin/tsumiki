@@ -17,6 +17,7 @@ from fabric.widgets.box import Box
 from fabric.widgets.label import Label
 
 import utils.functions as helpers
+from shared.click_action import button_slot, dispatch_dropdown
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
 from utils.constants import (
@@ -149,20 +150,21 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
             lambda: GitHubTrayPopoverContent(widget=self),
             connect_clicked=False,
         )
-        self.connect("clicked", self.on_click)
 
     def _on_press(self, *_args):
-        press_event = _args[1] if len(_args) > 1 else None
-        button = getattr(press_event, "button", None)
-        if button == 2:  # middle-click forces a full refresh (bypasses cache)
+        event = _args[1] if len(_args) > 1 else None
+        slot = button_slot(event)
+        if slot and dispatch_dropdown(self, slot):
+            return True
+        if slot == "left_click":
+            self.toggle_popover()
+            if (monotonic() - self._last_notify_at) > self.notify_interval:
+                self.refresh(manual=True)
+            return True
+        if slot == "middle_click":
             self.refresh_repos(manual=True)
             return True
         return False
-
-    def on_click(self, *_):
-        self.toggle_popover()
-        if (monotonic() - self._last_notify_at) > self.notify_interval:
-            self.refresh(manual=True)
 
     # -- timers / lifecycle --
     @property

@@ -28,6 +28,9 @@ show_notifications = true
 local_editor = "code"
 # Map owner/repository to an absolute local path (opened in the editor).
 local_projects = { "rubiin/tsumiki" = "~/code/tsumiki" }
+left_click = "dropdown:github_tray"
+right_click = ""
+middle_click = ""
 
 [widgets.github_tray.notify_reasons]
 review_requests = true
@@ -51,6 +54,9 @@ workflow_cancelled = true
 [widgets.ip_monitor]
 label_format = "󰖟"
 tooltip = true
+left_click = "dropdown:ip_monitor"
+right_click = ""
+middle_click = ""
 
 [widgets.clipboard]
 label_format = ""
@@ -58,6 +64,9 @@ tooltip = true
 item_tooltip = false
 show_images = true
 enable_pinning = true
+left_click = "dropdown:clipboard"
+right_click = ""
+middle_click = ""
 
 [widgets.breathe]
 label_format = ""
@@ -68,10 +77,16 @@ label_format = ""
 tooltip = true
 per_row = 6
 per_column = 4
+left_click = "dropdown:emoji_picker"
+right_click = ""
+middle_click = ""
 
 [widgets.kanban]
 label_format = "󱞁"
 tooltip = true
+left_click = "dropdown:kanban"
+right_click = ""
+middle_click = ""
 
 [widgets.todoist]
 label_format = "󰝖"
@@ -114,6 +129,9 @@ tooltip = true
 hover_reveal = false
 wifi_list_height = 200
 toggles = ["wifi", "bluetooth", "power_profiles", "nightlight", "hypridle", "notification"]
+left_click = "dropdown:quick_settings"
+right_click = ""
+middle_click = ""
 
 [widgets.quick_settings.user]
 avatar = "~/.face"
@@ -206,6 +224,10 @@ ignored_filesystems = ["swap", "vfat", "iso9660", "squashfs"]
 ignored_labels = ["system reserved", "recovery", "winre tools", "efi", "esp"]
 
 # {used} {total} {percentage}
+left_click = "dropdown:usb_manager"
+right_click = ""
+middle_click = ""
+
 [widgets.memory]
 label_format = ""
 tooltip = true
@@ -224,6 +246,9 @@ clock_format = "12h"
 dropdown_show_seconds = false
 hover_reveal = false
 reveal_duration = 500
+left_click = "dropdown:weather"
+right_click = ""
+middle_click = ""
 
 [widgets.date_time.notification]
 enabled = true
@@ -278,6 +303,9 @@ kb_digits = 0
 mb_digits = 2
 interval = 2000
 compact_mode = false
+left_click = "dropdown:network_usage"
+right_click = ""
+middle_click = ""
 
 [widgets.microphone]
 tooltip = true
@@ -292,6 +320,9 @@ hide_when_no_player = true
 label_format = "{title} - {artist}"
 ignore = []
 player_priority = []
+left_click = "dropdown:mpris"
+right_click = ""
+middle_click = ""
 
 [widgets.ocr]
 tooltip = true
@@ -354,6 +385,9 @@ hidden = []
 overrides = {}
 hide_when_empty = false
 tooltip = true
+left_click = "dropdown:system_tray"
+right_click = ""
+middle_click = ""
 
 [widgets.taskbar]
 icon_size = 22
@@ -372,6 +406,9 @@ tooltip = true
 refresh_interval = 60
 show_reset = true
 reset_countdown = false
+left_click = "dropdown:ai_usage"
+right_click = ""
+middle_click = ""
 
 [widgets.ai_usage.providers]
 claude = true
@@ -421,6 +458,9 @@ interval = 86400
 hover_reveal = true
 reveal_duration = 500
 provider = "open-meteo"
+left_click = "dropdown:weather"
+right_click = ""
+middle_click = ""
 
 [widgets.window_title]
 icon = true
@@ -458,6 +498,10 @@ label_format = "🍅"
 tooltip = true
 
 # --- Ambient Sounds ---
+left_click = "dropdown:pomodoro"
+right_click = ""
+middle_click = ""
+
 [widgets.ambient_sounds]
 label_format = "🎵"
 tooltip = true
@@ -475,6 +519,9 @@ startup_delay = 2
 # {current_dns} -> active provider, or the default label
 label_format = "󰚘"
 tooltip = true
+left_click = "dropdown:dns_switcher"
+right_click = ""
+middle_click = ""
 
 [widgets.cloudflare_warp]
 connected_icon = ""
@@ -482,6 +529,9 @@ disconnected_icon = ""
 # {state} -> "connected" / "disconnected"
 label_format = ""
 tooltip = true
+left_click = "dropdown:cloudflare_warp"
+right_click = ""
+middle_click = ""
 
 [[widgets.custom_widget]]
 id = "volume"
