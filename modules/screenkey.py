@@ -154,10 +154,10 @@ class ScreenkeyOverlay(BaseWindow):
     def _alignment(self):
         anchor = str(self.config.get("anchor", "bottom-center"))
         if anchor.endswith("left"):
-            return Gtk.Align.START
+            return "start"
         if anchor.endswith("right"):
-            return Gtk.Align.END
-        return Gtk.Align.CENTER
+            return "end"
+        return "center"
 
     def _render_history(self):
         history = self.service.engine.history

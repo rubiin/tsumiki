@@ -5,6 +5,7 @@ import gi
 from fabric.utils import GObject, Gtk, bulk_connect, logger
 from fabric.widgets.centerbox import CenterBox
 from fabric.widgets.label import Label
+from fabric.widgets.entry import Entry
 
 from services.network import NetworkService, Wifi
 from shared.buttons import QSChevronButton, ScanButton
@@ -191,7 +192,7 @@ class WifiSubMenu(QuickSubMenu):
 
         content = dialog.get_content_area()
         prompt_label = Label(label=f"Enter password for {ssid}")
-        password_entry = Gtk.Entry()
+        password_entry = Entry()
         password_entry.set_visibility(False)
         password_entry.set_activates_default(True)
 
