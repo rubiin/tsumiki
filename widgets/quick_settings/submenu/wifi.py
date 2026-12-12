@@ -52,6 +52,7 @@ class WifiSubMenu(QuickSubMenu):
         self.client = NetworkService()
         self.wifi_device = None
         self._wifi_connected = None
+        self._access_points = []
         quick_settings_config = tsumiki_config.get("widgets", {}).get(
             "quick_settings", {}
         )
@@ -117,6 +118,19 @@ class WifiSubMenu(QuickSubMenu):
         self.start_new_scan()
         self.scan_button.set_sensitive(True)
 
+    def _is_active_ap(self, ap: NM.AccessPoint) -> bool:
+        return bool(
+            self.wifi_device
+            and self.wifi_device.state == "activated"
+            and self.wifi_device.is_active_ap(ap)
+        )
+
+    def _ordered_access_points(self):
+        if not self.wifi_device:
+            return []
+        aps = list(self.wifi_device.access_points)
+        return sorted(aps, key=lambda ap: not self._is_active_ap(ap))
+
     def _load_next_batch(self, aps):
         if self.loading or self.items_loaded >= self.max_items:
             return
@@ -139,7 +153,7 @@ class WifiSubMenu(QuickSubMenu):
             return
 
         if near_list_end(adjustment):
-            self._load_next_batch(self.wifi_device.access_points)
+            self._load_next_batch(self._access_points)
 
     def on_scan(self, _, value, *args):
         """Called when the scan is complete."""
@@ -153,10 +167,11 @@ class WifiSubMenu(QuickSubMenu):
         self.items_loaded = 0
         self.batch_size = 7
         self.loading = False
-        self.max_items = len(self.wifi_device.access_points) if self.wifi_device else 0
+        self._access_points = self._ordered_access_points()
+        self.max_items = len(self._access_points)
         self.available_networks_listbox.remove_all()
         if self.wifi_device:
-            self._load_next_batch(self.wifi_device.access_points)
+            self._load_next_batch(self._access_points)
 
     def start_new_scan(self, *_):
         if self.wifi_device is None:
@@ -243,9 +258,7 @@ class WifiSubMenu(QuickSubMenu):
         ap_container.start_children = (ap_row,)
 
         # Compare the whole entry: BSSID/path, then SSID as a fallback.
-        is_active = (
-            self.wifi_device.state == "activated" and self.wifi_device.is_active_ap(ap)
-        )
+        is_active = self._is_active_ap(ap)
 
         if is_secured:
             security_label = get_text_icon("wifi.secured")
