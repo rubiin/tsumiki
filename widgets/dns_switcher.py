@@ -1,4 +1,3 @@
-from fabric.utils import Gtk
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.entry import Entry
@@ -8,6 +7,7 @@ from fabric.widgets.scrolledwindow import ScrolledWindow
 
 from services import dns_switcher_service
 from shared.list import ListBox
+from shared.listboxrow import ListBoxRow
 from shared.mixins import PopoverContentMixin, PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
 from utils.constants import DEFAULT_PROVIDERS
@@ -67,7 +67,7 @@ class DnsSwitcherPopover(PopoverContentMixin, TeardownMixin, Box):
             name="dns-provider-list",
             visible=True,
         )
-        self._provider_rows: list[Gtk.ListBoxRow] = []
+        self._provider_rows: list[ListBoxRow] = []
         self._rebuild_provider_list()
 
         scroll = ScrolledWindow(
@@ -200,7 +200,7 @@ class DnsSwitcherPopover(PopoverContentMixin, TeardownMixin, Box):
                 on_clicked=lambda *_, i=idx: self._on_select_provider(i),
             )
 
-            row = Gtk.ListBoxRow(
+            row = ListBoxRow(
                 name="dns-provider-row",
                 visible=True,
                 activatable=True,

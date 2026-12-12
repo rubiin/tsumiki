@@ -1,7 +1,7 @@
 from collections.abc import Callable
 
 from fabric.bluetooth.service import BluetoothClient, BluetoothDevice
-from fabric.utils import Gtk, bulk_connect
+from fabric.utils import bulk_connect
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.centerbox import CenterBox
@@ -10,6 +10,7 @@ from fabric.widgets.label import Label
 from services import bluetooth_service
 from shared.buttons import HoverButton, QSChevronButton, ScanButton
 from shared.list import ListBox, SubmenuRowMixin
+from shared.listboxrow import ListBoxRow
 from shared.submenu import QuickSubMenu, scrolled_list_content
 from utils.i18n import _
 from utils.icons import get_text_icon
@@ -101,7 +102,7 @@ class BluetoothDeviceBox(CenterBox):
             )
 
 
-class BluetoothDeviceRow(Gtk.ListBoxRow, SubmenuRowMixin):
+class BluetoothDeviceRow(ListBoxRow, SubmenuRowMixin):
     """A Bluetooth device row with the shared submenu styling."""
 
     def __init__(self, device: BluetoothDevice):

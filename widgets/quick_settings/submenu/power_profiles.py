@@ -1,12 +1,12 @@
 from collections.abc import Callable
 
-from fabric.utils import Gtk
 from fabric.widgets.box import Box
 from fabric.widgets.label import Label
 
 from services import power_profile_service
 from shared.buttons import QSChevronButton
 from shared.list import ListBox, SubmenuRowMixin, add_list_row
+from shared.listboxrow import ListBoxRow
 from shared.submenu import QuickSubMenu
 from utils.i18n import _
 from utils.icons import get_text_icon
@@ -20,7 +20,7 @@ def icon_name_to_icon(icon_name: str) -> str:
     return _ICON_MAP.get(icon_name, "󰌪")
 
 
-class PowerProfileItem(Gtk.ListBoxRow, SubmenuRowMixin):
+class PowerProfileItem(ListBoxRow, SubmenuRowMixin):
     """A row to display the power profile."""
 
     def __init__(
@@ -115,7 +115,7 @@ class PowerProfileSubMenu(QuickSubMenu):
             # Keep the items in sync with the current profile.
             self.on_profile_changed()
 
-    def _on_row_activated(self, _listbox: ListBox, row: Gtk.ListBoxRow):
+    def _on_row_activated(self, _listbox: ListBox, row: ListBoxRow):
         if isinstance(row, PowerProfileItem):
             row.select()
 

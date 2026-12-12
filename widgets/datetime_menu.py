@@ -17,6 +17,7 @@ from services import notification_service
 from shared.buttons import HoverButton
 from shared.circle_image import CircularImage
 from shared.list import ListBox, near_list_end, next_batch_size
+from shared.listboxrow import ListBoxRow
 from shared.mixins import PopoverMixin
 from shared.notification_card import (
     APP_ICON_SIZE,
@@ -486,7 +487,7 @@ class DateNotificationMenu(Box):
         self,
         app_name: str,
         notifications: list[Notification],
-    ) -> Gtk.ListBoxRow:
+    ) -> ListBoxRow:
         """Create one collapsible deck row for a single app group."""
         if len(notifications) == 1:
             single_notification = DateMenuNotification(
@@ -494,7 +495,7 @@ class DateNotificationMenu(Box):
                 id=self._notification_id(notifications[0]) or 0,
                 icon_size=self.notification_icon_size,
             )
-            return Gtk.ListBoxRow(
+            return ListBoxRow(
                 visible=True,
                 selectable=False,
                 activatable=False,
@@ -568,7 +569,7 @@ class DateNotificationMenu(Box):
 
         click_surface.connect("button-press-event", _on_group_press)
 
-        return Gtk.ListBoxRow(
+        return ListBoxRow(
             visible=True,
             selectable=False,
             activatable=False,

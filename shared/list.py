@@ -37,7 +37,8 @@ def near_list_end(adjustment: Gtk.Adjustment, threshold: int = 50) -> bool:
 class SubmenuRowMixin:
     """Shared styling for quick-settings submenu list rows.
 
-    ``Gtk.ListBoxRow`` has no ``style_classes`` kwarg, so the classes go
+    ``Gtk.ListBoxRow`` has no ``style_classes`` kwarg,
+    so the classes go
     straight onto its style context.
     """
 
