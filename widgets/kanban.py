@@ -10,6 +10,7 @@ from fabric.widgets.label import Label
 from fabric.widgets.scrolledwindow import ScrolledWindow
 
 from shared.list import ListBox
+from shared.listboxrow import ListBoxRow
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
 from utils.constants import KANBAN_FILE
@@ -265,7 +266,7 @@ class KanbanColumn(Gtk.Frame):
 
     def on_add_clicked(self, button):
         editor = InlineEditor()
-        row = Gtk.ListBoxRow(name="kanban-row")
+        row = ListBoxRow(name="kanban-row")
         row.add(editor)
         self.listbox.add(row)
         self.listbox.show_all()
@@ -293,7 +294,7 @@ class KanbanColumn(Gtk.Frame):
     def add_note(self, text: str, suppress_signal=False):
         note = KanbanNote(text)
         note.connect("changed", lambda x: self.emit("changed"))
-        row = Gtk.ListBoxRow(name="kanban-row")
+        row = ListBoxRow(name="kanban-row")
         row.add(note)
         row.connect("destroy", lambda x: self.emit("changed"))
         self.listbox.add(row)
@@ -322,7 +323,7 @@ class KanbanColumn(Gtk.Frame):
             row = self.listbox.get_row_at_y(y)
             new_note = KanbanNote(text)
             new_note.connect("changed", lambda x: self.emit("changed"))
-            new_row = Gtk.ListBoxRow(name="kanban-row")
+            new_row = ListBoxRow(name="kanban-row")
             new_row.add(new_note)
             new_row.connect("destroy", lambda x: self.emit("changed"))
 

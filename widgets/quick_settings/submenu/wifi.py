@@ -4,8 +4,8 @@ from collections.abc import Callable
 import gi
 from fabric.utils import GObject, Gtk, bulk_connect, logger
 from fabric.widgets.centerbox import CenterBox
-from fabric.widgets.label import Label
 from fabric.widgets.entry import Entry
+from fabric.widgets.label import Label
 
 from services.network import NetworkService, Wifi
 from shared.buttons import QSChevronButton, ScanButton
@@ -16,6 +16,7 @@ from shared.list import (
     near_list_end,
     next_batch_size,
 )
+from shared.listboxrow import ListBoxRow
 from shared.submenu import QuickSubMenu, scrolled_list_content
 from utils.config import tsumiki_config
 from utils.exceptions import NetworkManagerNotFoundError
@@ -34,7 +35,7 @@ except ValueError:
 _LIST_VIEWPORT_HEIGHT = 200
 
 
-class WifiAccessPointRow(Gtk.ListBoxRow, SubmenuRowMixin):
+class WifiAccessPointRow(ListBoxRow, SubmenuRowMixin):
     """A network row in the wifi submenu."""
 
     def __init__(self, content: Gtk.Widget, ap: NM.AccessPoint, is_active: bool):
@@ -217,7 +218,7 @@ class WifiSubMenu(QuickSubMenu):
         dialog.connect("response", on_response)
         dialog.show_all()
 
-    def make_button_from_ap(self, ap: NM.AccessPoint) -> Gtk.ListBoxRow:
+    def make_button_from_ap(self, ap: NM.AccessPoint) -> ListBoxRow:
         ssid = ap.get("ssid")
         icon_name = ap.get("icon-name")
         is_secured = ap.get("secured")
@@ -261,7 +262,7 @@ class WifiSubMenu(QuickSubMenu):
 
         return WifiAccessPointRow(ap_container, ap, is_active)
 
-    def _on_row_activated(self, _listbox: ListBox, row: Gtk.ListBoxRow):
+    def _on_row_activated(self, _listbox: ListBox, row: ListBoxRow):
         ap = getattr(row, "_ap", None)
         if ap is None:
             return

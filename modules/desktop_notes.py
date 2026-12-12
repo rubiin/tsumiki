@@ -9,9 +9,9 @@ from time import monotonic
 from fabric.utils import Gdk, GLib, Gtk
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
-from fabric.widgets.overlay import Overlay
 from fabric.widgets.eventbox import EventBox
 from fabric.widgets.label import Label
+from fabric.widgets.overlay import Overlay
 
 from services import note_service
 from shared.widget_container import BaseWindow, tooltips_enabled

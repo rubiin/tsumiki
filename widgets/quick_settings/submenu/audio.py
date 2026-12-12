@@ -5,6 +5,7 @@ from fabric.widgets.label import Label
 
 from services import audio_service
 from shared.list import ListBox
+from shared.listboxrow import ListBoxRow
 from shared.submenu import QuickSubMenu, scrolled_list_content
 from utils.i18n import _
 from utils.icons import get_symbolic_icon, get_text_icon
@@ -52,7 +53,7 @@ class AudioSubMenu(QuickSubMenu):
 
         # Add applications
         for app in self.client.applications:
-            row = Gtk.ListBoxRow()
+            row = ListBoxRow()
             row.get_style_context().add_class("menu-item")
 
             # Main container

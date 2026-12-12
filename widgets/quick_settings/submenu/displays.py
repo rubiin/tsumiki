@@ -1,12 +1,13 @@
 from collections.abc import Callable
 from time import monotonic
 
-from fabric.utils import GLib, Gtk, logger
+from fabric.utils import GLib, logger
 from fabric.widgets.box import Box
 from fabric.widgets.label import Label
 
 from shared.buttons import QSChevronButton, ScanButton
 from shared.list import ListBox, SubmenuRowMixin, add_list_row
+from shared.listboxrow import ListBoxRow
 from shared.submenu import QuickSubMenu, scrolled_list_content
 from utils.functions import safe_disconnect
 from utils.hyprland import hyprland_service
@@ -34,7 +35,7 @@ def monitor_summary(monitor: dict) -> str:
     return summary
 
 
-class DisplayItem(Gtk.ListBoxRow, SubmenuRowMixin):
+class DisplayItem(ListBoxRow, SubmenuRowMixin):
     """One monitor row; activating it moves focus to that output."""
 
     def __init__(
@@ -183,7 +184,7 @@ class DisplaysSubMenu(QuickSubMenu):
         ]
         self.monitor_list.remove_all()
         if not self._items:
-            row = Gtk.ListBoxRow(visible=True)
+            row = ListBoxRow(visible=True)
             row.add(
                 Label(
                     label=_("widget.quick_settings.displays.none"),
@@ -197,7 +198,7 @@ class DisplaysSubMenu(QuickSubMenu):
         for item in self._items:
             add_list_row(self.monitor_list, item)
 
-    def _on_row_activated(self, _listbox: ListBox, row: Gtk.ListBoxRow):
+    def _on_row_activated(self, _listbox: ListBox, row: ListBoxRow):
         if isinstance(row, DisplayItem):
             row.select()
 

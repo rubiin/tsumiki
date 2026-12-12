@@ -7,9 +7,10 @@ the "how many more" arithmetic and the "am I near the end" check.
 import unittest
 from unittest import mock
 
-from fabric.utils import Gtk
+from fabric.widgets.label import Label
 
 from shared.list import ListBox, add_list_row, near_list_end, next_batch_size
+from shared.listboxrow import ListBoxRow
 
 
 class NextBatchSizeTest(unittest.TestCase):
@@ -74,12 +75,25 @@ class ListBoxTest(unittest.TestCase):
         self.assertIsNotNone(ListBox(name="test-list"))
 
 
+class ListBoxRowTest(unittest.TestCase):
+    """The shared row forwards GTK row options to the base widget."""
+
+    def test_child_selectable_and_activatable_are_applied(self):
+        child = Label(label="row")
+
+        row = ListBoxRow(child=child, selectable=False, activatable=False)
+
+        self.assertIs(row.get_child(), child)
+        self.assertFalse(row.get_selectable())
+        self.assertFalse(row.get_activatable())
+
+
 class AddListRowTest(unittest.TestCase):
     """Rows get a gap above them, never above the first."""
 
     def test_first_row_has_no_gap(self):
         listbox = ListBox(name="test-list")
-        row = Gtk.ListBoxRow()
+        row = ListBoxRow()
 
         add_list_row(listbox, row)
 
@@ -87,8 +101,8 @@ class AddListRowTest(unittest.TestCase):
 
     def test_later_rows_share_the_default_gap(self):
         listbox = ListBox(name="test-list")
-        first = Gtk.ListBoxRow()
-        second = Gtk.ListBoxRow()
+        first = ListBoxRow()
+        second = ListBoxRow()
 
         add_list_row(listbox, first)
         add_list_row(listbox, second)
@@ -98,8 +112,8 @@ class AddListRowTest(unittest.TestCase):
 
     def test_custom_spacing(self):
         listbox = ListBox(name="test-list")
-        first = Gtk.ListBoxRow()
-        second = Gtk.ListBoxRow()
+        first = ListBoxRow()
+        second = ListBoxRow()
 
         add_list_row(listbox, first, spacing=8)
         add_list_row(listbox, second, spacing=8)

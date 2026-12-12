@@ -11,8 +11,8 @@ from fabric.utils import Gdk, GLib, Gtk, logger
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.centerbox import CenterBox
-from fabric.widgets.image import Image
 from fabric.widgets.flowbox import FlowBox
+from fabric.widgets.image import Image
 from fabric.widgets.label import Label
 from fabric.widgets.overlay import Overlay
 from fabric.widgets.scrolledwindow import ScrolledWindow
@@ -222,7 +222,7 @@ class WallpaperGrid(ScrolledWindow):
             row_spacing=6,
             column_spacing=6,
             valign="start",
-            name="wallpaper-grid"
+            name="wallpaper-grid",
         )
 
         self.empty_label = Label(name="wallpaper-empty", visible=False)

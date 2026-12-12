@@ -1,19 +1,19 @@
 from collections.abc import Callable
 
-from fabric.utils import Gtk
 from fabric.widgets.centerbox import CenterBox
 from fabric.widgets.label import Label
 
 from services.network import NetworkService, Vpn
 from shared.buttons import QSChevronButton
 from shared.list import ListBox, SubmenuRowMixin, add_list_row
+from shared.listboxrow import ListBoxRow
 from shared.submenu import QuickSubMenu, scrolled_list_content
 from utils.i18n import _
 from utils.icons import get_text_icon
 from widgets.quick_settings.components import QuickSettingsIconLabelRow
 
 
-class VpnConnectionRow(Gtk.ListBoxRow, SubmenuRowMixin):
+class VpnConnectionRow(ListBoxRow, SubmenuRowMixin):
     """A single VPN profile row in the submenu."""
 
     def __init__(self, entry: dict):
@@ -88,7 +88,7 @@ class VpnSubMenu(QuickSubMenu):
 
         entries = self._vpn.connections
         if not entries:
-            empty = Gtk.ListBoxRow(visible=True)
+            empty = ListBoxRow(visible=True)
             empty.add(
                 Label(
                     label=_("widget.quick_settings.vpn.empty"),
@@ -101,7 +101,7 @@ class VpnSubMenu(QuickSubMenu):
         for entry in entries:
             add_list_row(self.connections_listbox, VpnConnectionRow(entry))
 
-    def _on_row_activated(self, _listbox: ListBox, row: Gtk.ListBoxRow):
+    def _on_row_activated(self, _listbox: ListBox, row: ListBoxRow):
         if self._vpn is None or not isinstance(row, VpnConnectionRow):
             return
 
