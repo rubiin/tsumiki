@@ -1,7 +1,7 @@
 import contextlib
 
 from fabric.notifications import Notification
-from fabric.utils import Gdk, Gtk, bulk_connect, logger, math
+from fabric.utils import Gtk, bulk_connect, logger, math
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.datetime import DateTime
@@ -16,6 +16,7 @@ import utils.functions as helpers
 from services import notification_service
 from shared.buttons import HoverButton
 from shared.circle_image import CircularImage
+from shared.click_action import button_slot, dispatch_dropdown
 from shared.list import ListBox, near_list_end, next_batch_size
 from shared.listboxrow import ListBoxRow
 from shared.mixins import PopoverMixin
@@ -844,13 +845,17 @@ class DateTimeWidget(ButtonWidget, PopoverMixin):
         )
 
     def on_button_press(self, _, event) -> bool:
-        """Left click opens the menu, right click swaps the calendar."""
-        if event.button == Gdk.BUTTON_SECONDARY:
-            self.date_label.toggle_calendar()
+        """Dispatch configured click action, or fall back to legacy behavior."""
+        slot = button_slot(event)
+        if slot and dispatch_dropdown(self, slot):
             return True
 
-        if event.button == Gdk.BUTTON_PRIMARY:
+        if slot == "left_click":
             self.show_popover()
+            return True
+        if slot == "right_click":
+            self.date_label.toggle_calendar()
+            return True
         return False
 
     def on_notification_count(self, _, value, *args):

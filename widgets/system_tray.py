@@ -14,6 +14,7 @@ from fabric.widgets.grid import Grid
 from fabric.widgets.image import Image
 
 from shared.buttons import HoverButton
+from shared.click_action import button_slot, dispatch_dropdown
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget
 from utils.functions import get_defaults, path_exists_ttl
@@ -217,8 +218,7 @@ class SystemTrayWidget(ButtonWidget, PopoverMixin, BaseSystemTray):
         if self.not_empty(self.hidden_list):
             self.container_box.add(self.chevron_icon)
             self.create_menu()
-            # Connect click handler
-            self.connect("clicked", self.on_click)
+            self.connect("button-press-event", self.on_button_press)
 
         self.setup_popover(
             lambda: self.popup_menu,
@@ -247,22 +247,27 @@ class SystemTrayWidget(ButtonWidget, PopoverMixin, BaseSystemTray):
         # Create popup menu for hidden items
         self.popup_menu = SystemTrayMenu(config=self.config, parent_widget=self)
 
+    def _on_popover_opened(self, *_):
+        self.add_style_class("active")
+        if hasattr(self, "chevron_icon"):
+            self.chevron_icon.set_label(get_text_icon("chevron.up"))
+
     def _on_popover_closed(self, *_):
         self.remove_style_class("active")
-        self.chevron_icon.set_label(get_text_icon("chevron.down"))
-
-    # show or hide the popup menu
-    def on_click(self, *_):
-        visible = self._popup is not None and self._popup.get_visible()
-
-        self.toggle_css_class("active", not visible)
-
-        if visible:
-            self.hide_popover()
+        if hasattr(self, "chevron_icon"):
             self.chevron_icon.set_label(get_text_icon("chevron.down"))
-        else:
-            self.show_popover()
-            self.chevron_icon.set_label(get_text_icon("chevron.up"))
+
+    def on_button_press(self, _, event) -> bool:
+        """Dispatch configured click action, or fall back to legacy behavior."""
+        if not self.not_empty(self.hidden_list):
+            return False
+        slot = button_slot(event)
+        if slot and dispatch_dropdown(self, slot):
+            return True
+        if slot == "left_click":
+            self.toggle_popover()
+            return True
+        return False
 
     def update_visibility(self):
         """Update widget visibility based on configuration and item count."""

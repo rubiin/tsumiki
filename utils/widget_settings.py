@@ -117,7 +117,10 @@ SystemTray = TypedDict(
         "overrides": dict[str, str],
         "hide_when_empty": bool,
         "tooltip": bool,
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
 )
 
 
@@ -516,7 +519,10 @@ Mpris = TypedDict(
         "hide_when_no_player": bool,
         "ignore": list[str],
         "player_priority": list[str],
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
 )
 
 # Memory configuration
@@ -567,7 +573,10 @@ NetworkUsage = TypedDict(
         "kb_digits": int,
         "mb_digits": int,
         "compact_mode": bool,
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
 )
 
 # Storage configuration
@@ -625,7 +634,10 @@ AIUsage = TypedDict(
         "show_reset": bool,
         "reset_countdown": bool,
         "providers": dict[str, bool],
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
 )
 
 
@@ -679,7 +691,10 @@ Weather = TypedDict(
         "hover_reveal": bool,
         "reveal_duration": int,
         "provider": Weather_Provider,
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
 )
 
 Launcher_Button = TypedDict("LauncherButton", {"tooltip": bool, "label_format": str})
@@ -737,10 +752,22 @@ ClipBoard = TypedDict(
         "enable_pinning": bool,
         "show_images": bool,
         "item_tooltip": bool,
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
 )
 
-Kanban = TypedDict("kanban", {**BaseConfig.__annotations__, "label_format": str})
+Kanban = TypedDict(
+    "kanban",
+    {
+        **BaseConfig.__annotations__,
+        "label_format": str,
+        "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+    },
+)
 
 Todoist = TypedDict(
     "todoist",
@@ -760,7 +787,10 @@ EmojiPicker = TypedDict(
         "label_format": str,
         "per_row": int,
         "per_column": int,
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
 )
 
 
@@ -785,7 +815,10 @@ DateTimeMenu = TypedDict(
         "clock_format": str,
         "dropdown_show_seconds": bool,
         "reveal_duration": int,
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
 )
 
 
@@ -841,7 +874,10 @@ USBManager = TypedDict(
         "min_size_gb": float,
         "ignored_filesystems": list[str],
         "ignored_labels": list[str],
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
 )
 
 # Hyprpicker configuration
@@ -865,7 +901,10 @@ Collapsible_Group = TypedDict(
         "label_format": str,
         "tooltip": str,
         "style_classes": list[str],
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
     total=False,
 )
 
@@ -930,7 +969,10 @@ QuickSettings = TypedDict(
         "user": UserConfig,
         "controls": ControlsConfig,
         "toggles": list[str],
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
 )
 
 
@@ -951,7 +993,10 @@ CloudflareWarp = TypedDict(
         "label_format": str,
         "connected_icon": str,
         "disconnected_icon": str,
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
 )
 
 # DNS switcher configuration
@@ -960,7 +1005,10 @@ DNSSwitcher = TypedDict(
     {
         "tooltip": bool,
         "label_format": str,
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
 )
 
 # Language configuration
@@ -1009,13 +1057,25 @@ Recording = TypedDict(
 
 IpMonitor = TypedDict(
     "IpMonitor",
-    {**BaseConfig.__annotations__, "label_format": str},
+    {
+        **BaseConfig.__annotations__,
+        "label_format": str,
+        "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+    },
 )
 
 
 Pomodoro = TypedDict(
     "Pomodoro",
-    {**BaseConfig.__annotations__, "label_format": str},
+    {
+        **BaseConfig.__annotations__,
+        "label_format": str,
+        "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+    },
 )
 
 
@@ -1059,7 +1119,10 @@ GitHubTray = TypedDict(
         "alerts": dict,
         "local_editor": str,
         "local_projects": dict,
-    },
+            "left_click": str,
+        "right_click": str,
+        "middle_click": str,
+},
 )
 
 

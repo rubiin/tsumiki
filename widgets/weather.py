@@ -16,6 +16,7 @@ from fabric.widgets.revealer import Revealer
 from fabric.widgets.svg import Svg
 
 from services import weather_service
+from shared.click_action import button_slot, dispatch_dropdown
 from shared.mixins import PopoverMixin
 from shared.widget_container import BoxWidget, ButtonWidget
 from utils.constants import ASSETS_DIR
@@ -524,12 +525,19 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
             f'<span foreground="{color}">{self._label_text}</span>'
         )
 
-    @cooldown(1)
     def on_button_press(self, _, event):
-        if event.button == 1:
+        slot = button_slot(event)
+        if slot and dispatch_dropdown(self, slot):
+            return True
+        return self._on_legacy_button_press(slot)
+
+    @cooldown(1)
+    def _on_legacy_button_press(self, slot):
+        if slot == "left_click":
             self.show_popover()
         else:
             self._update_ui(forced=True)
+        return False
 
     def _update_ui(self, *args, **kwargs):
         forced = kwargs.get("forced", False)

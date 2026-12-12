@@ -76,6 +76,9 @@ DEFAULT_CONFIG = {
             "item_tooltip": False,
             "show_images": True,
             "enable_pinning": True,
+            "left_click": "dropdown:clipboard",
+            "right_click": "",
+            "middle_click": "",
         },
         "breathe": {
             "label_format": "",
@@ -86,10 +89,16 @@ DEFAULT_CONFIG = {
             "tooltip": True,
             "per_row": 9,
             "per_column": 4,
+            "left_click": "dropdown:emoji_picker",
+            "right_click": "",
+            "middle_click": "",
         },
         "kanban": {
             "label_format": "󱞁",
             "tooltip": True,
+            "left_click": "dropdown:kanban",
+            "right_click": "",
+            "middle_click": "",
         },
         "todoist": {
             "label_format": "\U000f0756",
@@ -153,6 +162,9 @@ DEFAULT_CONFIG = {
                 "show_time_tooltip": True,
                 "hide_when_stopped": True,
             },
+            "left_click": "dropdown:quick_settings",
+            "right_click": "",
+            "middle_click": "",
         },
         "bluetooth": {
             "tooltip": True,
@@ -185,6 +197,9 @@ DEFAULT_CONFIG = {
             "tooltip": True,
             "label_format": "󰚘",
             "count": 0,
+            "left_click": "dropdown:dns_switcher",
+            "right_click": "",
+            "middle_click": "",
         },
         "cloudflare_warp": {
             "tooltip": True,
@@ -192,6 +207,9 @@ DEFAULT_CONFIG = {
             "connected_icon": "",
             "disconnected_icon": "",
             "count": 0,
+            "left_click": "dropdown:cloudflare_warp",
+            "right_click": "",
+            "middle_click": "",
         },
         "cpu": {
             "label_format": "",
@@ -222,6 +240,9 @@ DEFAULT_CONFIG = {
                 "hide_count_on_zero": False,
                 "notification_grouping": True,  # Group history by app in the date menu
             },
+            "left_click": "dropdown:date_time",
+            "right_click": "",
+            "middle_click": "",
         },
         "cheatsheet": {
             "label_format": "󰌌",
@@ -264,10 +285,16 @@ DEFAULT_CONFIG = {
             },
             "local_editor": "code",
             "local_projects": {},
+            "left_click": "dropdown:github_tray",
+            "right_click": "",
+            "middle_click": "",
         },
         "pomodoro": {
             "label_format": "🍅",
             "tooltip": True,
+            "left_click": "dropdown:pomodoro",
+            "right_click": "",
+            "middle_click": "",
         },
         "ambient_sounds": {
             "label_format": "🎵",
@@ -285,6 +312,9 @@ DEFAULT_CONFIG = {
         "ip_monitor": {
             "tooltip": True,
             "label_format": "󰖟",
+            "left_click": "dropdown:ip_monitor",
+            "right_click": "",
+            "middle_click": "",
         },
         "hypridle": {
             "enabled_icon": "",
@@ -338,6 +368,9 @@ DEFAULT_CONFIG = {
             "mb_digits": 2,
             "interval": 2000,
             "compact_mode": False,
+            "left_click": "dropdown:network_usage",
+            "right_click": "",
+            "middle_click": "",
         },
         "microphone": {
             "tooltip": True,
@@ -352,6 +385,9 @@ DEFAULT_CONFIG = {
             "hide_when_no_player": True,
             "ignore": [],
             "player_priority": [],
+            "left_click": "dropdown:mpris",
+            "right_click": "",
+            "middle_click": "",
         },
         "ocr": {
             "tooltip": True,
@@ -411,6 +447,9 @@ DEFAULT_CONFIG = {
             "overrides": {},
             "hide_when_empty": False,
             "tooltip": True,
+            "left_click": "dropdown:system_tray",
+            "right_click": "",
+            "middle_click": "",
         },
         "taskbar": {
             "icon_size": 22,
@@ -445,6 +484,9 @@ DEFAULT_CONFIG = {
                     "antigravity",
                 )
             },
+            "left_click": "dropdown:ai_usage",
+            "right_click": "",
+            "middle_click": "",
         },
         "updates": {
             "label_format": "{total}",
@@ -475,6 +517,9 @@ DEFAULT_CONFIG = {
                 "efi",
                 "esp",
             ],
+            "left_click": "dropdown:usb_manager",
+            "right_click": "",
+            "middle_click": "",
         },
         "volume": {
             "tooltip": True,
@@ -494,6 +539,9 @@ DEFAULT_CONFIG = {
             "hover_reveal": False,
             "reveal_duration": 500,
             "provider": "open-meteo",
+            "left_click": "dropdown:weather",
+            "right_click": "",
+            "middle_click": "",
         },
         "window_title": {
             "icon": True,

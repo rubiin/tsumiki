@@ -30,6 +30,7 @@ from services.ai_usage import (
     label_fields,
     render_label_format,
 )
+from shared.click_action import button_slot, dispatch_dropdown
 from shared.mixins import PopoverContentMixin, PopoverMixin
 from shared.widget_container import ButtonWidget
 from utils.constants import ASSETS_DIR
@@ -570,7 +571,7 @@ class AIUsageWidget(ButtonWidget, PopoverMixin):
 
         self._menu: AIUsageMenu | None = None
         self.setup_popover(self._make_popover, connect_clicked=False)
-        self.connect("clicked", self._on_clicked)
+        self.connect("button-press-event", self._on_button_press)
         self._service_handler = self._service.connect(
             "updated", self._on_service_updated
         )
@@ -633,9 +634,15 @@ class AIUsageWidget(ButtonWidget, PopoverMixin):
         available = sum(1 for provider in data.values() if provider.status == "ok")
         self.set_tooltip_text(f"AI usage: {available} providers available")
 
-    def _on_clicked(self, *_):
-        self.refresh()
-        self.show_popover()
+    def _on_button_press(self, _, event) -> bool:
+        slot = button_slot(event)
+        if slot and dispatch_dropdown(self, slot):
+            return True
+        if slot == "left_click":
+            self.refresh()
+            self.show_popover()
+            return True
+        return False
 
     def refresh(self) -> None:
         self._service.refresh(self._enabled_providers())

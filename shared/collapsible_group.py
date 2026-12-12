@@ -1,5 +1,6 @@
 from fabric.widgets.box import Box
 
+from .click_action import button_slot, dispatch_dropdown
 from .mixins import PopoverMixin
 from .widget_container import ButtonWidget
 
@@ -24,8 +25,12 @@ class CollapsibleGroupWidget(ButtonWidget, PopoverMixin):
         self._read_config()
         self._setup_button_content()
         # PopoverMixin builds the popover on first use and owns the "active" class.
-        self.setup_popover(self._build_popover_content, connect_clicked=False)
-        self.connect("clicked", self.on_toggle_clicked)
+        self.setup_popover(
+            self._build_popover_content,
+            connect_clicked=False,
+            on_close_callback=self._on_popover_closed,
+        )
+        self.connect("button-press-event", self._on_button_press)
 
     def _read_config(self):
         """Read configuration values from the config."""
@@ -57,17 +62,28 @@ class CollapsibleGroupWidget(ButtonWidget, PopoverMixin):
         """Sets the expanded state of the widget."""
         if self.is_expanded == expanded:
             return
-
         if expanded:
             self.show_popover()
         else:
             self.hide_popover()
-
         self.is_expanded = expanded
 
-    def on_toggle_clicked(self, button):
-        """Handle the toggle button click."""
-        self._set_expanded(not self.is_expanded)
+    def _on_popover_opened(self, *_):
+        self.is_expanded = True
+        self.add_style_class("active")
+
+    def _on_popover_closed(self, *_):
+        self.is_expanded = False
+        self.remove_style_class("active")
+
+    def _on_button_press(self, _, event) -> bool:
+        slot = button_slot(event)
+        if slot and dispatch_dropdown(self, slot):
+            return True
+        if slot == "left_click":
+            self._set_expanded(not self.is_expanded)
+            return True
+        return False
 
     def _populate_widgets(self):
         """Populate the widgets box with configured widgets."""

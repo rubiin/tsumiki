@@ -92,7 +92,7 @@ class CalendarToggleTest(unittest.TestCase):
     def test_left_click_opens_the_menu_without_toggling_the_calendar(self):
         widget = make_widget()
 
-        self.assertFalse(press(widget, 1))
+        self.assertTrue(press(widget, 1))
 
         widget.show_popover.assert_called_once_with()
         widget.date_label.toggle_calendar.assert_not_called()

@@ -337,6 +337,9 @@ clock_format = "12h"              # "12h" | "24h"
 dropdown_show_seconds = false     # Show seconds in the dropdown clock
 hover_reveal = false
 reveal_duration = 500
+left_click = "dropdown:date_time"
+right_click = ""
+middle_click = ""
 
 [widgets.date_time.notification]
 enabled = true
@@ -393,6 +396,10 @@ overrides = {}
 tooltip = true
 
 # --- Power Menu ---
+left_click = "dropdown:system_tray"
+right_click = ""
+middle_click = ""
+
 [widgets.power]
 tooltip = true
 items_per_row = 3
@@ -422,6 +429,9 @@ tooltip = true
 hover_reveal = false
 wifi_list_height = 200            # Height of the Wi-Fi list viewport
 toggles = ["wifi", "bluetooth", "power_profiles", "nightlight", "hypridle", "notification", "recorder", "screenshot"]
+left_click = "dropdown:quick_settings"
+right_click = ""
+middle_click = ""
 
 [widgets.quick_settings.user]
 avatar = "~/.face"
@@ -467,6 +477,9 @@ tooltip = true
 refresh_interval = 60
 show_reset = true
 reset_countdown = false
+left_click = "dropdown:ai_usage"
+right_click = ""
+middle_click = ""
 
 [widgets.ai_usage.providers]
 claude = true
@@ -514,6 +527,10 @@ interval = 86400
 provider = "open-meteo"           # "open-meteo" | "wttr"
 
 # --- Network Usage ---
+left_click = "dropdown:weather"
+right_click = ""
+middle_click = ""
+
 [widgets.network_usage]
 tooltip = true
 upload = true
@@ -527,6 +544,10 @@ interval = 2000
 compact_mode = false              # Whole numbers, no bytes, promote before four digits
 
 # --- MPRIS (Media Player) ---
+left_click = "dropdown:network_usage"
+right_click = ""
+middle_click = ""
+
 [widgets.mpris]
 truncation_size = 20
 tooltip = true
@@ -536,6 +557,10 @@ label_format = "{title} - {artist}"
 hide_when_no_player = true
 
 # --- Bluetooth ---
+left_click = "dropdown:mpris"
+right_click = ""
+middle_click = ""
+
 [widgets.bluetooth]
 # {state} -> "on" / "off"
 label_format = ""
@@ -566,6 +591,10 @@ show_images = true
 enable_pinning = true
 
 # --- Wallpaper ---
+left_click = "dropdown:clipboard"
+right_click = ""
+middle_click = ""
+
 [widgets.wallpaper]
 label_format = "󰸉"
 tooltip = true
@@ -589,6 +618,10 @@ per_row = 9
 per_column = 4
 
 # --- Screenshot ---
+left_click = "dropdown:emoji_picker"
+right_click = ""
+middle_click = ""
+
 [widgets.screenshot]
 path = "Pictures/Screenshots"
 label_format = "󰄀"
@@ -659,6 +692,10 @@ local_editor = "code"
 local_projects = { "owner/repository" = "~/code/repository" }
 
 # Which notification reasons feed the inbox.
+left_click = "dropdown:github_tray"
+right_click = ""
+middle_click = ""
+
 [widgets.github_tray.notify_reasons]
 review_requests = true
 mentions = true
@@ -686,6 +723,10 @@ tooltip = true
 
 # --- USB Manager ---
 # {count}
+left_click = "dropdown:ip_monitor"
+right_click = ""
+middle_click = ""
+
 [widgets.usb_manager]
 label_format = ""
 tooltip = true
@@ -694,6 +735,10 @@ ignored_filesystems = ["swap", "vfat", "iso9660", "squashfs"]
 ignored_labels = ["system reserved", "recovery", "winre tools", "efi", "esp"]
 
 # --- Breathe (Breathing Timer) ---
+left_click = "dropdown:usb_manager"
+right_click = ""
+middle_click = ""
+
 [widgets.breathe]
 label_format = ""
 tooltip = true
@@ -785,6 +830,10 @@ label_format = "󱞁"
 tooltip = true
 
 # --- Todoist ---
+left_click = "dropdown:kanban"
+right_click = ""
+middle_click = ""
+
 [widgets.todoist]
 label_format = "󰝖"
 tooltip = true
@@ -804,6 +853,10 @@ label_format = "🥅"
 tooltip = true
 
 # --- Ambient Sounds ---
+left_click = "dropdown:pomodoro"
+right_click = ""
+middle_click = ""
+
 [widgets.ambient_sounds]
 # {state} -> idle | playing | muted, {volume} -> master volume,
 # {count} -> playing sounds, {sound}/{sounds} -> playing sound names
@@ -833,6 +886,10 @@ label_format = "󰚘"
 tooltip = true
 
 # --- Cloudflare WARP ---
+left_click = "dropdown:dns_switcher"
+right_click = ""
+middle_click = ""
+
 [widgets.cloudflare_warp]
 # {state} -> "connected" / "disconnected"
 label_format = ""
@@ -912,3 +969,6 @@ disconnected_icon = ""
 # [styling.bar.widgets.custom_widget.overrides."volume".colors]
 # background = "#1e66f5"           # literal color
 # foreground = "#ffffff"
+left_click = "dropdown:cloudflare_warp"
+right_click = ""
+middle_click = ""
