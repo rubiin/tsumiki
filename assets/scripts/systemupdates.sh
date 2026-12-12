@@ -7,6 +7,7 @@ DO_UPDATE=0
 CHECK_FLATPAK=0
 CHECK_SNAP=0
 CHECK_BREW=0
+CHECK_MISE=0
 TERMINAL="kitty"  # Default terminal
 
 check_flatpak_updates() {
@@ -51,12 +52,27 @@ run_brew_update() {
     fi
 }
 
+check_mise_updates() {
+    local count=0
+    if [[ "$CHECK_MISE" -eq 1 && "$(command -v mise)" ]]; then
+        count=$(mise outdated 2>/dev/null | awk 'NF && $1!="Tool" && $1!="Name" && $1!="Requested" {n++} END {print n+0}')
+    fi
+    echo "$count"
+}
+
+run_mise_update() {
+    if [[ "$CHECK_MISE" -eq 1 && "$(command -v mise)" ]]; then
+        mise upgrade || true
+    fi
+}
+
 check_arch_updates() {
     local official_updates=0
     local aur_updates=0
     local flatpak_updates=0
     local snap_updates=0
     local brew_updates=0
+    local mise_updates=0
     local tooltip=""
 
     if command -v checkupdates &>/dev/null; then
@@ -89,7 +105,12 @@ check_arch_updates() {
         tooltip="$tooltip\n Brew $brew_updates"
     fi
 
-    local total_updates=$((official_updates + aur_updates + flatpak_updates + snap_updates + brew_updates))
+    if [[ "$CHECK_MISE" -eq 1 ]]; then
+        mise_updates=$(check_mise_updates)
+        tooltip="$tooltip\n󰏗 Mise $mise_updates"
+    fi
+
+    local total_updates=$((official_updates + aur_updates + flatpak_updates + snap_updates + brew_updates + mise_updates))
     echo "{\"total\":\"$total_updates\", \"tooltip\":\"$tooltip\"}"
 }
 
@@ -110,7 +131,13 @@ check_ubuntu_updates() {
         tooltip="$tooltip\n Brew $brew_updates"
     fi
 
-    local total_updates=$((official_updates + flatpak_updates + brew_updates))
+    local mise_updates=0
+    if [[ "$CHECK_MISE" -eq 1 ]]; then
+        mise_updates=$(check_mise_updates)
+        tooltip="$tooltip\n󰏗 Mise $mise_updates"
+    fi
+
+    local total_updates=$((official_updates + flatpak_updates + brew_updates + mise_updates))
     echo "{\"total\":\"$total_updates\", \"tooltip\":\"$tooltip\"}"
 }
 
@@ -132,7 +159,13 @@ check_fedora_updates() {
         tooltip="$tooltip\n Brew $brew_updates"
     fi
 
-    local total_updates=$((official_updates + flatpak_updates + brew_updates))
+    local mise_updates=0
+    if [[ "$CHECK_MISE" -eq 1 ]]; then
+        mise_updates=$(check_mise_updates)
+        tooltip="$tooltip\n󰏗 Mise $mise_updates"
+    fi
+
+    local total_updates=$((official_updates + flatpak_updates + brew_updates + mise_updates))
     echo "{\"total\":\"$total_updates\", \"tooltip\":\"$tooltip\"}"
 }
 
@@ -153,7 +186,13 @@ check_opensuse_updates() {
         tooltip="$tooltip\n Brew $brew_updates"
     fi
 
-    local total_updates=$((official_updates + flatpak_updates + brew_updates))
+    local mise_updates=0
+    if [[ "$CHECK_MISE" -eq 1 ]]; then
+        mise_updates=$(check_mise_updates)
+        tooltip="$tooltip\n󰏗 Mise $mise_updates"
+    fi
+
+    local total_updates=$((official_updates + flatpak_updates + brew_updates + mise_updates))
     echo "{\"total\":\"$total_updates\", \"tooltip\":\"$tooltip\"}"
 }
 
@@ -209,6 +248,9 @@ command="
     if [[ "$CHECK_BREW" -eq 1 ]]; then
         brew update && brew upgrade || true
     fi
+    if [[ "$CHECK_MISE" -eq 1 ]]; then
+        mise upgrade || true
+    fi
     read -n 1 -p 'Press any key to continue...'
 "
 
@@ -218,6 +260,7 @@ command="
     [[ "$CHECK_FLATPAK" -eq 1 ]] && tooltip="$tooltip\n Flatpak 0"
     [[ "$CHECK_SNAP"   -eq 1 ]] && tooltip="$tooltip\n Snap 0"
     [[ "$CHECK_BREW"   -eq 1 ]] && tooltip="$tooltip\n Brew 0"
+    [[ "$CHECK_MISE"   -eq 1 ]] && tooltip="$tooltip\n󰏗 Mise 0"
 
     echo "{\"total\":\"0\", \"tooltip\":\"$tooltip\"}"
 }
@@ -233,6 +276,11 @@ update_ubuntu() {
     brew update && brew upgrade || true
     "
     fi
+    if [[ "$CHECK_MISE" -eq 1 ]]; then
+        command="$command
+    mise upgrade || true
+    "
+    fi
     command="$command
     read -n 1 -p 'Press any key to continue...'
     "
@@ -243,6 +291,7 @@ update_ubuntu() {
     [[ "$CHECK_FLATPAK" -eq 1 ]] && tooltip="$tooltip\n Flatpak 0"
     [[ "$CHECK_SNAP"   -eq 1 ]] && tooltip="$tooltip\n Snap 0"
     [[ "$CHECK_BREW"   -eq 1 ]] && tooltip="$tooltip\n Brew 0"
+    [[ "$CHECK_MISE"   -eq 1 ]] && tooltip="$tooltip\n󰏗 Mise 0"
 
     echo "{\"total\":\"0\", \"tooltip\":\"$tooltip\"}"
 }
@@ -257,6 +306,11 @@ update_fedora() {
     brew update && brew upgrade || true
     "
     fi
+    if [[ "$CHECK_MISE" -eq 1 ]]; then
+        command="$command
+    mise upgrade || true
+    "
+    fi
     command="$command
     read -n 1 -p 'Press any key to continue...'
     "
@@ -266,6 +320,7 @@ update_fedora() {
     [[ "$CHECK_FLATPAK" -eq 1 ]] && tooltip="$tooltip\n Flatpak 0"
     [[ "$CHECK_SNAP"   -eq 1 ]] && tooltip="$tooltip\n Snap 0"
     [[ "$CHECK_BREW"   -eq 1 ]] && tooltip="$tooltip\n Brew 0"
+    [[ "$CHECK_MISE"   -eq 1 ]] && tooltip="$tooltip\n󰏗 Mise 0"
 
     echo "{\"total\":\"0\", \"tooltip\":\"$tooltip\"}"
 }
@@ -280,6 +335,11 @@ update_opensuse() {
     brew update && brew upgrade || true
     "
     fi
+    if [[ "$CHECK_MISE" -eq 1 ]]; then
+        command="$command
+    mise upgrade || true
+    "
+    fi
     command="$command
     read -n 1 -p 'Press any key to continue...'
     "
@@ -289,6 +349,7 @@ update_opensuse() {
     [[ "$CHECK_FLATPAK" -eq 1 ]] && tooltip="$tooltip\n Flatpak 0"
     [[ "$CHECK_SNAP"   -eq 1 ]] && tooltip="$tooltip\n Snap 0"
     [[ "$CHECK_BREW"   -eq 1 ]] && tooltip="$tooltip\n Brew 0"
+    [[ "$CHECK_MISE"   -eq 1 ]] && tooltip="$tooltip\n󰏗 Mise 0"
 
     echo "{\"total\":\"0\", \"tooltip\":\"$tooltip\"}"
 }
@@ -313,9 +374,10 @@ for arg in "$@"; do
         --flatpak) CHECK_FLATPAK=1 ;;
         --snap)    CHECK_SNAP=1 ;;
         --brew)    CHECK_BREW=1 ;;
+        --mise)    CHECK_MISE=1 ;;
         up)        DO_UPDATE=1 ;;
         *)
-            echo "Usage: $0 os=<arch|ubuntu|fedora|suse> [--terminal=<terminal>] [--flatpak] [--snap] [--brew] [up]"
+            echo "Usage: $0 os=<arch|ubuntu|fedora|suse> [--terminal=<terminal>] [--flatpak] [--snap] [--brew] [--mise] [up]"
             exit 1
             ;;
     esac

@@ -496,6 +496,7 @@ terminal = "kitty"
 flatpak = true
 snap = false
 brew = false
+mise = false
 
 # --- Weather ---
 [widgets.weather]

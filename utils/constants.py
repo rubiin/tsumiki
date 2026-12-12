@@ -461,6 +461,7 @@ DEFAULT_CONFIG = {
             "flatpak": False,
             "snap": False,
             "brew": False,
+            "mise": False,
         },
         "usb_manager": {
             "label_format": "",

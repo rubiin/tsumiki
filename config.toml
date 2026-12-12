@@ -401,6 +401,7 @@ auto_hide = false
 flatpak = true
 snap = false
 brew = false
+mise = false
 
 [widgets.volume]
 tooltip = true
