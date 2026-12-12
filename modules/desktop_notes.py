@@ -9,6 +9,7 @@ from time import monotonic
 from fabric.utils import Gdk, GLib, Gtk
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
+from fabric.widgets.overlay import Overlay
 from fabric.widgets.eventbox import EventBox
 from fabric.widgets.label import Label
 
@@ -283,8 +284,8 @@ class NotesLayer:
 
         x, y = widget.translate_coordinates(self.overlay, 0, 0)
         self.hint.set_text(text)
-        self.hint.set_halign(Gtk.Align.START)
-        self.hint.set_valign(Gtk.Align.START)
+        self.hint.set_halign("start")
+        self.hint.set_valign("start")
         self.hint.set_margin_start(max(0, x - 2))
         self.hint.set_margin_top(y - 26 if y >= 28 else y + 28)
         was_visible = self.hint.get_visible()
@@ -355,7 +356,7 @@ class DesktopNotes(BaseWindow):
             child=Box(h_expand=True, v_expand=True),
         )
         self.background.connect("button-press-event", self._on_background_press)
-        self.overlay = Gtk.Overlay()
+        self.overlay = Overlay()
         self.overlay.add(self.background)
 
         super().__init__(

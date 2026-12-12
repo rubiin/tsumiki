@@ -12,6 +12,7 @@ from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.centerbox import CenterBox
 from fabric.widgets.image import Image
+from fabric.widgets.flowbox import FlowBox
 from fabric.widgets.label import Label
 from fabric.widgets.overlay import Overlay
 from fabric.widgets.scrolledwindow import ScrolledWindow
@@ -213,17 +214,17 @@ class WallpaperGrid(ScrolledWindow):
         # move keyboard focus to the current wallpaper once hyprpaper says which it is
         self._focus_current = False
 
-        self.flowbox = Gtk.FlowBox(
+        self.flowbox = FlowBox(
             homogeneous=True,
-            selection_mode=Gtk.SelectionMode.NONE,
+            selection_mode="none",
             min_children_per_line=self._columns,
             max_children_per_line=self._columns,
             row_spacing=6,
             column_spacing=6,
-            valign=Gtk.Align.START,
+            valign="start",
+            name="wallpaper-grid"
         )
-        self.flowbox.set_name("wallpaper-grid")
-        self.flowbox.show()
+
         self.empty_label = Label(name="wallpaper-empty", visible=False)
 
         super().__init__(
