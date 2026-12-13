@@ -107,38 +107,36 @@ class UpdatesHoverRevealTest(unittest.TestCase):
 
 
 class DetectOsTest(unittest.TestCase):
-    """OS detection maps /etc/os-release IDs to supported update backends."""
+    """OS detection maps distro IDs to supported update backends."""
 
-    def _detect(self, os_release: str) -> str:
-        with mock.patch("widgets.updates.Path.read_text", return_value=os_release):
+    def _detect(self, os_id: str = "", id_like: str = "") -> str:
+        values = {"ID": os_id, "ID_LIKE": id_like}
+        with mock.patch("widgets.updates.GLib.get_os_info", side_effect=values.get):
             return detect_os()
 
     def test_detects_arch(self):
-        self.assertEqual(self._detect('ID=arch\nID_LIKE=arch\n'), "arch")
+        self.assertEqual(self._detect("arch", "arch"), "arch")
 
     def test_detects_arch_like(self):
-        self.assertEqual(self._detect('ID=manjaro\nID_LIKE=arch\n'), "arch")
+        self.assertEqual(self._detect("manjaro", "arch"), "arch")
 
     def test_detects_ubuntu(self):
-        self.assertEqual(self._detect('ID=ubuntu\nID_LIKE=debian\n'), "ubuntu")
+        self.assertEqual(self._detect("ubuntu", "debian"), "ubuntu")
 
     def test_detects_debian_as_ubuntu_backend(self):
-        self.assertEqual(self._detect('ID=debian\n'), "ubuntu")
+        self.assertEqual(self._detect("debian"), "ubuntu")
 
     def test_detects_fedora(self):
-        self.assertEqual(self._detect('ID=fedora\n'), "fedora")
+        self.assertEqual(self._detect("fedora"), "fedora")
 
     def test_detects_opensuse(self):
-        self.assertEqual(
-            self._detect('ID=opensuse-tumbleweed\nID_LIKE="opensuse suse"\n'),
-            "suse",
-        )
+        self.assertEqual(self._detect("opensuse-tumbleweed", "opensuse suse"), "suse")
 
     def test_detects_sles(self):
-        self.assertEqual(self._detect('ID=sles\nID_LIKE="suse"\n'), "suse")
+        self.assertEqual(self._detect("sles", "suse"), "suse")
 
     def test_falls_back_to_arch_when_unknown(self):
-        self.assertEqual(self._detect('ID=gentoo\n'), "arch")
+        self.assertEqual(self._detect("gentoo"), "arch")
 
 
 class ResolveOsTest(unittest.TestCase):
