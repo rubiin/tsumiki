@@ -493,7 +493,7 @@ DEFAULT_CONFIG = {
             "pad_zero": True,  # Whether to zero-pad the update count to two digits
             "available_icon": "󰏗",
             "no_updates_icon": "󰏖",
-            "os": "arch",
+            "os": "auto",
             "hover_reveal": False,  # Whether to reveal the update count on hover
             "reveal_duration": 500,
             "interval": HIGH_POLL_INTERVAL,

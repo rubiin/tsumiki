@@ -1223,8 +1223,9 @@
             },
             "os": {
               "type": "string",
-              "default": "arch",
-              "description": "The operating system for updates."
+              "enum": ["auto", "arch", "ubuntu", "fedora", "suse"],
+              "default": "auto",
+              "description": "The operating system for updates. Use 'auto' to detect from /etc/os-release."
             },
             "hover_reveal": {
               "type": "boolean",

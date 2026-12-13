@@ -9,7 +9,7 @@ import unittest
 from unittest import mock
 
 from shared.widget_container import ButtonWidget
-from widgets.updates import UpdatesWidget
+from widgets.updates import UpdatesWidget, detect_os
 
 
 def make_widget(**config) -> UpdatesWidget:
@@ -104,6 +104,63 @@ class UpdatesHoverRevealTest(unittest.TestCase):
 
     def test_hover_reveal_is_off_unless_configured(self):
         self.assertFalse(self._build().call_args.kwargs["hover_reveal"])
+
+
+class DetectOsTest(unittest.TestCase):
+    """OS detection maps /etc/os-release IDs to supported update backends."""
+
+    def _detect(self, os_release: str) -> str:
+        with mock.patch("widgets.updates.Path.read_text", return_value=os_release):
+            return detect_os()
+
+    def test_detects_arch(self):
+        self.assertEqual(self._detect('ID=arch\nID_LIKE=arch\n'), "arch")
+
+    def test_detects_arch_like(self):
+        self.assertEqual(self._detect('ID=manjaro\nID_LIKE=arch\n'), "arch")
+
+    def test_detects_ubuntu(self):
+        self.assertEqual(self._detect('ID=ubuntu\nID_LIKE=debian\n'), "ubuntu")
+
+    def test_detects_debian_as_ubuntu_backend(self):
+        self.assertEqual(self._detect('ID=debian\n'), "ubuntu")
+
+    def test_detects_fedora(self):
+        self.assertEqual(self._detect('ID=fedora\n'), "fedora")
+
+    def test_detects_opensuse(self):
+        self.assertEqual(
+            self._detect('ID=opensuse-tumbleweed\nID_LIKE="opensuse suse"\n'),
+            "suse",
+        )
+
+    def test_detects_sles(self):
+        self.assertEqual(self._detect('ID=sles\nID_LIKE="suse"\n'), "suse")
+
+    def test_falls_back_to_arch_when_unknown(self):
+        self.assertEqual(self._detect('ID=gentoo\n'), "arch")
+
+
+class ResolveOsTest(unittest.TestCase):
+    """Config 'os' resolves to a supported backend name."""
+
+    def test_auto_uses_detection(self):
+        widget = make_widget(os="auto")
+        with mock.patch("widgets.updates.detect_os", return_value="fedora") as detect:
+            self.assertEqual(widget._resolve_os(), "fedora")
+        detect.assert_called_once_with()
+
+    def test_explicit_value_passes_through(self):
+        widget = make_widget(os="ubuntu")
+        with mock.patch("widgets.updates.detect_os") as detect:
+            self.assertEqual(widget._resolve_os(), "ubuntu")
+        detect.assert_not_called()
+
+    def test_unknown_value_falls_back_to_detection(self):
+        widget = make_widget(os="gentoo")
+        with mock.patch("widgets.updates.detect_os", return_value="arch") as detect:
+            self.assertEqual(widget._resolve_os(), "arch")
+        detect.assert_called_once_with()
 
 
 if __name__ == "__main__":
