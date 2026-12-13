@@ -1,5 +1,6 @@
 import json
 from datetime import datetime
+from pathlib import Path
 
 from fabric.utils import (
     cooldown,
@@ -12,6 +13,43 @@ from utils.functions import get_defaults
 from utils.process import run_command_async
 
 _UPDATES_DEFAULTS = get_defaults("widgets.updates", {})
+
+_SUPPORTED_OS = {"arch", "ubuntu", "fedora", "suse"}
+
+
+def detect_os() -> str:
+    """Detect the distro family for update checks."""
+    os_release = {}
+    for path in ("/etc/os-release", "/usr/lib/os-release"):
+        try:
+            content = Path(path).read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for line in content.splitlines():
+            if "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            os_release[key] = value.strip().strip('"')
+        if os_release:
+            break
+
+    os_id = os_release.get("ID", "").lower()
+    id_like = os_release.get("ID_LIKE", "").lower()
+    tokens = {os_id, *id_like.split()}
+
+    if "arch" in tokens:
+        return "arch"
+    if "ubuntu" in tokens or "debian" in tokens:
+        return "ubuntu"
+    if "fedora" in tokens or "rhel" in tokens:
+        return "fedora"
+    if "suse" in tokens or "opensuse" in tokens or os_id.startswith("opensuse"):
+        return "suse"
+
+    logger.warning(
+        f"[UpdatesWidget] Unsupported OS '{os_id}' detected, falling back to arch."
+    )
+    return "arch"
 
 
 class UpdatesWidget(ButtonWidget):
@@ -51,9 +89,20 @@ class UpdatesWidget(ButtonWidget):
         # reusing the fabricator to call specified intervals
         self._add_delayed_repeater(1000, self._should_update)
 
+    def _resolve_os(self) -> str:
+        configured = str(self.config.get("os", _UPDATES_DEFAULTS["os"])).lower()
+        if configured == "auto":
+            return detect_os()
+        if configured in _SUPPORTED_OS:
+            return configured
+        logger.warning(
+            f"[UpdatesWidget] Unknown os '{configured}', falling back to auto-detect."
+        )
+        return detect_os()
+
     def _build_base_command(self) -> str:
         script = f"{ASSETS_DIR}/scripts/systemupdates.sh"
-        command = [f"{script} os={self.config.get('os', 'linux')}"]
+        command = [f"{script} os={self._resolve_os()}"]
 
         # Add terminal option
         command.append(f"--terminal={self.config.get('terminal', 'kitty')}")
