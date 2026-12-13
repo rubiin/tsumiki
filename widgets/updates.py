@@ -1,8 +1,8 @@
 import json
 from datetime import datetime
-from pathlib import Path
 
 from fabric.utils import (
+    GLib,
     cooldown,
     logger,
 )
@@ -19,23 +19,9 @@ _SUPPORTED_OS = {"arch", "ubuntu", "fedora", "suse"}
 
 def detect_os() -> str:
     """Detect the distro family for update checks."""
-    os_release = {}
-    for path in ("/etc/os-release", "/usr/lib/os-release"):
-        try:
-            content = Path(path).read_text(encoding="utf-8")
-        except OSError:
-            continue
-        for line in content.splitlines():
-            if "=" not in line:
-                continue
-            key, value = line.split("=", 1)
-            os_release[key] = value.strip().strip('"')
-        if os_release:
-            break
-
-    os_id = os_release.get("ID", "").lower()
-    id_like = os_release.get("ID_LIKE", "").lower()
-    tokens = {os_id, *id_like.split()}
+    distro_id = (GLib.get_os_info("ID") or "").lower()
+    id_like = (GLib.get_os_info("ID_LIKE") or "").lower()
+    tokens = {distro_id, *id_like.split()}
 
     if "arch" in tokens:
         return "arch"
@@ -43,11 +29,11 @@ def detect_os() -> str:
         return "ubuntu"
     if "fedora" in tokens or "rhel" in tokens:
         return "fedora"
-    if "suse" in tokens or "opensuse" in tokens or os_id.startswith("opensuse"):
+    if "suse" in tokens or "opensuse" in tokens or distro_id.startswith("opensuse"):
         return "suse"
 
     logger.warning(
-        f"[UpdatesWidget] Unsupported OS '{os_id}' detected, falling back to arch."
+        f"[UpdatesWidget] Unsupported OS '{distro_id}' detected, falling back to arch."
     )
     return "arch"
 
