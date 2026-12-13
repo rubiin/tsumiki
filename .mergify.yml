@@ -12,7 +12,7 @@ queue_rules:
     merge_method: merge
     update_method: rebase
     merge_conditions:
-      - status-success = pre-commit.ci - pr
+      - check-success = pre-commit.ci - pr
       - check-success = @gitguardian/GitGuardian Security Checks
       - check-success = @github-actions/Analyze (python)
       - check-success = @github-actions/build
@@ -23,7 +23,7 @@ queue_rules:
     # PR leaves it conflicting forever.
     update_method: rebase
     merge_conditions:
-      - status-success = pre-commit.ci - pr
+      - check-success = pre-commit.ci - pr
       - check-success = @gitguardian/GitGuardian Security Checks
       - check-success = @github-actions/Analyze (python)
 
