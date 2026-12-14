@@ -23,12 +23,12 @@ from utils.functions import send_notification, write_toml_file
 from utils.singleton import SingletonMixin
 from utils.types import (
     Anchor,
-    Bar_Location,
     Bar_Panel_Style,
     Bar_Widget_Style,
     Data_Unit,
     Dock_Behavior,
     Layer,
+    Location,
     Orientation,
     Popover_Transition,
     Reveal_Animations,
@@ -445,7 +445,7 @@ class SettingsGUI(SingletonMixin, Window):
         enums = {
             "layer": get_literal_values(Layer),
             "anchor": get_literal_values(Anchor),
-            "location": get_literal_values(Bar_Location),
+            "location": get_literal_values(Location),
             "orientation": get_literal_values(Orientation),
             "transition_type": get_literal_values(Reveal_Animations),
             "mode": get_literal_values(Widget_Mode),

@@ -44,7 +44,7 @@ class SwitcherPollTest(unittest.TestCase):
         with mock.patch(
             "utils.functions.is_app_running", return_value=running
         ) as is_up:
-            for _ in range(times):
+            for _args in range(times):
                 widget._update_ui()
         return is_up
 
