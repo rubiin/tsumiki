@@ -90,6 +90,7 @@ Bar_Widget_Style = Literal[
     "default", "flat", "shadow", "bordered", "leaf", "leaf-inverse"
 ]
 
+
 # Helper function to extract values from Literal types
 def get_literal_values(literal_type) -> list[str]:
     """Extract the string values from a Literal type."""
