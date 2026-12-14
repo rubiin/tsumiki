@@ -1,11 +1,11 @@
-from typing import TypedDict
+from typing import Literal, TypedDict
 
 from .types import (
     Anchor,
-    Bar_Location,
     Data_Unit,
     Dock_Behavior,
     Layer,
+    Location,
     Orientation,
     Osd_Type,
     Popover_Transition,
@@ -28,7 +28,6 @@ BaseConfig = TypedDict("BaseConfig", {"tooltip": bool})
 Layout = TypedDict(
     "Layout", {"left": list[str], "middle": list[str], "right": list[str]}
 )
-
 
 # WallPaper configuration
 WallPaper = TypedDict(
@@ -117,10 +116,10 @@ SystemTray = TypedDict(
         "overrides": dict[str, str],
         "hide_when_empty": bool,
         "tooltip": bool,
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
 )
 
 
@@ -335,7 +334,7 @@ OSD = TypedDict(
         "anchor": Anchor,
         "layer": Layer,
         "percentage": bool,
-        "orientation": str,
+        "orientation": Orientation,
         "style": str,
         "icon_size": int,
         "transition_type": Reveal_Animations,
@@ -343,7 +342,6 @@ OSD = TypedDict(
         "osds": list[Osd_Type],
     },
 )
-
 
 # Dock configuration
 Dock = TypedDict(
@@ -366,7 +364,6 @@ Dock = TypedDict(
         "layer": Layer,
     },
 )
-
 
 # Launcher configuration
 Launcher = TypedDict(
@@ -392,18 +389,16 @@ Launcher = TypedDict(
     },
 )
 
-
 Bar = TypedDict(
     "Bar",
     {
-        "location": Bar_Location,
+        "location": Location,
         "layer": Layer,
         "exclusive": bool,
         "auto_hide": bool,
         "auto_hide_timeout": int,
     },
 )
-
 
 # Screenkey configuration
 Screenkey = TypedDict(
@@ -412,8 +407,8 @@ Screenkey = TypedDict(
         "enabled": bool,
         "visualizer_enabled": bool,
         "fade_timeout": int,
-        "layer": str,
-        "anchor": str,
+        "layer": Layer,
+        "anchor": Anchor,
         "char_limit": int,
         "history_limit": int,
         "custom_separator": str,
@@ -428,7 +423,6 @@ Screenkey = TypedDict(
     },
 )
 
-
 Polkit = TypedDict(
     "Polkit",
     {
@@ -440,7 +434,6 @@ Polkit = TypedDict(
         "auth_timeout": int,
     },
 )
-
 
 # Modules configuration
 Modules = TypedDict(
@@ -463,7 +456,6 @@ Modules = TypedDict(
         "cheatsheet": CheatsheetModule,
     },
 )
-
 
 Popover = TypedDict(
     "Popover",
@@ -519,10 +511,10 @@ Mpris = TypedDict(
         "hide_when_no_player": bool,
         "ignore": list[str],
         "player_priority": list[str],
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
 )
 
 # Memory configuration
@@ -536,7 +528,6 @@ Memory = TypedDict(
         "unit": Data_Unit,
     },
 )
-
 
 Gpu = TypedDict(
     "Gpu",
@@ -558,7 +549,6 @@ Submap = TypedDict(
     },
 )
 
-
 # Network configuration
 NetworkUsage = TypedDict(
     "NetworkUsage",
@@ -573,10 +563,10 @@ NetworkUsage = TypedDict(
         "kb_digits": int,
         "mb_digits": int,
         "compact_mode": bool,
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
 )
 
 # Storage configuration
@@ -634,12 +624,11 @@ AIUsage = TypedDict(
         "show_reset": bool,
         "reset_countdown": bool,
         "providers": dict[str, bool],
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
 )
-
 
 # Updates configuration
 Updates = TypedDict(
@@ -650,7 +639,7 @@ Updates = TypedDict(
         "pad_zero": bool,
         "available_icon": str,
         "no_updates_icon": str,
-        "os": str,
+        "os": Literal["auto", "arch", "ubuntu", "fedora", "suse"],
         "hover_reveal": bool,
         "reveal_duration": int,
         "terminal": str,
@@ -663,7 +652,6 @@ Updates = TypedDict(
         "mise": bool,
     },
 )
-
 
 # Bluetooth configuration
 BlueTooth = TypedDict(
@@ -691,10 +679,10 @@ Weather = TypedDict(
         "hover_reveal": bool,
         "reveal_duration": int,
         "provider": Weather_Provider,
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
 )
 
 Launcher_Button = TypedDict("LauncherButton", {"tooltip": bool, "label_format": str})
@@ -752,10 +740,10 @@ ClipBoard = TypedDict(
         "enable_pinning": bool,
         "show_images": bool,
         "item_tooltip": bool,
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
 )
 
 Kanban = TypedDict(
@@ -787,10 +775,10 @@ EmojiPicker = TypedDict(
         "label_format": str,
         "per_row": int,
         "per_column": int,
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
 )
 
 
@@ -815,10 +803,10 @@ DateTimeMenu = TypedDict(
         "clock_format": str,
         "dropdown_show_seconds": bool,
         "reveal_duration": int,
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
 )
 
 
@@ -874,10 +862,10 @@ USBManager = TypedDict(
         "min_size_gb": float,
         "ignored_filesystems": list[str],
         "ignored_labels": list[str],
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
 )
 
 # Hyprpicker configuration
@@ -901,10 +889,10 @@ Collapsible_Group = TypedDict(
         "label_format": str,
         "tooltip": str,
         "style_classes": list[str],
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
     total=False,
 )
 
@@ -969,10 +957,10 @@ QuickSettings = TypedDict(
         "user": UserConfig,
         "controls": ControlsConfig,
         "toggles": list[str],
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
 )
 
 
@@ -993,10 +981,10 @@ CloudflareWarp = TypedDict(
         "label_format": str,
         "connected_icon": str,
         "disconnected_icon": str,
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
 )
 
 # DNS switcher configuration
@@ -1005,10 +993,10 @@ DNSSwitcher = TypedDict(
     {
         "tooltip": bool,
         "label_format": str,
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
 )
 
 # Language configuration
@@ -1119,10 +1107,10 @@ GitHubTray = TypedDict(
         "alerts": dict,
         "local_editor": str,
         "local_projects": dict,
-            "left_click": str,
+        "left_click": str,
         "right_click": str,
         "middle_click": str,
-},
+    },
 )
 
 

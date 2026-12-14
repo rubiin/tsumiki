@@ -103,9 +103,7 @@ class PopoverMixin:
             return True
         if slot == "left_click":
             config = getattr(self, "config", None)
-            action = (
-                config.get("left_click", "") if isinstance(config, dict) else ""
-            )
+            action = config.get("left_click", "") if isinstance(config, dict) else ""
             if action in (None, ""):
                 self.show_popover()
                 return True

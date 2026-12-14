@@ -270,9 +270,7 @@ class DispatchDropdownTest(ClickActionTestBase):
         self._register(other, "other")
         for slot in CLICK_SLOTS:
             with self.subTest(slot=slot):
-                trigger = FakeWidget(
-                    toplevel=bar, config={slot: "dropdown:other"}
-                )
+                trigger = FakeWidget(toplevel=bar, config={slot: "dropdown:other"})
                 self.assertIs(True, dispatch_dropdown(trigger, slot))
         self.assertEqual(len(CLICK_SLOTS), other.toggle_popover.call_count)
 
@@ -396,9 +394,7 @@ class EventSlotTest(ClickActionTestBase):
         cases = {1: "left_click", 2: "middle_click", 3: "right_click"}
         for button, expected in cases.items():
             with self.subTest(button=button):
-                self.assertEqual(
-                    expected, button_slot(SimpleNamespace(button=button))
-                )
+                self.assertEqual(expected, button_slot(SimpleNamespace(button=button)))
         for button in [0, 4, 5, None, "1"]:
             with self.subTest(button=repr(button)):
                 self.assertIsNone(button_slot(SimpleNamespace(button=button)))

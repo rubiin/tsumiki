@@ -72,9 +72,7 @@ def register_popover(owner: Any, name: str) -> None:
 def unregister_popover(owner: Any, name: str) -> None:
     """Remove only entries owned by *owner* under *name*."""
     _ENTRIES[:] = [
-        entry
-        for entry in _ENTRIES
-        if not (entry.owner is owner and entry.name == name)
+        entry for entry in _ENTRIES if not (entry.owner is owner and entry.name == name)
     ]
 
 
