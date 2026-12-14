@@ -1,15 +1,20 @@
 ---
-import Default from '@astrojs/starlight/components/LanguageSelect.astro';
+import Default from "@astrojs/starlight/components/LanguageSelect.astro";
 ---
-
 
 <div class="language-select-wrapper">
   <Default {...Astro.props} />
   <div class="translation-help-tooltip">
     <div class="help-content">
-      <p><strong>Your language is missing?</strong></p>
+      <p>
+        <strong>Your language is missing?</strong>
+      </p>
       <p>Help us translate this documentation!</p>
-      <a href="https://github.com/HyDE-Project/hyde-site?tab=readme-ov-file#translating" target="_blank" rel="noopener noreferrer">
+      <a
+        href="https://github.com/HyDE-Project/hyde-site?tab=readme-ov-file#translating"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         See how to contribute translations →
       </a>
     </div>
@@ -54,7 +59,7 @@ import Default from '@astrojs/starlight/components/LanguageSelect.astro';
   }
 
   .help-content::before {
-    content: '';
+    content: "";
     position: absolute;
     top: -6px;
     right: 16px;
