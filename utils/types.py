@@ -84,9 +84,9 @@ Widget_Style = Literal[
     "leaf-inverse",
 ]
 
-Bar_Panel_Style = Literal["default", "floating", "scoop"]
+Panel_Style = Literal["default", "floating", "scoop"]
 
-Bar_Widget_Style = Literal[
+Widget_Style = Literal[
     "default", "flat", "shadow", "bordered", "leaf", "leaf-inverse"
 ]
 

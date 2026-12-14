@@ -23,13 +23,12 @@ from utils.functions import send_notification, write_toml_file
 from utils.singleton import SingletonMixin
 from utils.types import (
     Anchor,
-    Bar_Panel_Style,
-    Bar_Widget_Style,
     Data_Unit,
     Dock_Behavior,
     Layer,
     Location,
     Orientation,
+    Panel_Style,
     Popover_Transition,
     Reveal_Animations,
     Temperature_Unit,
@@ -641,8 +640,8 @@ class SettingsGUI(SingletonMixin, Window):
         }
 
         bar_style_options = {
-            "panel": get_literal_values(Bar_Panel_Style),
-            "widget": get_literal_values(Bar_Widget_Style),
+            "panel": get_literal_values(Panel_Style),
+            "widget": get_literal_values(Widget_Style),
         }
 
         if path == "theme.bar.style" and key in bar_style_options:
