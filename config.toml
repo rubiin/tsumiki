@@ -246,7 +246,7 @@ clock_format = "12h"
 dropdown_show_seconds = false
 hover_reveal = false
 reveal_duration = 500
-left_click = "dropdown:weather"
+left_click = "dropdown:date_menu"
 right_click = ""
 middle_click = ""
 
