@@ -53,7 +53,7 @@ Orientation = Literal["vertical", "horizontal"]
 
 Dock_Behavior = Literal["always_show", "intellihide"]
 
-Bar_Location = Literal["top", "bottom"]
+Location = Literal["top", "bottom"]
 
 Data_Unit = Literal["kb", "mb", "gb", "tb"]
 
