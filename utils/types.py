@@ -3,7 +3,6 @@ from typing import Literal, get_args
 
 Layer = Literal["background", "bottom", "top", "overlay"]
 
-
 Anchor = Literal[
     "center-left",
     "center",
@@ -17,7 +16,6 @@ Anchor = Literal[
     "bottom-right",
 ]
 
-
 Temperature_Unit = Literal["celsius", "fahrenheit"]
 
 Wind_Speed_Unit = Literal["mph", "kmh"]
@@ -28,11 +26,9 @@ Time_Format = Literal["12h", "24h"]
 
 Keyboard_Mode = Literal["none", "exclusive", "on-demand"]
 
-
 Power_Options = Literal["shutdown", "reboot", "hibernate", "suspend", "lock", "logout"]
 
 Widget_Mode = Literal["circular", "graph", "label"]
-
 
 Reveal_Animations = Literal[
     "none", "crossfade", "slide-right", "slide-left", "slide-up", "slide-down"
@@ -65,7 +61,6 @@ Slider_Type = Literal["brightness", "volume", "microphone"]
 
 Title_Fallback = Literal["class", "title"]
 
-
 # Theme enums
 Theme_Scheme = Literal[
     "scheme-tonal-spot",
@@ -94,7 +89,6 @@ Bar_Panel_Style = Literal["default", "floating", "scoop"]
 Bar_Widget_Style = Literal[
     "default", "flat", "shadow", "bordered", "leaf", "leaf-inverse"
 ]
-
 
 # Helper function to extract values from Literal types
 def get_literal_values(literal_type) -> list[str]:
