@@ -17,6 +17,7 @@ def make_widget(**config) -> UpdatesWidget:
     widget = UpdatesWidget.__new__(UpdatesWidget)
     widget.config = {"label_format": "{total}", **config}
     widget.label_format = widget.config["label_format"]
+    widget._hover_reveal = False
     widget.set_tooltip_if_enabled = mock.Mock()
     widget.set_visible = mock.Mock()
     widget.is_visible = mock.Mock(return_value=True)
@@ -75,13 +76,44 @@ class UpdatesTotalFieldTest(unittest.TestCase):
 
 
 class UpdatesHoverRevealTest(unittest.TestCase):
-    """The widget forwards ``hover_reveal`` to the panel label builder.
+    """Hover-reveal keeps the updates icon visible and reveals only the count."""
 
-    The revealer itself is built by ``add_formatted_label``; what must not be
-    lost again is the wiring that tells it to build one.
-    """
+    def test_hover_reveal_builds_visible_icon_and_revealer(self):
+        with (
+            mock.patch.object(ButtonWidget, "__init__", autospec=True) as base_init,
+            mock.patch.object(ButtonWidget, "add_formatted_label") as add_label,
+            mock.patch.object(UpdatesWidget, "connect"),
+            mock.patch.object(UpdatesWidget, "_check_update"),
+            mock.patch.object(UpdatesWidget, "_add_delayed_repeater"),
+            mock.patch("widgets.updates.nerd_font_icon") as icon,
+            mock.patch("widgets.updates.Revealer") as revealer,
+            mock.patch("widgets.updates.Label") as label,
+        ):
+            container = mock.Mock()
+            base_init.side_effect = lambda self, **_kwargs: (
+                setattr(self, "config", {
+                    "label_format": "{total}",
+                    "hover_reveal": True,
+                    "reveal_duration": 250,
+                    "no_updates_icon": "󰏖",
+                }),
+                setattr(self, "container_box", container),
+            )
+            UpdatesWidget()
 
-    def _build(self, **config):
+        icon.assert_called_once()
+        self.assertEqual("󰏖", icon.call_args.kwargs["icon"])
+        label.assert_called_once()
+        revealer.assert_called_once_with(
+            child=label.return_value,
+            transition_duration=250,
+            transition_type="slide_right",
+        )
+        container.add.assert_any_call(icon.return_value)
+        container.add.assert_any_call(revealer.return_value)
+        add_label.assert_not_called()
+
+    def test_hover_reveal_is_off_unless_configured(self):
         with (
             mock.patch.object(ButtonWidget, "__init__", autospec=True) as base_init,
             mock.patch.object(ButtonWidget, "add_formatted_label") as add_label,
@@ -90,20 +122,11 @@ class UpdatesHoverRevealTest(unittest.TestCase):
             mock.patch.object(UpdatesWidget, "_add_delayed_repeater"),
         ):
             base_init.side_effect = lambda self, **_kwargs: setattr(
-                self, "config", {"label_format": "{total}", **config}
+                self, "config", {"label_format": "{total}"}
             )
             UpdatesWidget()
 
-        return add_label
-
-    def test_hover_reveal_is_forwarded(self):
-        add_label = self._build(hover_reveal=True, reveal_duration=250)
-
-        self.assertTrue(add_label.call_args.kwargs["hover_reveal"])
-        self.assertEqual(250, add_label.call_args.kwargs["reveal_duration"])
-
-    def test_hover_reveal_is_off_unless_configured(self):
-        self.assertFalse(self._build().call_args.kwargs["hover_reveal"])
+        self.assertFalse(add_label.call_args.kwargs["hover_reveal"])
 
 
 class DetectOsTest(unittest.TestCase):

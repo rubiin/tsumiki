@@ -6,11 +6,14 @@ from fabric.utils import (
     cooldown,
     logger,
 )
+from fabric.widgets.label import Label
+from fabric.widgets.revealer import Revealer
 
-from shared.widget_container import ButtonWidget
+from shared.widget_container import ButtonWidget, format_panel_label
 from utils.constants import ASSETS_DIR
 from utils.functions import get_defaults
 from utils.process import run_command_async
+from utils.widget_utils import nerd_font_icon
 
 _UPDATES_DEFAULTS = get_defaults("widgets.updates", {})
 
@@ -55,17 +58,39 @@ class UpdatesWidget(ButtonWidget):
         self.label_format = self.config.get(
             "label_format", _UPDATES_DEFAULTS["label_format"]
         )
-        self.add_formatted_label(
-            self.label_format,
-            self.config.get("no_updates_icon", _UPDATES_DEFAULTS["no_updates_icon"]),
-            hover_reveal=self.config.get(
-                "hover_reveal", _UPDATES_DEFAULTS["hover_reveal"]
-            ),
-            reveal_duration=self.config.get(
-                "reveal_duration", _UPDATES_DEFAULTS["reveal_duration"]
-            ),
-            total=self._format_total(0),
+        self._hover_reveal = self.config.get(
+            "hover_reveal", _UPDATES_DEFAULTS["hover_reveal"]
         )
+        initial_icon = self.config.get(
+            "no_updates_icon", _UPDATES_DEFAULTS["no_updates_icon"]
+        )
+
+        if self._hover_reveal:
+            self._updates_icon = nerd_font_icon(
+                icon=initial_icon,
+                props={"style_classes": ["panel-font-icon"]},
+            )
+            self.container_box.add(self._updates_icon)
+            self.panel_label = Label(style_classes=["panel-text", "panel-format"])
+            self.revealer = Revealer(
+                child=self.panel_label,
+                transition_duration=self.config.get(
+                    "reveal_duration", _UPDATES_DEFAULTS["reveal_duration"]
+                ),
+                transition_type="slide_right",
+            )
+            self.container_box.add(self.revealer)
+            self._set_update_display(initial_icon, self._format_total(0))
+        else:
+            self.add_formatted_label(
+                self.label_format,
+                initial_icon,
+                hover_reveal=False,
+                reveal_duration=self.config.get(
+                    "reveal_duration", _UPDATES_DEFAULTS["reveal_duration"]
+                ),
+                total=self._format_total(0),
+            )
 
         self.connect("button-press-event", self.on_click)
 
@@ -120,6 +145,15 @@ class UpdatesWidget(ButtonWidget):
             return str(total)
         return str(total).rjust(2, "0")
 
+    def _set_update_display(self, icon: str, total: str) -> None:
+        if self._hover_reveal:
+            self._updates_icon.set_label(icon)
+            self.panel_label.set_markup(
+                format_panel_label(self.label_format, "", total=total)
+            )
+            return
+        self.refresh_formatted_label(icon, total=total)
+
     def _update_values(self, value: str):
         """Update the UI based on the returned update data."""
         try:
@@ -133,7 +167,7 @@ class UpdatesWidget(ButtonWidget):
                     "no_updates_icon", _UPDATES_DEFAULTS["no_updates_icon"]
                 )
             )
-            self.refresh_formatted_label(icon, total=self._format_total(total))
+            self._set_update_display(icon, self._format_total(total))
 
             # Tooltip
             self.set_tooltip_if_enabled(
