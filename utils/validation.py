@@ -388,7 +388,7 @@ _VALID_LABEL_FORMATS = {
     },
     "battery": {
         "label_format": set(
-            ["percent", "time_remaining", "capacity", "temperature", "state"]
+            ["icon", "percent", "time_remaining", "capacity", "temperature", "state"]
         ),
     },
     "network_usage": {
@@ -397,6 +397,7 @@ _VALID_LABEL_FORMATS = {
     "weather": {
         "label_format": set(
             [
+                "icon",
                 "temperature",
                 "condition",
                 "location",
@@ -427,25 +428,25 @@ _VALID_LABEL_FORMATS = {
         "label_format": set(["submap"]),
     },
     "updates": {
-        "label_format": set(["total"]),
+        "label_format": set(["icon", "total"]),
     },
     "hypridle": {
-        "label_format": set(["state"]),
+        "label_format": set(["icon", "state"]),
     },
     "hyprsunset": {
-        "label_format": set(["state"]),
+        "label_format": set(["icon", "state"]),
     },
     "bluetooth": {
-        "label_format": set(["state"]),
+        "label_format": set(["icon", "state"]),
     },
     "cloudflare_warp": {
-        "label_format": set(["state"]),
+        "label_format": set(["icon", "state"]),
     },
     "dns_switcher": {
         "label_format": set(["current_dns"]),
     },
     "microphone": {
-        "label_format": set(["state"]),
+        "label_format": set(["icon", "state"]),
     },
     "ocr": {
         "label_format": set(["lang"]),

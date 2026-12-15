@@ -1,7 +1,8 @@
-"""Tests for the ``{total}`` field of the updates widget's ``label_format``.
+"""Tests for the updates widget's ``{total}`` and ``{icon}`` label fields.
 
-The count is the only text field; the available/no-updates glyph is passed as
-the label's leading glyph rather than through an ``{icon}`` placeholder.
+The count is the text field; the available/no-updates glyph is the live icon,
+which fills ``{icon}`` where the template places it and otherwise leads the
+label.
 """
 
 import json
@@ -127,6 +128,28 @@ class UpdatesHoverRevealTest(unittest.TestCase):
             UpdatesWidget()
 
         self.assertFalse(add_label.call_args.kwargs["hover_reveal"])
+
+    def test_hover_reveal_keeps_the_icon_child_when_the_format_has_no_icon(self):
+        widget = make_widget(label_format="{total}")
+        widget._hover_reveal = True
+        widget._updates_icon = mock.Mock()
+        widget.panel_label = mock.Mock()
+
+        widget._set_update_display("󰏗", "03")
+
+        widget._updates_icon.set_visible.assert_called_once_with(True)
+        self.assertEqual("03", widget.panel_label.set_markup.call_args.args[0])
+
+    def test_hover_reveal_places_the_icon_in_the_label_when_asked(self):
+        widget = make_widget(label_format="{icon} {total}")
+        widget._hover_reveal = True
+        widget._updates_icon = mock.Mock()
+        widget.panel_label = mock.Mock()
+
+        widget._set_update_display("󰏗", "03")
+
+        widget._updates_icon.set_visible.assert_called_once_with(False)
+        self.assertEqual("󰏗 03", widget.panel_label.set_markup.call_args.args[0])
 
 
 class DetectOsTest(unittest.TestCase):

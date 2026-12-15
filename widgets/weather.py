@@ -18,7 +18,12 @@ from fabric.widgets.svg import Svg
 from services import weather_service
 from shared.click_action import button_slot, dispatch_dropdown
 from shared.mixins import PopoverMixin
-from shared.widget_container import BoxWidget, ButtonWidget
+from shared.widget_container import (
+    BoxWidget,
+    ButtonWidget,
+    format_panel_label,
+    template_uses_field,
+)
 from utils.constants import ASSETS_DIR
 from utils.functions import (
     check_if_day,
@@ -101,9 +106,17 @@ class BaseWeatherWidget:
 
     def get_label_text(self) -> str:
         """Render ``label_format`` against the current conditions."""
-        return self.config.get(
-            "label_format", _WEATHER_DEFAULTS["label_format"]
-        ).format(
+        template = self.config.get("label_format", _WEATHER_DEFAULTS["label_format"])
+        glyph = getattr(self, "_text_icon", "")
+        # A revealed label sits next to the standalone icon, so it carries the
+        # glyph only when the format asks for it; otherwise it would duplicate.
+        if getattr(self, "_hover_reveal", False) and not template_uses_field(
+            template, "icon"
+        ):
+            glyph = ""
+        return format_panel_label(
+            template,
+            glyph,
             location=self.data["location"],
             temperature=self.get_temperature(),
             condition=self.get_description(),
@@ -394,14 +407,6 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
             **kwargs,
         )
 
-        self.weather_icon = nerd_font_icon(
-            icon="󱣶",
-            props={
-                "style_classes": ["panel-font-icon", "weather-icon"],
-            },
-        )
-        self.container_box.add(self.weather_icon)
-
         self.connect("button-press-event", self.on_button_press)
 
         self.setup_popover(
@@ -412,26 +417,39 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
 
         self.update_time = datetime.now()
 
-        self.weather_label = Label(
-            label=_("common.loading"),
-            style_classes="panel-text",
+        self._hover_reveal = self.config.get(
+            "hover_reveal", _WEATHER_DEFAULTS["hover_reveal"]
         )
-
-        self.revealer = Revealer(
-            child=self.weather_label,
-            transition_duration=self.config.get(
-                "reveal_duration", _WEATHER_DEFAULTS["reveal_duration"]
-            ),
-            transition_type="slide_right",
-            reveal_child=not self.config.get(
-                "hover_reveal", _WEATHER_DEFAULTS["hover_reveal"]
-            ),
-        )
-        self.container_box.add(self.revealer)
-
         self._weather_color = None
         self._hover_color = "#FAFAFA"
         self._hovered = False
+
+        # A revealed label shows only text, so it keeps the normal panel size;
+        # the glyph lives in the standalone icon beside it.
+        self.weather_label = Label(
+            style_classes=["panel-text"]
+            if self._hover_reveal
+            else ["panel-text", "panel-format"]
+        )
+
+        if self._hover_reveal:
+            self.weather_icon = nerd_font_icon(
+                icon="󱣶",
+                props={"style_classes": ["panel-font-icon", "weather-icon"]},
+            )
+            self.container_box.add(self.weather_icon)
+            self.revealer = Revealer(
+                child=self.weather_label,
+                transition_duration=self.config.get(
+                    "reveal_duration", _WEATHER_DEFAULTS["reveal_duration"]
+                ),
+                transition_type="slide_right",
+                child_revealed=False,
+            )
+            self.container_box.add(self.revealer)
+        else:
+            self.weather_label.set_label(_("common.loading"))
+            self.container_box.add(self.weather_label)
 
         bulk_connect(
             self,
@@ -450,12 +468,10 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
 
         if data is None:
             self.weather_label.set_label("")
-            self.weather_icon.set_markup("")
             self.set_tooltip_if_enabled(_("widget.weather.error"))
             return
 
         # Fade out before swapping icon/label, then fade back in.
-        self.weather_icon.set_opacity(0.0)
         self.weather_label.set_opacity(0.0)
 
         # Get the current weather
@@ -497,33 +513,42 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
     def _advance_panel_weather_fade(self) -> bool:
         elapsed_ms = (monotonic() - self._panel_weather_fade_started) * 1000
         progress = min(1.0, elapsed_ms / 200.0)
-        self.weather_icon.set_opacity(progress)
         self.weather_label.set_opacity(progress)
         if progress < 1.0:
             return True
-        self.weather_icon.set_opacity(1.0)
         self.weather_label.set_opacity(1.0)
         return False
 
     def _on_hover_enter(self, *_args):
         """Switch markup colors to hover-friendly color."""
+        self._hovered = True
         if self._weather_color is None:
             return
         self.update_weather_markup(self._hover_color)
 
     def _on_hover_leave(self, *_args):
         """Restore weather-specific markup colors."""
+        self._hovered = False
         if self._weather_color is None:
             return
         self.update_weather_markup(self._weather_color)
 
     def update_weather_markup(self, color):
-        self.weather_icon.set_markup(
-            f'<span foreground="{color}">{self._text_icon}</span>'
-        )
         self.weather_label.set_markup(
             f'<span foreground="{color}">{self._label_text}</span>'
         )
+        if self._hover_reveal:
+            self.weather_icon.set_markup(
+                f'<span foreground="{color}">{self._text_icon}</span>'
+            )
+            self.weather_icon.set_visible(
+                not template_uses_field(
+                    self.config.get(
+                        "label_format", _WEATHER_DEFAULTS["label_format"]
+                    ),
+                    "icon",
+                )
+            )
 
     def on_button_press(self, _, event):
         slot = button_slot(event)
@@ -558,10 +583,10 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
                 else weather_icon["icon-night"]
             )
 
+            self._label_text = self.get_label_text()
+
             color = self._hover_color if self._hovered else self._weather_color
-            self.weather_icon.set_markup(
-                f'<span foreground="{color}">{self._text_icon}</span>'
-            )
+            self.update_weather_markup(color)
 
         if (datetime.now() - self.update_time).total_seconds() < self.config.get(
             "interval", _WEATHER_DEFAULTS["interval"]

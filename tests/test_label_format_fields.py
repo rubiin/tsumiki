@@ -19,6 +19,7 @@ from widgets.weather import WeatherWidget
 
 _EXPECTED_FIELDS = {
     "battery": {
+        "icon",
         "percent",
         "time_remaining",
         "capacity",
@@ -26,6 +27,7 @@ _EXPECTED_FIELDS = {
         "state",
     },
     "weather": {
+        "icon",
         "location",
         "temperature",
         "condition",
@@ -34,9 +36,9 @@ _EXPECTED_FIELDS = {
         "sunrise",
         "sunset",
     },
-    "bluetooth": {"state"},
-    "microphone": {"state"},
-    "cloudflare_warp": {"state"},
+    "bluetooth": {"icon", "state"},
+    "microphone": {"icon", "state"},
+    "cloudflare_warp": {"icon", "state"},
     "dns_switcher": {"current_dns"},
     "ocr": {"lang"},
     "keyboard": {"layout", "caps_state", "num_state"},
@@ -216,6 +218,32 @@ class WeatherLabelFieldsTest(unittest.TestCase):
     def test_location_humidity_and_wind_are_available(self):
         widget = self._probe("{location} {humidity} {wind_speed}")
         self.assertEqual("Kathmandu 40% 12 Km/h", widget.get_label_text())
+
+    def test_icon_places_the_live_weather_glyph(self):
+        widget = self._probe("{temperature} {icon}")
+        widget._text_icon = "\u2600"
+
+        self.assertEqual("25°C \u2600", widget.get_label_text())
+
+    def test_the_live_glyph_leads_a_format_without_icon(self):
+        widget = self._probe("{temperature}")
+        widget._text_icon = "\u2600"
+
+        self.assertEqual("\u2600 25°C", widget.get_label_text())
+
+    def test_hover_reveal_leaves_the_glyph_to_the_standalone_icon(self):
+        widget = self._probe("{temperature}")
+        widget._hover_reveal = True
+        widget._text_icon = "\u2600"
+
+        self.assertEqual("25°C", widget.get_label_text())
+
+    def test_hover_reveal_keeps_an_explicit_icon_in_the_label(self):
+        widget = self._probe("{temperature} {icon}")
+        widget._hover_reveal = True
+        widget._text_icon = "\u2600"
+
+        self.assertEqual("25°C \u2600", widget.get_label_text())
 
 
 if __name__ == "__main__":

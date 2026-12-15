@@ -9,7 +9,11 @@ from fabric.utils import (
 from fabric.widgets.label import Label
 from fabric.widgets.revealer import Revealer
 
-from shared.widget_container import ButtonWidget, format_panel_label
+from shared.widget_container import (
+    ButtonWidget,
+    format_panel_label,
+    template_uses_field,
+)
 from utils.constants import ASSETS_DIR
 from utils.functions import get_defaults
 from utils.process import run_command_async
@@ -148,8 +152,14 @@ class UpdatesWidget(ButtonWidget):
     def _set_update_display(self, icon: str, total: str) -> None:
         if self._hover_reveal:
             self._updates_icon.set_label(icon)
+            icon_in_label = template_uses_field(self.label_format, "icon")
+            self._updates_icon.set_visible(not icon_in_label)
             self.panel_label.set_markup(
-                format_panel_label(self.label_format, "", total=total)
+                format_panel_label(
+                    self.label_format,
+                    icon if icon_in_label else "",
+                    total=total,
+                )
             )
             return
         self.refresh_formatted_label(icon, total=total)

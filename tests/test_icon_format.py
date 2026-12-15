@@ -33,7 +33,7 @@ class _StatProbe(StatDisplayMixin):
 
 
 class FormatPanelLabelTest(unittest.TestCase):
-    """The glyph leads the label; a fixed icon lives in the format string."""
+    """The glyph leads the label, or fills ``{icon}`` where the template puts it."""
 
     def test_the_glyph_leads_the_formatted_text(self):
         self.assertEqual("󰅚 Bluetooth", format_panel_label("Bluetooth", "󰅚"))
@@ -52,9 +52,14 @@ class FormatPanelLabelTest(unittest.TestCase):
         self.assertEqual("{bogus}", format_panel_label("{bogus}"))
         self.assertEqual("X {bogus}", format_panel_label("{bogus}", "X"))
 
-    def test_the_icon_field_is_gone(self):
-        """A fixed icon is written into the format; nothing substitutes ``{icon}``."""
-        self.assertEqual("{icon} Bluetooth", format_panel_label("{icon} Bluetooth"))
+    def test_the_icon_field_places_the_glyph_where_written(self):
+        self.assertEqual("Bluetooth 󰅚", format_panel_label("Bluetooth {icon}", "󰅚"))
+
+    def test_the_icon_field_does_not_duplicate_the_glyph(self):
+        self.assertEqual("󰅚 Bluetooth", format_panel_label("{icon} Bluetooth", "󰅚"))
+
+    def test_an_empty_icon_field_leaves_no_gap(self):
+        self.assertEqual("Bluetooth", format_panel_label("Bluetooth {icon}"))
 
 
 class StatWidgetLabelFormatTest(unittest.TestCase):
@@ -190,11 +195,13 @@ class VolumeIconConfigTest(unittest.TestCase):
         self.assertTrue(widget._icon_for_volume(50, False))
 
 
-# ``add_formatted_label``'s own definition, and github_tray re-parenting the
-# formatted label into a box so its badge can overlap it.
+# ``add_formatted_label``'s own definition, github_tray re-parenting the
+# formatted label into a box so its badge can overlap it, and updates keeping
+# the glyph visible outside the revealer when ``hover_reveal`` is on.
 _LABEL_FORMAT_EXEMPT = {
     "shared/widget_container.py",
     "widgets/github_tray/widget.py",
+    "widgets/updates.py",
 }
 
 # The widgets that used to append a sibling text label next to the formatted one.

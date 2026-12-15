@@ -13,18 +13,19 @@ Widgets are configured under `[widgets.<name>]` in `config.toml` and placed in t
 
 `label_format` is the whole panel label. The widget renders one label and there is no separate `icon` key: the glyph is written directly into `label_format` as a literal character. Any literal text in the string is kept, so the text next to a glyph is part of the format rather than a separate toggle.
 
-A widget whose glyph changes with state — Bluetooth, microphone mute, the update count, the WARP connection — supplies that glyph itself and leads the label with it, so its `label_format` holds only the text you want beside it.
+A widget whose glyph changes with state — Bluetooth, microphone mute, the update count, the WARP connection — supplies that glyph itself. By default it leads the label; a template can instead place it anywhere with `{icon}`.
 
 ```toml
 label_format = "󰌌 {layout}" # a fixed glyph plus literal text
 label_format = "🍅" # a fixed glyph only
 label_format = "Settings" # text only, no glyph
 label_format = "" # nothing at all
+label_format = "{temperature} {icon}" # a live glyph after the text
 ```
 
 This replaced the old per-widget `show_icon` boolean and the `label` / `label_text` keys, none of which are read any more — a config that still sets `show_icon` logs a warning at startup and falls back to the default.
 
-No widget substitutes an `{icon}` field any more: the glyph is a literal character in `label_format`, and a widget whose glyph changes with state supplies it ahead of the text. Widgets that print live values declare fields for them: `mpris` (`{title}`, `{artist}`, `{album}`, `{name}`), `weather` (`{location}`, `{temperature}`, `{condition}`, `{humidity}`, `{wind_speed}`, `{sunrise}`, `{sunset}`), `network_usage` (`{upload}`, `{download}`), `window_count` (`{count}`), `workspaces` (`{id}`), `updates` (`{total}`), `hypridle`, `hyprsunset`, `bluetooth`, `microphone` and `cloudflare_warp` (`{state}`), `dns_switcher` (`{current_dns}`), `ocr` (`{lang}`), `keyboard` (`{layout}`, `{caps_state}`, `{num_state}`), `language` (`{language}`), `submap` (`{submap}`), `theme_switcher` (`{theme}`), `usb_manager` (`{count}`), `github_tray` (`{unread}`) and `battery` (`{percent}`, `{time_remaining}`, `{capacity}`, `{temperature}`, `{state}`).
+`{icon}` resolves to the widget's live glyph on the widgets that render one: `weather`, `updates`, `bluetooth`, `microphone`, `cloudflare_warp`, `hypridle`, `hyprsunset` and `battery`. Every other widget writes its glyph straight into `label_format` as a literal character. Widgets that print live values declare fields for them: `mpris` (`{title}`, `{artist}`, `{album}`, `{name}`), `weather` (`{icon}`, `{location}`, `{temperature}`, `{condition}`, `{humidity}`, `{wind_speed}`, `{sunrise}`, `{sunset}`), `network_usage` (`{upload}`, `{download}`), `window_count` (`{count}`), `workspaces` (`{id}`), `updates` (`{icon}`, `{total}`), `hypridle`, `hyprsunset`, `bluetooth`, `microphone` and `cloudflare_warp` (`{icon}`, `{state}`), `dns_switcher` (`{current_dns}`), `ocr` (`{lang}`), `keyboard` (`{layout}`, `{caps_state}`, `{num_state}`), `language` (`{language}`), `submap` (`{submap}`), `theme_switcher` (`{theme}`), `usb_manager` (`{count}`), `github_tray` (`{unread}`) and `battery` (`{icon}`, `{percent}`, `{time_remaining}`, `{capacity}`, `{temperature}`, `{state}`).
 
 Indexed entries follow the same rule: a `[[collapsible_groups]]` toggle button labels itself with `label_format`, with its glyph written straight into the string.
 
@@ -157,12 +158,12 @@ snap = false
 brew = false
 ```
 
-- **`label_format`**: Variables available: `{total}` (the update count).
+- **`label_format`**: Variables available: `{icon}` (the live update glyph) and `{total}` (the update count).
 - **`pad_zero`**: Zero-pads `{total}` to two digits (`05`); zero itself stays `0`.
 - **`interval`**: Polling interval in seconds (default: 3600 = 1 hour).
 - **`os`**: Distribution for native package checking (supports `arch`, `fedora`, `ubuntu`).
 - **`flatpak`/`snap`/`brew`**: Enable checking for these package formats.
-- **`hover_reveal`**: Hide the count behind a revealer that slides open on hover (default: `false`).
+- **`hover_reveal`**: Hide the count behind a revealer that slides open on hover (default: `false`). The icon stays visible unless `label_format` places it with `{icon}`.
 - **`reveal_duration`**: Hover-reveal transition in milliseconds (default: `500`).
 
 ---
@@ -201,7 +202,7 @@ enabled = false
 message = ""
 ```
 
-Variables available in `label_format`: `{percent}`, `{time_remaining}`, `{capacity}` (battery health), `{temperature}`, `{state}` (`full` / `charging` / `discharging` / `unknown`). The level glyph leads the label.
+Variables available in `label_format`: `{icon}`, `{percent}`, `{time_remaining}`, `{capacity}` (battery health), `{temperature}`, `{state}` (`full` / `charging` / `discharging` / `unknown`). The level glyph fills `{icon}` where placed and otherwise leads the label.
 
 #### Notification options
 
@@ -259,7 +260,7 @@ enabled_icon = "󰂱"
 disabled_icon = "󰂲"
 ```
 
-Supports the `{state}` field (`"on"` / `"off"`); `enabled_icon` and `disabled_icon` set the glyph.
+Supports the `{icon}` and `{state}` fields (`"on"` / `"off"`); `enabled_icon` and `disabled_icon` set the glyph.
 
 Opens a popover to manage paired devices and toggle Bluetooth.
 
@@ -275,7 +276,7 @@ icon_active = ""
 icon_muted = ""
 ```
 
-Supports the `{state}` field (`"muted"` / `"on"`); `icon_active` and `icon_muted` set the glyph.
+Supports the `{icon}` and `{state}` fields (`"muted"` / `"on"`); `icon_active` and `icon_muted` set the glyph.
 
 Click to toggle microphone mute.
 
@@ -325,6 +326,8 @@ disabled_icon = ""
 tooltip = true
 ```
 
+Supports the `{icon}` and `{state}` fields; `enabled_icon` and `disabled_icon` set the glyph.
+
 ### Hyprsunset
 
 Toggle blue-light filter (night mode) via Hyprsunset.
@@ -338,6 +341,8 @@ label_format = "{state}"
 disabled_icon = "󰛨"
 tooltip = true
 ```
+
+Supports the `{icon}` and `{state}` fields; `enabled_icon` and `disabled_icon` set the glyph.
 
 ### Hyprpicker
 
@@ -893,7 +898,7 @@ connected_icon = ""
 disconnected_icon = ""
 ```
 
-Supports the `{state}` field (`"connected"` / `"disconnected"`); the live WARP glyph leads the label.
+Supports the `{icon}` and `{state}` fields (`"connected"` / `"disconnected"`); the live WARP glyph fills `{icon}` where placed and otherwise leads the label.
 
 - **connected_icon** / **disconnected_icon**: Nerd Font icons shown in the bar for each state.
 - Click the widget to open a popover with a toggle button.
@@ -986,7 +991,9 @@ reveal_duration = 500
 provider = "open-meteo" # "open-meteo" | "wttr"
 ```
 
-Variables available in `label_format`: `{location}`, `{temperature}`, `{condition}`, `{humidity}`, `{wind_speed}`, `{sunrise}`, `{sunset}`.
+Variables available in `label_format`: `{icon}`, `{location}`, `{temperature}`, `{condition}`, `{humidity}`, `{wind_speed}`, `{sunrise}`, `{sunset}`.
+
+`hover_reveal` hides the label behind a revealer that slides open on hover. The weather icon stays visible; add `{icon}` to `label_format` to place the glyph in the revealed text instead.
 
 ---
 

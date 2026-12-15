@@ -517,7 +517,7 @@ location = "kathmandu"
 hover_reveal = false
 reveal_duration = 500
 expanded = true
-# variables: {location} {temperature} {condition} {humidity} {wind_speed} {sunrise} {sunset}
+# variables: {icon} {location} {temperature} {condition} {humidity} {wind_speed} {sunrise} {sunset}
 label_format = "{temperature} {condition}"
 tooltip = true
 temperature_unit = "celsius"

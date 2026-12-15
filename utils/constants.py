@@ -529,7 +529,7 @@ DEFAULT_CONFIG = {
         },
         "weather": {
             "location": "kathmandu",
-            "label_format": "{condition} {temperature}",
+            "label_format": "{temperature} {condition}",
             "tooltip": True,
             "expanded": True,
             "temperature_unit": "celsius",
