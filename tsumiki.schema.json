@@ -68,7 +68,7 @@
             "label_format": {
               "type": "string",
               "default": "",
-              "description": "Format string for the panel label. Available Fields: {state}."
+              "description": "Format string for the panel label. Available Fields: {icon}, {state}."
             },
             "connected_icon": {
               "type": "string",
@@ -340,7 +340,7 @@
             "label_format": {
               "type": "string",
               "default": "{percent}",
-              "description": "Format string for the panel label. Available Fields: {percent}, {time_remaining}, {capacity}, {temperature}, {state}."
+              "description": "Format string for the panel label. Available Fields: {icon}, {percent}, {time_remaining}, {capacity}, {temperature}, {state}."
             },
             "tooltip": {
               "type": "boolean",
@@ -1204,7 +1204,7 @@
             "label_format": {
               "type": "string",
               "default": "{total}",
-              "description": "Format string for the panel label. Available Fields: {total}."
+              "description": "Format string for the panel label. Available Fields: {icon}, {total}."
             },
             "pad_zero": {
               "type": "boolean",
@@ -1230,7 +1230,7 @@
             "hover_reveal": {
               "type": "boolean",
               "default": false,
-              "description": "Determines whether to reveal the update count on hover."
+              "description": "Reveal the update count on hover. The icon stays visible unless label_format places it with {icon}."
             },
             "reveal_duration": {
               "type": "number",
@@ -1365,8 +1365,8 @@
             },
             "label_format": {
               "type": "string",
-              "default": "{condition} {temperature}",
-              "description": "Format string for the panel label. Available Fields: {location}, {temperature}, {condition}, {humidity}, {wind_speed}, {sunrise}, {sunset}."
+              "default": "{temperature} {condition}",
+              "description": "Format string for the panel label. Available Fields: {icon}, {location}, {temperature}, {condition}, {humidity}, {wind_speed}, {sunrise}, {sunset}."
             },
             "wind_speed_unit": {
               "type": "string",
@@ -1382,7 +1382,7 @@
             "hover_reveal": {
               "type": "boolean",
               "default": false,
-              "description": "Determines whether to show the hover effect for the weather information."
+              "description": "Reveal the weather label on hover. The icon stays visible; add {icon} to label_format to place it in the revealed text instead."
             },
             "reveal_duration": {
               "type": "number",
@@ -1571,7 +1571,7 @@
             "label_format": {
               "type": "string",
               "default": "",
-              "description": "Format string for the panel label. Available Fields: {state}."
+              "description": "Format string for the panel label. Available Fields: {icon}, {state}."
             },
             "tooltip": {
               "type": "boolean",
@@ -1897,7 +1897,7 @@
             "label_format": {
               "type": "string",
               "default": "{state}",
-              "description": "Format string for the panel label. Available Fields: {state}."
+              "description": "Format string for the panel label. Available Fields: {icon}, {state}."
             },
             "tooltip": {
               "type": "boolean",
@@ -1935,7 +1935,7 @@
             "label_format": {
               "type": "string",
               "default": "{state}",
-              "description": "Format string for the panel label. Available Fields: {state}."
+              "description": "Format string for the panel label. Available Fields: {icon}, {state}."
             },
             "tooltip": {
               "type": "boolean",
@@ -2391,7 +2391,7 @@
             "label_format": {
               "type": "string",
               "default": "",
-              "description": "Format string for the panel label. Available Fields: {state}."
+              "description": "Format string for the panel label. Available Fields: {icon}, {state}."
             },
             "icon_active": {
               "type": "string",

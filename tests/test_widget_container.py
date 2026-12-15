@@ -232,7 +232,7 @@ class AddPanelContentTest(unittest.TestCase):
 
 
 class StatWidgetDefaultsTest(unittest.TestCase):
-    """No widget keeps an ``icon`` prop or a ``{icon}`` field any more."""
+    """No widget keeps an ``icon`` prop; ``{icon}`` is only used where it renders."""
 
     WIDGETS = ("cpu", "gpu", "memory", "storage")
 
@@ -257,14 +257,9 @@ class StatWidgetDefaultsTest(unittest.TestCase):
 
         self.assertEqual([], offenders)
 
-    def test_no_widget_format_still_asks_for_the_icon_field(self):
-        offenders = [
-            name
-            for name, config in DEFAULT_CONFIG["widgets"].items()
-            if isinstance(config, dict) and "{icon}" in config.get("label_format", "")
-        ]
-
-        self.assertEqual([], offenders)
+    def test_the_weather_default_leaves_the_glyph_to_the_widget(self):
+        """The icon is added for display; the default format holds only text."""
+        self.assertNotIn("{icon}", DEFAULT_CONFIG["widgets"]["weather"]["label_format"])
 
 
 class LabelToggleIsGoneTest(unittest.TestCase):

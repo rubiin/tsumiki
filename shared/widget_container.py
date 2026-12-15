@@ -1,4 +1,5 @@
 import contextlib
+from string import Formatter
 from typing import TYPE_CHECKING, Callable, Iterable
 
 from fabric.utils import GLib, Gtk, bulk_connect
@@ -26,19 +27,29 @@ if TYPE_CHECKING:
     from utils.widget_utils import DelayedRepeater
 
 
+def template_uses_field(template: str, field: str) -> bool:
+    """Whether *template* contains *field* as a format placeholder."""
+    try:
+        return any(name == field for _, name, _, _ in Formatter().parse(template))
+    except ValueError:
+        return False
+
+
 def format_panel_label(template: str, glyph: str = "", **fields: str) -> str:
     """Render a ``label_format`` template into one panel label's markup.
 
-    *glyph* leads the label instead of filling a ``{icon}`` field: a widget's
-    live icon and its text share one label, but a static icon is written into
-    ``label_format`` by the config author, so there is no placeholder to keep.
-    Whitespace left behind by a field that rendered empty does not become a gap.
+    *glyph* is the widget's live icon. It fills ``{icon}`` where the template
+    places it and otherwise leads the label. Whitespace left behind by a field
+    that rendered empty does not become a gap.
     """
+    fields.setdefault("icon", glyph)
     try:
         markup = template.format(**fields)
     except (IndexError, KeyError):
         # An unknown field must not take the bar down with it.
-        markup = template
+        return " ".join(f"{glyph} {template}".split())
+    if template_uses_field(template, "icon"):
+        return " ".join(markup.split())
     return " ".join(f"{glyph} {markup}".split())
 
 
