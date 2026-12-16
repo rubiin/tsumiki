@@ -785,11 +785,6 @@
         "quick_settings": {
           "type": "object",
           "properties": {
-            "hover_reveal": {
-              "type": "boolean",
-              "default": false,
-              "description": "Determines whether to reveal the quick settings on hover."
-            },
             "tooltip": {
               "type": "boolean",
               "default": true,
@@ -946,7 +941,7 @@
               "description": "Click/scroll action: empty string keeps the built-in behavior, or 'dropdown:<name>' toggles that popover."
             }
           },
-          "required": ["tooltip", "hover_reveal", "toggles", "user", "controls", "media"]
+          "required": ["tooltip", "toggles", "user", "controls", "media"]
         },
         "stopwatch": {
           "type": "object",
