@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import json
 import threading
 from collections.abc import Callable
@@ -223,7 +224,7 @@ class StyleService(SingletonService):
         Used at startup so widgets are built already styled; the async path
         mapped them unstyled, then restyled them. Not safe during a compile.
         """
-        self._compile_and_apply(_run_inline)
+        self._compile_and_apply(_run_inline, force=False)
 
     # ── Internal helpers ───────────────────────────────────────
 
@@ -363,7 +364,7 @@ class StyleService(SingletonService):
                         self._compiling = False
                         return
                     self._compile_pending = False
-                self._compile_and_apply(idle_add)
+                self._compile_and_apply(idle_add, force=True)
         except Exception as exc:
             # A stuck flag would silently drop every later refresh.
             with self._compile_lock:
@@ -371,12 +372,58 @@ class StyleService(SingletonService):
                 self._compile_pending = False
             logger.exception(f"[Theme] CSS compile worker failed: {exc}")
 
-    def _compile_and_apply(self, dispatch: Callable[..., None]) -> None:
+    def _css_cache_path(self) -> str:
+        return f"{CSS_PATH}.fingerprint"
+
+    def _styles_fingerprint(self) -> str:
+        """Hash SCSS inputs so unchanged starts can reuse compiled CSS."""
+        digest = hashlib.sha256()
+        for root, _, files in os.walk(self._styles_dir):
+            for name in sorted(files):
+                if not name.endswith(".scss"):
+                    continue
+                path = os.path.join(root, name)
+                digest.update(os.path.relpath(path, self._styles_dir).encode())
+                try:
+                    with open(path, "rb") as handle:
+                        digest.update(handle.read())
+                except OSError:
+                    digest.update(b"\0")
+        return digest.hexdigest()
+
+    def _read_css_fingerprint(self) -> str | None:
+        try:
+            with open(self._css_cache_path(), "r", encoding="utf-8") as handle:
+                return handle.read().strip() or None
+        except OSError:
+            return None
+
+    def _write_css_fingerprint(self, fingerprint: str) -> None:
+        try:
+            with open(self._css_cache_path(), "w", encoding="utf-8") as handle:
+                handle.write(fingerprint)
+        except OSError as exc:
+            logger.warning(f"[Theme] Failed to write CSS fingerprint: {exc}")
+
+    def _compile_and_apply(
+        self, dispatch: Callable[..., None], *, force: bool = True
+    ) -> None:
         """Run ``sass`` once and route the result through *dispatch*.
 
         The worker passes ``idle_add`` so the apply lands on the main thread;
         the startup path passes ``_run_inline`` to run where it stands.
         """
+        css_file = get_relative_path(CSS_PATH)
+        fingerprint = self._styles_fingerprint()
+        if (
+            not force
+            and os.path.exists(CSS_PATH)
+            and self._read_css_fingerprint() == fingerprint
+        ):
+            logger.debug("[Theme] CSS unchanged; using cached stylesheet")
+            dispatch(self._finish_compile, css_file, None)
+            return
+
         logger.debug("[Theme] Recompiling CSS")
         # --no-charset: dart-sass emits @charset, which GTK3 rejects.
         output = exec_shell_command(
@@ -385,16 +432,18 @@ class StyleService(SingletonService):
 
         if output == "":
             logger.debug("[Theme] CSS compiled")
-            dispatch(self._finish_compile, get_relative_path(CSS_PATH))
+            dispatch(self._finish_compile, css_file, fingerprint)
             return
 
         logger.exception("[Main]Failed to compile sass!")
         logger.exception(f"[Main] {output}")
-        dispatch(self._finish_compile, "")
+        dispatch(self._finish_compile, "", None)
 
-    def _finish_compile(self, css_file: str) -> None:
+    def _finish_compile(self, css_file: str, fingerprint: str | None = None) -> None:
         """Apply the compiled stylesheet, then announce it as applied."""
         self._apply_css_to_app(css_file)
+        if css_file and fingerprint:
+            self._write_css_fingerprint(fingerprint)
         self.emit("css_recompiled")
 
     def write_settings_css(self):
