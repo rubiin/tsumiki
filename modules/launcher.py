@@ -30,7 +30,7 @@ from modules.launcher_search import (
 from modules.launcher_search import _app_ignore_keys as _app_ignore_keys
 from shared.popup import PopupWindow
 from utils.app import AppUtils
-from utils.constants import LAUNCHER_USAGE_FILE, PINNED_APPS_FILE
+from utils.constants import LAUNCHER_PINNED_APPS_FILE, LAUNCHER_USAGE_FILE
 from utils.decorators import blocking_thread
 from utils.functions import (
     get_defaults,
@@ -483,15 +483,6 @@ class Launcher(PopupWindow):
         """Increment *app*'s launch count and persist it for the next session."""
         AppSearch.record_launch(self._usage, app, write_json_file, LAUNCHER_USAGE_FILE)
 
-    def _pinned_apps(self) -> list[DesktopApp]:
-        """Resolve the dock's pinned app ids to desktop apps."""
-        return AppSearch.pinned_apps(
-            self.app_util.find_app,
-            read_json_file,
-            PINNED_APPS_FILE,
-            self.config.PINNED_LIMIT,
-        )
-
     def _frequent_apps(self, excluded: set[str]) -> list[DesktopApp]:
         """Most-launched apps, skipping names already shown elsewhere."""
         return AppSearch.frequent_apps(
@@ -507,7 +498,7 @@ class Launcher(PopupWindow):
             self._all_apps,
             self.app_util.find_app,
             read_json_file,
-            PINNED_APPS_FILE,
+            LAUNCHER_PINNED_APPS_FILE,
             self._usage,
             self.config.PINNED_LIMIT,
             self.config.FREQUENT_LIMIT,

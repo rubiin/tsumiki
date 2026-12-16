@@ -173,7 +173,8 @@ plugins = ["calc", "emoji"] # allowlist of plugins to load (empty = none)
 
 - **`layout`**: `grid` shows app icons in a grid; `list` shows each app with its
   name and description. The default list view groups results under **Pinned**
-  (the dock's pinned apps), **Frequent** (apps you launch most) and **All apps**.
+  (the launcher's own pinned list, persisted separately from the dock's),
+  **Frequent** (apps you launch most) and **All apps**.
 - **`anchor`**: Position on screen (`center`, `top`, `bottom`, etc.).
 - **`ignored`**: List of desktop file names to exclude from search results.
 - **`plugins_enabled`**: Enables slash-command plugins (`/calc`, `/translate`, ...).
