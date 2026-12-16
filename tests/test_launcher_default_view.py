@@ -79,6 +79,13 @@ class DefaultViewTest(unittest.TestCase):
 
         self.assertIs(self.pinned, self.launcher._first_app)
 
+    def test_the_pinned_section_reads_the_launcher_file(self):
+        from utils.constants import LAUNCHER_PINNED_APPS_FILE
+
+        list(self.launcher._default_view())
+
+        launcher_module.read_json_file.assert_any_call(LAUNCHER_PINNED_APPS_FILE)
+
     def test_an_unpinned_system_falls_back_to_frequent(self):
         find_map = {"frequent": self.frequent}
         self.launcher.app_util.find_app = lambda identifier: find_map.get(identifier)
