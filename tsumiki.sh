@@ -227,6 +227,16 @@ install_packages() {
 	log_success "🎉 System packages installed successfully."
 }
 
+print_version() {
+	enter_install_dir
+	local version
+	version=$(git tag --sort=-v:refname 2>/dev/null | head -n 1 || true)
+	if [ -z "$version" ]; then
+		version=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -n 1)
+	fi
+	echo "Tsumiki ${version:-unknown}"
+}
+
 usage() {
 	log_info "Usage: $SCRIPT_NAME [OPTION]..."
 	log_info "Execute one or more operations in sequence."
@@ -240,6 +250,7 @@ usage() {
 	log_success "  🐍  -setup         Setup virtual environment and Python dependencies"
 	log_success "  🔁  -restart       Kill existing instances and start the bar"
 	log_success "  📡  -ipc <cmd>     IPC commands (list-windows, toggle, reload-config, etc.)"
+	log_success "  🏷️  -version       Show version"
 	log_success "  ❓  -h, --help     Show this help message"
 
 	echo ""
@@ -277,6 +288,10 @@ for arg in "$@"; do
 	case "$arg" in
 	-h|--help)
 		usage
+		exit 0
+		;;
+	-version|--version)
+		print_version
 		exit 0
 		;;
 	-ipc)
