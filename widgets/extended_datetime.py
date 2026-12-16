@@ -12,6 +12,14 @@ class ExtendedDateTime(DateTime):
     """
 
     _nepali_time = False
+    _render = None
+
+    def do_update_label(self):
+        text = self.do_format()
+        if self._render is not None:
+            text = self._render(text)
+        self.set_label(text)
+        return True
 
     def toggle_calendar(self) -> bool:
         """Flip between the Gregorian and the Nepali calendar."""

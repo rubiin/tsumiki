@@ -332,6 +332,8 @@ fallback_icon = "󰣆"   # Glyph for the fallback title; "" drops it
 # --- Date & Time ---
 [widgets.date_time]
 date_format = "%b %d %H:%M"
+# variables: {icon} {datetime}
+label_format = "{datetime}"
 calendar = true
 clock_format = "12h"              # "12h" | "24h"
 dropdown_show_seconds = false     # Show seconds in the dropdown clock

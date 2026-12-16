@@ -1809,6 +1809,11 @@
               "default": "%b %d",
               "description": "Date/time display format string."
             },
+            "label_format": {
+              "type": "string",
+              "default": "{datetime}",
+              "description": "Format string for the panel label. Available Fields: {icon}, {datetime}."
+            },
             "calendar": {
               "type": "boolean",
               "default": true,
@@ -1827,12 +1832,12 @@
             "hover_reveal": {
               "type": "boolean",
               "default": false,
-              "description": "Determines whether to reveal the updates section on hover."
+              "description": "Reveal the date label on hover. The notification icon stays visible; add {icon} to label_format to place it in the revealed text instead."
             },
             "reveal_duration": {
               "type": "number",
               "default": 500,
-              "description": "The duration of the reveal animation for the updates section."
+              "description": "The duration of the reveal animation for the date label."
             },
             "notification": {
               "type": "object",

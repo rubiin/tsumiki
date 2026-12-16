@@ -46,6 +46,11 @@ class CalendarDefaultTest(unittest.TestCase):
             DEFAULT_CONFIG["widgets"]["date_time"]["dropdown_show_seconds"]
         )
 
+    def test_the_date_label_defaults_to_the_live_date_time(self):
+        self.assertEqual(
+            "{datetime}", DEFAULT_CONFIG["widgets"]["date_time"]["label_format"]
+        )
+
 
 def make_widget() -> "DateTimeWidget":
     """Build a DateTimeWidget whose date label and popover are mocks."""
@@ -74,6 +79,14 @@ class CalendarToggleTest(unittest.TestCase):
         self.assertFalse(label.toggle_calendar())
         self.assertFalse(label._nepali_time)
         self.assertEqual(label.set_label.call_count, 2)
+
+    def test_a_render_hook_formats_the_live_label(self):
+        label = make_datetime()
+        label._render = lambda text: f"[{text}]"
+
+        label.do_update_label()
+
+        label.set_label.assert_called_once_with(f"[{label.do_format()}]")
 
     def test_formatted_date_differs_between_calendars(self):
         gregorian = make_datetime()

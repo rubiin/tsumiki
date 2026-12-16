@@ -25,7 +25,7 @@ label_format = "{temperature} {icon}" # a live glyph after the text
 
 This replaced the old per-widget `show_icon` boolean and the `label` / `label_text` keys, none of which are read any more — a config that still sets `show_icon` logs a warning at startup and falls back to the default.
 
-`{icon}` resolves to the widget's live glyph on the widgets that render one: `weather`, `updates`, `bluetooth`, `microphone`, `cloudflare_warp`, `hypridle`, `hyprsunset` and `battery`. Every other widget writes its glyph straight into `label_format` as a literal character. Widgets that print live values declare fields for them: `mpris` (`{title}`, `{artist}`, `{album}`, `{name}`), `weather` (`{icon}`, `{location}`, `{temperature}`, `{condition}`, `{humidity}`, `{wind_speed}`, `{sunrise}`, `{sunset}`), `network_usage` (`{upload}`, `{download}`), `window_count` (`{count}`), `workspaces` (`{id}`), `updates` (`{icon}`, `{total}`), `hypridle`, `hyprsunset`, `bluetooth`, `microphone` and `cloudflare_warp` (`{icon}`, `{state}`), `dns_switcher` (`{current_dns}`), `ocr` (`{lang}`), `keyboard` (`{layout}`, `{caps_state}`, `{num_state}`), `language` (`{language}`), `submap` (`{submap}`), `theme_switcher` (`{theme}`), `usb_manager` (`{count}`), `github_tray` (`{unread}`) and `battery` (`{icon}`, `{percent}`, `{time_remaining}`, `{capacity}`, `{temperature}`, `{state}`).
+`{icon}` resolves to the widget's live glyph on the widgets that render one: `weather`, `updates`, `date_time`, `bluetooth`, `microphone`, `cloudflare_warp`, `hypridle`, `hyprsunset` and `battery`. Every other widget writes its glyph straight into `label_format` as a literal character. Widgets that print live values declare fields for them: `mpris` (`{title}`, `{artist}`, `{album}`, `{name}`), `weather` (`{icon}`, `{location}`, `{temperature}`, `{condition}`, `{humidity}`, `{wind_speed}`, `{sunrise}`, `{sunset}`), `date_time` (`{icon}`, `{datetime}`), `network_usage` (`{upload}`, `{download}`), `window_count` (`{count}`), `workspaces` (`{id}`), `updates` (`{icon}`, `{total}`), `hypridle`, `hyprsunset`, `bluetooth`, `microphone` and `cloudflare_warp` (`{icon}`, `{state}`), `dns_switcher` (`{current_dns}`), `ocr` (`{lang}`), `keyboard` (`{layout}`, `{caps_state}`, `{num_state}`), `language` (`{language}`), `submap` (`{submap}`), `theme_switcher` (`{theme}`), `usb_manager` (`{count}`), `github_tray` (`{unread}`) and `battery` (`{icon}`, `{percent}`, `{time_remaining}`, `{capacity}`, `{temperature}`, `{state}`).
 
 Indexed entries follow the same rule: a `[[collapsible_groups]]` toggle button labels itself with `label_format`, with its glyph written straight into the string.
 
@@ -455,6 +455,7 @@ Shows the current date/time with a calendar popover and event notifications.
 ```toml
 [widgets.date_time]
 date_format = " %a %b %d,"
+label_format = "{datetime}"
 calendar = true
 clock_format = "12h" # "12h" | "24h"
 dropdown_show_seconds = false # Show seconds in the dropdown clock
@@ -466,6 +467,8 @@ enabled = true
 count = true
 hide_count_on_zero = true
 ```
+
+Variables available in `label_format`: `{icon}` (the notification glyph) and `{datetime}` (the live date/time from `date_format`). The notification icon stays outside the label unless `label_format` places it with `{icon}`; `hover_reveal` hides only the date text behind the revealer.
 
 ### World Clock
 
