@@ -459,8 +459,7 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
             },
         )
 
-        self._update_ui(forced=True)
-
+        GLib.idle_add(lambda: self._update_ui(forced=True))
         self._add_delayed_repeater(60000, self._update_ui)
 
     def update_data(self, data):
