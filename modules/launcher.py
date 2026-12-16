@@ -354,19 +354,16 @@ class Launcher(PopupWindow):
 
         self._arranger_handler: int = 0
         self.app_util = AppUtils()
-        self._all_apps = self._load_apps()
-        self._usage = self._load_usage()
+        self._all_apps: list[DesktopApp] = []
+        self._usage: dict[str, int] = {}
+        self._apps_loaded = False
         self._grid_position = 0
         self._first_app = None  # First app matching the current query (Enter)
         # Rendered app results: (widget, app) pairs in display order.
         self._app_rows: list[tuple[Button, DesktopApp]] = []
         self._app_selected = -1  # Index of the highlighted app result
 
-        self.plugin_manager = (
-            get_plugin_manager(self.config.plugins_dir, self.config.plugins)
-            if self.config.plugins_enabled
-            else None
-        )
+        self.plugin_manager = None
 
         self._plugin_mode = False
         self._plugin_command = ""
@@ -465,7 +462,9 @@ class Launcher(PopupWindow):
 
     def _footer_hints(self) -> list[Label]:
         """Show a single pointer to the launcher's plugin help."""
-        if self.plugin_manager is None:
+        config = getattr(self, "config", None)
+        enabled = getattr(config, "plugins_enabled", None)
+        if enabled is False or (enabled is None and self.plugin_manager is None):
             return []
         return [
             Label(
@@ -478,6 +477,17 @@ class Launcher(PopupWindow):
     def _load_usage(self) -> dict[str, int]:
         """Launch counts used to build the Frequent section, keyed by app name."""
         return AppSearch.load_usage(read_json_file, LAUNCHER_USAGE_FILE)
+
+    def _ensure_apps_loaded(self) -> None:
+        """Load apps/plugins once; reopen still refreshes the app list."""
+        if not self._apps_loaded:
+            self._usage = self._load_usage()
+            if self.config.plugins_enabled and self.plugin_manager is None:
+                self.plugin_manager = get_plugin_manager(
+                    self.config.plugins_dir, self.config.plugins
+                )
+            self._apps_loaded = True
+        self._all_apps = self._load_apps()
 
     def _record_launch(self, app: DesktopApp):
         """Increment *app*'s launch count and persist it for the next session."""
@@ -561,6 +571,7 @@ class Launcher(PopupWindow):
         if not text:
             self._reset_completion_state()
             return
+        self._ensure_apps_loaded()
 
         # Mid-cycle: the entry still holds our last candidate, so step the snapshot.
         if (
@@ -725,11 +736,13 @@ class Launcher(PopupWindow):
         with HandlerManager(self) as handler_mgr:
             self._prepare_viewport_render()
 
+            if query.startswith("/"):
+                self._ensure_apps_loaded()
             if self.plugin_manager is not None and query.startswith("/"):
                 handler_id = self._arrange_plugins(query)
             else:
                 self._plugin_mode = False
-                if self.plugin_manager is None and query.startswith("/"):
+                if query.startswith("/") and not self.config.plugins_enabled:
                     # Plugins are disabled in config — show a helpful hint.
                     self._render_plugin_hint(
                         "Slash commands are disabled",
@@ -737,6 +750,7 @@ class Launcher(PopupWindow):
                     )
                     handler_id = 0
                 else:
+                    self._ensure_apps_loaded()
                     if not query and self.config.layout_mode == "list":
                         items = self._default_view()
                     else:
@@ -1205,7 +1219,7 @@ class Launcher(PopupWindow):
             self.close_launcher()
         else:
             self._reset_plugin_state()
-            self._all_apps = self._load_apps()
+            self._ensure_apps_loaded()
             self.search_entry.set_text("")
             self.search_entry.grab_focus_without_selecting()
             self.toggle_popup()
