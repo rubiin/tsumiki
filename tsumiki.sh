@@ -17,6 +17,7 @@ SHOULD_UPDATE=false
 SHOULD_INSTALL=false
 SHOULD_SETUP=false
 SHOULD_STOP=false
+SHOULD_DOCTOR=false
 
 log_info() { echo -e "\033[34m$1\033[0m"; }
 log_success() { echo -e "\033[32m$1\033[0m"; }
@@ -237,6 +238,110 @@ print_version() {
 	echo "Tsumiki ${version:-unknown}"
 }
 
+doctor() {
+	enter_install_dir
+	local failures=0 warnings=0
+
+	check_ok() { log_success "  [ok]   $1"; }
+	check_warn() {
+		log_warning "  [warn] $1"
+		warnings=$((warnings + 1))
+	}
+	check_fail() {
+		log_error "  [fail] $1"
+		failures=$((failures + 1))
+	}
+
+	log_info "=== 🩺 Tsumiki Doctor ==="
+	echo ""
+
+	log_info "System:"
+	if [ -f /etc/os-release ] && grep -qiE "$ARCH_DISTRO_PATTERN" /etc/os-release; then
+		local distro_name
+		distro_name=$(grep '^PRETTY_NAME=' /etc/os-release 2>/dev/null | sed -E 's/^PRETTY_NAME="?([^"]*)"?$/\1/' || true)
+		check_ok "Arch-based distro detected (${distro_name:-unknown})"
+	else
+		check_warn "Not an Arch-based distro (script is designed for Arch-based systems)"
+	fi
+
+	echo ""
+	log_info "Required tools:"
+	local cmd
+	for cmd in git uv python3; do
+		if command -v "$cmd" >/dev/null 2>&1; then
+			check_ok "$cmd ($(command -v "$cmd"))"
+		else
+			check_fail "$cmd not found"
+		fi
+	done
+
+	echo ""
+	log_info "Optional tools:"
+	for cmd in fabric-cli sass notify-send playerctl brightnessctl grimblast slurp wf-recorder matugen nmcli hyprctl; do
+		if command -v "$cmd" >/dev/null 2>&1; then
+			check_ok "$cmd"
+		else
+			check_warn "$cmd not found"
+		fi
+	done
+
+	if command -v yay >/dev/null 2>&1; then
+		check_ok "AUR helper: yay"
+	elif command -v paru >/dev/null 2>&1; then
+		check_ok "AUR helper: paru"
+	else
+		check_warn "AUR helper not found (yay/paru)"
+	fi
+
+	echo ""
+	log_info "Project:"
+	for file in pyproject.toml uv.lock example/config.toml tsumiki.schema.json; do
+		if [ -f "$file" ]; then
+			check_ok "$file present"
+		else
+			check_fail "$file missing"
+		fi
+	done
+
+	if [ -f config.toml ]; then
+		check_ok "config.toml present"
+	else
+		check_warn "config.toml missing (run -start or copy example/config.toml)"
+	fi
+
+	echo ""
+	log_info "Python environment:"
+	if [ -d .venv ]; then
+		check_ok ".venv exists"
+		if [ -x .venv/bin/python ]; then
+			local py_ver
+			py_ver=$(.venv/bin/python --version 2>/dev/null || true)
+			check_ok "venv python: ${py_ver:-unknown}"
+		else
+			check_fail ".venv/bin/python is missing or not executable"
+		fi
+
+		if command -v uv >/dev/null 2>&1; then
+			if uv run python -c "import fabric" >/dev/null 2>&1; then
+				check_ok "fabric import OK"
+			else
+				check_warn "fabric import failed (run -setup)"
+			fi
+		fi
+	else
+		check_fail ".venv missing (run -setup)"
+	fi
+
+	echo ""
+	if [ "$failures" -eq 0 ]; then
+		log_success "Doctor summary: $failures failure(s), $warnings warning(s)"
+		return 0
+	fi
+
+	log_error "Doctor summary: $failures failure(s), $warnings warning(s)"
+	return 1
+}
+
 usage() {
 	log_info "Usage: $SCRIPT_NAME [OPTION]..."
 	log_info "Execute one or more operations in sequence."
@@ -250,6 +355,7 @@ usage() {
 	log_success "  🐍  -setup         Setup virtual environment and Python dependencies"
 	log_success "  🔁  -restart       Kill existing instances and start the bar"
 	log_success "  📡  -ipc <cmd>     IPC commands (list-windows, toggle, reload-config, etc.)"
+	log_success "  🩺  -doctor        Check environment and dependencies"
 	log_success "  🏷️  -version       Show version"
 	log_success "  ❓  -h, --help     Show this help message"
 
@@ -263,6 +369,7 @@ usage() {
 	log_info "  $SCRIPT_NAME -update -start            # ⬆️ Update then start"
 	log_info "  $SCRIPT_NAME -install -setup -start    # 📦 Full setup and start"
 	log_info "  $SCRIPT_NAME -restart                  # 🔁 Restart the bar"
+	log_info "  $SCRIPT_NAME -doctor                   # 🩺 Check environment"
 }
 
 kill_existing() {
@@ -331,6 +438,9 @@ for arg in "$@"; do
 		SHOULD_STOP=true
 		SHOULD_START=true
 		NEEDS_ENV_CHECK=true
+		;;
+	-doctor)
+		SHOULD_DOCTOR=true
 		;;
 	*)
 		log_error "Unknown command: $arg"
@@ -453,10 +563,16 @@ except:
 	exit 0
 fi
 
-if [ "$SHOULD_START" = false ] && [ "$SHOULD_STOP" = false ] && [ "$SHOULD_UPDATE" = false ] && [ "$SHOULD_INSTALL" = false ] && [ "$SHOULD_SETUP" = false ]; then
+if [ "$SHOULD_START" = false ] && [ "$SHOULD_STOP" = false ] && [ "$SHOULD_UPDATE" = false ] && [ "$SHOULD_INSTALL" = false ] && [ "$SHOULD_SETUP" = false ] && [ "$SHOULD_DOCTOR" = false ]; then
 	log_warning "No operation selected."
 	usage
 	exit 1
+fi
+
+if [ "$SHOULD_DOCTOR" = true ]; then
+	rc=0
+	doctor || rc=$?
+	exit "$rc"
 fi
 
 if [ "$NEEDS_ENV_CHECK" = true ]; then
