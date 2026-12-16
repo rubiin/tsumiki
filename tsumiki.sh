@@ -352,7 +352,7 @@ usage() {
 	log_info "Execute one or more operations in sequence."
 	log_success "✅ Available options:"
 	log_success "  ▶️  -start         Start the bar"
-	log_success "  🔄  -d             Enable detached mode (run in background)"
+	log_success "  🔄  -d             Enable detached mode (run in background, with -start/-restart)"
 	log_success "  🔁  -f             Force reinstall Python packages during setup"
 	log_success "  🛑  -stop          Stop running instances"
 	log_success "  ⬆️  -update        Update from git"
@@ -374,6 +374,7 @@ usage() {
 	log_info "  $SCRIPT_NAME -update -start            # ⬆️ Update then start"
 	log_info "  $SCRIPT_NAME -install -setup -start    # 📦 Full setup and start"
 	log_info "  $SCRIPT_NAME -restart                  # 🔁 Restart the bar"
+	log_info "  $SCRIPT_NAME -d -restart               # 🔁 Detached restart"
 	log_info "  $SCRIPT_NAME -doctor                   # 🩺 Check environment"
 }
 
