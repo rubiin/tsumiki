@@ -136,7 +136,6 @@ DEFAULT_CONFIG = {
         },
         "quick_settings": {
             "tooltip": True,
-            "hover_reveal": False,
             "wifi_list_height": 200,
             "toggles": [
                 "wifi",

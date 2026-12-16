@@ -952,7 +952,6 @@ QuickSettings = TypedDict(
     "QuickSettings",
     {
         "media": Media,
-        "hover_reveal": bool,
         "tooltip": bool,
         "wifi_list_height": int,
         "user": UserConfig,

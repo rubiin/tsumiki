@@ -677,7 +677,6 @@ connected outputs and focuses the one you click.
 
 ```toml
 [widgets.quick_settings]
-hover_reveal = false
 wifi_list_height = 200 # height of the Wi-Fi network list viewport
 toggles = [
   "wifi",
