@@ -11,7 +11,11 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         --lang)
-            OCR_LANG="${2:-eng}"
+            if [[ $# -lt 2 || -z "${2:-}" ]]; then
+                echo "Usage: $0 [--no-notify] [--lang <tesseract_lang>]" >&2
+                exit 1
+            fi
+            OCR_LANG="$2"
             shift 2
             ;;
         *)
