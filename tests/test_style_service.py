@@ -19,6 +19,7 @@ def _make_service() -> StyleService:
     service._compile_lock = threading.Lock()
     service._compiling = False
     service._compile_pending = False
+    service._styles_dir = ""
     service.emit = mock.Mock()
     return service
 
@@ -30,8 +31,8 @@ class CompileCoalescingTest(unittest.TestCase):
         service = _make_service()
         dispatches = []
 
-        def fake_compile_and_apply(dispatch):
-            dispatches.append(dispatch)
+        def fake_compile_and_apply(dispatch, *, force=True):
+            dispatches.append((dispatch, force))
             if len(dispatches) == 1:
                 # A style change lands while this compile is in flight.
                 service.refresh()
@@ -45,6 +46,8 @@ class CompileCoalescingTest(unittest.TestCase):
             service.refresh()
 
         self.assertEqual(len(dispatches), 2)
+        self.assertTrue(dispatches[0][1])
+        self.assertTrue(dispatches[1][1])
         self.assertFalse(service._compiling)
         self.assertFalse(service._compile_pending)
 
@@ -84,7 +87,7 @@ class CompileCoalescingTest(unittest.TestCase):
         ):
             service.refresh()
 
-        compile_once.assert_called_once()
+        compile_once.assert_called_once_with(mock.ANY, force=True)
 
 
 class BlockingRefreshTest(unittest.TestCase):
@@ -104,12 +107,16 @@ class BlockingRefreshTest(unittest.TestCase):
             mock.patch(
                 "services.style.get_relative_path", return_value="/tmp/main.css"
             ),
+            mock.patch.object(service, "_styles_fingerprint", return_value="fp"),
+            mock.patch.object(service, "_read_css_fingerprint", return_value=None),
+            mock.patch.object(service, "_write_css_fingerprint") as write_fp,
         ):
             service.refresh_blocking()
 
         idle.assert_not_called()
         self.assertEqual(order[0], ("apply", "/tmp/main.css"))
         self.assertEqual(order[1], ("emit", ("css_recompiled",)))
+        write_fp.assert_called_once_with("fp")
 
     def test_refresh_blocking_emits_even_when_sass_fails(self):
         service = _make_service()
@@ -126,11 +133,46 @@ class BlockingRefreshTest(unittest.TestCase):
             mock.patch(
                 "services.style.get_relative_path", return_value="/tmp/main.css"
             ),
+            mock.patch.object(service, "_styles_fingerprint", return_value="fp"),
+            mock.patch.object(service, "_read_css_fingerprint", return_value=None),
+            mock.patch.object(service, "_write_css_fingerprint") as write_fp,
         ):
             service.refresh_blocking()
 
         # A broken compile clears the stylesheet but listeners still hear the apply.
         self.assertEqual(events, [("apply", ""), ("emit", ("css_recompiled",))])
+        write_fp.assert_not_called()
+
+    def test_refresh_blocking_uses_cached_css_when_inputs_unchanged(self):
+        service = _make_service()
+        events = []
+        service._apply_css_to_app = mock.Mock(
+            side_effect=lambda path: events.append(("apply", path))
+        )
+        service.emit = mock.Mock(
+            side_effect=lambda *args: events.append(("emit", args))
+        )
+
+        with (
+            mock.patch("services.style.exec_shell_command") as sass,
+            mock.patch("services.style.idle_add") as idle,
+            mock.patch(
+                "services.style.get_relative_path", return_value="/tmp/main.css"
+            ),
+            mock.patch("services.style.os.path.exists", return_value=True),
+            mock.patch.object(service, "_styles_fingerprint", return_value="fp"),
+            mock.patch.object(service, "_read_css_fingerprint", return_value="fp"),
+            mock.patch.object(service, "_write_css_fingerprint") as write_fp,
+        ):
+            service.refresh_blocking()
+
+        sass.assert_not_called()
+        idle.assert_not_called()
+        write_fp.assert_not_called()
+        self.assertEqual(
+            events,
+            [("apply", "/tmp/main.css"), ("emit", ("css_recompiled",))],
+        )
 
 
 class AsyncApplyEmitOrderTest(unittest.TestCase):
@@ -156,6 +198,9 @@ class AsyncApplyEmitOrderTest(unittest.TestCase):
             mock.patch(
                 "services.style.get_relative_path", return_value="/tmp/main.css"
             ),
+            mock.patch.object(service, "_styles_fingerprint", return_value="fp"),
+            mock.patch.object(service, "_read_css_fingerprint", return_value=None),
+            mock.patch.object(service, "_write_css_fingerprint"),
             mock.patch("services.style.thread", side_effect=run_inline),
         ):
             service.refresh()
