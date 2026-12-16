@@ -2,7 +2,6 @@ import json
 from contextlib import suppress
 from typing import Callable, Optional
 
-import httpx
 from fabric.utils import logger, os, time
 
 from utils.constants import WEATHER_CACHE_FILE
@@ -92,6 +91,8 @@ class WeatherService(SingletonService):
 
     def _geocode_location(self, location: str) -> Optional[tuple[float, float]]:
         """Convert location name to latitude and longitude using Nominatim."""
+        import httpx
+
         from utils.functions import get_http_client
 
         session = get_http_client()
@@ -141,6 +142,8 @@ class WeatherService(SingletonService):
         self, location: str, retries: int = 3, delay: float = 2.0
     ) -> Optional[dict]:
         """Fetch weather data from wttr.in API."""
+        import httpx
+
         from utils.functions import get_http_client
 
         session = get_http_client()
@@ -231,6 +234,8 @@ class WeatherService(SingletonService):
         self, location: str, retries: int = 3, delay: float = 2.0
     ) -> Optional[dict]:
         """Fetch weather data from Open-Meteo API."""
+        import httpx
+
         from utils.functions import get_http_client
 
         session = get_http_client()
