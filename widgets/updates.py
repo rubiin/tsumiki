@@ -98,8 +98,8 @@ class UpdatesWidget(ButtonWidget):
 
         self.connect("button-press-event", self.on_click)
 
-        # Set up a repeater to call the update method at specified intervals
-        self._check_update()
+        # Defer the first check so bar startup is not blocked by subprocess work.
+        GLib.idle_add(lambda: (self._check_update(), False)[1])
 
         # reusing the fabricator to call specified intervals
         self._add_delayed_repeater(1000, self._should_update)
