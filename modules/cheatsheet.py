@@ -136,18 +136,29 @@ class CheatSheetWindow(SingletonMixin, PopupWindow):
         self.accent_keys: set[str] = set()
         self.current_page = 0
         self.total_pages = 1
+        self._built = False
         self._apply_module_config()
 
         super().__init__(
             name="cheatsheet-window",
             layer=self.module_config.get("layer", "overlay"),
             anchor=self.module_config.get("anchor", "center"),
-            child=self._build_card(),
+            child=Box(),
             transition_type=self.module_config.get("transition_type", "crossfade"),
             transition_duration=self.module_config.get("transition_duration", 200),
             enable_inhibitor=True,
             keyboard_mode="exclusive",
         )
+
+    def _ensure_built(self) -> None:
+        if self._built:
+            return
+        self._built = True
+        self.reveal_child.set_child(self._build_card())
+
+    def toggle_popup(self, *args):
+        self._ensure_built()
+        super().toggle_popup(*args)
 
     # ── Configuration ──────────────────────────────────────────
 
@@ -429,6 +440,8 @@ class CheatSheetWindow(SingletonMixin, PopupWindow):
     def refresh(self, *_) -> None:
         """Re-read the section list from the config and rebuild the pages."""
         self._apply_module_config()
+        if not self._built:
+            return
         self.title_label.set_label(self.module_config.get("title", DEFAULT_TITLE))
         self._render(normalize_sections(self.module_config.get("sections")))
 
