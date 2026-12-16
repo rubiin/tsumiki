@@ -28,7 +28,11 @@ from shared.notification_card import (
     summary_label,
     timestamp_label,
 )
-from shared.widget_container import ButtonWidget
+from shared.widget_container import (
+    ButtonWidget,
+    format_panel_label,
+    template_uses_field,
+)
 from utils.config import tsumiki_config
 from utils.i18n import _
 from utils.icon_resolver import IconResolver
@@ -776,6 +780,11 @@ class DateTimeWidget(ButtonWidget, PopoverMixin):
         super().__init__(name="date_time", **kwargs)
 
         notification_config = self.config.get("notification", {})
+        self.label_format = self.config.get(
+            "label_format", _DATETIME_DEFAULTS["label_format"]
+        )
+        self._icon_in_label = template_uses_field(self.label_format, "icon")
+        self._notification_icon = ""
 
         clock_format = "%I:%M"
         if self.config.get("clock_format", _DATETIME_DEFAULTS["clock_format"]) == "24h":
@@ -786,8 +795,9 @@ class DateTimeWidget(ButtonWidget, PopoverMixin):
         )
 
         if notification_config.get("enabled", True):
+            self._notification_icon = get_text_icon("notifications.noisy")
             self.notification_indicator = nerd_font_icon(
-                icon=get_text_icon("notifications.noisy"),
+                icon=self._notification_icon,
                 name="notification-indicator",
                 props={
                     "style_classes": ["panel-font-icon"],
@@ -821,8 +831,12 @@ class DateTimeWidget(ButtonWidget, PopoverMixin):
 
             self.container_box.add(self.notification_indicator)
             self.container_box.add(self.count_label)
+            if self._icon_in_label:
+                self.notification_indicator.set_visible(False)
 
         self.date_label = ExtendedDateTime(formatters=date_format)
+        self.date_label._render = self._render_date_label
+        self.date_label.do_update_label()
 
         if self.config.get("hover_reveal", _DATETIME_DEFAULTS["hover_reveal"]):
             self.revealer = Revealer(
@@ -843,6 +857,11 @@ class DateTimeWidget(ButtonWidget, PopoverMixin):
             lambda: DateNotificationMenu(config=self.config),
             connect_clicked=False,
         )
+
+    def _render_date_label(self, date_text: str) -> str:
+        """Fill ``label_format`` with the live date/time and notification glyph."""
+        glyph = self._notification_icon if self._icon_in_label else ""
+        return format_panel_label(self.label_format, glyph, datetime=date_text)
 
     def on_button_press(self, _, event) -> bool:
         """Dispatch configured click action, or fall back to legacy behavior."""
@@ -870,12 +889,9 @@ class DateTimeWidget(ButtonWidget, PopoverMixin):
             self.count_label.set_visible(False)
 
     def on_dnd_switch(self, _, value, *args):
-        if value:
-            self.notification_indicator.set_label(
-                get_text_icon("notifications.silent"),
-            )
-
-        else:
-            self.notification_indicator.set_label(
-                get_text_icon("notifications.noisy"),
-            )
+        self._notification_icon = get_text_icon(
+            "notifications.silent" if value else "notifications.noisy"
+        )
+        self.notification_indicator.set_label(self._notification_icon)
+        if self._icon_in_label:
+            self.date_label.do_update_label()

@@ -13,6 +13,7 @@ from utils.validation import _VALID_LABEL_FORMATS
 from widgets.battery import BatteryWidget
 from widgets.bluetooth import BlueToothWidget
 from widgets.cloudflare_warp import CloudflareWarpWidget
+from widgets.datetime_menu import DateTimeWidget
 from widgets.dns_switcher import DnsSwitcherWidget
 from widgets.ocr import OCRWidget
 from widgets.weather import WeatherWidget
@@ -38,6 +39,7 @@ _EXPECTED_FIELDS = {
     },
     "bluetooth": {"icon", "state"},
     "microphone": {"icon", "state"},
+    "date_time": {"icon", "datetime"},
     "cloudflare_warp": {"icon", "state"},
     "dns_switcher": {"current_dns"},
     "ocr": {"lang"},
@@ -244,6 +246,41 @@ class WeatherLabelFieldsTest(unittest.TestCase):
         widget._text_icon = "\u2600"
 
         self.assertEqual("25°C \u2600", widget.get_label_text())
+
+
+class DateTimeLabelFieldsTest(unittest.TestCase):
+    """The date label carries the live date/time and optional notification glyph."""
+
+    def _probe(self, label_format: str) -> DateTimeWidget:
+        widget = DateTimeWidget.__new__(DateTimeWidget)
+        widget.label_format = label_format
+        widget._icon_in_label = "{icon}" in label_format
+        widget._notification_icon = "\uf0f3"
+        widget.date_label = mock.Mock()
+        widget.notification_indicator = mock.Mock()
+        return widget
+
+    def test_datetime_fills_the_live_text(self):
+        widget = self._probe("{datetime}")
+
+        self.assertEqual("6:00 AM", widget._render_date_label("6:00 AM"))
+
+    def test_the_glyph_stays_outside_without_an_icon_field(self):
+        widget = self._probe("{datetime}")
+
+        self.assertEqual("6:00 AM", widget._render_date_label("6:00 AM"))
+
+    def test_icon_places_the_notification_glyph(self):
+        widget = self._probe("{icon} {datetime}")
+
+        self.assertEqual("\uf0f3 6:00 AM", widget._render_date_label("6:00 AM"))
+
+    def test_dnd_swap_updates_the_inline_glyph(self):
+        widget = self._probe("{icon} {datetime}")
+
+        widget.on_dnd_switch(None, True)
+
+        widget.date_label.do_update_label.assert_called_once_with()
 
 
 if __name__ == "__main__":

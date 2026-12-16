@@ -394,6 +394,9 @@ _VALID_LABEL_FORMATS = {
     "network_usage": {
         "label_format": set(["download", "upload"]),
     },
+    "date_time": {
+        "label_format": set(["icon", "datetime"]),
+    },
     "weather": {
         "label_format": set(
             [

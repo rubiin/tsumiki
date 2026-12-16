@@ -797,6 +797,7 @@ DateTimeMenu = TypedDict(
     "DateTimeMenu",
     {
         "date_format": str,
+        "label_format": str,
         "notification": DateTimeNotification,
         "calendar": bool,
         "hover_reveal": bool,

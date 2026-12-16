@@ -229,6 +229,7 @@ DEFAULT_CONFIG = {
         "settings": {"tooltip": True, "label_format": "󰒓"},
         "date_time": {
             "date_format": "%b %d",
+            "label_format": "{datetime}",
             "calendar": True,
             "clock_format": "12h",
             "dropdown_show_seconds": False,
