@@ -68,12 +68,20 @@ def main():
         "cheatsheet": ("modules.cheatsheet", "CheatSheetWindow"),
     }
 
-    for name, (module_path, class_name) in module_registry.items():
-        if module_enabled(name):
-            module = importlib.import_module(module_path)
-            cls = getattr(module, class_name)
-            logger.debug(f"[Main] Adding {name} module")
-            app.add_window(cls(tsumiki_config))
+    def _add_modules():
+        for name, (module_path, class_name) in module_registry.items():
+            if not module_enabled(name):
+                continue
+            try:
+                module = importlib.import_module(module_path)
+                cls = getattr(module, class_name)
+                logger.debug(f"[Main] Adding {name} module")
+                app.add_window(cls(tsumiki_config))
+            except Exception:
+                logger.exception(f"[Main] Failed to load module '{name}'")
+        return False
+
+    GLib.idle_add(_add_modules)
 
     if not general_options.get("debug", False):
         for log in [
