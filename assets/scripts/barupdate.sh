@@ -1,21 +1,32 @@
 #!/bin/bash
 
-INSTALL_DIR=$(dirname -- "$(readlink -f "$0")")
+set -euo pipefail
 
-# Navigate to the $HOME/bar directory
-cd "$INSTALL_DIR" || {
-		echo -e "\033[31mDirectory $INSTALL_DIR does not exist.\033[0m\n"
-		exit 1
+SCRIPT_DIR=$(dirname -- "$(readlink -f "$0")")
+REPO_DIR=$(cd "$SCRIPT_DIR/../.." && pwd)
+
+cd "$REPO_DIR" || {
+	echo -e "\033[31mDirectory $REPO_DIR does not exist.\033[0m\n" >&2
+	exit 1
 }
 
-# Fetch updates from the remote
-git fetch
+if ! git rev-parse --git-dir >/dev/null 2>&1; then
+	exit 0
+fi
 
-# Check if there are any changes
+if ! git rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
+	exit 0
+fi
+
+if command -v timeout >/dev/null 2>&1; then
+	timeout 10 git fetch --quiet || exit 0
+else
+	git fetch --quiet || exit 0
+fi
+
 LOCAL=$(git rev-parse @)
-REMOTE=$(git rev-parse @{u})
+REMOTE=$(git rev-parse '@{u}')
 
-if [ "$LOCAL" != "$REMOTE" ]; then
-    # If they differ, there are updates
-    notify-send "Bar Update" "New updates are available. Pull changes to update the bar."
+if [ "$LOCAL" != "$REMOTE" ] && command -v notify-send >/dev/null 2>&1; then
+	notify-send "Bar Update" "New updates are available. Pull changes to update the bar."
 fi

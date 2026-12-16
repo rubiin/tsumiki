@@ -116,11 +116,12 @@ copy_config_files() {
 
 start_bar() {
 	enter_install_dir
-	local venv_python=.venv/bin/python
+	local venv_python="$INSTALL_DIR/.venv/bin/python"
 
 	copy_config_files
 
-	VERSION=$(git tag --sort=-v:refname | head -n 1)
+	local VERSION
+	VERSION=$(get_version)
 
 	ensure_venv check
 
@@ -228,14 +229,18 @@ install_packages() {
 	log_success "🎉 System packages installed successfully."
 }
 
-print_version() {
+get_version() {
 	enter_install_dir
 	local version
 	version=$(git tag --sort=-v:refname 2>/dev/null | head -n 1 || true)
 	if [ -z "$version" ]; then
 		version=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -n 1)
 	fi
-	echo "Tsumiki ${version:-unknown}"
+	echo "${version:-unknown}"
+}
+
+print_version() {
+	echo "Tsumiki $(get_version)"
 }
 
 doctor() {
@@ -374,8 +379,17 @@ usage() {
 
 kill_existing() {
 	log_warning "🛑 Stopping existing Tsumiki instances..."
-	pkill -x tsumiki || true
-	while pgrep -x "tsumiki" >/dev/null; do
+	local venv_python="$INSTALL_DIR/.venv/bin/python"
+
+	# Match prctl name (set by main.py) and the known launch command.
+	pkill -x tsumiki 2>/dev/null || true
+	pkill -f "$venv_python main\\.py" 2>/dev/null || true
+
+	local deadline=$((SECONDS + 10))
+	while pgrep -x tsumiki >/dev/null 2>&1 || pgrep -f "$venv_python main\\.py" >/dev/null 2>&1; do
+		if [ "$SECONDS" -ge "$deadline" ]; then
+			die "❌ Timed out waiting for Tsumiki to stop."
+		fi
 		sleep 0.1
 	done
 	log_success "✅ Existing instances stopped."
@@ -391,8 +405,8 @@ NEEDS_ENV_CHECK=false
 IPC_ARGS=()
 IPC_MODE=false
 
-for arg in "$@"; do
-	case "$arg" in
+while [ $# -gt 0 ]; do
+	case "$1" in
 	-h|--help)
 		usage
 		exit 0
@@ -410,40 +424,49 @@ for arg in "$@"; do
 	-start)
 		SHOULD_START=true
 		NEEDS_ENV_CHECK=true
+		shift
 		;;
 	-d)
 		log_warning "Detached mode enabled 🔄"
 		DETACHED_MODE=true
+		shift
 		;;
 	-f)
 		log_warning "Force reinstall mode enabled 🔁"
 		FORCE_REINSTALL=true
+		shift
 		;;
 	-stop)
 		SHOULD_STOP=true
+		shift
 		;;
 	-update)
 		SHOULD_UPDATE=true
 		NEEDS_ENV_CHECK=true
+		shift
 		;;
 	-install)
 		SHOULD_INSTALL=true
 		NEEDS_ENV_CHECK=true
+		shift
 		;;
 	-setup)
 		SHOULD_SETUP=true
 		NEEDS_ENV_CHECK=true
+		shift
 		;;
 	-restart)
 		SHOULD_STOP=true
 		SHOULD_START=true
 		NEEDS_ENV_CHECK=true
+		shift
 		;;
 	-doctor)
 		SHOULD_DOCTOR=true
+		shift
 		;;
 	*)
-		log_error "Unknown command: $arg"
+		log_error "Unknown command: $1"
 		usage >&2
 		exit 1
 		;;
@@ -468,7 +491,7 @@ if [ "$IPC_MODE" = true ]; then
 	fi
 
 	IPC_COMMAND="${IPC_ARGS[0]}"
-	IPC_REST_ARGS=(${IPC_ARGS[@]:1})
+	IPC_REST_ARGS=("${IPC_ARGS[@]:1}")
 
 	# Check if fabric-cli is available
 	if ! command -v fabric-cli &>/dev/null; then
@@ -478,21 +501,11 @@ if [ "$IPC_MODE" = true ]; then
 	fi
 
 	# Auto-detect instance name from running instances
-	IPC_INSTANCE=$(fabric-cli list-all --json 2>/dev/null | python3 -c "
-import sys, json
-try:
-    data = json.load(sys.stdin)
-    names = data.get('instances-dbus-names', [])
-    # Get the first instance name (strip 'org.Fabric.fabric.' prefix)
-    for name in names:
-        if name.startswith('org.Fabric.fabric.'):
-            print(name.replace('org.Fabric.fabric.', ''))
-            break
-    else:
-        print('')
-except:
-    print('')
-" 2>/dev/null)
+	IPC_INSTANCE=$(
+		fabric-cli list-all --json 2>/dev/null |
+			sed -n 's/.*"org\.Fabric\.fabric\.\([^"]*\)".*/\1/p' |
+			head -n 1
+	)
 
 	if [ -z "$IPC_INSTANCE" ]; then
 		log_error "No running Tsumiki instance found."
@@ -590,7 +603,20 @@ fi
 
 if [ "$SHOULD_UPDATE" = true ]; then
 	log_info "=== ⬆️  Updating from Git ==="
-	cd "$INSTALL_DIR" && git fetch --all && git reset --hard origin/$(git rev-parse --abbrev-ref HEAD)
+	enter_install_dir
+
+	local branch
+	branch=$(git rev-parse --abbrev-ref HEAD)
+	if [ "$branch" = "HEAD" ]; then
+		die "❌ Cannot update: detached HEAD state."
+	fi
+
+	if ! git diff --quiet || ! git diff --cached --quiet; then
+		die "❌ Cannot update: working tree has local changes. Commit or stash them first."
+	fi
+
+	git fetch origin "$branch" || die "❌ Failed to fetch updates."
+	git reset --hard "origin/$branch" || die "❌ Failed to reset to origin/$branch."
 	log_success "✅ Update completed."
 
 	if ! git diff --quiet HEAD@{1} HEAD -- uv.lock; then

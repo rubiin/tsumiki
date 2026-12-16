@@ -52,21 +52,31 @@ send_notification_with_color() {
 
 # --- Picker Functions ---
 pick_rgb() {
-    hyprpicker -a -n -f rgb >/dev/null && sleep 0.1
+    if ! hyprpicker -a -n -f rgb >/dev/null; then
+        return 1
+    fi
+    sleep 0.1
     rgb_raw=$(wl-paste | tr -d '[:space:]')
-    color="rgb(${rgb_raw})"
+    [ -n "$rgb_raw" ] || return 1
+    local color="rgb(${rgb_raw})"
     send_notification_with_color "RGB color picked" "$color" "$color"
 }
 
 pick_hex() {
-    hyprpicker -a -n -f hex >/dev/null && sleep 0.1
+    if ! hyprpicker -a -n -f hex >/dev/null; then
+        return 1
+    fi
+    sleep 0.1
+    local color
     color=$(wl-paste | tr -d '[:space:]')
+    [ -n "$color" ] || return 1
     send_notification_with_color "HEX color picked" "$color" "$color"
 }
 
 pick_hsv() {
-    hsv_raw=$(hyprpicker -n -f hsv | tr -d '[:space:]')
-    hsv_raw=$(hyprpicker -n -f hsv | tr -d '[:space:]')
+    local hsv_raw
+    hsv_raw=$(hyprpicker -n -f hsv | tr -d '[:space:]') || return 1
+    [ -n "$hsv_raw" ] || return 1
     echo -n "$hsv_raw" | wl-copy -n
     local formatted="hsv(${hsv_raw})"
     send_notification_with_color "HSV color picked" "$formatted" "$formatted"

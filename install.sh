@@ -103,11 +103,18 @@ ensure_path_entry() {
 
     [ -f "$rc_file" ] || return
 
-    if ! grep -Fq "$path_line" "$rc_file"; then
-        log "📝 Updating PATH in $rc_file"
-        printf '\n%s\n' "$path_line" >>"$rc_file"
-        success "✅ PATH updated"
+    if grep -Fq "$path_line" "$rc_file"; then
+        return
     fi
+
+    # Skip if PATH already includes ~/.local/bin in a common form.
+    if grep -Eq '(^|[[:space:]":=])(\$HOME|~)/\.local/bin($|[[:space:]":/])' "$rc_file"; then
+        return
+    fi
+
+    log "📝 Updating PATH in $rc_file"
+    printf '\n%s\n' "$path_line" >>"$rc_file"
+    success "✅ PATH updated"
 }
 
 setup_tsu_command() {
