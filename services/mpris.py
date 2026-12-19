@@ -43,6 +43,7 @@ def _player_has_owner(player: Playerctl.Player) -> bool:
     except Exception:
         return False
 
+
 _PLAYBACK_STATUS_MAP = {
     Playerctl.PlaybackStatus.PAUSED: "paused",
     Playerctl.PlaybackStatus.PLAYING: "playing",

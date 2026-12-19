@@ -226,6 +226,17 @@ class StyleService(SingletonService):
         """
         self._compile_and_apply(_run_inline, force=False)
 
+    def reload_from_config(self) -> None:
+        """Re-read ``[styling]`` from ``config.toml`` and re-apply it live."""
+        self._styling_config = self._config.get("styling", {})
+        self._current_theme = self._styling_config.get(
+            "theme_name", self._current_theme
+        )
+        self._mode = self._styling_config.get("mode", self._mode)
+        self.apply_theme_from_config()
+        self.write_settings_css()
+        self.refresh()
+
     # ── Internal helpers ───────────────────────────────────────
 
     def _refresh_available_themes(self) -> None:
