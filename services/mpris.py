@@ -13,9 +13,35 @@ from utils.functions import safe_disconnect
 
 try:
     gi.require_version("Playerctl", "2.0")
-    from gi.repository import Playerctl
+    from gi.repository import Gio, Playerctl
 except ValueError:
     raise PlayerctlImportError()
+
+
+def _player_has_owner(player: Playerctl.Player) -> bool:
+    """Whether the player's MPRIS name still has an owner on the bus.
+
+    libplayerctl aborts the process when reading ``metadata`` from a player
+    whose name vanished and has no cached Metadata property, so every read
+    through that getter must check ownership first.
+    """
+    try:
+        instance = player.get_property("player-instance")
+        source = player.get_property("source")
+    except Exception:
+        return False
+    if not instance:
+        return False
+    bus_type = (
+        Gio.BusType.SYSTEM
+        if source == Playerctl.Source.DBUS_SYSTEM
+        else Gio.BusType.SESSION
+    )
+    try:
+        connection = Gio.bus_get_sync(bus_type, None)
+        return connection.name_has_owner(f"org.mpris.MediaPlayer2.{instance}")
+    except Exception:
+        return False
 
 _PLAYBACK_STATUS_MAP = {
     Playerctl.PlaybackStatus.PAUSED: "paused",
@@ -89,13 +115,16 @@ class MprisPlayer(Service):
         # so a callback per property turned one track change into ten wakeups.
         GLib.idle_add(self._flush_metadata, priority=GLib.PRIORITY_DEFAULT_IDLE)
 
+    def _player_alive(self) -> bool:
+        return self._player is not None and _player_has_owner(self._player)
+
     def _flush_metadata(self):
         """Notify only the properties that actually changed, then emit once.
 
         ``changed`` is emitted per event rather than per property: consumers
         already rebuild from every property on that one signal.
         """
-        if self._player is None:
+        if not self._player_alive():
             return False
 
         for prop in (*_METADATA_PROPS, *_CAPABILITY_PROPS):
@@ -186,7 +215,7 @@ class MprisPlayer(Service):
 
     @Property(object, "readable")
     def metadata(self) -> dict:
-        if self._player is None:
+        if not self._player_alive():
             return {}
         return self._player.get_property("metadata")  # type: ignore
 
@@ -208,24 +237,24 @@ class MprisPlayer(Service):
 
     @Property(str, "readable")
     def artist(self) -> str:
-        if self._player is None:
+        if not self._player_alive():
             return ""
         artist = self._player.get_artist()  # type: ignore
         if isinstance(artist, (list, tuple)):
             return ", ".join(artist)
-        return artist
+        return artist or ""
 
     @Property(str, "readable")
     def album(self) -> str:
-        if self._player is None:
+        if not self._player_alive():
             return ""
-        return self._player.get_album()  # type: ignore
+        return self._player.get_album() or ""  # type: ignore
 
     @Property(str, "readable")
     def title(self):
-        if self._player is None:
+        if not self._player_alive():
             return ""
-        return self._player.get_title()
+        return self._player.get_title() or ""
 
     @Property(bool, "read-write", default_value=False)
     def shuffle(self) -> bool:

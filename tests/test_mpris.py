@@ -56,6 +56,19 @@ class MprisPlayerSafetyTest(unittest.TestCase):
         # With _player None, getters must not touch the raw playerctl proxy.
         self.assertEqual(raw.get_property.call_count, 0)
 
+    def test_dead_bus_name_never_reaches_fatal_metadata_getter(self):
+        raw = mock.Mock()
+        raw.get_property.side_effect = AssertionError("raw player touched")
+        player = MprisPlayer(raw)
+        with mock.patch("services.mpris._player_has_owner", return_value=False):
+            self.assertEqual(player.metadata, {})
+            self.assertEqual(player.arturl, None)
+            self.assertEqual(player.length, None)
+            self.assertEqual(player.title, "")
+            self.assertEqual(player.artist, "")
+            self.assertEqual(player.album, "")
+            raw.get_property.assert_not_called()
+
 
 @unittest.skipUnless(HAS_PLAYERCTL, "Playerctl bindings unavailable")
 class MprisCoalescingTest(unittest.TestCase):
@@ -119,6 +132,11 @@ class MprisCoalescingTest(unittest.TestCase):
         patcher = mock.patch("services.mpris.GLib", self.glib)
         patcher.start()
         self.addCleanup(patcher.stop)
+        owner_patcher = mock.patch(
+            "services.mpris._player_has_owner", return_value=True
+        )
+        owner_patcher.start()
+        self.addCleanup(owner_patcher.stop)
 
         self.player = MprisPlayer(self.raw)
         self.changed: list = []
