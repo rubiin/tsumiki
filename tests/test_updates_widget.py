@@ -92,12 +92,16 @@ class UpdatesHoverRevealTest(unittest.TestCase):
         ):
             container = mock.Mock()
             base_init.side_effect = lambda self, **_kwargs: (
-                setattr(self, "config", {
-                    "label_format": "{total}",
-                    "hover_reveal": True,
-                    "reveal_duration": 250,
-                    "no_updates_icon": "󰏖",
-                }),
+                setattr(
+                    self,
+                    "config",
+                    {
+                        "label_format": "{total}",
+                        "hover_reveal": True,
+                        "reveal_duration": 250,
+                        "no_updates_icon": "󰏖",
+                    },
+                ),
                 setattr(self, "container_box", container),
             )
             UpdatesWidget()

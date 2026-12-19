@@ -86,9 +86,7 @@ Widget_Style = Literal[
 
 Panel_Style = Literal["default", "floating", "scoop"]
 
-Widget_Style = Literal[
-    "default", "flat", "shadow", "bordered", "leaf", "leaf-inverse"
-]
+Widget_Style = Literal["default", "flat", "shadow", "bordered", "leaf", "leaf-inverse"]
 
 
 # Helper function to extract values from Literal types

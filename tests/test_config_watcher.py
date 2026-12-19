@@ -40,6 +40,7 @@ def _make_bare_watcher(**overrides):
     defaults = dict(
         watched_names={"config.toml"},
         _file_hashes={},
+        _config_snapshot={},
         _restart_pending=False,
         _restart_timer_id=None,
         _restart_delay=_DEFAULT_RESTART_DELAY,
@@ -219,7 +220,7 @@ class ConfigWatcherEventTypeTest(unittest.TestCase):
         return timeout
 
     def test_a_created_only_sequence_triggers_a_restart(self):
-        self._write('[styling]\nmode = "light"\n')
+        self._write('[general]\nlanguage = "en"\n')
         watcher = _make_bare_watcher()
 
         timeout = self._deliver(watcher, self.events.CREATED)
@@ -229,7 +230,7 @@ class ConfigWatcherEventTypeTest(unittest.TestCase):
 
     def test_an_atomic_save_sequence_triggers_exactly_one_restart(self):
         """RENAMED + CHANGED + CHANGES_DONE_HINT is one save, not three."""
-        self._write('[styling]\nmode = "light"\n')
+        self._write('[general]\nlanguage = "en"\n')
         watcher = _make_bare_watcher()
 
         timeout = self._deliver(
@@ -246,7 +247,7 @@ class ConfigWatcherEventTypeTest(unittest.TestCase):
         )
 
     def test_a_repeated_event_for_the_same_content_does_nothing(self):
-        self._write('[styling]\nmode = "light"\n')
+        self._write('[general]\nlanguage = "en"\n')
         watcher = _make_bare_watcher()
 
         timeout = self._deliver(watcher, self.events.CREATED, self.events.CHANGED)
@@ -314,7 +315,10 @@ class ConfigWatcherSelfWriteTest(unittest.TestCase):
         self.assertFalse(self._watcher._restart_pending)
 
     def test_an_external_change_still_schedules_a_restart(self):
-        self._write('[styling]\nmode = "dark"\ntheme_name = "edited"\n')
+        self._write(
+            '[styling]\nmode = "dark"\ntheme_name = "edited"\n'
+            '[general]\nlanguage = "en"\n'
+        )
 
         self._notify_change()
 
@@ -344,6 +348,76 @@ class ConfigWatcherSelfWriteTest(unittest.TestCase):
         source = inspect.getsource(functions_module._absorb_own_config_write)
         self.assertNotIn("_file_hashes", source)
         self.assertNotIn("_read_file_hash", source)
+
+
+class ConfigWatcherStylingChangeTest(unittest.TestCase):
+    """A ``[styling]``-only edit is applied live instead of restarting the bar."""
+
+    def setUp(self):
+        self._tmpdir = tempfile.mkdtemp()
+        self._path = os.path.join(self._tmpdir, "config.toml")
+        self.addCleanup(shutil.rmtree, self._tmpdir, ignore_errors=True)
+        self._write('[general]\nlanguage = "en"\n[styling]\nmode = "light"\n')
+
+    def _write(self, text: str) -> None:
+        with open(self._path, "w", encoding="utf-8") as handle:
+            handle.write(text)
+
+    def _deliver(self, watcher) -> None:
+        file_mock = mock.Mock()
+        file_mock.get_path.return_value = self._path
+        file_mock.get_basename.return_value = "config.toml"
+        with mock.patch.object(ConfigWatcher, "_is_relevant_event", return_value=True):
+            watcher._on_file_changed(None, file_mock, None, _DONE_HINT)
+
+    def _watcher(self):
+        return _make_bare_watcher(
+            _config_snapshot={
+                "general": {"language": "en"},
+                "styling": {"mode": "dark"},
+            }
+        )
+
+    def test_styling_only_change_is_applied_without_a_restart(self):
+        watcher = self._watcher()
+
+        with (
+            mock.patch("utils.config_watcher.GLib.timeout_add") as timeout,
+            mock.patch.object(ConfigWatcher, "_apply_styling") as apply,
+        ):
+            self._deliver(watcher)
+
+        self.assertFalse(watcher._restart_pending)
+        timeout.assert_not_called()
+        apply.assert_called_once_with({"mode": "light"})
+        self.assertEqual(watcher._config_snapshot["styling"], {"mode": "light"})
+
+    def test_apply_styling_merges_defaults_and_reloads_the_style_service(self):
+        watcher = self._watcher()
+        live = {"mode": "dark", "stale": True}
+        with (
+            mock.patch("utils.config_watcher.tsumiki_config", {"styling": live}),
+            mock.patch("services.style_service") as style,
+        ):
+            watcher._apply_styling({"mode": "light"})
+
+        self.assertEqual(live["mode"], "light")
+        self.assertNotIn("stale", live)
+        self.assertIn("bar", live)
+        style.reload_from_config.assert_called_once()
+
+    def test_styling_change_alongside_other_keys_still_restarts(self):
+        self._write('[general]\nlanguage = "de"\n[styling]\nmode = "light"\n')
+        watcher = self._watcher()
+
+        with (
+            mock.patch("utils.config_watcher.GLib.timeout_add"),
+            mock.patch.object(ConfigWatcher, "_apply_styling") as apply,
+        ):
+            self._deliver(watcher)
+
+        self.assertTrue(watcher._restart_pending)
+        apply.assert_not_called()
 
 
 class ConfigWatcherStopTest(unittest.TestCase):

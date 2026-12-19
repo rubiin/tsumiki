@@ -542,9 +542,7 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
             )
             self.weather_icon.set_visible(
                 not template_uses_field(
-                    self.config.get(
-                        "label_format", _WEATHER_DEFAULTS["label_format"]
-                    ),
+                    self.config.get("label_format", _WEATHER_DEFAULTS["label_format"]),
                     "icon",
                 )
             )

@@ -12,8 +12,8 @@ from fabric.utils import (
 )
 
 from utils.config import tsumiki_config
-from utils.constants import APPLICATION_NAME
-from utils.functions import spawn_detached
+from utils.constants import APPLICATION_NAME, DEFAULT_CONFIG
+from utils.functions import deep_merge, read_toml_file, spawn_detached
 
 # Debounce first, then enforce a minimum gap between restart attempts.
 _DEFAULT_RESTART_DELAY = 1500
@@ -25,6 +25,7 @@ class ConfigWatcher:
     """Simple file watcher that monitors config files and restarts Tsumiki."""
 
     __slots__ = (
+        "_config_snapshot",
         "_cooldown_timer_id",
         "_file_hashes",
         "_initialized",
@@ -44,6 +45,7 @@ class ConfigWatcher:
 
         self.monitors: list[Gio.FileMonitor] = []
         self._file_hashes: dict[str, str | None] = {}
+        self._config_snapshot: dict = {}
         self._restart_pending = False
         self._last_restart_at_us = 0
         self._restart_delay = self._get_restart_delay()
@@ -79,6 +81,7 @@ class ConfigWatcher:
             config_path = f"{self.root_dir}/{filename}"
             if os.path.exists(config_path):
                 self._file_hashes[config_path] = self._read_file_hash(config_path)
+                self._config_snapshot = self._read_config_data(config_path)
 
     def _get_restart_delay(self) -> int:
         """Read restart debounce delay from config with a safe fallback."""
@@ -97,6 +100,13 @@ class ConfigWatcher:
                 f"({delay_ms}), using {_DEFAULT_RESTART_DELAY}"
             )
             return _DEFAULT_RESTART_DELAY
+
+    def _read_config_data(self, file_path: str) -> dict:
+        """Parsed TOML for a watched file, empty when missing or unparsable."""
+        try:
+            return read_toml_file(file_path) or {}
+        except Exception:
+            return {}
 
     def _read_file_hash(self, file_path: str) -> str | None:
         """Return a stable hash for file content, or None when unreadable."""
@@ -129,6 +139,39 @@ class ConfigWatcher:
         change and the bar restarts itself.
         """
         self._file_hashes[file_path] = self._read_file_hash(file_path)
+        self._config_snapshot = (
+            self._read_config_data(file_path) or self._config_snapshot
+        )
+
+    @staticmethod
+    def _without_styling(data: dict) -> dict:
+        return {key: value for key, value in data.items() if key != "styling"}
+
+    def _styling_only_change(self, data: dict) -> bool:
+        """Whether *data* differs from the last snapshot only under ``styling``."""
+        if data.get("styling") == self._config_snapshot.get("styling"):
+            return False
+        return self._without_styling(data) == self._without_styling(
+            self._config_snapshot
+        )
+
+    def _apply_styling(self, styling: dict) -> None:
+        """Push a ``[styling]``-only edit into the running app, no restart."""
+        try:
+            merged = deep_merge(styling, DEFAULT_CONFIG.get("styling", {}))
+            live = tsumiki_config.get("styling")
+            if isinstance(live, dict):
+                live.clear()
+                live.update(merged)
+            else:
+                tsumiki_config["styling"] = merged
+
+            from services import style_service
+
+            style_service.reload_from_config()
+            logger.debug("[ConfigWatcher] Applied styling change without restart")
+        except Exception as e:
+            logger.exception(f"[ConfigWatcher] Failed to apply styling change: {e}")
 
     def _on_file_changed(self, monitor, file, other_file, event_type):
         """Handle file change events."""
@@ -145,6 +188,12 @@ class ConfigWatcher:
             return
 
         self._file_hashes[file_path] = current_hash
+        data = self._read_config_data(file_path) or self._config_snapshot
+        if self._styling_only_change(data):
+            self._config_snapshot = data
+            self._apply_styling(data.get("styling", {}))
+            return
+        self._config_snapshot = data
         if self._restart_pending:
             return
 
