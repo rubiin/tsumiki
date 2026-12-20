@@ -75,6 +75,12 @@ class PowerProfileContentTest(unittest.TestCase):
 
         self.assertEqual(len(submenu.profile_box.get_children()), 2)
 
+        labels = [
+            item._content_box.get_children()[1].get_label()
+            for item in submenu.profile_items
+        ]
+        self.assertEqual(labels, ["Power Saver", "Balanced"])
+
     def test_collapse_hides_the_submenu(self):
         from widgets.quick_settings.submenu import power_profiles
 
