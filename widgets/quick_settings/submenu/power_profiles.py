@@ -20,6 +20,11 @@ def icon_name_to_icon(icon_name: str) -> str:
     return _ICON_MAP.get(icon_name, "󰌪")
 
 
+def unslug(text: str) -> str:
+    """Turn a slug like ``power-saver`` into ``Power Saver``."""
+    return " ".join(word.capitalize() for word in text.split("-"))
+
+
 class PowerProfileItem(ListBoxRow, SubmenuRowMixin):
     """A row to display the power profile."""
 
@@ -43,7 +48,7 @@ class PowerProfileItem(ListBoxRow, SubmenuRowMixin):
                     },
                 ),
                 Label(
-                    label=profile,
+                    label=unslug(profile),
                     style_classes="submenu-item-label",
                 ),
             ),
@@ -126,7 +131,6 @@ class PowerProfileSubMenu(QuickSubMenu):
         for item in self.profile_items:
             item.set_active(active)
 
-
 class PowerProfileToggle(QSChevronButton):
     """A widget to display a toggle button for Wifi."""
 
@@ -156,10 +160,7 @@ class PowerProfileToggle(QSChevronButton):
             {"changed": self.update_action_button},
         )
 
-    def unslug(self, text: str) -> str:
-        return " ".join([word.capitalize() for word in text.split("-")])
-
     def update_action_button(self, *_):
         active = power_profile_service.active_profile
         self.action_icon.set_label(icon_name_to_icon(active))
-        self.set_action_label(self.unslug(active))
+        self.set_action_label(unslug(active))
