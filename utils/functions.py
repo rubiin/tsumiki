@@ -224,6 +224,27 @@ def format_relative_timestamp(ts: float | None) -> str:
         return ""
 
 
+def format_notification_timestamp(
+    ts: float | None, timestamp_format: str = "relative"
+) -> str:
+    """Format a notification timestamp as relative or absolute strftime text."""
+    fmt = (timestamp_format or "relative").strip()
+    if fmt.lower() == "relative":
+        return format_relative_timestamp(ts)
+    if ts is None:
+        return ""
+    try:
+        ts_value = float(ts)
+        if ts_value > 1e12:  # already in milliseconds
+            ts_value /= 1000.0
+        return datetime.fromtimestamp(ts_value).strftime(fmt)
+    except (TypeError, ValueError, OSError, OverflowError):
+        logger.warning(
+            f"Failed to format absolute timestamp for {ts!r} with format {fmt!r}"
+        )
+        return ""
+
+
 def toggle_class(widget, class_name: str | Iterable[str], condition: bool):
     if isinstance(class_name, str):
         class_name = [class_name]

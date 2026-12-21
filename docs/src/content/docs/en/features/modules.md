@@ -52,6 +52,7 @@ play_sound = false
 max_actions = 3
 copy_code_action = true
 show_timestamp = true
+timestamp_format = "relative" # "relative" or strftime format like "%H:%M"
 dismiss_on_hover = false
 sound_file = "notification4"
 max_lines = 4
@@ -77,7 +78,8 @@ max_count = 200
 - **`dnd_on_screencast`**: Enables Do Not Disturb mode during screen recording.
 - **`per_app_limits`**: Limit notifications per application: `{ "app_name": 5 }`.
 - **`copy_code_action`**: Detects one-time (2FA) codes in the body and shows a `Copy "123456"` action that copies the code to the clipboard and dismisses the notification.
-- **`show_timestamp`**: Shows a relative timestamp (e.g. `5m ago`) in the notification header.
+- **`show_timestamp`**: Shows a timestamp in the notification header.
+- **`timestamp_format`**: `relative` (e.g. `5m ago`) or an absolute `strftime` format like `%H:%M`.
 - **`persist`**: Save notifications to disk for recall after restart.
 
 ---

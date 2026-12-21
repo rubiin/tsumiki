@@ -698,7 +698,8 @@ DEFAULT_CONFIG = {
             "max_lines": 4,
             "max_expanded_lines": 20,
             "copy_code_action": True,  # Offer COPY for one-time (2FA) codes in body
-            "show_timestamp": True,  # Relative timestamp in notification header
+            "show_timestamp": True,  # Show timestamp in notification header
+            "timestamp_format": "relative",  # "relative" or strftime format
             "dismiss_on_hover": False,
             "sound_file": "notification4",
             "persist": {

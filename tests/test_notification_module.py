@@ -485,5 +485,32 @@ class NotificationSwipeTest(unittest.TestCase):
 
 
 
+class NotificationTimestampFormatTest(unittest.TestCase):
+    """Notification timestamps support relative and absolute formats."""
+
+    def test_relative_format_uses_existing_relative_helper(self):
+        with mock.patch.object(
+            notification_module.helpers,
+            "format_relative_timestamp",
+            return_value="5m ago",
+        ) as rel:
+            value = notification_module.helpers.format_notification_timestamp(
+                123.0, "relative"
+            )
+        rel.assert_called_once_with(123.0)
+        self.assertEqual(value, "5m ago")
+
+    def test_absolute_format_uses_strftime(self):
+        # 2026-01-02 03:04:05 local time; format is deterministic for the given epoch.
+        ts = 1767315845.0
+        expected = notification_module.helpers.datetime.fromtimestamp(ts).strftime(
+            "%Y-%m-%d %H:%M"
+        )
+        value = notification_module.helpers.format_notification_timestamp(
+            ts, "%Y-%m-%d %H:%M"
+        )
+        self.assertEqual(value, expected)
+
+
 if __name__ == "__main__":
     unittest.main()
