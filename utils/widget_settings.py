@@ -210,6 +210,7 @@ Notification = TypedDict(
         "max_actions": int,
         "copy_code_action": bool,
         "show_timestamp": bool,
+        "timestamp_format": str,
         "per_app_limits": dict[str, int],
         "transition_type": Reveal_Animations,
         "transition_duration": int,

@@ -426,7 +426,13 @@ class NotificationWidget(EventBox, TeardownMixin):
         if self.config.get("show_timestamp", _NOTIFICATION_DEFAULTS["show_timestamp"]):
             trailing.append(
                 timestamp_label(
-                    helpers.format_relative_timestamp(self._notification.time)
+                    helpers.format_notification_timestamp(
+                        self._notification.time,
+                        self.config.get(
+                            "timestamp_format",
+                            _NOTIFICATION_DEFAULTS.get("timestamp_format", "relative"),
+                        ),
+                    )
                 )
             )
 

@@ -93,7 +93,8 @@ per_app_limits = {}               # Per-app caps, e.g. { "Spotify" = 3 }
 max_lines = 4                     # Collapsed lines in a notification
 max_expanded_lines = 20           # Lines once a notification is expanded
 copy_code_action = true           # Offer a COPY action for one-time (2FA) codes
-show_timestamp = true             # Relative timestamp (e.g. "5m ago") in the header
+show_timestamp = true             # Show timestamp in the header
+timestamp_format = "relative"      # "relative" or strftime format like "%H:%M"
 max_actions = 3                   # Action buttons shown per notification
 dismiss_on_hover = false          # Close the notification when hovered
 play_sound = false                # Play a sound on arrival
