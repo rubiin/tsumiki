@@ -59,9 +59,9 @@ max_lines = 4
 max_expanded_lines = 20
 
 [modules.notification.timeout]
-low = 3000
-normal = 8000
-critical = 15000
+low = 5000
+normal = 10000
+critical = 0 # 0 = never expire
 
 [modules.notification.persist]
 enabled = true

@@ -3922,25 +3922,25 @@
             },
             "timeout": {
               "type": "object",
-              "description": "Duration in milliseconds before a notification is auto-dismissed, keyed by urgency level (low/normal/critical).",
+              "description": "Duration in milliseconds before a notification is auto-dismissed, keyed by urgency level (low/normal/critical). 0 disables auto-dismiss for that level.",
               "properties": {
                 "low": {
                   "type": "integer",
                   "minimum": 0,
-                  "default": 3000,
+                  "default": 5000,
                   "description": "Timeout in ms for low-urgency notifications."
                 },
                 "normal": {
                   "type": "integer",
                   "minimum": 0,
-                  "default": 8000,
+                  "default": 10000,
                   "description": "Timeout in ms for normal-urgency notifications."
                 },
                 "critical": {
                   "type": "integer",
                   "minimum": 0,
-                  "default": 15000,
-                  "description": "Timeout in ms for critical-urgency notifications."
+                  "default": 0,
+                  "description": "Timeout in ms for critical-urgency notifications. 0 means never expire."
                 }
               }
             },

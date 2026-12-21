@@ -101,9 +101,9 @@ play_sound = false                # Play a sound on arrival
 sound_file = "notification4"      # notification1 ... notification10
 
 [modules.notification.timeout]
-low = 3000
-normal = 8000
-critical = 15000
+low = 5000
+normal = 10000
+critical = 0
 
 [modules.notification.persist]
 enabled = true

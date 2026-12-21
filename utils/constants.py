@@ -688,7 +688,7 @@ DEFAULT_CONFIG = {
             "layer": "overlay",
             "ignored": [],
             "respect_expire": True,  # Whether to respect the expire timeout sent by the notification
-            "timeout": {"low": 3000, "normal": 8000, "critical": 15000},
+            "timeout": {"low": 5000, "normal": 10000, "critical": 0},
             "transition_type": "slide-left",
             "transition_duration": 350,
             "icon_size": 20,
