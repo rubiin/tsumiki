@@ -20,7 +20,6 @@ _CANDIDATES = (
     ("modules", "cheatsheet", "section_spacing"),
     ("modules", "cheatsheet", "key_spacing"),
     ("modules", "cheatsheet", "entry_spacing"),
-    ("modules", "notification", "swipe_dismiss_threshold"),
     ("modules", "notification", "icon_size"),
     ("modules", "launcher", "fuzzy_match_threshold"),
     ("modules", "launcher", "min_grid_item_size"),

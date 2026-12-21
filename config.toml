@@ -1017,7 +1017,6 @@ respect_expire = true
 ignored = []
 transition_type = "slide-left"
 transition_duration = 350
-swipe_dismiss_threshold = 0.35
 icon_size = 20
 per_app_limits = {}
 play_sound = false
