@@ -3853,13 +3853,6 @@
               "description": "Specifies the duration of the transition effect in milliseconds.",
               "default": 350
             },
-            "swipe_dismiss_threshold": {
-              "type": "number",
-              "minimum": 0.05,
-              "maximum": 0.95,
-              "default": 0.35,
-              "description": "Fraction of the notification width a swipe must cover to dismiss it."
-            },
             "icon_size": {
               "type": "integer",
               "minimum": 8,

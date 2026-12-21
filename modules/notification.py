@@ -1,3 +1,4 @@
+import math
 import os
 import re
 from typing import ClassVar
@@ -50,7 +51,44 @@ BAR_COLOR = (1.0, 0.36, 0.36)  # RGB for the progress bar color
 # The progress bar is a 2px sliver, so a 60 Hz vsync tick bought nothing visible.
 _EXPIRY_TIMER = "expiry"
 _EXPIRY_INTERVAL_MS = 80  # ~12.5 Hz
+_SWIPE_ANIMATION_TIMER = "swipe-animation"
+_SWIPE_ANIMATION_INTERVAL_MS = 16  # ~60 Hz
+_SWIPE_SCROLL_TIMER = "swipe-scroll-end"
+_SWIPE_SCROLL_END_DELAY_MS = 150
+# Adw.SwipeTracker overshoot and release heuristic constants (touch/mouse drag).
+_SWIPE_OVERSHOOT_DISTANCE_MULTIPLIER = 0.1
+_SWIPE_VELOCITY_THRESHOLD = 0.3  # pixels per millisecond
+_SWIPE_DECELERATION = 0.998
+_SWIPE_VELOCITY_CURVE_THRESHOLD = 2.0
+_SWIPE_DECELERATION_PARABOLA_MULTIPLIER = 0.35
+# Matches SwayNC's Adw.SpringParams(damping_ratio=1, mass=0.5, stiffness=500).
+_SWIPE_SPRING_MASS = 0.5
+_SWIPE_SPRING_STIFFNESS = 500.0
+_SWIPE_SPRING_SETTLE_EPSILON = 0.001
+_SWIPE_SPRING_VELOCITY_EPSILON = 0.01
+_SWIPE_SPRING_MAX_SECONDS = 1.0
 _NOTIFICATION_DEFAULTS = helpers.get_defaults("modules.notification", {})
+
+
+class _SwipeViewport(Gtk.Fixed):
+    """Fixed-size viewport that translates its child without reflowing it."""
+
+    def __init__(self, width: int):
+        super().__init__()
+        self._width = width
+        self.show()
+
+    def do_get_preferred_width(self):
+        return self._width, self._width
+
+    def do_get_preferred_height(self):
+        return self.do_get_preferred_height_for_width(self._width)
+
+    def do_get_preferred_height_for_width(self, width):
+        children = self.get_children()
+        if not children:
+            return 0, 0
+        return children[0].get_preferred_height_for_width(self._width)
 
 
 class NotificationPopup(BaseWindow):
@@ -241,18 +279,6 @@ class NotificationWidget(EventBox, TeardownMixin):
 
         self.config = config
         self._notification = notification
-        self._swipe_dismiss_threshold = min(
-            0.95,
-            max(
-                0.05,
-                float(
-                    self.config.get(
-                        "swipe_dismiss_threshold",
-                        _NOTIFICATION_DEFAULTS["swipe_dismiss_threshold"],
-                    )
-                ),
-            ),
-        )
         self._icon_size = min(
             64,
             max(
@@ -265,13 +291,32 @@ class NotificationWidget(EventBox, TeardownMixin):
 
         self._drag_start_x: float | None = None
         self._drag_start_y: float | None = None
+        self._drag_start_progress = 0.0
         self._is_dragging = False
-        self._swipe_offset = 0.0
+        self._dismiss_button: int | None = None
+        self._swipe_progress = 0.0
+        self._swipe_width = float(constants.NOTIFICATION_WIDTH)
+        self._swipe_direction = self._swipe_direction_for_anchor(
+            self.config.get("anchor", _NOTIFICATION_DEFAULTS["anchor"])
+        )
+        self._swipe_dismissing = False
+        self._drag_velocity = 0.0
+        self._last_motion_x = 0.0
+        self._last_motion_time = 0
+        self._scroll_active = False
+        self._scroll_velocity = 0.0
+        self._scroll_last_time = 0
+        self._animation_start = 0.0
+        self._animation_target = 0.0
+        self._animation_velocity = 0.0
+        self._animation_start_time = 0
 
         self.add_events(
             Gdk.EventMask.BUTTON_PRESS_MASK
             | Gdk.EventMask.BUTTON_RELEASE_MASK
             | Gdk.EventMask.POINTER_MOTION_MASK
+            | Gdk.EventMask.TOUCH_MASK
+            | Gdk.EventMask.SMOOTH_SCROLL_MASK
         )
 
         self.progress_timeout = Gtk.DrawingArea(
@@ -285,6 +330,7 @@ class NotificationWidget(EventBox, TeardownMixin):
             name="notification",
             orientation="v",
         )
+        self.notification_box.set_size_request(constants.NOTIFICATION_WIDTH, -1)
 
         if notification.urgency == 2:
             self.notification_box.add_style_class("critical")
@@ -322,7 +368,9 @@ class NotificationWidget(EventBox, TeardownMixin):
             body,
             self.actions_container_grid,
         )
-        self.add(self.notification_box)
+        self._swipe_viewport = _SwipeViewport(constants.NOTIFICATION_WIDTH)
+        self._swipe_viewport.put(self.notification_box, 0, 0)
+        self.add(self._swipe_viewport)
 
         # Stops the countdown on every close path; TeardownMixin owns the link.
         self._register_handlers(
@@ -338,6 +386,8 @@ class NotificationWidget(EventBox, TeardownMixin):
                 "button-press-event": self.on_button_press,
                 "button-release-event": self._on_button_release,
                 "motion-notify-event": self._on_motion_notify,
+                "touch-event": self._on_touch_event,
+                "scroll-event": self._on_scroll_event,
                 "enter-notify-event": self.on_hover,
                 "leave-notify-event": self.on_unhover,
             },
@@ -395,12 +445,11 @@ class NotificationWidget(EventBox, TeardownMixin):
             )
             trailing.append(self.expand_button)
 
-        trailing.append(
-            close_button(
-                self.on_close_button_clicked,
-                tooltip_text="Dismiss notification",
-            )
+        self.close_button = close_button(
+            self.on_close_button_clicked,
+            tooltip_text="Dismiss notification",
         )
+        trailing.append(self.close_button)
 
         return header(
             leading=[
@@ -570,67 +619,302 @@ class NotificationWidget(EventBox, TeardownMixin):
         self.stop_timeout()
         return False
 
+    @staticmethod
+    def _swipe_direction_for_anchor(anchor: str) -> int:
+        """Match SwayNC: cards anchored left swipe left, all others right."""
+        return -1 if str(anchor).strip().lower().endswith("left") else 1
+
+    def _adjust_for_overshoot(self, amount: float) -> float:
+        """Match Adw.SwipeTracker's rubber-band overshoot curve."""
+        distance = self._swipe_width * _SWIPE_OVERSHOOT_DISTANCE_MULTIPLIER
+        if distance <= 0:
+            return 0.0
+        return (1.0 - 1.0 / (1.0 + amount * distance)) / distance
+
+    def _progress_from_dx(self, dx: float) -> float:
+        """Convert cursor travel to signed swipe progress along the allowed side."""
+        directional = (dx * self._swipe_direction) / self._swipe_width
+        if directional < 0.0:
+            directional = -self._adjust_for_overshoot(-directional)
+        elif directional > 1.0:
+            directional = 1.0 + self._adjust_for_overshoot(directional - 1.0)
+        return directional * self._swipe_direction
+
+    def _set_swipe_progress(self, progress: float):
+        """Translate and fade the card without changing its width/height."""
+        self._swipe_progress = progress
+        x = round(progress * self._swipe_width)
+        self._swipe_viewport.move(self.notification_box, x, 0)
+        self.notification_box.set_opacity(max(0.0, 1.0 - abs(progress)))
+
+    @staticmethod
+    def _closest_snap_point(points: list[float], pos: float) -> float:
+        return min(points, key=lambda point: abs(point - pos))
+
+    @staticmethod
+    def _next_snap_point(points: list[float], pos: float) -> float:
+        for point in points:
+            if math.isclose(point, pos, rel_tol=0.0, abs_tol=1e-12) or point > pos:
+                return point
+        return points[-1]
+
+    @staticmethod
+    def _previous_snap_point(points: list[float], pos: float) -> float:
+        for point in reversed(points):
+            if math.isclose(point, pos, rel_tol=0.0, abs_tol=1e-12) or point < pos:
+                return point
+        return points[0]
+
+    def _release_target(self, velocity_px_ms: float) -> float:
+        """Match Adw.SwipeTracker's velocity/position snap heuristic."""
+        points = sorted((0.0, float(self._swipe_direction)))
+        lower, upper = points[0], points[-1]
+        progress = self._swipe_progress
+        if abs(velocity_px_ms) < _SWIPE_VELOCITY_THRESHOLD:
+            target = self._closest_snap_point(points, progress)
+            return min(upper, max(lower, target))
+
+        decel = _SWIPE_DECELERATION
+        slope = decel / (1.0 - decel) / 1000.0
+        if abs(velocity_px_ms) > _SWIPE_VELOCITY_CURVE_THRESHOLD:
+            c = slope / 2.0 / _SWIPE_DECELERATION_PARABOLA_MULTIPLIER
+            x = abs(velocity_px_ms) - _SWIPE_VELOCITY_CURVE_THRESHOLD + c
+            projected = (
+                _SWIPE_DECELERATION_PARABOLA_MULTIPLIER * x * x
+                - _SWIPE_DECELERATION_PARABOLA_MULTIPLIER * c * c
+                + slope * _SWIPE_VELOCITY_CURVE_THRESHOLD
+            )
+        else:
+            projected = abs(velocity_px_ms) * slope
+        sign = 1.0 if velocity_px_ms > 0 else -1.0
+        pos = min(upper, max(lower, projected * sign + progress))
+
+        initial = self._closest_snap_point(points, self._drag_start_progress)
+        prev = self._previous_snap_point(points, pos)
+        nxt = self._next_snap_point(points, pos)
+        if (prev if velocity_px_ms > 0 else nxt) == initial:
+            return nxt if velocity_px_ms > 0 else prev
+        return self._closest_snap_point(points, pos)
+
+    def _begin_drag(self, x: float, y: float):
+        if self._swipe_dismissing:
+            return False
+        self._cancel_timeout(_SWIPE_ANIMATION_TIMER)
+        self._cancel_timeout(_SWIPE_SCROLL_TIMER)
+        self._scroll_active = False
+        self._drag_start_x = x - self._swipe_progress * self._swipe_width
+        self._drag_start_y = y
+        self._drag_start_progress = self._swipe_progress
+        self._is_dragging = False
+        self._drag_velocity = 0.0
+        self._last_motion_x = x
+        self._last_motion_time = GLib.get_monotonic_time()
+        return True
+
     def on_button_press(self, widget, event):
         """Handle button press - start drag tracking for swipe gestures."""
         if event.button == 1:
-            self._drag_start_x = event.x
-            self._drag_start_y = event.y
-            self._is_dragging = False
-            self._swipe_offset = 0.0
-            return True
-        else:
-            self._notification.close("dismissed-by-user")
-            self.stop_timeout()
-            return True
+            return self._begin_drag(event.x, event.y)
+        self._dismiss_button = event.button
+        return True
 
-    def _render_swipe_progress(self, dx: float, widget_width: int):
-        """Update swipe offset state and apply visual translation + fade."""
-        self._swipe_offset = dx / widget_width
-        self.notification_box.set_margin_start(int(dx) if dx > 0 else 0)
-        self.notification_box.set_margin_end(int(-dx) if dx < 0 else 0)
-        opacity = max(0.3, 1.0 - abs(self._swipe_offset))
-        self.notification_box.set_opacity(opacity)
+    def _update_drag(self, x: float, y: float, widget) -> bool:
+        if self._drag_start_x is None:
+            return False
+
+        dx = x - self._drag_start_x
+        dy = y - self._drag_start_y
+
+        if not self._is_dragging:
+            if abs(dx) <= 10 or abs(dx) <= abs(dy):
+                return True
+            if dx * self._swipe_direction <= 0:
+                return True
+            self._is_dragging = True
+            self.pause_timeout()
+
+        now = GLib.get_monotonic_time()
+        dt = (now - self._last_motion_time) / 1_000_000
+        if dt > 0:
+            instant = (x - self._last_motion_x) / dt
+            self._drag_velocity = 0.65 * instant + 0.35 * self._drag_velocity
+        self._last_motion_x = x
+        self._last_motion_time = now
+
+        alloc = widget.get_allocation()
+        if alloc.width > 0:
+            self._swipe_width = float(alloc.width)
+        self._set_swipe_progress(self._progress_from_dx(dx))
+        return True
 
     def _on_motion_notify(self, widget, event):
         """Handle mouse motion for swipe gesture."""
+        return self._update_drag(event.x, event.y, widget)
+
+    def _end_drag(self):
         if self._drag_start_x is None:
             return False
 
-        dx = event.x - self._drag_start_x
-        dy = event.y - self._drag_start_y
-
-        if abs(dx) > 10 and abs(dx) > abs(dy):
-            self._is_dragging = True
-            self.pause_timeout()
-            alloc = widget.get_allocation()
-            if alloc.width > 0:
-                self._render_swipe_progress(dx, alloc.width)
-
-        return True
-
-    def _on_button_release(self, widget, event):
-        """Handle button release - complete swipe gesture if threshold met."""
-        if self._drag_start_x is None:
-            return False
-
-        if self._is_dragging:
-            if abs(self._swipe_offset) >= self._swipe_dismiss_threshold:
-                self._notification.close("dismissed-by-user")
-            else:
-                self._reset_swipe_position()
-
+        was_dragging = self._is_dragging
         self._drag_start_x = None
         self._drag_start_y = None
         self._is_dragging = False
-        self._swipe_offset = 0.0
 
+        if not was_dragging:
+            if self._swipe_progress != 0.0:
+                self._start_swipe_animation(0.0)
+            return True
+
+        now = GLib.get_monotonic_time()
+        if now - self._last_motion_time > 150_000:
+            self._drag_velocity = 0.0
+        velocity_px_ms = self._drag_velocity / 1000.0
+        target = self._release_target(velocity_px_ms)
+        self._start_swipe_animation(target, velocity_px_ms)
+        self._drag_velocity = 0.0
         return True
+
+    def _on_button_release(self, widget, event):
+        """Handle button release - settle or dismiss the swipe gesture."""
+        if self._dismiss_button is not None:
+            button = self._dismiss_button
+            self._dismiss_button = None
+            if event.button == button:
+                self._notification.close("dismissed-by-user")
+                self.stop_timeout()
+            return True
+        return self._end_drag()
+
+    def _on_touch_event(self, widget, event):
+        """Handle touch swipe gestures (single-finger)."""
+        etype = event.type
+        if etype == Gdk.EventType.TOUCH_BEGIN:
+            return self._begin_drag(event.x, event.y)
+        if etype == Gdk.EventType.TOUCH_UPDATE:
+            return self._update_drag(event.x, event.y, widget)
+        if etype in (Gdk.EventType.TOUCH_END, Gdk.EventType.TOUCH_CANCEL):
+            if etype == Gdk.EventType.TOUCH_CANCEL:
+                self._drag_start_x = None
+                self._drag_start_y = None
+                self._is_dragging = False
+                self._start_swipe_animation(0.0)
+                return True
+            return self._end_drag()
+        return False
+
+    def _on_scroll_event(self, widget, event):
+        """Handle touchpad smooth-scroll swipes."""
+        if self._drag_start_x is not None or self._swipe_dismissing:
+            return False
+        if event.direction != Gdk.ScrollDirection.SMOOTH:
+            return False
+        device = event.get_source_device()
+        if device is not None:
+            source = device.get_source()
+            if source not in (Gdk.InputSource.TOUCHPAD,):
+                return False
+
+        _ok, dx, dy = event.get_scroll_deltas()
+        if abs(dx) <= abs(dy) or dx == 0:
+            return False
+        # Smooth scroll delta -> swipe progress (touchpad).
+        delta = dx * (self._swipe_width / 320.0)
+
+        now = GLib.get_monotonic_time()
+        dt = (now - self._scroll_last_time) / 1_000_000 if self._scroll_last_time else 0
+        if not self._scroll_active:
+            if delta * self._swipe_direction <= 0 and self._swipe_progress == 0.0:
+                return False
+            self._scroll_active = True
+            self.pause_timeout()
+            self._cancel_timeout(_SWIPE_ANIMATION_TIMER)
+            self._drag_start_progress = self._swipe_progress
+        if dt > 0:
+            instant = delta / dt
+            self._scroll_velocity = 0.65 * instant + 0.35 * self._scroll_velocity
+        self._scroll_last_time = now
+
+        alloc = widget.get_allocation()
+        if alloc.width > 0:
+            self._swipe_width = float(alloc.width)
+        new_progress = self._progress_from_dx(
+            self._swipe_progress * self._swipe_width + delta
+        )
+        self._set_swipe_progress(new_progress)
+        self._schedule_timeout(
+            _SWIPE_SCROLL_TIMER,
+            _SWIPE_SCROLL_END_DELAY_MS,
+            self._finish_scroll_swipe,
+        )
+        return True
+
+    def _finish_scroll_swipe(self) -> bool:
+        if not self._scroll_active:
+            return False
+        self._scroll_active = False
+        now = GLib.get_monotonic_time()
+        if now - self._scroll_last_time > 200_000:
+            self._scroll_velocity = 0.0
+        velocity_px_ms = self._scroll_velocity / 1000.0
+        target = self._release_target(velocity_px_ms)
+        self._start_swipe_animation(target, velocity_px_ms)
+        self._scroll_velocity = 0.0
+        return False
+
+    def _start_swipe_animation(
+        self, target: float, initial_velocity: float = 0.0
+    ):
+        """Start a critically damped spring toward a snap point."""
+        self._cancel_timeout(_SWIPE_ANIMATION_TIMER)
+        self._swipe_dismissing = abs(target) > 0
+        self._animation_start = self._swipe_progress
+        self._animation_target = target
+        self._animation_velocity = initial_velocity
+        self._animation_start_time = GLib.get_monotonic_time()
+        self._schedule_repeater(
+            _SWIPE_ANIMATION_TIMER,
+            _SWIPE_ANIMATION_INTERVAL_MS,
+            self._step_swipe_animation,
+        )
+
+    def _spring_state(self, elapsed: float) -> tuple[float, float]:
+        """Return progress and velocity for the critically damped spring."""
+        omega = math.sqrt(_SWIPE_SPRING_STIFFNESS / _SWIPE_SPRING_MASS)
+        displacement = self._animation_start - self._animation_target
+        b = self._animation_velocity + omega * displacement
+        decay = math.exp(-omega * elapsed)
+        progress = self._animation_target + (displacement + b * elapsed) * decay
+        velocity = (b - omega * (displacement + b * elapsed)) * decay
+        return progress, velocity
+
+    def _step_swipe_animation(self) -> bool:
+        elapsed = (
+            GLib.get_monotonic_time() - self._animation_start_time
+        ) / 1_000_000
+        raw_progress, velocity = self._spring_state(elapsed)
+        low, high = sorted((self._animation_start, self._animation_target))
+        self._set_swipe_progress(min(high, max(low, raw_progress)))
+
+        settled = (
+            abs(raw_progress - self._animation_target) <= _SWIPE_SPRING_SETTLE_EPSILON
+            and abs(velocity) <= _SWIPE_SPRING_VELOCITY_EPSILON
+        )
+        if not settled and elapsed < _SWIPE_SPRING_MAX_SECONDS:
+            return True
+
+        self._set_swipe_progress(self._animation_target)
+        if self._animation_target == 0.0:
+            self._swipe_dismissing = False
+            self.resume_timeout()
+        else:
+            self.stop_timeout()
+            self._notification.close("dismissed-by-user")
+        return False
 
     def _reset_swipe_position(self):
         """Reset the notification position after an incomplete swipe."""
-        self.notification_box.set_margin_start(0)
-        self.notification_box.set_margin_end(0)
-        self.notification_box.set_opacity(1.0)
+        self._swipe_dismissing = False
+        self._set_swipe_progress(0.0)
         self.resume_timeout()
 
     _DEFAULT_TIMEOUTS: ClassVar[dict[int, int]] = {0: 3000, 1: 8000, 2: 15000}
@@ -759,6 +1043,12 @@ class NotificationRevealer(Revealer, TeardownMixin):
         if self._is_closing:
             return
         self._is_closing = True
+        # Swipe dismiss already animated the card out; removing it here avoids
+        # playing the revealer's close transition a second time.
+        if getattr(self.notification_box, "_swipe_dismissing", False):
+            self.notification_box.stop_timeout()
+            self.destroy()
+            return
         # Trigger close animation - destroy happens in on_child_revealed
         self.set_reveal_child(False)
 

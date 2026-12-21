@@ -691,7 +691,6 @@ DEFAULT_CONFIG = {
             "timeout": {"low": 3000, "normal": 8000, "critical": 15000},
             "transition_type": "slide-left",
             "transition_duration": 350,
-            "swipe_dismiss_threshold": 0.35,
             "icon_size": 20,
             "per_app_limits": {},
             "play_sound": False,

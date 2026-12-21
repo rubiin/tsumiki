@@ -46,7 +46,6 @@ dnd_on_screencast = true
 ignored = []
 transition_type = "slide-left" # "slide-left" | "slide-right" | "slide-up" | "slide-down" | "crossfade"
 transition_duration = 350
-swipe_dismiss_threshold = 0.35 # fraction of card width a swipe must cover to dismiss
 icon_size = 20 # app icon edge length in pixels
 per_app_limits = {}
 play_sound = false

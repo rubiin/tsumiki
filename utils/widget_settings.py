@@ -213,7 +213,6 @@ Notification = TypedDict(
         "per_app_limits": dict[str, int],
         "transition_type": Reveal_Animations,
         "transition_duration": int,
-        "swipe_dismiss_threshold": float,
         "icon_size": int,
     },
 )
