@@ -600,7 +600,10 @@ class NotificationWidget(EventBox, TeardownMixin):
         self.stop_timeout()
         if not self.config.get("auto_dismiss", _NOTIFICATION_DEFAULTS["auto_dismiss"]):
             return
-        self._time_remaining = self.get_timeout()
+        timeout = self.get_timeout()
+        if timeout <= 0:
+            return
+        self._time_remaining = timeout
         self._last_tick_time = GLib.get_monotonic_time()
         self._schedule_repeater(_EXPIRY_TIMER, _EXPIRY_INTERVAL_MS, self._tick)
 
@@ -925,7 +928,7 @@ class NotificationWidget(EventBox, TeardownMixin):
         self._set_swipe_progress(0.0)
         self.resume_timeout()
 
-    _DEFAULT_TIMEOUTS: ClassVar[dict[int, int]] = {0: 3000, 1: 8000, 2: 15000}
+    _DEFAULT_TIMEOUTS: ClassVar[dict[int, int]] = {0: 5000, 1: 10000, 2: 0}
 
     def get_timeout(self) -> int:
         if (
@@ -955,6 +958,8 @@ class NotificationWidget(EventBox, TeardownMixin):
     def resume_timeout(self):
         """Resume the countdown from where it left off after a pause."""
         if self._has_timeout(_EXPIRY_TIMER):
+            return
+        if self._time_remaining <= 0:
             return
         self._last_tick_time = GLib.get_monotonic_time()
         self._schedule_repeater(_EXPIRY_TIMER, _EXPIRY_INTERVAL_MS, self._tick)
