@@ -575,3 +575,169 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
     }
   }
 }
+
+// Wi-Fi password modal (GNOME NetworkManager style).
+#wifi-pw-window {
+  #wifi-pw-scrim {
+    background-color: color.change(theme.$background-dark, $alpha: 0.35);
+  }
+
+  #wifi-pw-card {
+    background-color: color.change(
+      color.mix(theme.$accent-purple, theme.$background-main, 8%),
+      $alpha: 0.92
+    );
+    border: 2px solid theme.$accent-purple;
+    border-radius: variable.$radius-2xl;
+    min-width: 503px;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  #wifi-pw-header {
+    margin: 28px 14px 0 30px;
+  }
+
+  #wifi-pw-title {
+    font-family: "Inter", sans-serif;
+    color: theme.$text-main;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
+  #wifi-pw-body {
+    font-family: "Inter", sans-serif;
+    color: theme.$text-secondary;
+    font-size: 12.5px;
+    font-weight: 400;
+  }
+
+  #wifi-pw-row {
+    margin: 28px 16px 0 17px;
+  }
+
+  #wifi-pw-label {
+    font-family: "Inter", sans-serif;
+    color: theme.$text-main;
+    font-size: 12px;
+    font-weight: 500;
+    min-width: 56px;
+  }
+
+  #wifi-pw-entry {
+    font-family: "Inter", sans-serif;
+    background-color: theme.$surface-disabled;
+    background-image: none;
+    border: none;
+    border-radius: variable.$radius-lg;
+    box-shadow: none;
+    color: theme.$text-main;
+    caret-color: theme.$text-main;
+    font-size: 12.5px;
+    min-height: 37px;
+    padding: 0 10px;
+    outline: none;
+
+    selection {
+      background-color: color.change(theme.$accent-green, $alpha: 0.35);
+      color: theme.$text-main;
+    }
+
+    image {
+      color: theme.$text-muted;
+    }
+  }
+
+  #wifi-pw-show {
+    margin: 11px 16px 0 85px;
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    min-height: 0;
+
+    label {
+      color: theme.$text-main;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      margin-left: 8px;
+    }
+
+    check {
+      margin: 0;
+      min-width: 19px;
+      min-height: 19px;
+      padding: 0;
+      border-radius: variable.$radius-large;
+      background-color: theme.$surface-disabled;
+      background-image: none;
+      box-shadow: inset 0 0 0 1px color.change(theme.$surface-highlight, $alpha: 0.5);
+      -gtk-icon-source: none;
+      color: transparent;
+
+      &:hover {
+        background-color: theme.$surface-neutral;
+        box-shadow: inset 0 0 0 1px theme.$surface-highlight;
+      }
+
+      &:checked {
+        background-color: theme.$accent-green;
+        box-shadow: none;
+        color: theme.$background-dark;
+        -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
+      }
+    }
+  }
+
+  #wifi-pw-buttons {
+    margin: 25px 10px 10px 0;
+  }
+
+  #wifi-pw-cancel,
+  #wifi-pw-connect {
+    font-family: "Inter", sans-serif;
+    min-width: 90px;
+    min-height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: variable.$radius-lg;
+    background-image: none;
+    box-shadow: none;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  #wifi-pw-cancel {
+    background-color: theme.$surface-disabled;
+    color: theme.$text-main;
+
+    &:hover {
+      background-color: theme.$surface-neutral;
+    }
+
+    &:active {
+      background-color: theme.$surface-highlight;
+    }
+  }
+
+  #wifi-pw-connect {
+    background-color: theme.$background-alt;
+    color: theme.$text-disabled;
+
+    &:disabled {
+      background-color: theme.$background-alt;
+      color: theme.$text-disabled;
+      opacity: 1;
+    }
+
+    &:not(:disabled) {
+      background-color: theme.$accent-green;
+      color: theme.$background-dark;
+    }
+
+    &:not(:disabled):hover {
+      background-color: color.mix(theme.$accent-green, white, 85%);
+    }
+  }
+}
