@@ -2,8 +2,11 @@ import contextlib
 from collections.abc import Callable
 
 import gi
-from fabric.utils import GObject, Gtk, bulk_connect, logger
+from fabric.utils import Gdk, GLib, GObject, Gtk, bulk_connect, logger
+from fabric.widgets.box import Box
+from fabric.widgets.button import Button
 from fabric.widgets.centerbox import CenterBox
+from fabric.widgets.checkbutton import CheckButton
 from fabric.widgets.entry import Entry
 from fabric.widgets.label import Label
 
@@ -17,12 +20,17 @@ from shared.list import (
     next_batch_size,
 )
 from shared.listboxrow import ListBoxRow
+from shared.popup import make_layout
 from shared.submenu import QuickSubMenu, scrolled_list_content
+from shared.widget_container import BaseWindow
 from utils.config import tsumiki_config
 from utils.exceptions import NetworkManagerNotFoundError
 from utils.i18n import _
 from utils.icons import get_text_icon, network_icon_to_text_icons
 from widgets.quick_settings.components import QuickSettingsIconLabelRow
+
+gi.require_version("Pango", "1.0")
+from gi.repository import Pango  # noqa: E402
 
 try:
     gi.require_version("NM", "1.0")
@@ -33,6 +41,201 @@ except ValueError:
 # Fixed viewport: the popover sizes itself when it opens and does not relayout
 # for content that grows later (scan results), which used to crop its top.
 _LIST_VIEWPORT_HEIGHT = 200
+
+
+class WifiPasswordDialog(BaseWindow):
+    """GNOME-style Wi-Fi password modal."""
+
+    def __init__(self, ssid: str, on_submit: Callable[[str], None], **kwargs):
+        self._on_submit = on_submit
+        self._closed = False
+        self._build(ssid)
+
+        super().__init__(
+            name="wifi-pw-window",
+            title="tsumiki-wifi-password",
+            layer="overlay",
+            anchor="top bottom left right",
+            keyboard_mode="exclusive",
+            exclusivity="normal",
+            visible=False,
+            child=self.scrim,
+            on_key_press_event=self._on_key_press,
+            **kwargs,
+        )
+
+    def _build(self, ssid: str) -> None:
+        icon = Gtk.DrawingArea(name="wifi-pw-icon")
+        icon.set_size_request(46, 46)
+        icon.connect("draw", self._draw_icon)
+
+        title = Label(
+            name="wifi-pw-title",
+            label="Authentication required by Wi-Fi network",
+            h_align="start",
+        )
+        body = Label(
+            name="wifi-pw-body",
+            label=(
+                "Passwords or encryption keys are required to access the Wi-Fi\n"
+                f"network “{ssid}”."
+            ),
+            h_align="start",
+        )
+        attrs = Pango.AttrList()
+        attrs.insert(Pango.attr_line_height_new_absolute(21 * Pango.SCALE))
+        body.set_attributes(attrs)
+
+        header = Box(
+            name="wifi-pw-header",
+            orientation="h",
+            spacing=34,
+            h_align="start",
+            children=(
+                icon,
+                Box(
+                    name="wifi-pw-text",
+                    orientation="v",
+                    spacing=6,
+                    h_align="start",
+                    children=(title, body),
+                ),
+            ),
+        )
+
+        password_label = Label(
+            name="wifi-pw-label",
+            label="Password",
+            h_align="start",
+            v_align="center",
+        )
+        self.password_entry = Entry(
+            name="wifi-pw-entry",
+            password=True,
+            h_expand=True,
+            v_align="center",
+            on_activate=lambda *_: self._submit(),
+        )
+        self.password_entry.connect("changed", self._on_password_changed)
+        self.password_entry.set_icon_from_icon_name(
+            Gtk.EntryIconPosition.SECONDARY, "system-users-symbolic"
+        )
+        password_row = Box(
+            name="wifi-pw-row",
+            orientation="h",
+            spacing=8,
+            h_align="fill",
+            v_align="center",
+            children=(password_label, self.password_entry),
+        )
+
+        self.show_check = CheckButton(
+            name="wifi-pw-show",
+            label="Show password",
+            h_align="start",
+        )
+        self.show_check.connect("toggled", self._on_show_toggled)
+
+        self.cancel_button = Button(
+            name="wifi-pw-cancel",
+            label="Cancel",
+            on_clicked=lambda *_: self._cancel(),
+        )
+        self.connect_button = Button(
+            name="wifi-pw-connect",
+            label="Connect",
+            on_clicked=lambda *_: self._submit(),
+        )
+        self.connect_button.set_sensitive(False)
+        buttons = Box(
+            name="wifi-pw-buttons",
+            orientation="h",
+            spacing=7,
+            h_align="end",
+            children=(self.cancel_button, self.connect_button),
+        )
+
+        self.card = Box(
+            name="wifi-pw-card",
+            orientation="v",
+            spacing=0,
+            h_align="center",
+            v_align="center",
+            children=(header, password_row, self.show_check, buttons),
+        )
+        self.scrim = make_layout(
+            anchor="center",
+            name="wifi-pw-window",
+            popup=self.card,
+            on_button_press_event=lambda *_: True,
+        )
+        self.scrim.set_name("wifi-pw-scrim")
+
+    @staticmethod
+    def _draw_icon(widget: Gtk.Widget, cr) -> bool:
+        width = widget.get_allocated_width()
+        height = widget.get_allocated_height()
+        cx, cy = width / 2, height / 2
+
+        cr.set_source_rgb(0.431, 0.612, 0.439)
+        cr.arc(cx, cy, 21, 0, 2 * 3.14159)
+        cr.fill()
+        cr.set_source_rgb(0.525, 0.718, 0.537)
+        cr.arc(cx, cy, 17, 0, 2 * 3.14159)
+        cr.fill()
+
+        cr.set_source_rgb(0.945, 0.925, 0.945)
+        cr.arc(cx, cy - 4.5, 4.4, 0, 2 * 3.14159)
+        cr.fill()
+        cr.move_to(cx - 2, cy - 2)
+        cr.line_to(cx + 2, cy - 2)
+        cr.line_to(cx + 3.2, cy + 8.5)
+        cr.line_to(cx - 3.2, cy + 8.5)
+        cr.close_path()
+        cr.fill()
+        return False
+
+    def _on_password_changed(self, entry: Gtk.Entry) -> None:
+        self.connect_button.set_sensitive(bool(entry.get_text().strip()))
+
+    def _on_show_toggled(self, checkbox: Gtk.CheckButton) -> None:
+        self.password_entry.set_visibility(checkbox.get_active())
+
+    def _submit(self) -> None:
+        if self._closed:
+            return
+        password = self.password_entry.get_text().strip()
+        if not password:
+            logger.warning("[WifiService] Empty password, aborting connection")
+            return
+        self._close()
+        self._on_submit(password)
+
+    def _cancel(self) -> None:
+        self._close()
+
+    def _close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        self.destroy()
+
+    def _on_key_press(self, _widget, event: Gdk.EventKey) -> bool:
+        if event.keyval == Gdk.KEY_Escape:
+            self._cancel()
+            return True
+        if event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
+            self._submit()
+            return True
+        return False
+
+    def present(self) -> None:
+        self.show_all()
+        GLib.timeout_add(40, self._focus_entry)
+
+    def _focus_entry(self) -> bool:
+        self.password_entry.grab_focus()
+        return False
 
 
 class WifiAccessPointRow(ListBoxRow, SubmenuRowMixin):
@@ -52,6 +255,7 @@ class WifiSubMenu(QuickSubMenu):
         self.client = NetworkService()
         self.wifi_device = None
         self._wifi_connected = None
+        self._password_dialog = None
         self._access_points = []
         quick_settings_config = tsumiki_config.get("widgets", {}).get(
             "quick_settings", {}
@@ -198,40 +402,13 @@ class WifiSubMenu(QuickSubMenu):
 
     def _prompt_for_password(self, ssid: str, on_submit) -> None:
         """Prompt for a wifi password without blocking the GTK main loop."""
-        dialog = Gtk.Dialog(
-            title=f"Connect to {ssid}",
-            modal=True,
+        dialog = WifiPasswordDialog(ssid, on_submit)
+        self._password_dialog = dialog
+        dialog.present()
+        dialog.connect(
+            "destroy",
+            lambda *_: setattr(self, "_password_dialog", None),
         )
-        dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
-        dialog.add_button("Connect", Gtk.ResponseType.OK)
-        dialog.set_default_response(Gtk.ResponseType.OK)
-
-        content = dialog.get_content_area()
-        prompt_label = Label(label=f"Enter password for {ssid}")
-        password_entry = Entry()
-        password_entry.set_visibility(False)
-        password_entry.set_activates_default(True)
-
-        # GTK3 uses pack_start, GTK4 uses append.
-        if hasattr(content, "append"):
-            content.append(prompt_label)
-            content.append(password_entry)
-        else:
-            content.pack_start(prompt_label, False, False, 4)
-            content.pack_start(password_entry, False, False, 4)
-
-        def on_response(dialog, response):
-            password = password_entry.get_text().strip()
-            dialog.destroy()
-            if response != Gtk.ResponseType.OK:
-                return
-            if not password:
-                logger.warning("[WifiService] Empty password, aborting connection")
-                return
-            on_submit(password)
-
-        dialog.connect("response", on_response)
-        dialog.show_all()
 
     def make_button_from_ap(self, ap: NM.AccessPoint) -> ListBoxRow:
         ssid = ap.get("ssid")
