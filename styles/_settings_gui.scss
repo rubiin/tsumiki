@@ -8,7 +8,7 @@
 
 #settings-sidebar {
   min-width: 160px;
-  padding: 8px;
+  padding: variable.$spacing-sm;
   background-color: theme.$background-alt;
   border-radius: variable.$radius 0 0 variable.$radius;
 
@@ -16,7 +16,7 @@
     padding: 10px 14px;
     border-radius: variable.$radius;
     background-color: transparent;
-    margin-bottom: 4px;
+    margin-bottom: variable.$spacing-xs;
     transition:
       background-color variable.$duration-fast variable.$ease-standard,
       color variable.$duration-fast variable.$ease-standard;
@@ -37,7 +37,7 @@
 
 #settings-section-header {
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: variable.$font-weight-semibold;
   color: theme.$accent-blue;
   margin-bottom: 10px;
   margin-top: 16px;
@@ -52,7 +52,7 @@
 grid {
   > label {
     margin-top: 4px;
-    margin-bottom: 4px;
+    margin-bottom: variable.$spacing-xs;
   }
 
   > switch,
@@ -60,7 +60,7 @@ grid {
   > combobox,
   > entry {
     margin-top: 4px;
-    margin-bottom: 4px;
+    margin-bottom: variable.$spacing-xs;
   }
 }
 
@@ -71,7 +71,7 @@ grid {
 
   > title {
     padding: 8px 12px;
-    font-weight: 600;
+    font-weight: variable.$font-weight-semibold;
     font-size: 0.85rem;
     color: theme.$text-secondary;
     border-radius: variable.$radius variable.$radius 0 0;
@@ -104,7 +104,7 @@ grid {
 #settings-close-btn {
   padding: 8px 16px;
   border-radius: variable.$radius;
-  font-weight: 500;
+  font-weight: variable.$font-weight-medium;
   background-color: transparent;
   color: theme.$text-main;
   transition:
@@ -120,7 +120,7 @@ grid {
 #settings-browse-btn {
   padding: 8px 16px;
   border-radius: variable.$radius;
-  font-weight: 500;
+  font-weight: variable.$font-weight-medium;
   background-color: theme.$accent-blue;
   color: theme.$background-main;
   transition:

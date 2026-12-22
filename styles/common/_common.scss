@@ -134,7 +134,7 @@
 }
 
 .panel-text {
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
   margin-left: 10px;
   font-size: 0.95em;
 }
@@ -221,7 +221,7 @@ menu {
 
 menuitem {
   transition: background-color 75ms cubic-bezier(0, 0, 0.2, 1);
-  min-height: 30px;
+  min-height: variable.$control-size-md;
   min-width: 40px;
   background-clip: border-box;
   border-radius: variable.$radius;
@@ -457,7 +457,7 @@ scrolledwindow {
   slider {
     border-radius: variable.$radius-md;
     min-width: 6px;
-    min-height: 30px;
+    min-height: variable.$control-size-md;
     background-color: theme.$background-main;
   }
 }
@@ -530,7 +530,7 @@ scrolledwindow {
   &-basic {
     border-radius: variable.$radius-5xl;
     color: theme.$text-main;
-    font-weight: 700;
+    font-weight: variable.$font-weight-bold;
     border: none;
     box-shadow: none;
 

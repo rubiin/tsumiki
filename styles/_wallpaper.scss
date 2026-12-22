@@ -9,12 +9,12 @@
 }
 
 #wallpaper-picker-header {
-  padding: 0 4px;
+  padding: 0 variable.$spacing-xs;
 }
 
 #wallpaper-picker-title {
   font-size: variable.$font-size-5xl;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
   color: theme.$text-main;
 }
 
@@ -78,13 +78,13 @@
 }
 
 #wallpaper-monitor-chip {
-  min-height: 20px;
+  min-height: variable.$control-size-sm;
   border-radius: variable.$radius-large;
   background-color: theme.$accent-blue;
 
   label {
     font-size: variable.$font-size-sm;
-    font-weight: 700;
+    font-weight: variable.$font-weight-bold;
     color: theme.$background-dark;
     padding: 0 8px;
   }

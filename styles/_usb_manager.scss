@@ -6,7 +6,7 @@
 #usb-manager-menu {
   min-width: 300px;
   min-height: 350px;
-  padding: 8px;
+  padding: variable.$spacing-sm;
 
   .usb-manager-btn {
     background-color: theme.$accent-purple;
@@ -28,15 +28,15 @@
   #usb-manager-title,
   .title-icon {
     font-size: variable.$font-size-xl;
-    font-weight: 600;
+    font-weight: variable.$font-weight-semibold;
   }
 
   #usb-manager-header {
-    margin-bottom: 4px;
+    margin-bottom: variable.$spacing-xs;
   }
 
   #usb-manager-title {
-    font-weight: 600;
+    font-weight: variable.$font-weight-semibold;
   }
 
   #usb-manager-list {
@@ -62,7 +62,7 @@
 
     .usb-manager-status-title {
       font-size: variable.$font-size-2xl;
-      font-weight: 600;
+      font-weight: variable.$font-weight-semibold;
     }
 
     .usb-manager-status-subtitle {
@@ -81,7 +81,7 @@
   }
 
   #usb-manager-item {
-    padding: 8px;
+    padding: variable.$spacing-sm;
     border-radius: variable.$radius-xl;
     animation: usbItemFade 200ms ease-out both;
     background-color: color.adjust(theme.$text-main, $alpha: -0.955);
@@ -94,7 +94,7 @@
 
     .usb-manager-device-name {
       font-size: variable.$font-size-lg;
-      font-weight: 600;
+      font-weight: variable.$font-weight-semibold;
     }
 
     .usb-manager-device-meta {
@@ -130,7 +130,7 @@
     .usb-manager-device-usage {
       font-size: variable.$font-size-sm;
       opacity: variable.$opacity-subtle;
-      margin-bottom: 4px;
+      margin-bottom: variable.$spacing-xs;
     }
 
     .usb-manager-status-badge {
@@ -139,7 +139,7 @@
       border-radius: variable.$radius-large;
       padding: 1px 7px;
       font-size: variable.$font-size-xs;
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
     }
 
     #usb-manager-device-actions {
@@ -151,7 +151,7 @@
 
       .usb-manager-primary-btn {
         padding: 0 8px;
-        font-weight: 700;
+        font-weight: variable.$font-weight-bold;
       }
 
       .usb-manager-icon-btn {

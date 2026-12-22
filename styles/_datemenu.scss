@@ -39,7 +39,7 @@
   );
 
   #notification-indicator {
-    font-weight: bold;
+    font-weight: variable.$font-weight-bold;
     font-size: variable.$bar-widgets-date_time-icon_size;
   }
 
@@ -48,7 +48,7 @@
   }
 
   #notification-count {
-    font-weight: 700;
+    font-weight: variable.$font-weight-bold;
     font-size: variable.$font-size-xs;
     margin-right: 6px;
   }
@@ -266,12 +266,12 @@
       #date_time-menu #notification-group-badge-label {
         min-width: 12px;
         min-height: 12px;
-        padding: 0 4px;
+        padding: 0 variable.$spacing-xs;
         border-radius: variable.$radius-large;
         background-color: theme.$accent-purple;
         color: theme.$background-main;
         font-size: variable.$font-size-xs;
-        font-weight: 700;
+        font-weight: variable.$font-weight-bold;
         transition: opacity 120ms cubic-bezier(0.4, 0, 0.2, 1);
 
         &.badge-appear {
@@ -289,7 +289,7 @@
 
         .notification-group-title {
           font-size: 0.95em;
-          font-weight: 700;
+          font-weight: variable.$font-weight-bold;
         }
 
         .notification-group-count {
@@ -300,7 +300,7 @@
           background-color: theme.$surface-disabled;
           color: theme.$text-main;
           font-size: variable.$font-size-sm;
-          font-weight: 700;
+          font-weight: variable.$font-weight-bold;
           transition: opacity 120ms cubic-bezier(0.4, 0, 0.2, 1);
 
           &.badge-appear {

@@ -23,36 +23,36 @@
 
   // ── Header ───────────────────────────────────────────────
   #polkit-header {
-    margin-bottom: 4px;
+    margin-bottom: variable.$spacing-xs;
 
     #polkit-avatar {
       background-color: theme.$surface-neutral;
       border-radius: variable.$radius-large;
       color: theme.$text-main;
       font-size: 17px;
-      font-weight: 500;
+      font-weight: variable.$font-weight-medium;
       min-height: 44px;
       min-width: 44px;
     }
 
     #polkit-user-name {
       color: theme.$text-main;
-      font-size: 16px;
-      font-weight: 600;
+      font-size: variable.$font-size-2xl;
+      font-weight: variable.$font-weight-semibold;
     }
 
     #polkit-user-hint {
       color: theme.$text-muted;
-      font-size: 13px;
-      font-weight: 400;
+      font-size: variable.$font-size-md;
+      font-weight: variable.$font-weight-regular;
     }
   }
 
   // ── Password form ────────────────────────────────────────
   #polkit-password-label {
     color: theme.$text-muted;
-    font-size: 13px;
-    font-weight: 500;
+    font-size: variable.$font-size-md;
+    font-weight: variable.$font-weight-medium;
     margin-bottom: 8px;
   }
 
@@ -68,7 +68,7 @@
       border: none;
       color: theme.$text-main;
       caret-color: theme.$text-main;
-      font-size: 15px;
+      font-size: variable.$font-size-xl;
       padding: 0;
       border: none;
       border-style: none;
@@ -88,7 +88,7 @@
       border-radius: 9px;
       color: theme.$background-dark;
       font-size: 17px;
-      font-weight: 600;
+      font-weight: variable.$font-weight-semibold;
       min-height: 36px;
       min-width: 36px;
       padding: 0;
@@ -99,7 +99,7 @@
       label {
         color: theme.$background-dark;
         font-size: 17px;
-        font-weight: 600;
+        font-weight: variable.$font-weight-semibold;
       }
 
       &:disabled {
@@ -112,15 +112,15 @@
   #polkit-error {
     #polkit-error-label {
       color: theme.$accent-red;
-      font-size: 12px;
+      font-size: variable.$font-size-base;
     }
   }
 
   // ── Footer ───────────────────────────────────────────────
   #polkit-hint {
     color: theme.$text-muted;
-    font-size: 12px;
-    font-weight: 400;
+    font-size: variable.$font-size-base;
+    font-weight: variable.$font-weight-regular;
     margin-top: 4px;
   }
 }

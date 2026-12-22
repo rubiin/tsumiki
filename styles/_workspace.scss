@@ -45,7 +45,7 @@ $workspace-transition:
   );
 
   &_widget {
-    font-weight: 700;
+    font-weight: variable.$font-weight-bold;
 
     @include common.widget-shell(
       variable.$bar-widgets-workspaces-border-radius,
@@ -78,7 +78,7 @@ $workspace-transition:
       }
 
       &.active {
-        font-weight: 600;
+        font-weight: variable.$font-weight-semibold;
         min-width: 1.4rem;
         transition: $workspace-transition;
         padding-left: variable.$bar-widgets-workspaces-pill-active_width;
@@ -133,7 +133,7 @@ $workspace-transition:
     background-color: transparent;
 
     label {
-      font-weight: 500;
+      font-weight: variable.$font-weight-medium;
     }
 
     &:hover {
@@ -146,7 +146,7 @@ $workspace-transition:
 
     &.active {
       background-color: theme.$accent-purple;
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
 
       label {
         color: theme.$background-dark;
@@ -163,7 +163,7 @@ $workspace-transition:
     border-radius: 0;
 
     label {
-      font-weight: 500;
+      font-weight: variable.$font-weight-medium;
     }
 
     &:hover {
@@ -179,7 +179,7 @@ $workspace-transition:
       background-color: transparent;
       border-bottom-color: theme.$accent-purple;
       border-bottom-width: 2px;
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
 
       label {
         color: theme.$accent-purple;
@@ -205,7 +205,7 @@ $workspace-transition:
     background-color: color.adjust(theme.$accent-purple, $alpha: -0.7);
 
     label {
-      font-weight: 500;
+      font-weight: variable.$font-weight-medium;
       font-size: 0.9em;
     }
 
@@ -219,7 +219,7 @@ $workspace-transition:
 
     &.active {
       background-color: theme.$accent-purple;
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
 
       label {
         color: theme.$background-dark;
@@ -238,7 +238,7 @@ $workspace-transition:
 
     label {
       color: theme.$background-dark;
-      font-weight: 500;
+      font-weight: variable.$font-weight-medium;
     }
 
     &:hover {
@@ -253,7 +253,7 @@ $workspace-transition:
 
     &.active {
       background-color: theme.$accent-purple;
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
       min-width: 1.6em;
       border-left-color: color.adjust(theme.$accent-purple, $alpha: -0.2);
       border-right-color: color.adjust(theme.$accent-purple, $alpha: -0.2);
@@ -279,7 +279,7 @@ $workspace-transition:
 
     label {
       color: theme.$background-dark;
-      font-weight: 500;
+      font-weight: variable.$font-weight-medium;
     }
 
     &:hover {
@@ -303,7 +303,7 @@ $workspace-transition:
         color.adjust(theme.$accent-purple, $alpha: -0.1) 0%,
         transparent 100%
       );
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
       min-width: 1.6em;
       border-right-color: color.adjust(theme.$accent-purple, $alpha: -0.2);
 
@@ -323,7 +323,7 @@ $workspace-transition:
 
     label {
       color: color.adjust(theme.$background-dark, $alpha: -0.4);
-      font-weight: 500;
+      font-weight: variable.$font-weight-medium;
     }
 
     &:hover {
@@ -338,7 +338,7 @@ $workspace-transition:
 
       label {
         color: theme.$accent-purple;
-        font-weight: 700;
+        font-weight: variable.$font-weight-bold;
       }
 
       &:hover {

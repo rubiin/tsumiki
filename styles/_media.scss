@@ -68,7 +68,7 @@
     #player-next,
     #player-shuffle {
       min-width: 20px;
-      min-height: 20px;
+      min-height: variable.$control-size-sm;
       border-radius: 100%;
       background: none;
       padding: 0;
@@ -168,25 +168,25 @@
       #player-title-row {
         #player-icon {
           min-width: 20px;
-          min-height: 20px;
+          min-height: variable.$control-size-sm;
         }
       }
 
       #player-title {
-        font-weight: 600;
+        font-weight: variable.$font-weight-semibold;
         font-size: variable.$font-size-lg;
         color: theme.$text-main;
       }
 
       #player-artist {
-        font-weight: 400;
+        font-weight: variable.$font-weight-regular;
         font-size: variable.$font-size-sm;
         color: theme.$text-secondary;
         margin-top: 2px;
       }
 
       #player-time {
-        font-weight: 400;
+        font-weight: variable.$font-weight-regular;
         font-size: variable.$font-size-base;
         color: theme.$text-muted;
         margin-top: 3px;

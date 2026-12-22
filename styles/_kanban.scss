@@ -16,15 +16,15 @@
 
     #column-header {
       padding: 4px;
-      font-weight: bold;
+      font-weight: variable.$font-weight-bold;
       color: theme.$text-main;
     }
 
     #kanban-note {
       background-color: theme.$surface-disabled;
       border-radius: variable.$radius-xs;
-      padding: 8px;
-      margin-bottom: 4px;
+      padding: variable.$spacing-sm;
+      margin-bottom: variable.$spacing-xs;
     }
 
     #kanban-row {
@@ -42,7 +42,7 @@
     #inline-editor {
       border: 2px solid theme.$surface-highlight;
       border-radius: variable.$radius-xl;
-      padding: 8px;
+      padding: variable.$spacing-sm;
     }
 
     #kanban-btn,

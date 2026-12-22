@@ -32,13 +32,13 @@
    negative margins (sibling of the icon, not an overlay). Theme-driven,
    mirrors the notification count badge used in the date menu popover. */
 #github-tray-badge {
-  padding: 0 4px;
+  padding: 0 variable.$spacing-xs;
   margin-left: -4px;
   border-radius: variable.$radius-large;
   background-color: theme.$accent-purple;
   color: theme.$background-main;
   font-size: variable.$font-size-xs;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
   transition: opacity 120ms cubic-bezier(0.4, 0, 0.2, 1);
 
   &.badge-appear {
@@ -86,7 +86,7 @@
 .github-tray-name {
   color: theme.$text-main;
   font-size: variable.$font-size-xl;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 .github-tray-chip {
@@ -102,14 +102,14 @@
 .github-tray-chip-value {
   color: theme.$text-main;
   font-size: variable.$font-size-sm;
-  font-weight: 600;
+  font-weight: variable.$font-weight-semibold;
 }
 
 /* Section headings */
 .github-tray-section-label {
   color: theme.$text-muted;
   font-size: variable.$font-size-sm;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
   letter-spacing: 1px;
 }
 
@@ -155,11 +155,11 @@
   background-color: theme.$surface-disabled;
   color: theme.$text-main;
   font-size: variable.$font-size-xs;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 #github-tray-tabs .github-tray-tab-btn.active .github-tray-tab-label {
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 /* On the selected tab the icon, label and count follow the accent; the
@@ -185,7 +185,7 @@
   }
 
   &.busy {
-    opacity: 0.5;
+    opacity: variable.$opacity-muted;
   }
 }
 
@@ -203,7 +203,7 @@
   }
 
   &.busy {
-    opacity: 0.5;
+    opacity: variable.$opacity-muted;
   }
 }
 
@@ -219,7 +219,7 @@
 .github-tray-notification-title {
   color: theme.$text-main;
   font-size: variable.$font-size-base;
-  font-weight: 600;
+  font-weight: variable.$font-weight-semibold;
 }
 
 .github-tray-notification-repo,
@@ -241,7 +241,7 @@
 .github-tray-repo-name {
   color: theme.$text-main;
   font-size: variable.$font-size-base;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 .github-tray-repo-language {
@@ -275,7 +275,7 @@
   .github-tray-metric-value {
     color: theme.$text-muted;
     font-size: variable.$font-size-sm;
-    font-weight: 600;
+    font-weight: variable.$font-weight-semibold;
   }
 
   &.warning .github-tray-metric-icon {
@@ -316,7 +316,7 @@
   }
 
   &.busy {
-    opacity: 0.5;
+    opacity: variable.$opacity-muted;
   }
 }
 
@@ -331,7 +331,7 @@
   background-color: theme.$surface-disabled;
   color: theme.$text-muted;
   font-size: variable.$font-size-xs;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 /* Empty states / skeleton / sort label */
@@ -347,7 +347,7 @@
 .github-tray-empty-title {
   color: theme.$text-muted;
   font-size: variable.$font-size-base;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 .github-tray-empty-subtitle {
@@ -356,7 +356,7 @@
 }
 
 .github-tray-skeleton {
-  opacity: 0.5;
+  opacity: variable.$opacity-muted;
 }
 
 .github-tray-skeleton-bar {
@@ -392,7 +392,7 @@
 .github-tray-error-title {
   color: theme.$text-main;
   font-size: variable.$font-size-base;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 .github-tray-error-message {
@@ -404,7 +404,7 @@
 .github-tray-detail-title {
   color: theme.$text-main;
   font-size: variable.$font-size-xl;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 .github-tray-detail-subtitle {
@@ -415,19 +415,19 @@
 .github-tray-detail-number {
   color: theme.$text-muted;
   font-size: variable.$font-size-base;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 .github-tray-detail-item-title {
   color: theme.$text-main;
   font-size: variable.$font-size-base;
-  font-weight: 600;
+  font-weight: variable.$font-weight-semibold;
 }
 
 .github-tray-run-title {
   color: theme.$text-main;
   font-size: variable.$font-size-base;
-  font-weight: 600;
+  font-weight: variable.$font-weight-semibold;
 }
 
 .github-tray-run-icon {

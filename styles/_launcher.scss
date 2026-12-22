@@ -56,7 +56,7 @@ $search-bg-focus: color.mix(theme.$surface-disabled, theme.$background-alt, 80%)
   @include launcher-selection-state("label");
 
   #grid-item {
-    padding: 8px;
+    padding: variable.$spacing-sm;
 
     label {
       font-size: 0.75em;
@@ -107,7 +107,7 @@ $search-bg-focus: color.mix(theme.$surface-disabled, theme.$background-alt, 80%)
 // plugin results share one look.
 .launcher-item-title {
   font-size: variable.$font-size-lg;
-  font-weight: 600;
+  font-weight: variable.$font-weight-semibold;
   color: theme.$text-main;
 }
 
@@ -171,7 +171,7 @@ $search-bg-focus: color.mix(theme.$surface-disabled, theme.$background-alt, 80%)
 
   &-prompt {
     @extend %entry-default;
-    font-weight: 500;
+    font-weight: variable.$font-weight-medium;
     font-size: variable.$font-size-lg;
     color: theme.$text-main;
     background-color: $search-bg;
@@ -207,7 +207,7 @@ $search-bg-focus: color.mix(theme.$surface-disabled, theme.$background-alt, 80%)
 
   .launcher-section-header {
     font-size: variable.$font-size-sm;
-    font-weight: 700;
+    font-weight: variable.$font-weight-bold;
     color: theme.$text-muted;
     letter-spacing: 0.02em;
     margin: 12px 8px 2px;

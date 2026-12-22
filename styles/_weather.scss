@@ -24,21 +24,21 @@ $base_margin: common.toEm(4);
       // header
       font-size: 11pt;
       color: theme.$text-main;
-      font-weight: 500;
+      font-weight: variable.$font-weight-medium;
 
       .header-label {
         font-size: 0.87em;
 
         &#sunrise-sunset {
           font-size: 0.8em;
-          font-weight: 500;
+          font-weight: variable.$font-weight-medium;
           color: color.mix(theme.$text-main, black, 80%);
         }
       }
 
       #condition {
         font-size: 1.6em;
-        font-weight: 600;
+        font-weight: variable.$font-weight-semibold;
       }
 
       .stats {
@@ -57,7 +57,7 @@ $base_margin: common.toEm(4);
     #weather-grid {
       .weather-forecast {
         &-time {
-          font-weight: 500;
+          font-weight: variable.$font-weight-medium;
           font-size: 10pt;
           padding-top: variable.$padding;
           padding-bottom: variable.$padding;
@@ -69,16 +69,16 @@ $base_margin: common.toEm(4);
 
         &-temp {
           font-feature-settings: "tnum";
-          font-weight: 700;
+          font-weight: variable.$font-weight-bold;
         }
       }
     }
 
     #weather-daily-title {
       margin-top: 8px;
-      margin-bottom: 4px;
-      font-size: 9pt;
-      font-weight: 600;
+      margin-bottom: variable.$spacing-xs;
+      font-size: variable.$font-size-base;
+      font-weight: variable.$font-weight-semibold;
       color: theme.$text-muted;
     }
 
@@ -86,7 +86,7 @@ $base_margin: common.toEm(4);
       margin-top: 6px;
 
       .weather-forecast-time {
-        font-weight: 500;
+        font-weight: variable.$font-weight-medium;
         font-size: 10pt;
         color: theme.$text-main;
         padding: 0;
@@ -98,7 +98,7 @@ $base_margin: common.toEm(4);
 
       .weather-forecast-temp {
         font-feature-settings: "tnum";
-        font-weight: 700;
+        font-weight: variable.$font-weight-bold;
         font-size: 10pt;
         color: theme.$text-main;
       }
