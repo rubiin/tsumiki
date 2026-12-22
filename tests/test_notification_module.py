@@ -295,9 +295,7 @@ class NotificationSwipeTest(unittest.TestCase):
         self.assertEqual(
             NotificationWidget._swipe_direction_for_anchor("bottom-left"), -1
         )
-        self.assertEqual(
-            NotificationWidget._swipe_direction_for_anchor("top-right"), 1
-        )
+        self.assertEqual(NotificationWidget._swipe_direction_for_anchor("top-right"), 1)
         self.assertEqual(NotificationWidget._swipe_direction_for_anchor("center"), 1)
 
     def test_swipe_translation_moves_viewport_instead_of_margins(self):
@@ -482,7 +480,6 @@ class NotificationSwipeTest(unittest.TestCase):
 
         self.assertEqual(viewport.get_preferred_width(), width_before)
         self.assertEqual(viewport.get_preferred_height(), height_before)
-
 
 
 class NotificationTimestampFormatTest(unittest.TestCase):
