@@ -741,3 +741,15 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
     }
   }
 }
+
+#scan-button {
+  outline: none;
+  box-shadow: none;
+
+  &:focus,
+  &:active {
+    background-color: transparent;
+    outline: none;
+    box-shadow: none;
+  }
+}

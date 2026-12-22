@@ -42,6 +42,7 @@ class _OpenMeteoHarness:
     _openmeteo_current = WeatherService._openmeteo_current
     _openmeteo_hourly = WeatherService._openmeteo_hourly
     _daily_time_value = staticmethod(WeatherService._daily_time_value)
+    _openmeteo_daily = WeatherService._openmeteo_daily
 
     def __init__(self):
         self.api_url = "https://api.open-meteo.com/v1/forecast"

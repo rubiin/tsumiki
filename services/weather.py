@@ -158,6 +158,7 @@ class WeatherService(SingletonService):
                 data = response.json()
 
                 # Extract only necessary parts and discard rest
+                weather = data.get("weather", [{}])
                 return {
                     "location": (
                         data.get("nearest_area", [{}])[0]
@@ -166,8 +167,9 @@ class WeatherService(SingletonService):
                         .capitalize()
                     ),
                     "current": data.get("current_condition", [{}])[0],
-                    "hourly": data.get("weather", [{}])[0].get("hourly", []),
-                    "astronomy": data.get("weather", [{}])[0].get("astronomy", [{}])[0],
+                    "hourly": weather[0].get("hourly", []),
+                    "daily": self._wttr_daily(weather),
+                    "astronomy": weather[0].get("astronomy", [{}])[0],
                 }
 
             except (httpx.RequestError, KeyError, IndexError, json.JSONDecodeError):
@@ -190,6 +192,43 @@ class WeatherService(SingletonService):
         if not values:
             return ""
         return values[0].split("T")[1]
+
+    def _openmeteo_daily(self, daily: dict) -> list[dict]:
+        items = []
+        days = daily.get("time", [])
+        for i in range(min(7, len(days))):
+            code = (daily.get("weathercode") or [0] * len(days))[i]
+            tmax = (daily.get("temperature_2m_max") or [0] * len(days))[i]
+            tmin = (daily.get("temperature_2m_min") or [0] * len(days))[i]
+            items.append(
+                {
+                    "date": days[i],
+                    "weatherCode": str(self._map_weather_code(code)),
+                    "maxC": str(int(tmax)),
+                    "minC": str(int(tmin)),
+                    "maxF": str(int(tmax * 9 / 5 + 32)),
+                    "minF": str(int(tmin * 9 / 5 + 32)),
+                }
+            )
+        return items
+
+    def _wttr_daily(self, weather: list[dict]) -> list[dict]:
+        items = []
+        for day in weather[:7]:
+            hourly = day.get("hourly", [])
+            mid = hourly[min(4, len(hourly) - 1)] if hourly else {}
+            code = str(mid.get("weatherCode", "113"))
+            items.append(
+                {
+                    "date": day.get("date", ""),
+                    "weatherCode": code,
+                    "maxC": str(day.get("maxtempC", "")),
+                    "minC": str(day.get("mintempC", "")),
+                    "maxF": str(day.get("maxtempF", "")),
+                    "minF": str(day.get("mintempF", "")),
+                }
+            )
+        return items
 
     def _openmeteo_current(
         self, current_weather: dict, hourly: dict, current_index: int
@@ -249,9 +288,9 @@ class WeatherService(SingletonService):
             "longitude": lon,
             "current_weather": "true",
             "hourly": "temperature_2m,relative_humidity_2m,windspeed_10m,weathercode",
-            "daily": "sunrise,sunset",
+            "daily": "sunrise,sunset,weathercode,temperature_2m_max,temperature_2m_min",
             "timezone": "auto",
-            "forecast_days": 1,
+            "forecast_days": 7,
         }
 
         for attempt in range(retries):
@@ -279,6 +318,7 @@ class WeatherService(SingletonService):
                         current_weather, hourly, current_index
                     ),
                     "hourly": self._openmeteo_hourly(hourly),
+                    "daily": self._openmeteo_daily(daily),
                     "astronomy": {
                         "sunrise": convert_to_12hr_format(
                             self._daily_time_value(daily, "sunrise")
