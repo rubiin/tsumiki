@@ -62,7 +62,8 @@ class ScanButton(HoverButton):
         self.scan_animator.play()
 
     def stop_animation(self):
-        self.scan_animator.stop()
+        if self.scan_animator is not None:
+            self.scan_animator.stop()
 
 
 class QSToggleButton(Box, BaseWidget):

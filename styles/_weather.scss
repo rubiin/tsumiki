@@ -14,6 +14,7 @@ $base_margin: common.toEm(4);
     padding: variable.$padding;
 
     #weather-expander {
+      margin-top: 5px;
       arrow {
         color: theme.$text-main;
       }
@@ -70,6 +71,36 @@ $base_margin: common.toEm(4);
           font-feature-settings: "tnum";
           font-weight: 700;
         }
+      }
+    }
+
+    #weather-daily-title {
+      margin-top: 8px;
+      margin-bottom: 4px;
+      font-size: 9pt;
+      font-weight: 600;
+      color: theme.$text-muted;
+    }
+
+    #weather-daily-grid {
+      margin-top: 6px;
+
+      .weather-forecast-time {
+        font-weight: 500;
+        font-size: 10pt;
+        color: theme.$text-main;
+        padding: 0;
+      }
+
+      .weather-forecast-icon {
+        margin: 0;
+      }
+
+      .weather-forecast-temp {
+        font-feature-settings: "tnum";
+        font-weight: 700;
+        font-size: 10pt;
+        color: theme.$text-main;
       }
     }
   }

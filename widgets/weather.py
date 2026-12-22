@@ -16,6 +16,7 @@ from fabric.widgets.revealer import Revealer
 from fabric.widgets.svg import Svg
 
 from services import weather_service
+from shared.buttons import ScanButton
 from shared.click_action import button_slot, dispatch_dropdown
 from shared.mixins import PopoverMixin
 from shared.widget_container import (
@@ -63,6 +64,7 @@ class BaseWeatherWidget:
 
         # Get the hourly forecast
         self.hourly_forecast = self.data["hourly"]
+        self.daily_forecast = self.data.get("daily", [])
 
         self.sunrise_time = self.data["astronomy"]["sunrise"]
         self.sunset_time = self.data["astronomy"]["sunset"]
@@ -103,6 +105,14 @@ class BaseWeatherWidget:
             return self.hourly_forecast[index]["tempC"] + "°C"
 
         return self.hourly_forecast[index]["tempF"] + "°F"
+
+    def get_daily_temp(self, day: dict) -> str:
+        unit = self.config.get(
+            "temperature_unit", _WEATHER_DEFAULTS["temperature_unit"]
+        )
+        if unit == "celsius":
+            return f"{day.get('maxC', '')}°/{day.get('minC', '')}°"
+        return f"{day.get('maxF', '')}°/{day.get('minF', '')}°"
 
     def get_label_text(self) -> str:
         """Render ``label_format`` against the current conditions."""
@@ -158,9 +168,17 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
             size=100,
         )
 
+        self.scan_button = ScanButton(
+            h_align="end",
+            v_align="start",
+            size=16,
+            on_clicked=self._refresh_weather,
+        )
+
         self.title_box = Grid(
             name="weather-header-grid",
             column_spacing=20,
+            h_expand=True,
         )
 
         self.location = Label(
@@ -262,12 +280,16 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
             name="weather-grid",
         )
 
+        self.daily_box = Box(orientation="v", spacing=4, name="weather-daily-grid")
+
         self.children = (
-            self.title_box,
+            Box(children=(self.title_box, self.scan_button)),
+            self.forecast_box,
             Gtk.Expander(
                 name="weather-expander",
                 visible=True,
-                child=self.forecast_box,
+                label="This week",
+                child=self.daily_box,
                 expanded=self.config.get("expanded", _WEATHER_DEFAULTS["expanded"]),
             ),
         )
@@ -283,7 +305,20 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
 
         self._add_delayed_repeater(60000, self.update_widget)
 
+    def _refresh_weather(self, *_):
+        self.scan_button.play_animation()
+        weather_service.set_provider(
+            self.config.get("provider", _WEATHER_DEFAULTS["provider"])
+        )
+        weather_service.get_weather_async(
+            location=self.config.get("location", _WEATHER_DEFAULTS["location"]),
+            ttl=self.config.get("interval", _WEATHER_DEFAULTS["interval"]),
+            refresh=True,
+            callback=self.update_data,
+        )
+
     def update_data(self, data):
+        self.scan_button.stop_animation()
         if data is None:
             return
         self.update_app_data(data)
@@ -382,7 +417,58 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
                     children=[hour, icon, temp],
                 )
                 self.forecast_box.attach(forecast_col, col, 0, 1, 1)
+
+            self._update_daily_forecast()
         return True
+
+    def _update_daily_forecast(self):
+        for child in self.daily_box.get_children():
+            self.daily_box.remove(child)
+            child.destroy()
+
+        days = (getattr(self, "daily_forecast", []) or [])[1:7]
+        self.daily_box.set_visible(bool(days))
+        for day in days:
+            date = day.get("date", "")
+            try:
+                name = datetime.strptime(date, "%Y-%m-%d").strftime("%a")
+            except ValueError:
+                name = date
+            self.daily_box.add(
+                Box(
+                    orientation="h",
+                    spacing=12,
+                    h_align="fill",
+                    children=[
+                        Label(
+                            style_classes="weather-forecast-time",
+                            label=name,
+                            h_align="start",
+                            h_expand=True,
+                        ),
+                        Box(
+                            h_expand=True,
+                            h_align="center",
+                            children=(
+                                Svg(
+                                    svg_file=self.get_weather_asset(
+                                        day.get("weatherCode", "113"), "12:00 PM"
+                                    ),
+                                    size=52,
+                                    h_align="center",
+                                    style_classes="weather-forecast-icon",
+                                ),
+                            ),
+                        ),
+                        Label(
+                            style_classes="weather-forecast-temp",
+                            label=self.get_daily_temp(day),
+                            h_align="end",
+                            h_expand=True,
+                        ),
+                    ],
+                )
+            )
 
     def get_weather_asset(self, code: int, time_str: str | None = None) -> str:
         is_day = check_if_day(
