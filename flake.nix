@@ -11,7 +11,7 @@
       devShells = forEachSystem (system:
         let
           pkgs = import nixpkgs { inherit system; };
-          python = pkgs.python314;
+          python = pkgs.python315;
           giPackages = with pkgs; [
             cairo
             gtk3

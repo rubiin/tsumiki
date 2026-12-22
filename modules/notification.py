@@ -872,9 +872,7 @@ class NotificationWidget(EventBox, TeardownMixin):
         self._scroll_velocity = 0.0
         return False
 
-    def _start_swipe_animation(
-        self, target: float, initial_velocity: float = 0.0
-    ):
+    def _start_swipe_animation(self, target: float, initial_velocity: float = 0.0):
         """Start a critically damped spring toward a snap point."""
         self._cancel_timeout(_SWIPE_ANIMATION_TIMER)
         self._swipe_dismissing = abs(target) > 0
@@ -899,9 +897,7 @@ class NotificationWidget(EventBox, TeardownMixin):
         return progress, velocity
 
     def _step_swipe_animation(self) -> bool:
-        elapsed = (
-            GLib.get_monotonic_time() - self._animation_start_time
-        ) / 1_000_000
+        elapsed = (GLib.get_monotonic_time() - self._animation_start_time) / 1_000_000
         raw_progress, velocity = self._spring_state(elapsed)
         low, high = sorted((self._animation_start, self._animation_target))
         self._set_swipe_progress(min(high, max(low, raw_progress)))

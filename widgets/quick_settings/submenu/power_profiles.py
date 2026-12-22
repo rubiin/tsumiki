@@ -131,6 +131,7 @@ class PowerProfileSubMenu(QuickSubMenu):
         for item in self.profile_items:
             item.set_active(active)
 
+
 class PowerProfileToggle(QSChevronButton):
     """A widget to display a toggle button for Wifi."""
 
