@@ -49,7 +49,7 @@
 }
 
 %entry-default {
-  font-weight: bold;
+  font-weight: variable.$font-weight-bold;
   background-color: theme.$background-main;
   color: theme.$text-main;
   border-radius: variable.$radius-xl;
@@ -80,7 +80,7 @@
 
 /// Large title typography for major headings
 %large_title {
-  font-weight: 600;
+  font-weight: variable.$font-weight-semibold;
   font-size: 32px;
 }
 
@@ -98,43 +98,43 @@
 
 /// Tertiary title typography
 %title_3 {
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
   font-size: variable.$font-size-4xl;
 }
 
 /// Quaternary title typography
 %title_4 {
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
   font-size: variable.$font-size-3xl;
 }
 
 /// Quinary title typography
 %title_5 {
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
   font-size: variable.$font-size-2xl;
 }
 
 /// General heading typography
 %heading {
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
   font-size: 14.6px;
 }
 
 /// Caption heading typography for smaller section headers
 %caption_heading {
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
   font-size: variable.$font-size-md;
 }
 
 /// Standard caption typography
 %caption {
-  font-weight: 400;
+  font-weight: variable.$font-weight-regular;
   font-size: variable.$font-size-base;
 }
 
 /// Smaller text typography for fine details
 %smaller {
-  font-weight: 400;
+  font-weight: variable.$font-weight-regular;
   font-size: variable.$font-size-base;
 }
 

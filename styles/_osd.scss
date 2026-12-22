@@ -29,7 +29,7 @@
   @include common.widget_style(variable.$modules-osd-widget_style);
 
   #osd-level {
-    font-weight: 600;
+    font-weight: variable.$font-weight-semibold;
     min-width: 35px;
     padding-left: common.toEm(5);
     color: theme.$text-main;

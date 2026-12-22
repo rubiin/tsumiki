@@ -36,7 +36,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
   .power-profile {
     .panel-font-icon {
       font-size: variable.$font-size-3xl;
-      font-weight: bold;
+      font-weight: variable.$font-weight-bold;
     }
 
     .active {
@@ -69,17 +69,17 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
       margin-bottom: 10px;
 
       #button-box {
-        min-height: 30px;
+        min-height: variable.$control-size-md;
 
         button {
           margin: 0 4px;
           min-width: 30px;
-          min-height: 30px;
+          min-height: variable.$control-size-md;
           padding: 0;
           background-color: theme.$background-main;
           border: variable.$border-width solid color.mix(theme.$surface-disabled, white, 90%);
           border-radius: variable.$radius-large;
-          font-weight: 600;
+          font-weight: variable.$font-weight-semibold;
           transition:
             background-color variable.$duration-normal variable.$ease-standard,
             color variable.$duration-normal variable.$ease-standard;
@@ -103,7 +103,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
       }
 
       .user {
-        font-weight: 600;
+        font-weight: variable.$font-weight-semibold;
       }
 
       .uptime {
@@ -112,7 +112,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
         background-color: color.adjust(theme.$surface-neutral, $alpha: -0.65);
         border: variable.$border-width solid color.mix(theme.$surface-disabled, white, 10%);
         padding: common.toEm(3) common.toEm(10);
-        font-weight: 600;
+        font-weight: variable.$font-weight-semibold;
         border-radius: variable.$radius-3xl;
       }
     }
@@ -139,7 +139,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
       transition: background-color variable.$duration-normal variable.$ease-standard;
 
       .quicksettings-toggle-icon {
-        font-size: 20px;
+        font-size: variable.$font-size-4xl;
         padding-left: 6px;
       }
 
@@ -170,7 +170,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
         .quicksettings-tile-status {
           margin-left: 0;
           font-size: variable.$font-size-sm;
-          font-weight: 500;
+          font-weight: variable.$font-weight-medium;
           opacity: 0.72;
         }
       }
@@ -198,7 +198,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
         }
 
         &-label {
-          font-weight: 700;
+          font-weight: variable.$font-weight-bold;
           font-size: 12.5px;
         }
 
@@ -230,7 +230,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
 
         .panel-font-icon {
           font-size: variable.$font-size-3xl;
-          font-weight: bold;
+          font-weight: variable.$font-weight-bold;
         }
 
         .submenu-title-label {
@@ -271,7 +271,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
         .vpn-connection-main .quicksettings-row-label {
           margin-left: 2px;
           font-size: variable.$font-size-md;
-          font-weight: 500;
+          font-weight: variable.$font-weight-medium;
         }
 
         .wifi-ap-status-label,
@@ -387,7 +387,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
         /* Muted status copy needs more weight on tinted fills to be readable. */
         .quicksettings-tile-status,
         .quicksettings-row-subtitle {
-          opacity: 0.85;
+          opacity: variable.$opacity-faint;
         }
       }
 
@@ -414,7 +414,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
         .quicksettings-row-subtitle {
           margin-left: 0;
           font-size: variable.$font-size-sm;
-          font-weight: 500;
+          font-weight: variable.$font-weight-medium;
           opacity: 0.72;
         }
 
@@ -526,7 +526,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
   margin-left: 16px;
   min-width: 2.6em;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
   opacity: 0.72;
 }
 
@@ -567,7 +567,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
 
     .submenu-item-label {
       font-size: variable.$font-size-sm;
-      font-weight: 600;
+      font-weight: variable.$font-weight-semibold;
     }
 
     #setting-slider-scale {
@@ -602,14 +602,14 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
     font-family: "Inter", sans-serif;
     color: theme.$text-main;
     font-size: 14.5px;
-    font-weight: 600;
+    font-weight: variable.$font-weight-semibold;
   }
 
   #wifi-pw-body {
     font-family: "Inter", sans-serif;
     color: theme.$text-secondary;
     font-size: 12.5px;
-    font-weight: 400;
+    font-weight: variable.$font-weight-regular;
   }
 
   #wifi-pw-row {
@@ -619,8 +619,8 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
   #wifi-pw-label {
     font-family: "Inter", sans-serif;
     color: theme.$text-main;
-    font-size: 12px;
-    font-weight: 500;
+    font-size: variable.$font-size-base;
+    font-weight: variable.$font-weight-medium;
     min-width: 56px;
   }
 
@@ -659,8 +659,8 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
     label {
       color: theme.$text-main;
       font-family: "Inter", sans-serif;
-      font-size: 12px;
-      font-weight: 400;
+      font-size: variable.$font-size-base;
+      font-weight: variable.$font-weight-regular;
       margin-left: 8px;
     }
 
@@ -705,7 +705,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
     background-image: none;
     box-shadow: none;
     font-size: 12.5px;
-    font-weight: 500;
+    font-weight: variable.$font-weight-medium;
   }
 
   #wifi-pw-cancel {

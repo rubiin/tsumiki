@@ -25,7 +25,7 @@
     #cheatsheet-title {
       color: theme.$accent-yellow;
       font-size: variable.$font-size-lg;
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
     }
 
     #cheatsheet-title-icon {
@@ -62,8 +62,8 @@
     #cheatsheet-section-title {
       color: theme.$accent-yellow;
       font-size: variable.$font-size-sm;
-      font-weight: 700;
-      margin-bottom: 4px;
+      font-weight: variable.$font-weight-bold;
+      margin-bottom: variable.$spacing-xs;
     }
 
     #cheatsheet-entry {
@@ -80,7 +80,7 @@
           background-color: theme.$accent-yellow;
           border-color: color.mix(theme.$accent-yellow, black, 20%);
           color: theme.$background-dark;
-          font-weight: 700;
+          font-weight: variable.$font-weight-bold;
         }
       }
 
@@ -103,7 +103,7 @@
       background-color: color.mix(theme.$surface-disabled, transparent, 60%);
       border: 1px solid color.mix(theme.$surface-disabled, transparent, 45%);
       border-radius: variable.$radius-xs;
-      min-height: 20px;
+      min-height: variable.$control-size-sm;
       min-width: 24px;
       padding: 1px 6px;
 

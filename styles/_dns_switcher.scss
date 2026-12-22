@@ -17,7 +17,7 @@
   border-radius: variable.$radius-2xl;
 
   #dns-header {
-    margin-bottom: 4px;
+    margin-bottom: variable.$spacing-xs;
 
     .dns-header-icon {
       font-size: variable.$font-size-4xl;
@@ -26,13 +26,13 @@
 
     #dns-header-title {
       font-size: variable.$font-size-2xl;
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
       color: theme.$text-main;
     }
 
     #dns-header-status {
       font-size: variable.$font-size-base;
-      font-weight: 600;
+      font-weight: variable.$font-weight-semibold;
     }
 
     .dns-status-active {
@@ -86,7 +86,7 @@
 
         .dns-provider-label {
           font-size: variable.$font-size-lg;
-          font-weight: 600;
+          font-weight: variable.$font-weight-semibold;
           color: theme.$background-dark;
         }
 
@@ -104,7 +104,7 @@
 
       .dns-provider-label {
         font-size: variable.$font-size-lg;
-        font-weight: 600;
+        font-weight: variable.$font-weight-semibold;
         color: theme.$text-main;
       }
 
@@ -158,7 +158,7 @@
       border-radius: variable.$radius-md;
       background-color: theme.$accent-green;
       color: theme.$background-dark;
-      font-weight: 600;
+      font-weight: variable.$font-weight-semibold;
       font-size: variable.$font-size-md;
       transition:
         background-color variable.$duration-fast variable.$ease-standard,

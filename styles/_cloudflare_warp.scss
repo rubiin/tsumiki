@@ -30,7 +30,7 @@
 
     #warp-status-label {
       font-size: variable.$font-size-2xl;
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
       color: theme.$text-main;
     }
 
@@ -46,7 +46,7 @@
     border-radius: variable.$radius-4xl;
     background-color: theme.$accent-blue;
     color: theme.$background-dark;
-    font-weight: 700;
+    font-weight: variable.$font-weight-bold;
     font-size: variable.$font-size-lg;
 
     &:hover {

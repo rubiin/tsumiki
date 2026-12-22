@@ -33,7 +33,7 @@
       border-radius: variable.$radius-sm;
       padding: 3px 6px;
       font-size: variable.$font-size-base;
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
       background-color: color.adjust(theme.$text-main, $alpha: -0.84);
       color: theme.$text-secondary;
     }

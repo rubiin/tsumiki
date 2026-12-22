@@ -7,7 +7,7 @@
   padding: 12px;
 
   .ambient-icon {
-    font-size: 18px;
+    font-size: variable.$font-size-3xl;
     color: theme.$text-main;
   }
 
@@ -31,7 +31,7 @@
 
   .ambient-preset-chevron {
     color: theme.$text-muted;
-    font-size: 14px;
+    font-size: variable.$font-size-lg;
   }
 
   .ambient-preset-list {
@@ -124,9 +124,9 @@
     border-radius: variable.$radius-large;
     color: theme.$background-dark;
     font-size: 9px;
-    font-weight: 700;
+    font-weight: variable.$font-weight-bold;
     min-height: 14px;
-    padding: 0 4px;
+    padding: 0 variable.$spacing-xs;
   }
 
   #ambient-grid-scroll {
@@ -166,7 +166,7 @@
 
   .ambient-tile-icon {
     color: theme.$text-secondary;
-    font-size: 22px;
+    font-size: variable.$font-size-5xl;
   }
 
   .ambient-tile-title {
@@ -192,13 +192,13 @@
   .ambient-timer-panel {
     background-color: color.adjust(theme.$surface-neutral, $alpha: -0.35);
     border-radius: variable.$radius-xl;
-    padding: 8px;
+    padding: variable.$spacing-sm;
   }
 
   .ambient-section-title {
     color: theme.$text-muted;
     font-size: variable.$font-size-xs;
-    font-weight: 600;
+    font-weight: variable.$font-weight-semibold;
   }
 
   .ambient-button,

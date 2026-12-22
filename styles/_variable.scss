@@ -54,6 +54,20 @@ $opacity-muted: 0.5;
 $opacity-subtle: 0.7;
 $opacity-faint: 0.85;
 
+// ── Font weight ──────────────────────────────────────────────
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// ── Spacing scale ────────────────────────────────────────────
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+
+// ── Control sizes ────────────────────────────────────────────
+$control-size-sm: 20px;
+$control-size-md: 30px;
+
 // Slider length presets
 $slider-long: 290px;
 $slider-medium: 250px;

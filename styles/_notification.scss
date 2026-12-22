@@ -46,7 +46,7 @@ $hover-transition: background 0.15s ease-in-out;
 
     .timestamp {
       font-size: variable.$font-size-base;
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
       text-shadow: none;
       margin-right: 10px;
     }
@@ -113,7 +113,7 @@ $hover-transition: background 0.15s ease-in-out;
     button {
       padding: common.toEm(4);
       margin: 0;
-      font-weight: 600;
+      font-weight: variable.$font-weight-semibold;
       border-radius: variable.$radius-large;
       box-shadow: none;
       background-color: transparent;
@@ -168,7 +168,7 @@ $hover-transition: background 0.15s ease-in-out;
 
     .timestamp {
       font-size: variable.$font-size-sm;
-      font-weight: 600;
+      font-weight: variable.$font-weight-semibold;
       color: theme.$text-disabled;
       margin-right: 4px;
     }

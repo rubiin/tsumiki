@@ -60,7 +60,7 @@
 
     #slot-button {
       border-radius: variable.$radius-lg;
-      padding: 8px;
+      padding: variable.$spacing-sm;
       transition: padding 0.1s ease;
       animation: loadSlot 0.5s ease;
 
@@ -78,7 +78,7 @@
     }
 
     #clip-label {
-      font-weight: bold;
+      font-weight: variable.$font-weight-bold;
       font-size: variable.$font-size-base;
     }
   }

@@ -11,7 +11,7 @@
 
   #todoist-title {
     font-size: variable.$font-size-lg;
-    font-weight: bold;
+    font-weight: variable.$font-weight-bold;
     color: theme.$text-main;
   }
 
@@ -30,7 +30,7 @@
 
   #todoist-target-icon {
     color: theme.$accent-blue;
-    font-size: 14px;
+    font-size: variable.$font-size-lg;
   }
 
   #todoist-target-text {
@@ -75,7 +75,7 @@
     background-color: rgba(theme.$accent-blue, 0.2);
     box-shadow: none;
     color: theme.$accent-blue;
-    font-size: 20px;
+    font-size: variable.$font-size-4xl;
     transition:
       background-color variable.$duration-fast variable.$ease-standard,
       color variable.$duration-fast variable.$ease-standard;
@@ -88,7 +88,7 @@
 
   #todoist-chip {
     min-height: 28px;
-    padding: 0 4px;
+    padding: 0 variable.$spacing-xs;
     border: 1px solid theme.$surface-highlight;
     border-radius: variable.$radius-md;
     background-color: theme.$surface-neutral;
@@ -107,7 +107,7 @@
       background-color: theme.$accent-blue;
       border-color: theme.$accent-blue;
       color: theme.$background-dark;
-      font-weight: bold;
+      font-weight: variable.$font-weight-bold;
     }
   }
 
@@ -136,7 +136,7 @@
     }
 
     &.dragging {
-      opacity: 0.85;
+      opacity: variable.$opacity-faint;
       border: 1px solid theme.$accent-blue;
     }
 
@@ -166,8 +166,8 @@
 
   #todoist-handle {
     min-width: 20px;
-    min-height: 20px;
-    border-radius: 10px;
+    min-height: variable.$control-size-sm;
+    border-radius: variable.$radius-lg;
 
     &:hover {
       background-color: theme.$surface-neutral;
@@ -176,7 +176,7 @@
 
   #todoist-handle-icon {
     color: theme.$text-muted;
-    font-size: 16px;
+    font-size: variable.$font-size-2xl;
   }
 
   #todoist-toggle,
@@ -191,7 +191,7 @@
     background-color: transparent;
     box-shadow: none;
     color: theme.$text-muted;
-    font-size: 16px;
+    font-size: variable.$font-size-2xl;
     transition:
       background-color variable.$duration-fast variable.$ease-standard,
       color variable.$duration-fast variable.$ease-standard;
@@ -202,7 +202,7 @@
   }
 
   #todoist-toggle {
-    font-size: 18px;
+    font-size: variable.$font-size-3xl;
     color: theme.$text-muted;
 
     .completed {
@@ -228,7 +228,7 @@
   }
 
   #todoist-clear {
-    min-height: 30px;
+    min-height: variable.$control-size-md;
     padding: 0 10px;
     border: 1px solid theme.$surface-highlight;
     border-radius: variable.$radius-md;

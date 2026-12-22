@@ -11,7 +11,7 @@
 
   .title-label {
     font-size: variable.$font-size-xl;
-    font-weight: bold;
+    font-weight: variable.$font-weight-bold;
     color: theme.$text-main;
   }
 
@@ -28,7 +28,7 @@
 
   .phase-label {
     font-size: variable.$font-size-5xl;
-    font-weight: bold;
+    font-weight: variable.$font-weight-bold;
     color: theme.$text-main;
   }
 
@@ -44,7 +44,7 @@
 
   .section-label {
     font-size: variable.$font-size-base;
-    font-weight: bold;
+    font-weight: variable.$font-weight-bold;
     color: theme.$text-muted;
     letter-spacing: 1px;
   }
@@ -73,7 +73,7 @@
 
   .exercise-name {
     font-size: variable.$font-size-md;
-    font-weight: bold;
+    font-weight: variable.$font-weight-bold;
     color: theme.$text-main;
   }
 
@@ -108,7 +108,7 @@
       background: theme.$background-main;
       border: 1px solid theme.$surface-disabled;
       border-radius: variable.$radius-xs;
-      padding: 0 4px;
+      padding: 0 variable.$spacing-xs;
       margin: 2px;
       color: theme.$text-muted;
 
@@ -125,7 +125,7 @@
     border: none;
     color: theme.$background-main;
     font-size: variable.$font-size-lg;
-    font-weight: bold;
+    font-weight: variable.$font-weight-bold;
     padding: 10px;
   }
 
@@ -139,7 +139,7 @@
     border: none;
     color: theme.$accent-red;
     font-size: variable.$font-size-lg;
-    font-weight: bold;
+    font-weight: variable.$font-weight-bold;
     padding: 10px;
   }
 

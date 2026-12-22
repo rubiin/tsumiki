@@ -26,7 +26,7 @@
 #screenkey-card {
   padding: 12px 18px;
   margin: variable.$modules-screenkey-margin_size * 1px;
-  border-radius: 14px;
+  border-radius: variable.$radius-2xl;
   background-color: rgba(30, 35, 38, variable.$modules-screenkey-overlay_opacity * 0.0085);
   border: 1px solid rgba(theme.$accent-blue, 0.18);
 }
@@ -42,12 +42,12 @@
 .screenkey-text {
   color: theme.$text-main;
   font-size: variable.$modules-screenkey-font_size * 1px;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 #screenkey-separator {
   color: theme.$text-muted;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
   margin: 0 2px;
 }
 
@@ -59,18 +59,18 @@
 
 .screenkey-keycap {
   padding: 2px 10px;
-  border-radius: 8px;
+  border-radius: variable.$radius-md;
   background-color: rgba(theme.$surface-highlight, 0.9);
   border: 1px solid rgba(theme.$text-muted, 0.25);
 
   @if variable.$modules-screenkey-keycap_style == laptop {
-    border-radius: 6px;
+    border-radius: variable.$radius-sm;
     border-bottom-width: 3px;
     border-bottom-style: solid;
     border-bottom-color: rgba(0, 0, 0, 0.45);
     background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.12));
   } @else if variable.$modules-screenkey-keycap_style == lowprofile {
-    border-radius: 4px;
+    border-radius: variable.$radius-xs;
     padding: 0 9px;
     border-bottom-width: 1px;
     background-color: rgba(theme.$surface-highlight, 0.75);
@@ -81,7 +81,7 @@
       rgba(0, 0, 0, 0.18)
     );
   } @else if variable.$modules-screenkey-keycap_style == minimal {
-    padding: 0 4px;
+    padding: 0 variable.$spacing-xs;
     background-color: transparent;
     border: none;
   }
@@ -94,7 +94,7 @@
 .screenkey-keycap-label {
   color: theme.$text-main;
   font-size: variable.$modules-screenkey-font_size * 1px;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 .screenkey-modifier-pill {
@@ -107,7 +107,7 @@
 .screenkey-modifier-label {
   color: theme.$text-main;
   font-size: (variable.$modules-screenkey-font_size - 4) * 1px;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 .screenkey-mouse-fill {

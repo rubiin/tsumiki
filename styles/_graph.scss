@@ -27,13 +27,13 @@
 .graph-box {
   min-width: 308px;
   min-height: 112px;
-  padding: 8px;
+  padding: variable.$spacing-sm;
 }
 
 .graph-dot {
   padding: 3px;
   background-color: theme.$accent-blue;
-  border-radius: 10px;
+  border-radius: variable.$radius-lg;
 
   &.overlayed {
     background-color: theme.$accent-purple;
@@ -48,7 +48,7 @@
 .network-usage-title {
   color: theme.$text-main;
   font-size: variable.$font-size-xl;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 .network-usage-subtitle {
@@ -62,7 +62,7 @@
   background-color: rgba(theme.$accent-green, 0.12);
   color: theme.$accent-green;
   font-size: variable.$font-size-xs;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 .network-usage-metrics {
@@ -80,12 +80,12 @@
 .network-usage-metric-label {
   color: theme.$text-muted;
   font-size: variable.$font-size-xs;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 .network-usage-metric-value {
   font-size: variable.$font-size-xl;
-  font-weight: 700;
+  font-weight: variable.$font-weight-bold;
 }
 
 .network-usage-download {

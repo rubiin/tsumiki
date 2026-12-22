@@ -10,7 +10,7 @@
 
 #corner-container {
   min-width: 20px;
-  min-height: 20px;
+  min-height: variable.$control-size-sm;
 
   #corner {
     background-color: theme.$general-bar-background;
@@ -25,7 +25,7 @@
 
   #clock > label {
     font-size: 9rem;
-    font-weight: 600;
+    font-weight: variable.$font-weight-semibold;
     @extend %desktop-widget;
   }
 
@@ -626,7 +626,7 @@ $widget-shell-widgets: (
         color: theme.$surface-highlight;
 
         &.selected {
-          font-weight: bold;
+          font-weight: variable.$font-weight-bold;
           color: theme.$accent-light;
         }
       }
@@ -649,7 +649,7 @@ $widget-shell-widgets: (
     label {
       @extend %desktop-widget;
       color: theme.$text-main;
-      font-weight: 400;
+      font-weight: variable.$font-weight-regular;
     }
 
     #activate_linux-main-label {
@@ -675,7 +675,7 @@ $widget-shell-widgets: (
 
     label {
       font-size: 1.5rem;
-      font-weight: 600;
+      font-weight: variable.$font-weight-semibold;
       @extend %desktop-widget;
     }
   }

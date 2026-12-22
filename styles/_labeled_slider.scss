@@ -2,6 +2,6 @@
 @use "variable";
 
 #labeled-slider {
-  min-height: 30px;
+  min-height: variable.$control-size-md;
   min-width: 100px;
 }

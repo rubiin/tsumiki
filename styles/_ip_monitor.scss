@@ -3,13 +3,13 @@
 
 #ip-monitor-window {
   min-width: 340px;
-  padding: 8px;
+  padding: variable.$spacing-sm;
   border-radius: variable.$radius-2xl;
 
   #ip-monitor-header {
     .ip-monitor-title {
       font-size: variable.$font-size-3xl;
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
       color: theme.$text-main;
     }
 
@@ -30,7 +30,7 @@
     }
 
     .ip-monitor-refresh-label {
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
       font-size: variable.$font-size-md;
     }
   }
@@ -53,7 +53,7 @@
     .ip-monitor-hero-ip {
       color: theme.$text-main;
       font-size: variable.$font-size-5xl;
-      font-weight: 700;
+      font-weight: variable.$font-weight-bold;
     }
 
     .ip-monitor-hero-location {
@@ -64,7 +64,7 @@
 
   .ip-monitor-section-title {
     font-size: 17px;
-    font-weight: 700;
+    font-weight: variable.$font-weight-bold;
     color: theme.$text-main;
     margin-top: 2px;
   }
@@ -74,7 +74,7 @@
       min-width: 96px;
       color: theme.$text-disabled;
       font-size: variable.$font-size-lg;
-      font-weight: 600;
+      font-weight: variable.$font-weight-semibold;
     }
 
     .ip-monitor-detail-value {

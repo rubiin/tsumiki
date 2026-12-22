@@ -45,7 +45,7 @@
 
       #overview-add-label {
         font-size: 2rem;
-        font-weight: 400;
+        font-weight: variable.$font-weight-regular;
         color: theme.$text-muted;
       }
     }
