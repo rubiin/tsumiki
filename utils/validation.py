@@ -532,9 +532,9 @@ _VALID_CUSTOM_WIDGET_FORMATS = {
 
 # Keys renamed after v4.8.3, mapped to what a config should use instead.
 _RENAMED_WIDGET_KEYS = {
-    "label": 'label_format (e.g. label_format = "\U000f0493")',
-    "label_text": 'label_format (e.g. label_format = "\U000f0493")',
-    "show_icon": 'label_format = "\U000f0493"',
+    "label": 'label_format (e.g. label_format = "󰒓")',
+    "label_text": 'label_format (e.g. label_format = "󰒓")',
+    "show_icon": 'label_format = "󰒓"',
 }
 
 # Top-level collections whose entries label a panel button, so they answer to the

@@ -10,37 +10,37 @@ class GetBarGraphTest(unittest.TestCase):
     """Test the bar graph unicode string generator."""
 
     def test_zero(self):
-        self.assertEqual(wu.get_bar_graph(0), "\u2581")
+        self.assertEqual(wu.get_bar_graph(0), "▁")
 
     def test_boundary_10(self):
-        self.assertEqual(wu.get_bar_graph(10), "\u2581")
+        self.assertEqual(wu.get_bar_graph(10), "▁")
 
     def test_20(self):
-        self.assertEqual(wu.get_bar_graph(20), "\u2582")
+        self.assertEqual(wu.get_bar_graph(20), "▂")
 
     def test_boundary_30(self):
-        self.assertEqual(wu.get_bar_graph(30), "\u2582")
+        self.assertEqual(wu.get_bar_graph(30), "▂")
 
     def test_40(self):
-        self.assertEqual(wu.get_bar_graph(40), "\u2583")
+        self.assertEqual(wu.get_bar_graph(40), "▃")
 
     def test_50(self):
-        self.assertEqual(wu.get_bar_graph(50), "\u2584")
+        self.assertEqual(wu.get_bar_graph(50), "▄")
 
     def test_60(self):
-        self.assertEqual(wu.get_bar_graph(60), "\u2585")
+        self.assertEqual(wu.get_bar_graph(60), "▅")
 
     def test_70(self):
-        self.assertEqual(wu.get_bar_graph(70), "\u2586")
+        self.assertEqual(wu.get_bar_graph(70), "▆")
 
     def test_80(self):
-        self.assertEqual(wu.get_bar_graph(80), "\u2587")
+        self.assertEqual(wu.get_bar_graph(80), "▇")
 
     def test_100(self):
-        self.assertEqual(wu.get_bar_graph(100), "\u2588")
+        self.assertEqual(wu.get_bar_graph(100), "█")
 
     def test_string_input(self):
-        self.assertEqual(wu.get_bar_graph("45"), "\u2584")
+        self.assertEqual(wu.get_bar_graph("45"), "▄")
 
     def test_string_invalid_raises(self):
         with self.assertRaises(ValueError):

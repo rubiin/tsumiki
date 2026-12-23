@@ -68,7 +68,7 @@ DEFAULT_CONFIG = {
     "$schema": f"./{APPLICATION_NAME}.schema.json",
     "widgets": {
         "launcher_button": {
-            "label_format": "\U000f003b",
+            "label_format": "󰀻",
             "tooltip": True,
         },
         "clipboard": {
@@ -102,7 +102,7 @@ DEFAULT_CONFIG = {
             "middle_click": "",
         },
         "todoist": {
-            "label_format": "\U000f0756",
+            "label_format": "󰝖",
             "tooltip": True,
             "count_mode": "active",
             "max_items": 200,
@@ -552,7 +552,7 @@ DEFAULT_CONFIG = {
             "mappings": True,
             "title_map": [],
             "fallback": "class",
-            "fallback_icon": "\U000f08c6",
+            "fallback_icon": "󰣆",
         },
         "workspaces": {
             "count": 10,

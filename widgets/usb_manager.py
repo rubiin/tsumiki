@@ -313,7 +313,7 @@ class USBManagerMenu(Box, TeardownMixin):
         details_parts = [device.get("size", "?"), device.get("fstype", "")]
 
         details = Label(
-            label=" • ".join([part for part in details_parts if part]),
+            label=" · ".join([part for part in details_parts if part]),
             h_align="start",
             style_classes=["panel-text", "usb-manager-device-meta"],
         )

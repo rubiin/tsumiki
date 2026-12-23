@@ -43,7 +43,7 @@ class FallbackIconTest(unittest.TestCase):
     """``fallback_icon`` owns the glyph in front of the fallback title."""
 
     def test_the_default_glyph_is_unchanged(self):
-        self.assertEqual("\U000f08c6 org.example.nomatch", render())
+        self.assertEqual("󰣆 org.example.nomatch", render())
 
     def test_a_configured_glyph_replaces_the_default(self):
         self.assertEqual("A org.example.nomatch", render(fallback_icon="A"))
@@ -73,7 +73,7 @@ class FallbackIconTest(unittest.TestCase):
         )
         self.assertTrue(reads_fallback_icon)
         # The literal may only survive as the default argument.
-        self.assertNotIn('return f"\U000f08c6', text)
+        self.assertNotIn('return f"󰣆', text)
 
 
 if __name__ == "__main__":
