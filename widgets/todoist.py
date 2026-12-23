@@ -279,7 +279,7 @@ class TodoistMenu(Box, TeardownMixin):
             name="todoist-target-text",
             h_expand=True,
             h_align="start",
-            ellipsize="end",
+            ellipsization="end",
         )
         self.target_close = Button(
             name="todoist-target-close",

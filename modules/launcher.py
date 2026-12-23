@@ -973,7 +973,7 @@ class Launcher(PopupWindow):
             title=f"/{plugin.name}",
             subtitle=plugin.description,
             on_clicked=lambda: self._insert_command(plugin.name),
-            ellipsize=False,
+            ellipsization=False,
         )
 
     def _create_plugin_result_row(self, plugin, result: PluginResult) -> Button:
