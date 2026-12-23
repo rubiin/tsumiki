@@ -575,10 +575,10 @@ class Ethernet(Service):
         if network == "activated":
             return "network-wired-symbolic"
 
-        elif network == "activating":
+        if network == "activating":
             return "network-wired-acquiring-symbolic"
 
-        elif self._device.get_connectivity != NM.ConnectivityState.FULL:
+        if self._device.get_connectivity != NM.ConnectivityState.FULL:
             return "network-wired-no-route-symbolic"
 
         return "network-wired-disconnected-symbolic"

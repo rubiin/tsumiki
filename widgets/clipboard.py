@@ -627,27 +627,27 @@ class ClipHistoryMenu(Box, TeardownMixin):
         if event.keyval == Gdk.KEY_Down:
             self.move_selection(1)
             return True
-        elif event.keyval == Gdk.KEY_Up:
+        if event.keyval == Gdk.KEY_Up:
             self.move_selection(-1)
             return True
-        elif event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
+        if event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
             self.use_selected_item()
             return True
-        elif event.keyval == Gdk.KEY_Home:
+        if event.keyval == Gdk.KEY_Home:
             self.update_selection(0)
             return True
-        elif event.keyval == Gdk.KEY_End:
+        if event.keyval == Gdk.KEY_End:
             children = self.viewport.get_children()
             if children:
                 self.update_selection(len(children) - 1)
             return True
-        elif event.keyval == Gdk.KEY_Delete:
+        if event.keyval == Gdk.KEY_Delete:
             self.delete_selected_item()
             return True
-        elif event.keyval in (Gdk.KEY_p, Gdk.KEY_P) and self.enable_pinning:
+        if event.keyval in (Gdk.KEY_p, Gdk.KEY_P) and self.enable_pinning:
             self.toggle_selected_pin()
             return True
-        elif event.keyval == Gdk.KEY_Escape:
+        if event.keyval == Gdk.KEY_Escape:
             self.close()
             return True
         return False

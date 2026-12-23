@@ -92,9 +92,8 @@ class InlineEditor(Box):
                 cursor_iter = buffer.get_iter_at_mark(buffer.get_insert())
                 buffer.insert(cursor_iter, "\n")
                 return True  # Prevent further handling.
-            else:
-                self.on_confirm(widget)
-                return True
+            self.on_confirm(widget)
+            return True
         return False
 
 

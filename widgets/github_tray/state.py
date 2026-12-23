@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 from concurrent.futures import Future
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib.parse import urlparse
 
 from utils.decorators import thread
@@ -67,8 +67,8 @@ def _parse_dt(value: str | None) -> datetime | None:
     try:
         dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        return dt.astimezone(timezone.utc)
+            dt = dt.replace(tzinfo=UTC)
+        return dt.astimezone(UTC)
     except ValueError:
         return None
 
@@ -78,7 +78,7 @@ def relative_time(value: str | None) -> str:
     parsed = _parse_dt(value)
     if parsed is None:
         return ""
-    seconds = max(0, int((datetime.now(timezone.utc) - parsed).total_seconds()))
+    seconds = max(0, int((datetime.now(UTC) - parsed).total_seconds()))
     if seconds < 60:
         return "just now"
     if seconds < 3600:
@@ -108,7 +108,7 @@ def workflow_duration(run: dict) -> str:
     if start is None:
         return ""
     end_value = run.get("updated_at") if run.get("status") == "completed" else None
-    end = _parse_dt(end_value) or datetime.now(timezone.utc)
+    end = _parse_dt(end_value) or datetime.now(UTC)
     seconds = max(0, int((end - start).total_seconds()))
     minutes = seconds // 60
     if minutes >= 60:

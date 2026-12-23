@@ -259,6 +259,6 @@ class Animator(Service):
         if not self._tick_handler:
             self._timeline_pos = 0
             self.playing = False
-            return
+            return None
         self.playing = False
         return self.do_remove_tick_handlers()

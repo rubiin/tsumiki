@@ -1,5 +1,6 @@
 import math
-from typing import Callable, Iterable, Literal
+from collections.abc import Callable, Iterable
+from typing import Literal
 
 from fabric.core.service import Property
 from fabric.utils import Gdk, GLib, Gtk, bulk_connect, cairo, parse_color

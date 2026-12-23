@@ -37,17 +37,17 @@ def _make_bare_watcher(**overrides):
     """Create a bare ConfigWatcher bypassing __init__ (slots-safe)."""
     with mock.patch.object(ConfigWatcher, "__init__", lambda self: None):
         w = ConfigWatcher.__new__(ConfigWatcher)
-    defaults = dict(
-        watched_names={"config.toml"},
-        _file_hashes={},
-        _config_snapshot={},
-        _restart_pending=False,
-        _restart_timer_id=None,
-        _restart_delay=_DEFAULT_RESTART_DELAY,
-        _last_restart_at_us=0,
-        _cooldown_timer_id=None,
-        monitors=[],
-    )
+    defaults = {
+        "watched_names": {"config.toml"},
+        "_file_hashes": {},
+        "_config_snapshot": {},
+        "_restart_pending": False,
+        "_restart_timer_id": None,
+        "_restart_delay": _DEFAULT_RESTART_DELAY,
+        "_last_restart_at_us": 0,
+        "_cooldown_timer_id": None,
+        "monitors": [],
+    }
     defaults.update(overrides)
     for k, v in defaults.items():
         setattr(w, k, v)

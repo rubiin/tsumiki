@@ -55,3 +55,4 @@ class RotatingIcon(Svg):
         cr.translate(-cx, -cy)
         super().do_draw(cr)
         cr.restore()
+        return None

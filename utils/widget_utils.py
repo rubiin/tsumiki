@@ -2,10 +2,11 @@ import contextlib
 import importlib
 import threading
 import weakref
+from collections.abc import Callable
 from datetime import datetime
 from numbers import Number
 from time import sleep
-from typing import Callable, Literal
+from typing import Literal
 
 import psutil
 from fabric.utils import Gdk, GLib, bulk_connect, cairo
@@ -185,11 +186,9 @@ def lazy_load_widget(widget_name: str, widgets_list):
         class_path = widgets_list[widget_name]
         module_name, class_name = class_path.rsplit(".", 1)
         module = importlib.import_module(module_name)
-        widget_class = getattr(module, class_name)
+        return getattr(module, class_name)
 
-        return widget_class
-    else:
-        raise KeyError(f"Widget {widget_name} not found in the dictionary.")
+    raise KeyError(f"Widget {widget_name} not found in the dictionary.")
 
 
 class DelayedRepeater:

@@ -38,7 +38,7 @@ class WindowTitleWidget(HyprlandActiveWindow, BaseWidget):
         )
         self._sync_occupancy()
 
-    def _sync_occupancy(self, _) -> None:
+    def _sync_occupancy(self, *_) -> None:
         """Collapse the button while the active workspace holds no window.
 
         An empty label still carries the ``.panel-button`` padding and

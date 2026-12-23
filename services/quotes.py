@@ -1,5 +1,5 @@
 import random
-from typing import Callable, Optional
+from collections.abc import Callable
 
 from fabric.utils import logger, os, time
 
@@ -23,7 +23,7 @@ class QuotesService(SingletonService):
 
     def simple_quotes_info(
         self, retries: int = 3, delay: float = 2.0
-    ) -> Optional[dict]:
+    ) -> dict | None:
         from utils.functions import get_http_client
 
         session = get_http_client()
@@ -39,7 +39,7 @@ class QuotesService(SingletonService):
                 time.sleep(delay * (attempt + 1))
         return None
 
-    def get_quotes(self, ttl: int = 3600) -> Optional[dict]:
+    def get_quotes(self, ttl: int = 3600) -> dict | None:
         quotes = None
 
         if os.path.exists(QUOTES_CACHE_FILE):
@@ -57,6 +57,6 @@ class QuotesService(SingletonService):
 
     def get_quotes_async(
         self,
-        callback: Callable[[Optional[dict]], None],
+        callback: Callable[[dict | None], None],
     ):
         run_worker_with_idle(self.get_quotes, callback)

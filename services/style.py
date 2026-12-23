@@ -126,7 +126,7 @@ class StyleService(SingletonService):
         theme_path = f"{self._styles_dir}/_theme.scss"
         try:
             if os.path.exists(theme_path):
-                with open(theme_path, "r", encoding="utf-8") as f:
+                with open(theme_path, encoding="utf-8") as f:
                     return parse_scss_theme_variables(f.read())
         except OSError:
             return {}
@@ -404,7 +404,7 @@ class StyleService(SingletonService):
 
     def _read_css_fingerprint(self) -> str | None:
         try:
-            with open(self._css_cache_path(), "r", encoding="utf-8") as handle:
+            with open(self._css_cache_path(), encoding="utf-8") as handle:
                 return handle.read().strip() or None
         except OSError:
             return None

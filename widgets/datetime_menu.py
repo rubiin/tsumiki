@@ -390,7 +390,6 @@ class DateNotificationMenu(Box):
                 return int(notification["id"])
             except Exception as e:
                 logger.debug(f"[DateTime] Failed to get notification ID: {e}")
-                pass
 
         notif_id = getattr(notification, "id", None)
         if notif_id is None:

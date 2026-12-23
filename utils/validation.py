@@ -387,19 +387,23 @@ _VALID_LABEL_FORMATS = {
         }
     },
     "battery": {
-        "label_format": set(
-            ["icon", "percent", "time_remaining", "capacity", "temperature", "state"]
-        ),
+        "label_format": {
+            "icon",
+            "percent",
+            "time_remaining",
+            "capacity",
+            "temperature",
+            "state",
+        },
     },
     "network_usage": {
-        "label_format": set(["download", "upload"]),
+        "label_format": {"download", "upload"},
     },
     "date_time": {
-        "label_format": set(["icon", "datetime"]),
+        "label_format": {"icon", "datetime"},
     },
     "weather": {
-        "label_format": set(
-            [
+        "label_format": {
                 "icon",
                 "temperature",
                 "condition",
@@ -408,60 +412,59 @@ _VALID_LABEL_FORMATS = {
                 "wind_speed",
                 "sunrise",
                 "sunset",
-            ]
-        ),
+            },
     },
     "workspaces": {
-        "label_format": set(["id"]),
+        "label_format": {"id"},
     },
     "window_count": {
-        "label_format": set(["count"]),
+        "label_format": {"count"},
     },
     "mpris": {
-        "label_format": set(["title", "artist", "album", "name"]),
+        "label_format": {"title", "artist", "album", "name"},
     },
     # Widgets whose label also carries live state the widget feeds back in.
     "keyboard": {
-        "label_format": set(["layout", "caps_state", "num_state"]),
+        "label_format": {"layout", "caps_state", "num_state"},
     },
     "language": {
-        "label_format": set(["language"]),
+        "label_format": {"language"},
     },
     "submap": {
-        "label_format": set(["submap"]),
+        "label_format": {"submap"},
     },
     "updates": {
-        "label_format": set(["icon", "total"]),
+        "label_format": {"icon", "total"},
     },
     "hypridle": {
-        "label_format": set(["icon", "state"]),
+        "label_format": {"icon", "state"},
     },
     "hyprsunset": {
-        "label_format": set(["icon", "state"]),
+        "label_format": {"icon", "state"},
     },
     "bluetooth": {
-        "label_format": set(["icon", "state"]),
+        "label_format": {"icon", "state"},
     },
     "cloudflare_warp": {
-        "label_format": set(["icon", "state"]),
+        "label_format": {"icon", "state"},
     },
     "dns_switcher": {
-        "label_format": set(["current_dns"]),
+        "label_format": {"current_dns"},
     },
     "microphone": {
-        "label_format": set(["icon", "state"]),
+        "label_format": {"icon", "state"},
     },
     "ocr": {
-        "label_format": set(["lang"]),
+        "label_format": {"lang"},
     },
     "theme_switcher": {
-        "label_format": set(["theme"]),
+        "label_format": {"theme"},
     },
     "usb_manager": {
-        "label_format": set(["count"]),
+        "label_format": {"count"},
     },
     "github_tray": {
-        "label_format": set(["unread"]),
+        "label_format": {"unread"},
     },
     # These take no field at all: the config author writes the glyph straight
     # into ``label_format``, so anything in braces there is a typo.

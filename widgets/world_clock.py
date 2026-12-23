@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fabric.utils import logger
@@ -61,7 +61,7 @@ class WorldClockWidget(ButtonWidget):
 
     def _update_ui(self):
         try:
-            utc_now = datetime.now(timezone.utc)
+            utc_now = datetime.now(UTC)
             for label, tz in self.clocks:
                 local_time = utc_now.astimezone(tz)
                 abbrev = local_time.tzname()

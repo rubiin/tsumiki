@@ -469,22 +469,7 @@ DEFAULT_CONFIG = {
             "refresh_interval": 60,
             "show_reset": True,
             "reset_countdown": False,
-            "providers": {
-                provider_id: True
-                for provider_id in (
-                    "claude",
-                    "codex",
-                    "copilot",
-                    "opencode",
-                    "zai",
-                    "kimi",
-                    "deepseek",
-                    "openrouter",
-                    "mistral",
-                    "grok",
-                    "antigravity",
-                )
-            },
+            "providers": dict.fromkeys(("claude", "codex", "copilot", "opencode", "zai", "kimi", "deepseek", "openrouter", "mistral", "grok", "antigravity"), True),
             "left_click": "dropdown:ai_usage",
             "right_click": "",
             "middle_click": "",

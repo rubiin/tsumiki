@@ -198,8 +198,7 @@ class SettingsGUI(SingletonMixin, Window):
 
     def _create_expander(self, label: str) -> Gtk.Expander:
         """Create a GTK expander for nested settings."""
-        expander = Gtk.Expander(label=label, expanded=False, name="settings-expander")
-        return expander
+        return Gtk.Expander(label=label, expanded=False, name="settings-expander")
 
     def _create_switch(self, active: bool, on_change=None) -> Gtk.Switch:
         """Create a GTK switch."""
@@ -410,7 +409,7 @@ class SettingsGUI(SingletonMixin, Window):
                 value,
                 lambda sw, _, p=path, k=key: self._update_config(p, k, sw.get_active()),
             )
-        elif isinstance(value, int):
+        if isinstance(value, int):
             return self._create_spinbutton(
                 value,
                 0,
@@ -419,7 +418,7 @@ class SettingsGUI(SingletonMixin, Window):
                     p, k, int(sp.get_value())
                 ),
             )
-        elif isinstance(value, str):
+        if isinstance(value, str):
             enum_options = self._get_enum_options(key, path)
             if enum_options:
                 return self._create_combo(
@@ -528,14 +527,14 @@ class SettingsGUI(SingletonMixin, Window):
                 value,
                 lambda sw, _, p=path, k=key: self._update_theme(p, k, sw.get_active()),
             )
-        elif isinstance(value, int):
+        if isinstance(value, int):
             return self._create_spinbutton(
                 value,
                 0,
                 max(_THEME_INT_MAX, value),
                 lambda sp, p=path, k=key: self._update_theme(p, k, int(sp.get_value())),
             )
-        elif isinstance(value, float):
+        if isinstance(value, float):
             # Special handling for contrast (matugen field)
             if key == "contrast":
                 return self._create_spinbutton(
@@ -558,7 +557,7 @@ class SettingsGUI(SingletonMixin, Window):
                 step=0.1,
                 digits=1,
             )
-        elif isinstance(value, str):
+        if isinstance(value, str):
             # Special handling for wallpaper field
             if key == "wallpaper":
                 return self._create_wallpaper_picker(path, key, value)

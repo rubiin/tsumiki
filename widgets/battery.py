@@ -264,9 +264,8 @@ class BatteryWidget(ButtonWidget):
         }
 
         body = custom or fallbacks.get(event_type, f"{percentage}%")
-        body = body.replace("{percent}", str(percentage))
+        return body.replace("{percent}", str(percentage))
 
-        return body
 
     def _check_notifications(self, percentage, is_charging):
         """Check battery state transitions and fire notifications."""

@@ -1,8 +1,7 @@
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import suppress
 from difflib import SequenceMatcher
-from typing import Callable
 
 from fabric.utils import (
     DesktopApp,
@@ -658,7 +657,7 @@ class Launcher(PopupWindow):
         """Clear viewport widgets with proper error handling."""
         if self.config.layout_mode == "grid":
             try:
-                children = [child for child in self.viewport]
+                children = list(self.viewport)
                 for child in children:
                     self.viewport.remove(child)
             except (AttributeError, TypeError) as e:
@@ -1013,11 +1012,11 @@ class Launcher(PopupWindow):
             h_align="end",
             v_align="center",
             v_expand=False,
+            sensitive=killable,
             tooltip_text=(
                 "Send SIGTERM to this process" if killable else "Protected process"
             ),
         )
-        kill_button.set_sensitive(killable)
         kill_button.connect(
             "clicked", lambda *_: self._execute_port_kill(plugin, result)
         )

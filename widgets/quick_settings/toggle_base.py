@@ -6,7 +6,6 @@ inside a single ``QuickSettingsIconLabelRow``.  State updates are driven by
 tracks its signal handlers so ``destroy`` cleans everything up safely.
 """
 
-from typing import Optional
 
 from shared.buttons import HoverButton
 from widgets.quick_settings.components import QuickSettingsIconLabelRow
@@ -51,8 +50,8 @@ class QuickSettingToggle(HoverButton):
         self.children = self.row
 
         self._active = False
-        self._last_icon: Optional[str] = None
-        self._last_status: Optional[str] = None
+        self._last_icon: str | None = None
+        self._last_status: str | None = None
 
         self.connect("clicked", self._on_clicked)
 
@@ -70,8 +69,8 @@ class QuickSettingToggle(HoverButton):
     def set_state(
         self,
         active: bool,
-        icon: Optional[str] = None,
-        status: Optional[str] = None,
+        icon: str | None = None,
+        status: str | None = None,
     ) -> None:
         """Update the visual state of the tile.
 

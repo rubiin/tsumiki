@@ -1,6 +1,6 @@
 """Widget factory system for creating widgets in a type-safe and extensible manner."""
 
-from typing import Any, Optional
+from typing import Any
 
 from fabric.utils import logger
 
@@ -11,7 +11,7 @@ class IndexedWidgetHelper:
     @staticmethod
     def validate_and_get_index(
         identifier: str, collection: list, collection_name: str
-    ) -> Optional[int]:
+    ) -> int | None:
         """Return the index *identifier* names in *collection*, or None.
 
         Digits are read as an index; anything else is matched against each
@@ -55,14 +55,13 @@ class WidgetResolver:
 
     def resolve_widget(
         self, widget_spec: str, context: dict[str, Any]
-    ) -> Optional[Any]:
+    ) -> Any | None:
         """Resolve any widget spec, logging and swallowing failures."""
         try:
             if widget_spec.startswith("@"):
                 widget_type, identifier = self._parse_reference(widget_spec)
                 return self._resolve_by_type(widget_type, identifier, context)
-            else:
-                return self._resolve_by_type("widget", widget_spec, context)
+            return self._resolve_by_type("widget", widget_spec, context)
 
         except Exception:
             logger.exception(f"Failed to resolve widget '{widget_spec}'")
@@ -75,7 +74,7 @@ class WidgetResolver:
 
     def _resolve_by_type(
         self, widget_type: str, identifier: str, context: dict[str, Any]
-    ) -> Optional[Any]:
+    ) -> Any | None:
         """Dispatch to the builder registered for *widget_type*."""
         resolvers = {
             "widget": lambda: self._create_simple_widget(identifier, context),
@@ -107,7 +106,7 @@ class WidgetResolver:
 
     def _create_simple_widget(
         self, widget_name: str, context: dict[str, Any]
-    ) -> Optional[Any]:
+    ) -> Any | None:
         """Create a plain widget, or a named custom one for ``custom/`` specs."""
         if widget_name.startswith("custom/"):
             return self._create_named_custom_widget(widget_name, context)
@@ -117,7 +116,7 @@ class WidgetResolver:
 
     def _create_named_custom_widget(
         self, widget_name: str, context: dict[str, Any]
-    ) -> Optional[Any]:
+    ) -> Any | None:
         """Create custom widget from named alias like custom/hello-world."""
         config = context.get("config", {})
         module_config = self._get_named_custom_widget_config(config, widget_name)
@@ -135,7 +134,7 @@ class WidgetResolver:
     @staticmethod
     def _get_named_custom_widget_config(
         config: dict, widget_name: str
-    ) -> Optional[dict]:
+    ) -> dict | None:
         """Resolve config for custom/<name> from supported config shapes."""
         widgets_config = config.get("widgets", {})
         if not isinstance(widgets_config, dict):
@@ -174,7 +173,7 @@ class WidgetResolver:
         widget_type: str,
         config_path: list,
         instantiator_func,
-    ) -> Optional[Any]:
+    ) -> Any | None:
         """Resolve *identifier* under *config_path* and instantiate it."""
 
         config = context.get("config", {})

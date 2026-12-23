@@ -33,13 +33,12 @@ def pump_main_loop(until, timeout: float = 20.0) -> bool:
 
 def make_controller(**kwargs) -> PollingController:
     """A controller whose processes invoke their wait callback immediately."""
-    self = PollingController(
+    return PollingController(
         kwargs.pop("command", ["poll-cmd"]),
         kwargs.pop("interval_ms", 1000),
         kwargs.pop("on_line", mock.Mock()),
         **kwargs,
     )
-    return self
 
 
 class PollingControllerTest(unittest.TestCase):

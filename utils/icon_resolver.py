@@ -258,7 +258,7 @@ class IconResolver(SingletonMixin):
 
     def _get_text_icon_from_desktop_file(self, desktop_file_path: str) -> str | None:
         """Extract the Icon= value from a .desktop file, or None if it has none."""
-        with open(desktop_file_path, "r") as f:
+        with open(desktop_file_path) as f:
             for line in f.readlines():
                 stripped = line.strip()
                 if stripped.startswith("Icon="):

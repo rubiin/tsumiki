@@ -11,10 +11,10 @@ import shutil
 import tempfile
 import threading
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Iterable, Sequence
 from datetime import datetime
 from functools import lru_cache
-from typing import Any, Callable, Iterable, Literal, Optional
+from typing import Any, Literal
 
 import gi
 from fabric.hyprland import HyprlandReply
@@ -143,7 +143,7 @@ def _pillow_worker(image_path, callback, color_count, resize):
 
 def get_simple_palette_threaded(
     image_path: str,
-    callback: Callable[[Optional[list[tuple[int, int, int]]]], None],
+    callback: Callable[[list[tuple[int, int, int]] | None], None],
     color_count: int = 4,
     resize: int = 64,
 ):
@@ -308,20 +308,20 @@ def get_defaults(name: str, fallback):
     return get_path(DEFAULT_CONFIG, name, fallback=fallback)
 
 
-def read_json_file(file_path: str) -> Optional[dict | list]:
+def read_json_file(file_path: str) -> dict | list | None:
     if not os.path.exists(file_path):
         logger.warning(f"JSON file {file_path} does not exist.")
         return None
 
     try:
-        with open(file_path, "r", encoding="utf-8") as file:
+        with open(file_path, encoding="utf-8") as file:
             return json.load(file)
     except (OSError, ValueError) as e:
         logger.exception(f"Failed to read JSON file {file_path}: {e}")
         return None
 
 
-def read_toml_file(file_path: str) -> Optional[dict]:
+def read_toml_file(file_path: str) -> dict | None:
     import pytomlpp as toml
 
     if not os.path.exists(file_path):
@@ -330,9 +330,9 @@ def read_toml_file(file_path: str) -> Optional[dict]:
 
     logger.debug(f"[Config] Reading TOML config from {file_path}")
     try:
-        with open(file_path, "r") as file:
+        with open(file_path) as file:
             return toml.load(file)
-    except (IOError, OSError, ValueError, KeyError, TypeError) as e:
+    except (OSError, ValueError, KeyError, TypeError) as e:
         logger.exception(f"Failed to read TOML file {file_path}: {e}")
         return None
 
@@ -366,7 +366,7 @@ def write_toml_file(path: str, data: dict, *, sync: bool = False):
 
     try:
         _atomic_write(path, lambda handle: toml.dump(data, handle))
-    except (IOError, OSError, ValueError, KeyError, TypeError) as e:
+    except (OSError, ValueError, KeyError, TypeError) as e:
         logger.exception(f"Failed to write toml: {e}")
         return None
 
@@ -445,7 +445,7 @@ def _update_config_key(key_path: list[str], value: Any) -> None:
 
             write_toml_file(config_file, config, sync=True)
             _absorb_own_config_write(config_file)
-        except (IOError, OSError, ValueError, KeyError, TypeError) as e:
+        except (OSError, ValueError, KeyError, TypeError) as e:
             logger.exception(f"[Config] Error updating {'.'.join(key_path)}: {e}")
 
 
@@ -503,7 +503,7 @@ def exclude_keys(d: dict, keys_to_exclude: list[str]) -> dict:
 def format_seconds_to_hours_minutes(secs: int) -> str:
     mm, _ = divmod(secs, 60)
     hh, mm = divmod(mm, 60)
-    return "%d h %02d min" % (hh, mm)
+    return f"{int(hh)} h {int(mm):02d} min"
 
 
 def convert_bytes(
@@ -614,8 +614,7 @@ def convert_to_percent(
         return 0
     if is_int:
         return int((current / max) * 100)
-    else:
-        return (current / max) * 100
+    return (current / max) * 100
 
 
 def is_valid_gjs_color(color: str) -> bool:
@@ -724,7 +723,7 @@ def send_notification(
     title: str,
     body: str,
     urgency: Literal["low", "normal", "critical"] = "normal",
-    icon: Optional[str] = None,
+    icon: str | None = None,
     app_name: str = "Application",
 ):
     notification = Gio.Notification.new(title)
@@ -757,7 +756,7 @@ def write_json_file(path: str, data: dict | list, *, sync: bool = False):
         _atomic_write(
             path, lambda handle: json.dump(data, handle, indent=4, ensure_ascii=False)
         )
-    except (IOError, OSError, TypeError) as e:
+    except (OSError, TypeError) as e:
         logger.exception(f"Failed to write json: {e}")
 
 
@@ -790,6 +789,7 @@ def ensure_directory(path: str, *, sync: bool = False):
             Gio.File.new_for_path(path).make_directory_with_parents(None)
         except GLib.Error as e:
             logger.exception(f"Failed to create directory {path}: {e.message}")
+    return None
 
 
 class CommandError(RuntimeError):

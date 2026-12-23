@@ -1,6 +1,7 @@
 import contextlib
+from collections.abc import Callable, Iterable
 from string import Formatter
-from typing import TYPE_CHECKING, Callable, Iterable
+from typing import TYPE_CHECKING
 
 from fabric.utils import GLib, Gtk, bulk_connect
 from fabric.widgets.box import Box
@@ -66,7 +67,7 @@ class TeardownMixin:
             return
         self._repeaters = []
         self._handlers = []
-        self._delayed_repeaters: list["DelayedRepeater"] = []
+        self._delayed_repeaters: list[DelayedRepeater] = []
         self._timeouts = {}
         self._ticks = {}
         self.connect("destroy", self._teardown)

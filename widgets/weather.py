@@ -345,11 +345,11 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
             getattr(self, "data", None) is None
             or getattr(self, "hourly_forecast", None) is None
         ):
-            return
+            return None
 
         # Check if the update time is more than 4 minute ago
         if (datetime.now() - self.update_time).total_seconds() < 60 and not forced:
-            return
+            return None
 
         logger.debug("[Weather] Updating weather widget")
 
@@ -554,7 +554,7 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
         if data is None:
             self.weather_label.set_label("")
             self.set_tooltip_if_enabled(_("widget.weather.error"))
-            return
+            return None
 
         # Fade out before swapping icon/label, then fade back in.
         self.weather_label.set_opacity(0.0)
@@ -564,7 +564,7 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
 
         code = self.current_weather.get("weatherCode")
         if code is None:
-            return
+            return None
         weather_icon = WEATHER_ICONS[str(code)]
 
         text_icon = (
@@ -685,3 +685,4 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
             ttl=self.config.get("interval", _WEATHER_DEFAULTS["interval"]),
             callback=self.update_data,
         )
+        return None

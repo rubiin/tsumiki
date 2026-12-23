@@ -93,7 +93,7 @@ def _shutdown_thread_pool() -> None:
         blocking_pool = None
 
 
-def thread(target: Callable[..., T], *args: Any, **kwargs: Any) -> Any:
+def thread[T](target: Callable[..., T], *args: Any, **kwargs: Any) -> Any:
     """Submit a short task to the quick pool, returning a Future.
 
     Reserve this for work that finishes in milliseconds (file writes, state
@@ -103,12 +103,12 @@ def thread(target: Callable[..., T], *args: Any, **kwargs: Any) -> Any:
     return _get_thread_pool().submit(target, *args, **kwargs)
 
 
-def blocking_thread(target: Callable[..., T], *args: Any, **kwargs: Any) -> Any:
+def blocking_thread[T](target: Callable[..., T], *args: Any, **kwargs: Any) -> Any:
     """Submit a task that may block for a long time, returning a Future."""
     return _get_blocking_pool().submit(target, *args, **kwargs)
 
 
-def run_worker_with_idle(
+def run_worker_with_idle[T](
     worker: Callable[..., T],
     callback: Callable[[T], Any],
     *args: Any,
@@ -127,7 +127,7 @@ def run_worker_with_idle(
     return blocking_thread(_run)
 
 
-def run_in_thread(func: Callable[..., T]) -> Callable[..., Any]:
+def run_in_thread[T](func: Callable[..., T]) -> Callable[..., Any]:
     """Decorator running the wrapped function on the blocking pool.
 
     The decorated methods fetch over the network or shell out, so they must not

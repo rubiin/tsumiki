@@ -78,7 +78,7 @@ def list_processes(
 def read_comm(pid: int, proc_dir: str = "/proc") -> str:
     """Return the process name of *pid*, or '' if unreadable."""
     try:
-        with open(f"{proc_dir}/{pid}/comm", "r", encoding="utf-8") as file:
+        with open(f"{proc_dir}/{pid}/comm", encoding="utf-8") as file:
             return file.read().strip()
     except OSError:
         return ""

@@ -9,7 +9,7 @@ import tempfile
 import time
 import unittest
 from contextlib import contextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest import mock
 
 from utils import functions as functions_module
@@ -28,7 +28,7 @@ from widgets.github_tray.widget import GitHubTrayWidget
 
 
 def _iso(seconds_ago: int) -> str:
-    return (datetime.now(timezone.utc) - timedelta(seconds=seconds_ago)).isoformat()
+    return (datetime.now(UTC) - timedelta(seconds=seconds_ago)).isoformat()
 
 
 class StateFormattingTests(unittest.TestCase):
@@ -1675,7 +1675,7 @@ class AvatarFetchGuardTests(unittest.TestCase):
         def _recording_thread(func):
             def _wrapper(*args):
                 self.fetched.append(args)
-                return None
+                return
 
             return _wrapper
 

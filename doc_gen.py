@@ -7,24 +7,22 @@ def type_name(value):
     """Return a string describing the type of a value."""
     if isinstance(value, dict):
         return "object"
-    elif isinstance(value, list):
+    if isinstance(value, list):
         if len(value) == 0:
             return "list"
-        else:
-            # show type of first item
-            return f"list[{type_name(value[0])}]"
-    elif isinstance(value, bool):
+        # show type of first item
+        return f"list[{type_name(value[0])}]"
+    if isinstance(value, bool):
         return "bool"
-    elif isinstance(value, int):
+    if isinstance(value, int):
         return "int"
-    elif isinstance(value, float):
+    if isinstance(value, float):
         return "float"
-    elif isinstance(value, str):
+    if isinstance(value, str):
         return "str"
-    elif value is None:
+    if value is None:
         return "null"
-    else:
-        return type(value).__name__
+    return type(value).__name__
 
 
 def render_md(d, level=0):

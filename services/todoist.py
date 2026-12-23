@@ -11,7 +11,7 @@ import os
 import random
 import string
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fabric.core.service import Signal
 from fabric.utils import logger
@@ -32,7 +32,7 @@ _MAX_DEPTH = 16
 def _now_iso() -> str:
     """ISO-8601 with milliseconds and a ``Z`` suffix, like ``toISOString()``."""
     return (
-        datetime.now(timezone.utc)
+        datetime.now(UTC)
         .isoformat(timespec="milliseconds")
         .replace("+00:00", "Z")
     )

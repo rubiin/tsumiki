@@ -104,10 +104,7 @@ class ClipboardService(SingletonService):
     def is_image_data(content: str) -> bool:
         """Determine if clipboard content is likely image data."""
         return (
-            content.startswith("data:image/")
-            or content.startswith("\x89PNG")
-            or content.startswith("GIF8")
-            or content.startswith("\xff\xd8\xff")
+            content.startswith(("data:image/", "\x89PNG", "GIF8", "ÿØÿ"))
             or _HTML_IMG_RE.match(content) is not None
             or (
                 "binary" in content.lower()

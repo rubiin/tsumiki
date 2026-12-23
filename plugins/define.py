@@ -122,7 +122,7 @@ def query_dict(
                     current["body"].append(line)
             sock.sendall(b"QUIT\r\n")
             stream.readline()  # 221 bye
-    except socket.timeout as exc:
+    except TimeoutError as exc:
         raise TimeoutError("dict.org did not respond in time") from exc
     except OSError as exc:
         raise OSError(f"cannot reach dict.org: {exc}") from exc

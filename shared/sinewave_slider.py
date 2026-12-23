@@ -1,6 +1,6 @@
 import math
-from collections.abc import Callable
-from typing import Iterable, Literal, TypedDict
+from collections.abc import Callable, Iterable
+from typing import Literal, TypedDict
 
 from fabric.utils import Gdk, GLib, GObject, Gtk, bulk_connect, cairo
 from fabric.widgets.widget import Widget

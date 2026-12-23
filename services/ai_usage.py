@@ -9,7 +9,7 @@ import string
 import threading
 import time
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -121,7 +121,7 @@ def provider_percent(provider: ProviderUsage | None) -> float | None:
 
 def label_fields(data: dict[str, ProviderUsage] | None) -> dict[str, str]:
     data = data or {}
-    fields = {provider_id: UNAVAILABLE_VALUE for provider_id in PROVIDERS}
+    fields = dict.fromkeys(PROVIDERS, UNAVAILABLE_VALUE)
     fields.update({"worst": UNAVAILABLE_VALUE, "worst_provider": "", "available": "0"})
     scored: list[tuple[float, str]] = []
     for provider_id in PROVIDERS:
@@ -233,12 +233,12 @@ def parse_timestamp(value: Any) -> int:
         return parse_timestamp(float(text))
     try:
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
-            parsed = datetime.fromisoformat(text).replace(tzinfo=timezone.utc)
+            parsed = datetime.fromisoformat(text).replace(tzinfo=UTC)
         else:
             iso_text = text[:-1] + "+00:00" if text.endswith(("Z", "z")) else text
             parsed = datetime.fromisoformat(iso_text)
             if parsed.tzinfo is None:
-                parsed = parsed.replace(tzinfo=timezone.utc)
+                parsed = parsed.replace(tzinfo=UTC)
         return max(0, int(parsed.timestamp()))
     except (ValueError, OverflowError, OSError):
         return 0
@@ -1668,8 +1668,7 @@ def fetch_kimi() -> ProviderUsage:
         )
     base = (_env("KIMI_CODE_BASE_URL") or "https://api.kimi.com/coding/v1").rstrip("/")
     if not (
-        base.startswith("https://api.kimi.com/")
-        or base.startswith("https://api.kimi.ai/")
+        base.startswith(("https://api.kimi.com/", "https://api.kimi.ai/"))
     ):
         return _failure(
             provider_id,

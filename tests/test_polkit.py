@@ -165,8 +165,7 @@ class _FakeSession:
         self.cancelled = False
 
     def run(self):
-        result = MagicMock(success=False, message="Authentication failed.")
-        return result
+        return MagicMock(success=False, message="Authentication failed.")
 
     def cancel(self):
         self.cancelled = True

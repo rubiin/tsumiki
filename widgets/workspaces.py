@@ -102,12 +102,11 @@ class WorkSpacesWidget(BoxWidget):
         """Filter workspaces based on occupancy."""
         if self.hide_unoccupied:
             return None
-        else:
-            return [
-                self._setup_button(ws_id)
-                for ws_id in range(1, self.workspace_count + 1)
-                if ws_id not in self.ignored_ws
-            ]
+        return [
+            self._setup_button(ws_id)
+            for ws_id in range(1, self.workspace_count + 1)
+            if ws_id not in self.ignored_ws
+        ]
 
 
 # TODO: remove this override once Hyprland 0.57+ is fully supported on fabric
@@ -139,15 +138,15 @@ class _HyprlandWorkspaces(HyprlandWorkspaces):
 
     def on_create_workspace(self, _, event: HyprlandEvent):
         if len(event.data) != 2 or (ws_id := _event_workspace_id(event)) is None:
-            return
+            return None
         return self.workspace_created(ws_id)
 
     def on_destroy_workspace(self, _, event: HyprlandEvent):
         if len(event.data) != 2 or (ws_id := _event_workspace_id(event)) is None:
-            return
+            return None
         return self.workspace_destroyed(ws_id)
 
     def on_urgent(self, _, event: HyprlandEvent):
         if not self._show_urgent:
-            return
+            return None
         return super().on_urgent(_, event)

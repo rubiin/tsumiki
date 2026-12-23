@@ -938,9 +938,9 @@ class NotificationWidget(EventBox, TeardownMixin):
             urgency = self._notification.urgency
             if urgency == 0:
                 return timeout_config.get("low", self._DEFAULT_TIMEOUTS[0])
-            elif urgency == 1:
+            if urgency == 1:
                 return timeout_config.get("normal", self._DEFAULT_TIMEOUTS[1])
-            elif urgency == 2:
+            if urgency == 2:
                 return timeout_config.get("critical", self._DEFAULT_TIMEOUTS[2])
 
         # Fallback when timeout config is missing or not a dict
