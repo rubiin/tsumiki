@@ -7,7 +7,7 @@ every monitor; right click (or Shift+Enter / Menu) picks a single monitor.
 import os
 from collections.abc import Callable
 
-from fabric.utils import Gdk, GLib, Gtk, logger
+from fabric.utils import Gdk, GLib, Gtk, bulk_connect, logger
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.centerbox import CenterBox
@@ -236,11 +236,16 @@ class WallpaperGrid(ScrolledWindow):
             **kwargs,
         )
 
-        self.flowbox.connect(
-            "child-activated",
-            lambda _box, child: self._card_of(child).set_on_all_monitors(),
+        bulk_connect(
+            self.flowbox,
+            {
+                "child-activated": lambda _box, child: self._card_of(
+                    child
+                ).set_on_all_monitors(),
+                "key-press-event": self._on_key_press,
+            },
         )
-        self.flowbox.connect("key-press-event", self._on_key_press)
+
         self.flowbox.set_vadjustment(self.get_vadjustment())
 
     @staticmethod

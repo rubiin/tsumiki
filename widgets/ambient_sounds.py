@@ -132,10 +132,18 @@ class SoundTile(EventBox):
             **kwargs,
         )
         self.set_size_request(_TILE_WIDTH, _TILE_HEIGHT)
-        self.connect("button-press-event", self._on_press)
-        self.connect("scroll-event", self._on_scroll)
-        self.connect("enter-notify-event", self._on_hover, True)
-        self.connect("leave-notify-event", self._on_hover, False)
+
+
+        bulk_connect(
+            self,
+            {
+                "button-press-event": self._on_press,
+                "scroll-event": self._on_scroll,
+                "enter-notify-event": lambda w, e: self._on_hover(w, True),
+                "leave-notify-event": lambda w, e: self._on_hover(w, False),
+            },
+        )
+
         self.update()
 
     def _on_hover(self, _widget, entered: bool):

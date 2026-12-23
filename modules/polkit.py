@@ -121,9 +121,9 @@ class PolkitAgentWindow(BaseWindow):
             h_expand=True,
             password=True,
             v_align="center",
+            input_purpose=Gtk.InputPurpose.PASSWORD,
             on_activate=lambda *_: self._submit(),
         )
-        self.password_entry.set_input_purpose(Gtk.InputPurpose.PASSWORD)
         self.password_entry.connect("key-press-event", self._on_entry_key_press)
 
         self.submit_button = Button(

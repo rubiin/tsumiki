@@ -111,7 +111,6 @@ class TodoistRow(EventBox, TeardownMixin):
         )
         self.add(self.card)
 
-        # TODO: test this
         bulk_connect(
             self,
             {
@@ -519,9 +518,7 @@ class TodoistMenu(Box, TeardownMixin):
         done = self.service.done_count
 
         details = (
-            "Nothing here yet"
-            if visible == 0
-            else f"{active} active · {done} done"
+            "Nothing here yet" if visible == 0 else f"{active} active · {done} done"
         )
         self.details_label.set_label(details)
 

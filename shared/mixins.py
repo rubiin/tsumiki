@@ -3,7 +3,7 @@
 from collections import deque
 from collections.abc import Callable
 
-from fabric.utils import Gdk, logger
+from fabric.utils import Gdk, bulk_connect, logger
 from fabric.widgets.label import Label
 
 from shared.click_action import (
@@ -57,10 +57,14 @@ class PopoverMixin:
 
         if connect_clicked:
             self.connect("button-press-event", self._on_popover_button_press)
-        self.connect("scroll-event", self._on_popover_scroll)
-        self.connect(
-            "destroy",
-            lambda *_: unregister_popover(self, self._popover_name or name),
+        bulk_connect(
+            self,
+            {
+                "scroll-event": self._on_popover_scroll,
+                "destroy": lambda *_: unregister_popover(
+                    self, self._popover_name or name
+                ),
+            },
         )
 
     def _widget_name(self) -> str:
