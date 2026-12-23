@@ -144,9 +144,10 @@ class WifiPasswordDialog(BaseWindow):
         self.connect_button = Button(
             name="wifi-pw-connect",
             label="Connect",
+            sensitive=False,
             on_clicked=lambda *_: self._submit(),
         )
-        self.connect_button.set_sensitive(False)
+
         buttons = Box(
             name="wifi-pw-buttons",
             orientation="h",

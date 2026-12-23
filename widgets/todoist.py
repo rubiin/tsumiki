@@ -55,9 +55,8 @@ class TodoistRow(EventBox, TeardownMixin):
             margin_start=min(depth, 16) * 20,
         )
 
-        self.handle = EventBox(name="todoist-handle")
+        self.handle = EventBox(name="todoist-handle", v_align="center")
         self.handle.set_size_request(20, 20)
-        self.handle.set_valign(Gtk.Align.CENTER)
         self.handle.add(
             Label(name="todoist-handle-icon", label=get_text_icon("ui.drag"))
         )
