@@ -200,7 +200,7 @@ def _load_schema(schema_file_path: str) -> dict:
     """
     schema = read_json_file(schema_file_path)
     if not isinstance(schema, dict):
-        raise ValueError(f"Invalid JSON schema file: {schema_file_path}")
+        raise TypeError(f"Invalid JSON schema file: {schema_file_path}")
     return schema
 
 
@@ -231,7 +231,7 @@ def _validate_indexed_reference(
     id like ``"2024"`` still resolves.
     """
     if not isinstance(collection, list):
-        raise ValueError(f"{collection_name} must be an array")
+        raise TypeError(f"{collection_name} must be an array")
 
     supports_id_lookup = collection_name in (
         "collapsible group",
@@ -404,15 +404,15 @@ _VALID_LABEL_FORMATS = {
     },
     "weather": {
         "label_format": {
-                "icon",
-                "temperature",
-                "condition",
-                "location",
-                "humidity",
-                "wind_speed",
-                "sunrise",
-                "sunset",
-            },
+            "icon",
+            "temperature",
+            "condition",
+            "location",
+            "humidity",
+            "wind_speed",
+            "sunrise",
+            "sunset",
+        },
     },
     "workspaces": {
         "label_format": {"id"},

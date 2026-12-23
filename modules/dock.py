@@ -181,7 +181,7 @@ class DockSyncMixin:
         event = _[1] if len(_) > 1 else None
         active_address = self._extract_active_address_from_event(event)
         if active_address is None:
-            self._get_active_address(lambda addr: self._on_active_address_fetched(addr))
+            self._get_active_address(self._on_active_address_fetched)
             return
 
         if active_address == self._active_address:
@@ -518,7 +518,7 @@ class DockPresentationMixin:
         """Safely get app_id, returning None if not available yet."""
         try:
             app_id = client.get_app_id()
-            return app_id if app_id else None
+            return app_id or None
         except Exception as e:
             logger.debug(f"[Dock] Failed to get app_id: {e}")
             return None

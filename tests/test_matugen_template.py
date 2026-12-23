@@ -68,11 +68,11 @@ def _contrast(first, second):
     def luminance(value):
         channels = []
         for channel in _rgb(value):
-            channel /= 255
+            normalized = channel / 255
             channels.append(
-                channel / 12.92
-                if channel <= 0.04045
-                else ((channel + 0.055) / 1.055) ** 2.4
+                normalized / 12.92
+                if normalized <= 0.04045
+                else ((normalized + 0.055) / 1.055) ** 2.4
             )
         r, g, b = channels
         return 0.2126 * r + 0.7152 * g + 0.0722 * b

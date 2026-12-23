@@ -80,7 +80,6 @@ class EmojiPickerMenu(Box):
 
     def _load_emoji_data_async(self, callback=None):
         """Load emoji data in background thread."""
-        global _emoji_data_cache
 
         if self._emoji_loading:
             return

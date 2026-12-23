@@ -164,6 +164,7 @@ class ConfigImportIsolationTest(unittest.TestCase):
             capture_output=True,
             text=True,
             cwd=project_root,
+            check=False,
         )
 
         self.assertEqual(result.returncode, 0, result.stderr)

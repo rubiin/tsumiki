@@ -98,7 +98,7 @@ class TestParseIdentities(unittest.TestCase):
         names = {1000: "testuser", 1001: "otheruser"}
         with patch(
             "services.polkit_agent.username_for_uid",
-            side_effect=lambda uid: names.get(uid),
+            side_effect=names.get,
         ):
             identities = parse_identities(raw)
         self.assertEqual(len(identities), 2)

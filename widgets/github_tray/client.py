@@ -286,11 +286,13 @@ query {
                 (
                     alias,
                     str(full_name),
-                    f"{alias}:repository(owner: {json.dumps(owner)}, "
-                    f"name: {json.dumps(name)})"
-                    f"{{ workflowRuns(first: {per_page},"
-                    f" orderBy: {{field: CREATED_AT, direction: DESC}})"
-                    f"{{ nodes {{{self.WORKFLOW_FIELDS}}} }} }}",
+                    (
+                        f"{alias}:repository(owner: {json.dumps(owner)}, "
+                        f"name: {json.dumps(name)})"
+                        f"{{ workflowRuns(first: {per_page},"
+                        f" orderBy: {{field: CREATED_AT, direction: DESC}})"
+                        f"{{ nodes {{{self.WORKFLOW_FIELDS}}} }} }}"
+                    ),
                 )
             )
         return aliases

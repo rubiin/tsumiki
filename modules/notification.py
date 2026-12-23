@@ -464,9 +464,7 @@ class NotificationWidget(EventBox, TeardownMixin):
                 app_icon(notification, size=self._icon_size),
                 summary_label(
                     helpers.parse_markup(
-                        self._notification.summary
-                        if self._notification.summary
-                        else notification.app_name,
+                        self._notification.summary or notification.app_name,
                     ),
                 ),
             ],
@@ -530,8 +528,7 @@ class NotificationWidget(EventBox, TeardownMixin):
     def _load_body_image_pixbuf(self, src: str) -> GdkPixbuf.Pixbuf | None:
         """Resolve an inline ``<img src=...>`` body image to a pixbuf or None."""
         path = helpers.expand_env(src)
-        if path.startswith("file://"):
-            path = path[len("file://") :]
+        path = path.removeprefix("file://")
         if not path or not os.path.exists(path):
             return None
         size = constants.NOTIFICATION_IMAGE_SIZE
@@ -822,7 +819,7 @@ class NotificationWidget(EventBox, TeardownMixin):
         device = event.get_source_device()
         if device is not None:
             source = device.get_source()
-            if source not in (Gdk.InputSource.TOUCHPAD,):
+            if source != Gdk.InputSource.TOUCHPAD:
                 return False
 
         _ok, dx, dy = event.get_scroll_deltas()

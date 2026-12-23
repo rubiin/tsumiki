@@ -213,9 +213,7 @@ class LottieAnimationWidget(Gtk.DrawingArea, BaseWidget):
             if self.do_reverse
             else 0
         )
-        self.end_frame = (
-            end_frame if end_frame else 0 if self.do_reverse else self.anim_total_frames
-        )
+        self.end_frame = end_frame or (0 if self.do_reverse else self.anim_total_frames)
         self._playback_requested = True
         self._is_paused = False
         if self.timeout is not None:

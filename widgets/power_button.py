@@ -185,7 +185,6 @@ class PowerMenuPopup(PopupWindow):
 
     def set_action_buttons_focus(self, can_focus: bool):
         for child in self.grid.get_children():
-            child: Widget = child
             child.set_can_focus(can_focus)
 
     def toggle(self):

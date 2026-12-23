@@ -6,7 +6,6 @@ inside a single ``QuickSettingsIconLabelRow``.  State updates are driven by
 tracks its signal handlers so ``destroy`` cleans everything up safely.
 """
 
-
 from shared.buttons import HoverButton
 from widgets.quick_settings.components import QuickSettingsIconLabelRow
 

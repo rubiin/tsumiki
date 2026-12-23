@@ -166,7 +166,7 @@ class ScreenkeyOverlay(BaseWindow):
             and len(history) == len(self._rendered_history)
             and all(
                 item is previous
-                for item, previous in zip(history, self._rendered_history)
+                for item, previous in zip(history, self._rendered_history, strict=True)
             )
         ):
             return

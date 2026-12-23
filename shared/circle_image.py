@@ -86,9 +86,7 @@ class CircularImage(Gtk.DrawingArea, BaseWidget):
         self._image: GdkPixbuf.Pixbuf | None = (
             load_file_pixbuf(image_file, size, size)
             if image_file and size
-            else pixbuf
-            if pixbuf
-            else None
+            else pixbuf or None
         )
         self.connect("draw", self.on_draw)
 

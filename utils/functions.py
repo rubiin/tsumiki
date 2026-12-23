@@ -128,9 +128,9 @@ def _pillow_worker(image_path, callback, color_count, resize):
         from PIL import Image
 
         with Image.open(image_path) as img:
-            img = img.convert("RGB")
-            img.thumbnail((resize, resize), Image.LANCZOS)  # Fast, in-place resize
-            pixels = img.getdata()
+            rgb_img = img.convert("RGB")
+            rgb_img.thumbnail((resize, resize), Image.LANCZOS)  # Fast, in-place resize
+            pixels = rgb_img.getdata()
 
             most_common = Counter(pixels).most_common(color_count)
             palette = [color for color, _ in most_common]

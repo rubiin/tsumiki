@@ -427,11 +427,9 @@ class CheatSheetWindow(SingletonMixin, PopupWindow):
         ):
             button.set_sensitive(not is_edge)
             button.set_style_classes(
-
-                    ["cheatsheet-page-btn", "disabled"]
-                    if is_edge
-                    else ["cheatsheet-page-btn"]
-
+                ["cheatsheet-page-btn", "disabled"]
+                if is_edge
+                else ["cheatsheet-page-btn"]
             )
 
     def change_page(self, delta: int) -> None:

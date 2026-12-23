@@ -46,7 +46,7 @@ def make_widget() -> BatteryWidget:
     widget.discharging_notified = False
 
     client = mock.Mock()
-    client.get_property.side_effect = lambda name: DISPLAY_DEVICE_PROPERTIES.get(name)
+    client.get_property.side_effect = DISPLAY_DEVICE_PROPERTIES.get
     widget.client = client
     widget.set_tooltip_text = mock.Mock()
     widget.set_tooltip_if_enabled = mock.Mock()
