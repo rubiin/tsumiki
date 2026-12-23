@@ -1,6 +1,7 @@
 from collections.abc import Callable
 
 from fabric.utils import (
+    bulk_connect,
     cooldown,
 )
 from fabric.widgets.scale import Scale
@@ -102,11 +103,15 @@ class NightLightToggle(QSChevronButton):
         self.popup = popup
         self.action_button.set_sensitive(True)
 
-        self.connect("action-clicked", self.on_action)
-
         self._add_delayed_repeater(1000, self.update_action_button)
-        # The repeater's first call can land before mapping, when the gate skips it.
-        self.connect("map", self.update_action_button)
+
+        bulk_connect(
+            self,
+            {
+                "action-clicked": self.on_action,
+                "map": self.update_action_button,
+            },
+        )
 
     def on_action(self, *_):
         """Handle the action button click event."""

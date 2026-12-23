@@ -1,3 +1,4 @@
+from fabric.utils import bulk_connect
 from fabric.widgets.box import Box
 from fabric.widgets.label import Label
 
@@ -41,17 +42,21 @@ class CavaWidget(ButtonWidget):
         self._service = cava_service
         self._frame_handler_id = self._service.connect("frame", self._on_frame)
 
-        self.connect(
-            "clicked",
-            lambda _: run_command_async(
-                "kitty --title cava-visualizer sh -c 'cava'", lambda *_: None
-            ),
+        bulk_connect(
+            self,
+            {
+                "clicked": self.on_clicked,
+                "destroy": self._on_destroy,
+            },
         )
-        self.connect("destroy", self._on_destroy)
         self._service.set_wanted(self._owner, True, self.config)
 
     def _on_frame(self, *_):
         self._cava_label.set_label(bars_to_glyphs(self._service.bars[: self._bars]))
+
+    def on_clicked(self, *_args):
+        run_command_async("kitty --title cava-visualizer sh -c 'cava'", lambda *_: None)
+        return True
 
     def _on_destroy(self, *_):
         self._service.set_wanted(self._owner, False)

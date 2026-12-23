@@ -1,4 +1,4 @@
-from fabric.utils import cooldown
+from fabric.utils import bulk_connect, cooldown
 
 from services import audio_service
 from shared.scrollable_progress import ScrollableProgressWidget
@@ -39,11 +39,9 @@ class VolumeWidget(ScrollableProgressWidget):
             {"notify::speaker": self.on_speaker_changed},
         )
 
-        # Connect the event box to handle scroll events
-        self.connect("scroll-event", self.on_scroll)
-
-        # GTK destroys panel widgets from C, so cleanup hangs off the signal.
-        self.connect("destroy", self._on_destroy)
+        bulk_connect(
+            self, {"scroll-event": self.on_scroll, "destroy": self._on_destroy}
+        )
 
     @cooldown(0.1)
     def on_scroll(self, _, event):

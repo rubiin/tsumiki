@@ -1,5 +1,5 @@
 from fabric.hyprland.widgets import HyprlandActiveWindow
-from fabric.utils import FormattedString, logger, re, truncate
+from fabric.utils import FormattedString, bulk_connect, logger, re, truncate
 
 from shared.widget_container import BaseWidget
 from utils.constants import WINDOW_TITLE_MAP
@@ -28,12 +28,17 @@ class WindowTitleWidget(HyprlandActiveWindow, BaseWidget):
             **kwargs,
         )
         self._connect_hover_reveal()
-        self.connect("state-flags-changed", self._sync_hover_cursor)
 
-        self.connect("notify::label", lambda *_: self._sync_occupancy())
+        bulk_connect(
+            self,
+            {
+                "state-flags-changed": self._sync_hover_cursor,
+                "notify::label": self._sync_occupancy,
+            },
+        )
         self._sync_occupancy()
 
-    def _sync_occupancy(self) -> None:
+    def _sync_occupancy(self, _) -> None:
         """Collapse the button while the active workspace holds no window.
 
         An empty label still carries the ``.panel-button`` padding and

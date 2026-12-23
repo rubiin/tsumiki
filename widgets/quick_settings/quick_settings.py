@@ -1,6 +1,6 @@
 import os
 
-from fabric.utils import Gtk, logger
+from fabric.utils import Gtk, bulk_connect, logger
 from fabric.widgets.box import Box
 from fabric.widgets.centerbox import CenterBox
 from fabric.widgets.grid import Grid
@@ -530,7 +530,14 @@ class QuickSettingsButtonWidget(ButtonWidget, PopoverMixin):
 
         # Status is read live on hover, so a stale tooltip survives no longer
         # than the pointer takes to reach the button.
-        self.connect("enter-notify-event", self._update_tooltip)
+        bulk_connect(
+            self,
+            {
+                "enter-notify-event": self._update_tooltip,
+                "destroy": self._on_destroy,
+            },
+        )
+
         self._update_tooltip()
 
         self.setup_popover(
@@ -538,9 +545,6 @@ class QuickSettingsButtonWidget(ButtonWidget, PopoverMixin):
             connect_clicked=True,
             on_close_callback=lambda *_: self.remove_style_class("active"),
         )
-
-        # GTK destroys panel widgets from C, so cleanup hangs off the signal.
-        self.connect("destroy", self._on_destroy)
 
     def _network_tooltip_line(self):
         try:

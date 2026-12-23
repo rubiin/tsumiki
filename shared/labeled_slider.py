@@ -4,7 +4,7 @@ import math
 
 import gi
 from fabric.core.service import Signal
-from fabric.utils import Gdk, Gtk
+from fabric.utils import Gdk, Gtk, bulk_connect
 
 from .animator import Animator, cubic_bezier
 from .geometry import (
@@ -68,11 +68,17 @@ class LabeledSlider(Gtk.DrawingArea, BaseWidget, TeardownMixin):
             | Gdk.EventMask.BUTTON_RELEASE_MASK
             | Gdk.EventMask.POINTER_MOTION_MASK
         )
-        self.connect("button-press-event", self._on_button_press)
-        self.connect("button-release-event", self._on_button_release)
-        self.connect("motion-notify-event", self._on_motion)
-        self.connect("draw", self._on_draw)
-        self.connect("destroy", self._on_destroy)
+
+        bulk_connect(
+            self,
+            {
+                "button-press-event": self._on_button_press,
+                "button-release-event": self._on_button_release,
+                "motion-notify-event": self._on_motion,
+                "draw": self._on_draw,
+                "destroy": self._on_destroy,
+            },
+        )
 
     # ── Value management ────────────────────────────────────────────
 

@@ -1,6 +1,7 @@
 import glob
 
 from fabric.core.service import Property, Service
+from fabric.utils import bulk_connect
 from gi.repository import GLib
 
 from utils.hyprland import hyprland_service
@@ -41,9 +42,15 @@ class KeyboardService(Service):
         super().__init__(**kwargs)
 
         self._service = hyprland_service
-        self._service.connect("event::activelayout", lambda *_: self.refresh())
-        # keyboards come and go (and Hyprland reloads its config)
-        self._service.connect("event::configreloaded", lambda *_: self.refresh())
+
+        bulk_connect(
+            self._service,
+            {
+                "event::activelayout": lambda *_: self.refresh(),
+                "event::configreloaded": lambda *_: self.refresh(),
+            },
+        )
+
         self._service.on_ready(self.refresh)
         GLib.timeout_add(POLL_MS, self._poll_locks)
 
@@ -86,7 +93,7 @@ class KeyboardService(Service):
             keyboards[0] if keyboards else None
         )
 
-    def refresh(self):
+    def refresh(self, *_):
         self._service.get_devices_async(self._apply_devices)
 
     def _apply_devices(self, devices):

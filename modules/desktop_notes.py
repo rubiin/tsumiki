@@ -6,7 +6,7 @@ import warnings
 from collections.abc import Callable
 from time import monotonic
 
-from fabric.utils import Gdk, GLib, Gtk
+from fabric.utils import Gdk, GLib, Gtk, bulk_connect
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.eventbox import EventBox
@@ -77,10 +77,14 @@ class NoteWidget(Box):
         def watch(widget: Gtk.Widget, text: Callable[[], str]) -> None:
             if not self.tooltips:
                 return
-            widget.connect(
-                "enter-notify-event", lambda *_: self._on_hint(text(), widget)
+
+            bulk_connect(
+                self,
+                {
+                    "enter-notify-event": lambda *_: self._on_hint(text(), widget),
+                    "leave-notify-event": lambda *_: self._on_hint(None, None),
+                },
             )
-            widget.connect("leave-notify-event", lambda *_: self._on_hint(None, None))
 
         add = Button(
             name="note-add",
@@ -99,9 +103,16 @@ class NoteWidget(Box):
                 v_align="center",
             ),
         )
-        self.handle.connect("button-press-event", self._on_press)
-        self.handle.connect("button-release-event", self._on_release)
-        self.handle.connect("motion-notify-event", self._on_motion)
+
+        bulk_connect(
+            self,
+            {
+                "button-press-event": self._on_press,
+                "button-release-event": self._on_release,
+                "motion-notify-event": self._on_motion,
+            },
+        )
+
         self.lock_button = Button(
             name="note-lock",
             child=Label(name="note-lock-icon", label=get_text_icon("ui.unlock")),
@@ -119,10 +130,12 @@ class NoteWidget(Box):
             on_clicked=lambda *_: on_delete(self),
         )
 
-        self.text_view = Gtk.TextView()
-        self.text_view.set_name("note-text")
-        self.text_view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
-        self.text_view.set_size_request(note_width, note_height)
+        self.text_view = Gtk.TextView(
+            name="note-text",
+            wrap_mode=Gtk.WrapMode.WORD_CHAR,
+            size_request=(note_width, note_height),  # TODO: check this
+        )
+
         buffer = self.text_view.get_buffer()
         buffer.set_text(note.get("text", ""))
         buffer.connect("changed", self._on_text_changed)

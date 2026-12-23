@@ -1,3 +1,4 @@
+from fabric.utils import bulk_connect
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.label import Label
@@ -130,9 +131,14 @@ class CloudflareWarpWidget(ButtonWidget, PopoverMixin):
                 self._service,
                 {"changed": self._on_status_changed},
             )
-            # Pause background polling when widget is hidden, resume when shown
-            self.connect("map", lambda *_: self._service.resume_polling())
-            self.connect("unmap", lambda *_: self._service.pause_polling())
+
+            bulk_connect(
+                self,
+                {
+                    "map": self._service.resume_polling,
+                    "unmap": self._service.pause_polling,
+                },
+            )
         else:
             self._icon = nerd_font_icon(
                 icon=get_text_icon("ui.warning"),

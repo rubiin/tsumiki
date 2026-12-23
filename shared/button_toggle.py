@@ -1,4 +1,4 @@
-from fabric.utils import logger
+from fabric.utils import bulk_connect, logger
 
 import utils.functions as helpers
 from services import caffeine_service
@@ -50,14 +50,18 @@ class CommandSwitcher(ButtonWidget):
         self.label_format = self.config.get("label_format", "{state}")
         self.add_formatted_label(self.label_format, enabled_icon, state="")
 
-        self.connect("clicked", self.on_click)
-
         # The 1 Hz tick re-applies unchanged state otherwise, and each apply
         # invalidates style or re-renders a label.
         self._changes = ChangeCache()
         self._add_repeater(1000, self._update_ui)
-        # The repeater's first call can land before mapping; refresh again on map.
-        self.connect("map", self._update_ui)
+
+        bulk_connect(
+            self,
+            {
+                "clicked": self.on_click,
+                "map": self._update_ui,
+            },
+        )
         self._update_ui()
 
     def on_click(self, *_args):
@@ -137,11 +141,17 @@ class CaffeineSwitcher(ButtonWidget):
         self.label_format = self.config.get("label_format", "{state}")
         self.add_formatted_label(self.label_format, enabled_icon, state="")
 
-        self.connect("clicked", self.on_click)
-
         self._changes = ChangeCache()
         self._register_handlers(self.service, {"notify::active": self._update_ui})
-        self.connect("map", self._update_ui)
+
+        bulk_connect(
+            self,
+            {
+                "clicked": self.on_click,
+                "map": self._update_ui,
+            },
+        )
+
         self._update_ui()
 
     def on_click(self, *_args):
