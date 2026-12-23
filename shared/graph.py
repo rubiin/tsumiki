@@ -2,7 +2,7 @@ import math
 from typing import Callable, Iterable, Literal
 
 from fabric.core.service import Property
-from fabric.utils import Gdk, GLib, Gtk, cairo, parse_color
+from fabric.utils import Gdk, GLib, Gtk, bulk_connect, cairo, parse_color
 from fabric.widgets.widget import Widget
 from gi.repository import Pango, PangoCairo
 
@@ -120,9 +120,15 @@ class Graph(Gtk.DrawingArea, BaseWidget):
         self.add_events(
             Gdk.EventMask.POINTER_MOTION_MASK | Gdk.EventMask.LEAVE_NOTIFY_MASK
         )
-        self.connect("draw", self._on_draw)
-        self.connect("motion-notify-event", self._on_motion)
-        self.connect("leave-notify-event", self._on_leave)
+
+        bulk_connect(
+            self,
+            {
+                "draw": self._on_draw,
+                "motion-notify-event": self._on_motion,
+                "leave-notify-event": self._on_leave,
+            },
+        )
 
     def push(self, value: float) -> None:
         """Queue *value* to scroll in from the right edge."""

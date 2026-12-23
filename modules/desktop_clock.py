@@ -3,7 +3,7 @@ from datetime import datetime
 from time import monotonic
 
 import cairo
-from fabric.utils import GLib, Gtk
+from fabric.utils import GLib, Gtk, bulk_connect
 from fabric.widgets.box import Box
 from fabric.widgets.datetime import DateTime
 
@@ -108,8 +108,14 @@ class CookieClockFace(Gtk.DrawingArea, TeardownMixin):
             self._scaled_clock_size + self._pad,
             self._scaled_clock_size + self._pad,
         )
-        self.connect("map", self._start_badge_fade)
-        self.connect("draw", self._on_draw)
+
+        bulk_connect(
+            self,
+            {
+                "map": self._start_badge_fade,
+                "draw": self._on_draw,
+            },
+        )
 
     def _start_badge_fade(self, *_):
         """Fade the date bubbles in the first time the face reaches the screen."""

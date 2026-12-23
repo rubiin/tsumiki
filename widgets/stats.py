@@ -1,7 +1,7 @@
 import json
 from time import monotonic
 
-from fabric.utils import exec_shell_command, idle_add, logger
+from fabric.utils import bulk_connect, exec_shell_command, idle_add, logger
 from fabric.widgets.box import Box
 from fabric.widgets.label import Label
 from fabric.widgets.overlay import Overlay
@@ -406,8 +406,13 @@ class NetworkUsagePopover(Box):
         # A pointer event lands on one overlay only (the topmost one), so whichever
         # graph sees the motion has to pass it on or the other curve is unhoverable.
         for graph in (self.download_graph, self.upload_graph):
-            graph.connect("motion-notify-event", self._on_graph_motion)
-            graph.connect("leave-notify-event", self._on_graph_leave)
+            bulk_connect(
+                graph,
+                {
+                    "motion-notify-event": self._on_graph_motion,
+                    "leave-notify-event": self._on_graph_leave,
+                },
+            )
         # The download graph is the top overlay, so its fill and line would cut
         # through the upload chip; repaint that chip after them.
         self.download_graph.connect_after("draw", self._on_chart_draw)

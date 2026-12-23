@@ -6,7 +6,7 @@ service.  The dialog is intentionally not dismissible by clicking the scrim:
 closing it requires Cancel or Escape, matching desktop polkit agents.
 """
 
-from fabric.utils import Gdk, GLib, Gtk, logger
+from fabric.utils import Gdk, GLib, Gtk, bulk_connect, logger
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.entry import Entry
@@ -67,11 +67,15 @@ class PolkitAgentWindow(BaseWindow):
             on_key_press_event=self._on_window_key_press,
             **kwargs,
         )
-
-        self._service.connect("request-started", self._on_request_started)
-        self._service.connect("request-failed", self._on_request_failed)
-        self._service.connect("request-finished", self._on_request_finished)
-        self._service.connect("registration-changed", self._on_registration_changed)
+        bulk_connect(
+            self._service,
+            {
+                "request-started": self._on_request_started,
+                "request-failed": self._on_request_failed,
+                "request-finished": self._on_request_finished,
+                "registration-changed": self._on_registration_changed,
+            },
+        )
 
         GLib.idle_add(self._start_service)
 

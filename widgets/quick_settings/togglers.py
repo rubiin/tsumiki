@@ -1,5 +1,7 @@
 import contextlib
 
+from fabric.utils import bulk_connect
+
 from services import (
     bluetooth_service,
     caffeine_service,
@@ -50,8 +52,15 @@ class HyprIdleQuickSetting(QuickSettingToggle):
         self.caffeine_status = self.status_label
 
         self._register_handlers(caffeine_service, {"notify::active": self.update_state})
-        self.connect("clicked", self.on_click)
-        self.connect("map", self.update_state)
+
+        bulk_connect(
+            self,
+            {
+                "clicked": self.on_click,
+                "map": self.update_state,
+            },
+        )
+
         self.update_state()
 
     def on_click(self, *_):

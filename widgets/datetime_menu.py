@@ -298,8 +298,14 @@ class DateNotificationMenu(Box):
 
         vadj = self.scrolled_window.get_vadjustment()
         self._vadj_handler = vadj.connect("value-changed", self.on_scroll)
-        self.connect("destroy", self._on_destroy)
-        self.connect("map", self._on_map)
+
+        bulk_connect(
+            self,
+            {
+                "clicked": self.on_clicked,
+                "map": self._on_map,
+            },
+        )
 
         notification_column = Box(
             name="notification-column",

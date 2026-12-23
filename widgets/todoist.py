@@ -112,11 +112,15 @@ class TodoistRow(EventBox, TeardownMixin):
         )
         self.add(self.card)
 
-        self.connect(
-            "enter-notify-event", lambda *_: self.card.add_style_class("hovered")
-        )
-        self.connect(
-            "leave-notify-event", lambda *_: self.card.remove_style_class("hovered")
+        # TODO: test this
+        bulk_connect(
+            self,
+            {
+                "enter-notify-event": lambda *_: self.card.add_style_class("hovered"),
+                "leave-notify-event": lambda *_: self.card.remove_style_class(
+                    "hovered"
+                ),
+            },
         )
         self._setup_drag()
 
