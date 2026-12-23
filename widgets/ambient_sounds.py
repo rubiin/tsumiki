@@ -194,7 +194,7 @@ class AmbientSoundsMenu(Box, TeardownMixin):
             label="", style_classes="ambient-preset-name", h_align="start"
         )
         self.preset_chevron = Label(
-            label="\U000f0140", style_classes="ambient-icon ambient-preset-chevron"
+            label="󰅀", style_classes="ambient-icon ambient-preset-chevron"
         )
         self.preset_button = Button(
             style_classes="ambient-preset-button",
@@ -214,10 +214,10 @@ class AmbientSoundsMenu(Box, TeardownMixin):
         self.preset_list.set_visible(False)
 
         self.add_button = self._icon_button(
-            "\U000f0415", self._save_preset, "ambient-round-button"
+            "󰐕", self._save_preset, "ambient-round-button"
         )
         self.edit_button = self._icon_button(
-            "\U000f03eb",
+            "󰏫",
             self._start_rename,
             "ambient-round-button",
         )
@@ -231,15 +231,15 @@ class AmbientSoundsMenu(Box, TeardownMixin):
         self.rename_entry.connect("activate", lambda *_: self._finish_rename())
 
         self.confirm_button = self._icon_button(
-            "\U000f012c", self._finish_rename, "ambient-round-button"
+            "󰄬", self._finish_rename, "ambient-round-button"
         )
         self.delete_button = self._icon_button(
-            "\U000f0a7a",
+            "󰩺",
             self._delete_preset,
             "ambient-round-button ambient-danger-button",
         )
         self.cancel_button = self._icon_button(
-            "\U000f0156", self._cancel_rename, "ambient-round-button"
+            "󰅖", self._cancel_rename, "ambient-round-button"
         )
         self.rename_row = Box(
             orientation="h",
@@ -292,7 +292,7 @@ class AmbientSoundsMenu(Box, TeardownMixin):
         )
 
         self.mute_button = self._icon_button(
-            "\U000f057e", self._toggle_mute, "ambient-round-button"
+            "󰕾", self._toggle_mute, "ambient-round-button"
         )
         self.mute_button.set_tooltip_text("Mute")
         self.volume_scale = Scale(
@@ -307,7 +307,7 @@ class AmbientSoundsMenu(Box, TeardownMixin):
         self.volume_scale.connect("value-changed", self._on_volume_changed)
 
         self.timer_button = self._icon_button(
-            "\U000f051b", self._toggle_timer_panel, "ambient-round-button"
+            "󰔛", self._toggle_timer_panel, "ambient-round-button"
         )
         self.timer_button.set_tooltip_text("Sleep timer")
         self.timer_badge = Label(
@@ -321,7 +321,7 @@ class AmbientSoundsMenu(Box, TeardownMixin):
         timer_overlay = Overlay(child=self.timer_button, overlays=[self.timer_badge])
 
         self.play_button = self._icon_button(
-            "\U000f040a", self._toggle_play, "ambient-round-button ambient-play-button"
+            "󰐊", self._toggle_play, "ambient-round-button ambient-play-button"
         )
         self.play_button.set_tooltip_text("Play")
 
@@ -467,11 +467,11 @@ class AmbientSoundsMenu(Box, TeardownMixin):
         self._syncing = True
         self.volume_scale.value = service.master_volume
         self._syncing = False
-        mute_icon = "\U000f0581" if service.muted else "\U000f057e"
+        mute_icon = "󰖁" if service.muted else "󰕾"
         self.mute_button.get_child().set_text(mute_icon)
         toggle_class(self.mute_button, "muted", service.muted)
         playing = bool(service.playing)
-        self.play_button.get_child().set_text("\U000f03e4" if playing else "\U000f040a")
+        self.play_button.get_child().set_text("󰏤" if playing else "󰐊")
         self.play_button.set_tooltip_text("Pause" if playing else "Play")
         for chip in self.when_done_chips.get_children():
             value = getattr(chip, "when_done_value", None)

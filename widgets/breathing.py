@@ -496,7 +496,7 @@ class BreathingMenu(BoxWidget):
             self._countdown_label.set_text(f"{secs}s")
             self._total_label.set_text(f"{total_m}:{total_s:02d} remaining")
             self._cycle_label.set_text(
-                f"Cycle {self._current_cycle} / {self._total_cycles}  •  {ex['name']}"
+                f"Cycle {self._current_cycle} / {self._total_cycles}  ·  {ex['name']}"
             )
             self._circle.update(self._phase if not self._is_paused else "", progress)
             self._subtitle_lbl.set_text(ex["name"])
@@ -551,7 +551,7 @@ class BreatheWidget(ButtonWidget):
 
         self.popup = None
 
-        self.label_format = self.config.get("label_format", "\uee4a")
+        self.label_format = self.config.get("label_format", "")
         self.add_formatted_label(self.label_format)
 
         self.connect("clicked", self.on_click)

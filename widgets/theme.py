@@ -17,7 +17,7 @@ class ThemeSwitcherWidget(ButtonWidget):
         # Get current theme from service
         self._current_theme = self._style_service.current_theme
 
-        self.label_format = self.config.get("label_format", "\ue22b")
+        self.label_format = self.config.get("label_format", "")
         self.add_formatted_label(self.label_format)
 
         self.set_tooltip_text(self._current_theme)

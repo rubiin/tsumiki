@@ -319,6 +319,7 @@ class TodoistMenu(Box, TeardownMixin):
         self.chip_labels: dict[str, Label] = {}
         self.chip_buttons: dict[str, Button] = {}
         chip_children = []
+
         for key, label in _FILTERS:
             chip_text = Label(name="todoist-chip-label", label=f"{label} (0)")
             button = Button(
@@ -330,6 +331,7 @@ class TodoistMenu(Box, TeardownMixin):
             self.chip_labels[key] = chip_text
             self.chip_buttons[key] = button
             chip_children.append(button)
+
         chip_row = Box(
             name="todoist-filters",
             homogeneous=True,
@@ -343,12 +345,14 @@ class TodoistMenu(Box, TeardownMixin):
             h_align="center",
             v_align="center",
         )
+
         self.rows_box = Box(
             name="todoist-rows",
             orientation="v",
             spacing=4,
             children=[self.empty_label],
         )
+
         self.scroll = ScrolledWindow(
             name="todoist-scroll",
             child=self.rows_box,
@@ -366,6 +370,7 @@ class TodoistMenu(Box, TeardownMixin):
             h_align="end",
             on_clicked=lambda *_: self.service.clear_completed(),
         )
+
         self.clear_row = Box(
             name="todoist-clear-row",
             h_align="end",
@@ -512,10 +517,11 @@ class TodoistMenu(Box, TeardownMixin):
         active = self.service.active_count
         visible = self.service.visible_count
         done = self.service.done_count
+
         details = (
             "Nothing here yet"
             if visible == 0
-            else f"{active} active \u2022 {done} done"
+            else f"{active} active · {done} done"
         )
         self.details_label.set_label(details)
 

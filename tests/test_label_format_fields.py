@@ -223,29 +223,29 @@ class WeatherLabelFieldsTest(unittest.TestCase):
 
     def test_icon_places_the_live_weather_glyph(self):
         widget = self._probe("{temperature} {icon}")
-        widget._text_icon = "\u2600"
+        widget._text_icon = "☀"
 
-        self.assertEqual("25°C \u2600", widget.get_label_text())
+        self.assertEqual("25°C ☀", widget.get_label_text())
 
     def test_the_live_glyph_leads_a_format_without_icon(self):
         widget = self._probe("{temperature}")
-        widget._text_icon = "\u2600"
+        widget._text_icon = "☀"
 
-        self.assertEqual("\u2600 25°C", widget.get_label_text())
+        self.assertEqual("☀ 25°C", widget.get_label_text())
 
     def test_hover_reveal_leaves_the_glyph_to_the_standalone_icon(self):
         widget = self._probe("{temperature}")
         widget._hover_reveal = True
-        widget._text_icon = "\u2600"
+        widget._text_icon = "☀"
 
         self.assertEqual("25°C", widget.get_label_text())
 
     def test_hover_reveal_keeps_an_explicit_icon_in_the_label(self):
         widget = self._probe("{temperature} {icon}")
         widget._hover_reveal = True
-        widget._text_icon = "\u2600"
+        widget._text_icon = "☀"
 
-        self.assertEqual("25°C \u2600", widget.get_label_text())
+        self.assertEqual("25°C ☀", widget.get_label_text())
 
 
 class DateTimeLabelFieldsTest(unittest.TestCase):
@@ -255,7 +255,7 @@ class DateTimeLabelFieldsTest(unittest.TestCase):
         widget = DateTimeWidget.__new__(DateTimeWidget)
         widget.label_format = label_format
         widget._icon_in_label = "{icon}" in label_format
-        widget._notification_icon = "\uf0f3"
+        widget._notification_icon = ""
         widget.date_label = mock.Mock()
         widget.notification_indicator = mock.Mock()
         return widget
@@ -273,7 +273,7 @@ class DateTimeLabelFieldsTest(unittest.TestCase):
     def test_icon_places_the_notification_glyph(self):
         widget = self._probe("{icon} {datetime}")
 
-        self.assertEqual("\uf0f3 6:00 AM", widget._render_date_label("6:00 AM"))
+        self.assertEqual(" 6:00 AM", widget._render_date_label("6:00 AM"))
 
     def test_dnd_swap_updates_the_inline_glyph(self):
         widget = self._probe("{icon} {datetime}")

@@ -1413,14 +1413,14 @@ class UnicodePluginTest(unittest.TestCase):
     def test_search_finds_by_codepoint(self):
         matches = self.search_unicode("U+00A9")
         self.assertTrue(matches)
-        self.assertEqual(matches[0][0], "\u00a9")
+        self.assertEqual(matches[0][0], "©")
 
     def test_handle_returns_rows_with_codepoint(self):
         results = self.plugin.handle("copyright")
         self.assertTrue(results)
         row = results[0]
         self.assertIn("U+00A9", row.title)
-        self.assertEqual(row.data, "\u00a9")
+        self.assertEqual(row.data, "©")
 
     def test_handle_without_args_returns_usage(self):
         results = self.plugin.handle("")

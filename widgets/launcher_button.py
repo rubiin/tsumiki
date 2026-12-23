@@ -13,7 +13,7 @@ class LauncherButton(ButtonWidget):
 
         self.launcher = None
 
-        self.label_format = self.config.get("label_format", "\uf003b")
+        self.label_format = self.config.get("label_format", "󰀻")
         self.add_formatted_label(self.label_format)
 
         self.set_tooltip_if_enabled(

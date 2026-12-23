@@ -560,7 +560,7 @@ def diff_alerts(previous: dict, current: dict, flags: dict) -> list[tuple[str, s
         for run in runs:
             before = old_runs.get(str(run.get("id")))
             run_name = run.get("name") or "Workflow"
-            category = f"{repo_name} • {run_name}"
+            category = f"{repo_name} · {run_name}"
             if (
                 not before
                 and run.get("status") == "in_progress"

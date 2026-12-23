@@ -249,7 +249,7 @@ class StateDiffTests(unittest.TestCase):
         previous = {"workflows": {"o/r": [started]}}
         current = {"workflows": {"o/r": [failed]}}
         alerts = tray_state.diff_alerts(previous, current, {})
-        self.assertEqual(alerts, [("GitHub Actions: Workflow Failed", "r • CI")])
+        self.assertEqual(alerts, [("GitHub Actions: Workflow Failed", "r · CI")])
 
         current_started = {"workflows": {"o/r": [started]}}
         new_alerts = tray_state.diff_alerts(

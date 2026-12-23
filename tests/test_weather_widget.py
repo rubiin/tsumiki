@@ -83,7 +83,7 @@ class WeatherIconVisibilityTest(unittest.TestCase):
         widget = parts["widget"]
         widget.config["label_format"] = label_format
         widget._label_text = "25°C"
-        widget._text_icon = "\u2600"
+        widget._text_icon = "☀"
         widget.update_weather_markup("#ffffff")
 
     def test_the_icon_stays_visible_for_a_text_format(self):

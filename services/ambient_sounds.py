@@ -21,30 +21,30 @@ from utils.process import STDERR_SILENCE, spawn, terminate
 # Material Design Icons, matching the plugin's icon set. Escapes keep the
 # source ASCII while the font renders the glyph.
 BUNDLED_SOUNDS = (
-    {"name": "rain", "icon": "\U000f0e0a"},
-    {"name": "storm", "icon": "\U000f0593"},
-    {"name": "wind", "icon": "\U000f059d"},
-    {"name": "waves", "icon": "\U000f078d"},
-    {"name": "stream", "icon": "\U000f185a"},
-    {"name": "birds", "icon": "\U000f15c6"},
-    {"name": "forest", "icon": "\U000f1897"},
-    {"name": "summer-night", "icon": "\U000f0f65"},
-    {"name": "fireplace", "icon": "\U000f0e2e"},
-    {"name": "coffee-shop", "icon": "\U000f06ca"},
-    {"name": "city", "icon": "\U000f0a36"},
-    {"name": "train", "icon": "\U000f052c"},
-    {"name": "boat", "icon": "\U000f0ec8"},
-    {"name": "guitar", "icon": "\U000f0771"},
-    {"name": "warm-piano", "icon": "\U000f067d"},
-    {"name": "ambient-music", "icon": "\U000f0025"},
-    {"name": "lofi-beats", "icon": "\U000f02cb"},
-    {"name": "fan", "icon": "\U000f0210"},
-    {"name": "airplane", "icon": "\U000f001d"},
-    {"name": "laundry-room", "icon": "\U000f072a"},
-    {"name": "white-noise", "icon": "\U000f15ff"},
-    {"name": "pink-noise", "icon": "\U000f15fc"},
-    {"name": "brown-noise", "icon": "\U000f15fe"},
-    {"name": "green-noise", "icon": "\U000f15fd"},
+    {"name": "rain", "icon": "󰸊"},
+    {"name": "storm", "icon": "󰖓"},
+    {"name": "wind", "icon": "󰖝"},
+    {"name": "waves", "icon": "󰞍"},
+    {"name": "stream", "icon": "󱡚"},
+    {"name": "birds", "icon": "󱗆"},
+    {"name": "forest", "icon": "󱢗"},
+    {"name": "summer-night", "icon": "󰽥"},
+    {"name": "fireplace", "icon": "󰸮"},
+    {"name": "coffee-shop", "icon": "󰛊"},
+    {"name": "city", "icon": "󰨶"},
+    {"name": "train", "icon": "󰔬"},
+    {"name": "boat", "icon": "󰻈"},
+    {"name": "guitar", "icon": "󰝱"},
+    {"name": "warm-piano", "icon": "󰙽"},
+    {"name": "ambient-music", "icon": "󰀥"},
+    {"name": "lofi-beats", "icon": "󰋋"},
+    {"name": "fan", "icon": "󰈐"},
+    {"name": "airplane", "icon": "󰀝"},
+    {"name": "laundry-room", "icon": "󰜪"},
+    {"name": "white-noise", "icon": "󱗿"},
+    {"name": "pink-noise", "icon": "󱗼"},
+    {"name": "brown-noise", "icon": "󱗾"},
+    {"name": "green-noise", "icon": "󱗽"},
 )
 
 SOUND_ALIASES = {"acoustic-guitar": "guitar"}
@@ -113,7 +113,7 @@ def sound_label(name: str) -> str:
 
 def sound_icon(name: str) -> str:
     """Bundled icon glyph for a sound id."""
-    return _SOUND_ICONS.get(name, "\U000f0387")
+    return _SOUND_ICONS.get(name, "󰎇")
 
 
 def sound_path(name: str) -> str:

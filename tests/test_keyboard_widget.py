@@ -66,7 +66,7 @@ class KeyboardWidgetRenderTest(unittest.TestCase):
         )
         tooltip = widget.set_tooltip_if_enabled.call_args.args[0]
         self.assertIn("Caps Lock 󰪛: On", tooltip)
-        self.assertIn("Num Lock \uea90: Off", tooltip)
+        self.assertIn("Num Lock : Off", tooltip)
 
     def test_an_empty_layout_renders_the_fallback(self):
         widget = self._widget(layout="")
