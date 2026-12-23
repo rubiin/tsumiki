@@ -1350,7 +1350,9 @@ class TransportTests(unittest.TestCase):
                 http = mock.Mock()
                 spawn_log: list = []
 
-                def _run(cmd, timeout=None, check=False):
+                def _run(
+                    cmd, timeout=None, check=False, output=output, spawn_log=spawn_log
+                ):
                     spawn_log.append(list(cmd))
                     return (0, output if "token" in cmd else "[]", "", None)
 

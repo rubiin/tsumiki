@@ -34,7 +34,7 @@ def make_launcher(*, usage=None, all_apps=(), find_map=None) -> Launcher:
     launcher._first_app = None
     launcher.config = mock.Mock(FREQUENT_LIMIT=5, PINNED_LIMIT=6)
     find_map = find_map or {}
-    launcher.app_util = mock.Mock(find_app=lambda identifier: find_map.get(identifier))
+    launcher.app_util = mock.Mock(find_app=find_map.get)
     return launcher
 
 
@@ -88,7 +88,7 @@ class DefaultViewTest(unittest.TestCase):
 
     def test_an_unpinned_system_falls_back_to_frequent(self):
         find_map = {"frequent": self.frequent}
-        self.launcher.app_util.find_app = lambda identifier: find_map.get(identifier)
+        self.launcher.app_util.find_app = find_map.get
         launcher_module.read_json_file.return_value = []
 
         items = list(self.launcher._default_view())

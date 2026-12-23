@@ -165,7 +165,7 @@ class WifiApUpdateCoalescingTest(unittest.TestCase):
         self.assertIs(second_ap, self.wifi._ap)
 
     def test_losing_the_active_access_point_refreshes(self):
-        self.device.get_active_access_point = lambda: _FakeGObject()
+        self.device.get_active_access_point = _FakeGObject
         self.device.fire("notify::active-access-point")
         self.glib.run_pending()
         self.rebuilds.clear()

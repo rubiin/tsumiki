@@ -53,9 +53,7 @@ class WidgetResolver:
         self.widgets_list = widgets_list
         self.helper = IndexedWidgetHelper()
 
-    def resolve_widget(
-        self, widget_spec: str, context: dict[str, Any]
-    ) -> Any | None:
+    def resolve_widget(self, widget_spec: str, context: dict[str, Any]) -> Any | None:
         """Resolve any widget spec, logging and swallowing failures."""
         try:
             if widget_spec.startswith("@"):
@@ -132,9 +130,7 @@ class WidgetResolver:
         )
 
     @staticmethod
-    def _get_named_custom_widget_config(
-        config: dict, widget_name: str
-    ) -> dict | None:
+    def _get_named_custom_widget_config(config: dict, widget_name: str) -> dict | None:
         """Resolve config for custom/<name> from supported config shapes."""
         widgets_config = config.get("widgets", {})
         if not isinstance(widgets_config, dict):

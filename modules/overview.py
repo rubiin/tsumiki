@@ -128,8 +128,7 @@ class WorkspaceEventBox(EventBox):
             v_expand=True,
             size=(int(current_width * scale), int(current_height * scale)),
             child=fixed
-            if fixed
-            else Label(
+            or Label(
                 name="overview-add-label",
                 h_expand=True,
                 v_expand=True,
@@ -180,7 +179,7 @@ class OverviewMenu(Box, TeardownMixin):
 
         self.connect("destroy", self._on_destroy)
         self._init_grid()
-        self._service.on_ready(lambda: self.update())
+        self._service.on_ready(self.update)
 
     def _init_grid(self):
         self.grid = Grid(

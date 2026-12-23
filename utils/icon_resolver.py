@@ -74,8 +74,7 @@ class IconResolver(SingletonMixin):
         if not image_file:
             return None
 
-        if image_file.startswith("file://"):
-            image_file = image_file[7:]
+        image_file = image_file.removeprefix("file://")
 
         if os.path.isfile(image_file):
             pixbuf = load_file_pixbuf(image_file)
@@ -259,7 +258,7 @@ class IconResolver(SingletonMixin):
     def _get_text_icon_from_desktop_file(self, desktop_file_path: str) -> str | None:
         """Extract the Icon= value from a .desktop file, or None if it has none."""
         with open(desktop_file_path) as f:
-            for line in f.readlines():
+            for line in f:
                 stripped = line.strip()
                 if stripped.startswith("Icon="):
                     return "".join(stripped[5:].split())

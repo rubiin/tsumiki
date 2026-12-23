@@ -44,11 +44,11 @@ def _is_hex(value):
 def _luminance(value):
     channels = []
     for channel in _rgb(value):
-        channel /= 255
+        normalized = channel / 255
         channels.append(
-            channel / 12.92
-            if channel <= 0.04045
-            else ((channel + 0.055) / 1.055) ** 2.4
+            normalized / 12.92
+            if normalized <= 0.04045
+            else ((normalized + 0.055) / 1.055) ** 2.4
         )
     r, g, b = channels
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
@@ -60,7 +60,9 @@ def _contrast(first, second):
 
 
 def _distance(first, second):
-    return sum((a - b) ** 2 for a, b in zip(_rgb(first), _rgb(second))) ** 0.5
+    return (
+        sum((a - b) ** 2 for a, b in zip(_rgb(first), _rgb(second), strict=True)) ** 0.5
+    )
 
 
 def _themes():

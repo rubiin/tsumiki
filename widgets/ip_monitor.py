@@ -174,7 +174,7 @@ class IPMonitorPopoverContent(Box):
 
     def _normalize_value(self, value: object) -> str:
         text = str(value).strip() if value is not None else ""
-        return text if text else "-"
+        return text or "-"
 
     def _apply_state(self):
         ip = self._state.get("ip", "-")
@@ -246,7 +246,7 @@ class IPMonitorPopoverContent(Box):
         data = json.loads(response.text)
 
         if not isinstance(data, dict):
-            raise ValueError("IP API returned unexpected payload")
+            raise TypeError("IP API returned unexpected payload")
 
         return {
             "ip": (

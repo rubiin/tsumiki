@@ -31,11 +31,7 @@ _MAX_DEPTH = 16
 
 def _now_iso() -> str:
     """ISO-8601 with milliseconds and a ``Z`` suffix, like ``toISOString()``."""
-    return (
-        datetime.now(UTC)
-        .isoformat(timespec="milliseconds")
-        .replace("+00:00", "Z")
-    )
+    return datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 def _uid() -> str:

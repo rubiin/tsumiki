@@ -15,8 +15,8 @@ from .base import SingletonService
 try:
     gi.require_version("NM", "1.0")
     from gi.repository import NM
-except ValueError:
-    raise NetworkManagerNotFoundError()
+except ValueError as err:
+    raise NetworkManagerNotFoundError() from err
 
 _WIFI_STRENGTH_MAP = {
     80: "network-wireless-signal-excellent-symbolic",

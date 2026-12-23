@@ -35,8 +35,8 @@ from gi.repository import Pango  # noqa: E402
 try:
     gi.require_version("NM", "1.0")
     from gi.repository import NM
-except ValueError:
-    raise NetworkManagerNotFoundError()
+except ValueError as err:
+    raise NetworkManagerNotFoundError() from err
 
 # Fixed viewport: the popover sizes itself when it opens and does not relayout
 # for content that grows later (scan results), which used to crop its top.

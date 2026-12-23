@@ -343,6 +343,4 @@ class Bar(BaseWindow):
 
         # Create new bars asynchronously
         bars.clear()
-        Bar._create_multi_monitor_bars_async(
-            app, config, lambda new_bars: bars.extend(new_bars)
-        )
+        Bar._create_multi_monitor_bars_async(app, config, bars.extend)

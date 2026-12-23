@@ -848,7 +848,7 @@ def _mistral_plan(subscription: Any) -> str | None:
     raw = subscription.get("plan_name")
     plan = raw.upper() if isinstance(raw, str) else ""
     return {"FREE": "Free", "INDIVIDUAL": "Pro", "EDU": "Student", "TEAM": "Team"}.get(
-        plan, raw if raw else None
+        plan, raw or None
     )
 
 
@@ -1667,9 +1667,7 @@ def fetch_kimi() -> ProviderUsage:
             "Kimi Code is not connected. Sign in with kimi, or set KIMI_API_KEY.",
         )
     base = (_env("KIMI_CODE_BASE_URL") or "https://api.kimi.com/coding/v1").rstrip("/")
-    if not (
-        base.startswith(("https://api.kimi.com/", "https://api.kimi.ai/"))
-    ):
+    if not (base.startswith(("https://api.kimi.com/", "https://api.kimi.ai/"))):
         return _failure(
             provider_id,
             "Unknown Kimi Code address. Use an official Kimi Code URL.",

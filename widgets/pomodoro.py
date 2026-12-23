@@ -227,9 +227,7 @@ class PomodoroMenu(Box, TeardownMixin):
         """Get total duration of current session."""
         if self.is_work_session:
             return self.work_duration
-        is_long_break = (
-            self.completed_sessions % self.sessions_until_long_break == 0
-        )
+        is_long_break = self.completed_sessions % self.sessions_until_long_break == 0
         return self.long_break if is_long_break else self.short_break
 
     def _get_time_left(self) -> int:

@@ -254,8 +254,8 @@ def parse_query(args: str) -> tuple[float, str, str] | None:
     elif len(tokens) == 3:
         try:
             amount = float(tokens[0].replace(",", ""))
-        except ValueError:
-            raise ValueError(f"'{tokens[0]}' is not a valid amount")
+        except ValueError as err:
+            raise ValueError(f"'{tokens[0]}' is not a valid amount") from err
         from_cur, to_cur = tokens[1], tokens[2]
     else:
         raise ValueError(

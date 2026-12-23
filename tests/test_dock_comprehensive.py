@@ -834,7 +834,7 @@ class DockMenuComprehensiveTest(unittest.TestCase):
                 bar._move_to_workspace = mock.Mock(name="move_to_workspace")
                 made = []
 
-                def make_item(item_label, callback):
+                def make_item(item_label, callback, made=made):
                     made.append((item_label, callback))
                     return len(made) - 1
 
@@ -891,7 +891,7 @@ class DockMenuComprehensiveTest(unittest.TestCase):
                 bar._open_new_window = mock.Mock(name="new_window")
                 setattr(bar, pin_action, mock.Mock(name=pin_action))
                 made = []
-                bar._make_item = lambda label, callback: (
+                bar._make_item = lambda label, callback, made=made: (
                     made.append((label, callback)) or made[-1]
                 )
 

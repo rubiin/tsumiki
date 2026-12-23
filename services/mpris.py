@@ -14,8 +14,8 @@ from utils.functions import safe_disconnect
 try:
     gi.require_version("Playerctl", "2.0")
     from gi.repository import Gio, Playerctl
-except ValueError:
-    raise PlayerctlImportError()
+except ValueError as err:
+    raise PlayerctlImportError() from err
 
 
 def _player_has_owner(player: Playerctl.Player) -> bool:
@@ -224,7 +224,7 @@ class MprisPlayer(Service):
     def arturl(self) -> str | None:
         if self._player is None:
             return None
-        if "mpris:artUrl" in self.metadata.keys():  # type: ignore  # noqa: SIM118
+        if "mpris:artUrl" in self.metadata:  # type: ignore
             return self.metadata["mpris:artUrl"]  # type: ignore
         return None
 
@@ -232,7 +232,7 @@ class MprisPlayer(Service):
     def length(self) -> str | None:
         if self._player is None:
             return None
-        if "mpris:length" in self.metadata.keys():  # type: ignore  # noqa: SIM118
+        if "mpris:length" in self.metadata:  # type: ignore
             return self.metadata["mpris:length"]  # type: ignore
         return None
 

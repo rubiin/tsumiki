@@ -21,9 +21,7 @@ class QuotesService(SingletonService):
         super().__init__()
         self.api_url = "https://zenquotes.io/api/quotes"
 
-    def simple_quotes_info(
-        self, retries: int = 3, delay: float = 2.0
-    ) -> dict | None:
+    def simple_quotes_info(self, retries: int = 3, delay: float = 2.0) -> dict | None:
         from utils.functions import get_http_client
 
         session = get_http_client()
