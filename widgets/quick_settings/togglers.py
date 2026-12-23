@@ -135,9 +135,14 @@ class FlightModeToggle(QuickSettingToggle):
         )
 
         self._add_delayed_repeater(1000, self.update_state)
-        # The repeater's first call can land before mapping, when the gate skips it.
-        self.connect("map", self.update_state)
-        self.connect("clicked", self.on_click)
+
+        bulk_connect(
+            self,
+            {
+                "map": self.update_state,
+                "clicked": self.on_click
+            },
+        )
 
         self.update_state()
 
