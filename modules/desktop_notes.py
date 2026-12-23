@@ -255,7 +255,9 @@ class NotesLayer:
         self._visible = True
         # GTK's own tooltips need a popup surface, which a layer-shell window
         # cannot host on Wayland, so hints are drawn inside this overlay.
-        self.hint = Label(name="note-hint", visible=False)
+        self.hint = Label(
+            name="note-hint", visible=False, v_align="start", h_align="start"
+        )
         self.hint.set_no_show_all(True)
         overlay.add_overlay(self.hint)
         overlay.set_overlay_pass_through(self.hint, True)
@@ -296,8 +298,6 @@ class NotesLayer:
 
         x, y = widget.translate_coordinates(self.overlay, 0, 0)
         self.hint.set_text(text)
-        self.hint.set_halign("start")
-        self.hint.set_valign("start")
         self.hint.set_margin_start(max(0, x - 2))
         self.hint.set_margin_top(y - 26 if y >= 28 else y + 28)
         was_visible = self.hint.get_visible()
