@@ -722,6 +722,7 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
             "error": self._friendly_error(error) if error else "",
         }
         self._push_state()
+        return None
 
     def mark_read(self, item: dict, open_after: bool = False):
         if self.pending_notification_id is not None:

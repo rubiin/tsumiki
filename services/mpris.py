@@ -266,7 +266,7 @@ class MprisPlayer(Service):
     @shuffle.setter
     def shuffle(self, do_shuffle: bool):
         if self._player is None:
-            return
+            return None
         self.notifier("shuffle")
         return self._player.set_shuffle(do_shuffle)
 

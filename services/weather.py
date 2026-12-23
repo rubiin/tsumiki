@@ -1,6 +1,6 @@
 import json
+from collections.abc import Callable
 from contextlib import suppress
-from typing import Callable, Optional
 
 from fabric.utils import logger, os, time
 
@@ -89,7 +89,7 @@ class WeatherService(SingletonService):
         self.provider = provider.lower()
         self.wttr_url_template = wttr_url_template
 
-    def _geocode_location(self, location: str) -> Optional[tuple[float, float]]:
+    def _geocode_location(self, location: str) -> tuple[float, float] | None:
         """Convert location name to latitude and longitude using Nominatim."""
         import httpx
 
@@ -126,21 +126,21 @@ class WeatherService(SingletonService):
 
     def simple_weather_info(
         self, location: str, retries: int = 3, delay: float = 2.0
-    ) -> Optional[dict]:
+    ) -> dict | None:
 
         try:
             """Fetch weather data from the configured API provider."""
             if self.provider == "wttr":
                 return self._fetch_wttr_weather(location, retries, delay)
-            else:  # open meteo is the default
-                return self._fetch_openmeteo_weather(location, retries, delay)
+            # open meteo is the default
+            return self._fetch_openmeteo_weather(location, retries, delay)
 
         except Exception as e:
             logger.error(f"Failed to fetch weather: {e}")
 
     def _fetch_wttr_weather(
         self, location: str, retries: int = 3, delay: float = 2.0
-    ) -> Optional[dict]:
+    ) -> dict | None:
         """Fetch weather data from wttr.in API."""
         import httpx
 
@@ -271,7 +271,7 @@ class WeatherService(SingletonService):
 
     def _fetch_openmeteo_weather(
         self, location: str, retries: int = 3, delay: float = 2.0
-    ) -> Optional[dict]:
+    ) -> dict | None:
         """Fetch weather data from Open-Meteo API."""
         import httpx
 
@@ -343,7 +343,7 @@ class WeatherService(SingletonService):
 
     def get_weather(
         self, location: str, ttl: int = 3600, refresh: bool = False
-    ) -> Optional[dict]:
+    ) -> dict | None:
         now = time.time()
 
         if not refresh and os.path.exists(WEATHER_CACHE_FILE):
@@ -358,10 +358,9 @@ class WeatherService(SingletonService):
                     cached_location = cached_data.get("cached_location")
                     if cached_provider == self.provider and cached_location == location:
                         return cached_data
-                    else:
-                        # Provider or location mismatch, remove old cache
-                        with suppress(OSError, PermissionError):
-                            os.remove(WEATHER_CACHE_FILE)
+                    # Provider or location mismatch, remove old cache
+                    with suppress(OSError, PermissionError):
+                        os.remove(WEATHER_CACHE_FILE)
             except (OSError, PermissionError, ValueError) as e:
                 logger.warning(f"Failed to read cache file, will fetch fresh data: {e}")
                 # Remove corrupted cache file
@@ -385,7 +384,7 @@ class WeatherService(SingletonService):
     def get_weather_async(
         self,
         location: str,
-        callback: Callable[[Optional[dict]], None],
+        callback: Callable[[dict | None], None],
         ttl: int = 3600,
         refresh: bool = False,
     ):

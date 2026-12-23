@@ -170,7 +170,7 @@ class LottieAnimationWidget(Gtk.DrawingArea, BaseWidget):
                 self._playback_requested = False
                 self.is_playing = False
             return self.do_loop
-        elif not self.do_reverse and self.curr_frame >= self.end_frame:
+        if not self.do_reverse and self.curr_frame >= self.end_frame:
             self.is_playing = self.do_loop
             self.curr_frame = 0 if self.do_loop else self.curr_frame
             if not self.do_loop:

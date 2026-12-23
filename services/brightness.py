@@ -107,7 +107,7 @@ class BrightnessService(Service):
 
         brightness_path = os.path.join(self.screen_backlight_path, "brightness")
         if os.path.exists(brightness_path):
-            with open(brightness_path, "r") as f:
+            with open(brightness_path) as f:
                 brightness = int(f.readline())
                 self._screen_brightness_cache = brightness
                 return brightness
@@ -142,7 +142,7 @@ class BrightnessService(Service):
             logger.warning("No keyboard backlight device detected.")
             return -1
         try:
-            with open(self.kbd_backlight_path + "/brightness", "r") as f:
+            with open(self.kbd_backlight_path + "/brightness") as f:
                 return int(f.readline())
         except (FileNotFoundError, ValueError, OSError, TypeError) as e:
             logger.exception(f"Failed to read keyboard brightness: {e}")

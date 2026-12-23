@@ -281,10 +281,9 @@ class Bar(BaseWindow):
                 lambda bars: Bar._setup_hotplug(app, config, bars),
             )
             return []
-        else:
-            bar = Bar(config)
-            app.add_window(bar)
-            return [bar]
+        bar = Bar(config)
+        app.add_window(bar)
+        return [bar]
 
     @staticmethod
     def _create_multi_monitor_bars_async(app: Application, config: BarConfig, callback):

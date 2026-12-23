@@ -108,7 +108,7 @@ def load_history(
         if cancelled is not None and cancelled():
             break
         try:
-            with open(path, "r", encoding="utf-8", errors="replace") as file:
+            with open(path, encoding="utf-8", errors="replace") as file:
                 content = file.read()
         except OSError:
             continue

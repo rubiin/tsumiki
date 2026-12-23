@@ -227,11 +227,10 @@ class PomodoroMenu(Box, TeardownMixin):
         """Get total duration of current session."""
         if self.is_work_session:
             return self.work_duration
-        else:
-            is_long_break = (
-                self.completed_sessions % self.sessions_until_long_break == 0
-            )
-            return self.long_break if is_long_break else self.short_break
+        is_long_break = (
+            self.completed_sessions % self.sessions_until_long_break == 0
+        )
+        return self.long_break if is_long_break else self.short_break
 
     def _get_time_left(self) -> int:
         """Get remaining seconds."""
@@ -246,9 +245,8 @@ class PomodoroMenu(Box, TeardownMixin):
         """Get human-readable phase."""
         if self.is_work_session:
             return "Work"
-        else:
-            is_long = self.completed_sessions % self.sessions_until_long_break == 0
-            return "Long Break" if is_long else "Short Break"
+        is_long = self.completed_sessions % self.sessions_until_long_break == 0
+        return "Long Break" if is_long else "Short Break"
 
     def _update_display(self):
         """Update all display elements."""

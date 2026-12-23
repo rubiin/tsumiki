@@ -1,4 +1,4 @@
-from typing import Iterable
+from collections.abc import Iterable
 
 from fabric.widgets.box import Box
 from fabric.widgets.shapes import Corner

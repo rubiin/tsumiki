@@ -53,7 +53,7 @@ def _split_address_port(value: str) -> tuple[str, int] | None:
 
 
 def _finalize(rows: list[PortInfo]) -> list[PortInfo]:
-    unique = sorted(
+    return sorted(
         set(rows),
         key=lambda row: (
             row.port,
@@ -63,7 +63,6 @@ def _finalize(rows: list[PortInfo]) -> list[PortInfo]:
             row.pid or 0,
         ),
     )
-    return unique
 
 
 def parse_ss_output(output: str) -> list[PortInfo]:

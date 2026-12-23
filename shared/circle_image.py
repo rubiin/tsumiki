@@ -1,4 +1,5 @@
-from typing import Iterable, Literal
+from collections.abc import Iterable
+from typing import Literal
 
 from fabric.core.service import Property
 from fabric.utils import Gdk, GdkPixbuf, Gtk, cairo, math

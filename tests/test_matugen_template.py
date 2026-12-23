@@ -53,7 +53,7 @@ def _schema_widget_names():
 
 def _template_widgets():
     pattern = re.compile(r"^\$widgets-([a-z0-9_]+)-background: (.+);$", re.MULTILINE)
-    return {name: value for name, value in pattern.findall(_template_source())}
+    return dict(pattern.findall(_template_source()))
 
 
 def _rgb(value):
@@ -96,7 +96,7 @@ class MatugenTemplateTest(unittest.TestCase):
         }
         self.assertEqual(neutral, set(), "widgets still sharing the neutral surface")
         self.assertGreater(
-            len({value for value in widgets.values()}),
+            len(set(widgets.values())),
             1,
             "all widgets share a single background",
         )
@@ -134,10 +134,7 @@ class MatugenTemplateTest(unittest.TestCase):
             os.unlink(path)
 
         self.assertEqual(result.returncode, 0, result.stderr)
-        rules = {
-            name: body
-            for name, body in re.findall(r"\.w-([a-z0-9_]+) \{([^}]*)\}", result.stdout)
-        }
+        rules = dict(re.findall(r"\.w-([a-z0-9_]+) \{([^}]*)\}", result.stdout))
         self.assertEqual(set(widgets), set(rules))
 
         unreadable = []

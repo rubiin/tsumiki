@@ -79,7 +79,7 @@ class NoteWidget(Box):
                 return
 
             bulk_connect(
-                self,
+                widget,
                 {
                     "enter-notify-event": lambda *_: self._on_hint(text(), widget),
                     "leave-notify-event": lambda *_: self._on_hint(None, None),
@@ -105,7 +105,7 @@ class NoteWidget(Box):
         )
 
         bulk_connect(
-            self,
+            self.handle,
             {
                 "button-press-event": self._on_press,
                 "button-release-event": self._on_release,
@@ -130,11 +130,10 @@ class NoteWidget(Box):
             on_clicked=lambda *_: on_delete(self),
         )
 
-        self.text_view = Gtk.TextView(
-            name="note-text",
-            wrap_mode=Gtk.WrapMode.WORD_CHAR,
-            size_request=(note_width, note_height),  # TODO: check this
-        )
+        self.text_view = Gtk.TextView()
+        self.text_view.set_name("note-text")
+        self.text_view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        self.text_view.set_size_request(note_width, note_height)
 
         buffer = self.text_view.get_buffer()
         buffer.set_text(note.get("text", ""))

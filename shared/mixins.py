@@ -1,7 +1,7 @@
 """Reusable mixins for reducing code duplication across widgets."""
 
 from collections import deque
-from typing import Callable
+from collections.abc import Callable
 
 from fabric.utils import Gdk, logger
 from fabric.widgets.label import Label

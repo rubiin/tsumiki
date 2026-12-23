@@ -233,7 +233,7 @@ class EmojiPickerMenu(Box):
 
     def _bake_emoji_slot(self, emoji_char: str, emoji_info: dict, **kwargs) -> Button:
         # Label can be child directly - no need for wrapper Box
-        button = Button(
+        return Button(
             name="emoji-slot-button",
             child=Label(
                 name="emoji-char-label",
@@ -250,7 +250,6 @@ class EmojiPickerMenu(Box):
             ),
             **kwargs,
         )
-        return button
 
     def update_selection(self, new_index: int):
         buttons = self._get_all_emoji_buttons()
@@ -304,7 +303,7 @@ class EmojiPickerMenu(Box):
         if event.keyval in (Gdk.KEY_Up, Gdk.KEY_Down, Gdk.KEY_Left, Gdk.KEY_Right):
             self._move_selection_2d(event.keyval)
             return True
-        elif event.keyval == Gdk.KEY_Escape:
+        if event.keyval == Gdk.KEY_Escape:
             self.close_picker()
             return True
         return False
@@ -363,8 +362,7 @@ class EmojiPickerMenu(Box):
                     self.selected_index = -1
                     self.update_selection(new_index)
                     return
-                else:
-                    new_index = total_items_current_page - 1
+                new_index = total_items_current_page - 1
             elif new_row < 0:
                 if self.current_page_index > 0:
                     current_col = col  # Keep track of current column
@@ -380,8 +378,7 @@ class EmojiPickerMenu(Box):
                     self.selected_index = -1
                     self.update_selection(new_index)
                     return
-                else:
-                    new_index = 0
+                new_index = 0
             else:
                 new_index = new_row * columns + new_col
                 if new_index >= total_items_current_page:

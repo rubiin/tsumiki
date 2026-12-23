@@ -235,11 +235,11 @@ class PolledCommandService(SingletonService):
             return
         self._poller.start()
 
-    def pause_polling(self, _) -> None:
+    def pause_polling(self, *_) -> None:
         """Stop polling — call when the widget is destroyed."""
         self._poller.stop()
 
-    def resume_polling(self, _) -> None:
+    def resume_polling(self, *_) -> None:
         """Restart polling, re-checking the binary so a late install is noticed."""
         self.start_polling()
 
