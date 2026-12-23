@@ -133,7 +133,6 @@ class SoundTile(EventBox):
         )
         self.set_size_request(_TILE_WIDTH, _TILE_HEIGHT)
 
-
         bulk_connect(
             self,
             {

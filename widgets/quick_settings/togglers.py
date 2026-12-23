@@ -138,10 +138,7 @@ class FlightModeToggle(QuickSettingToggle):
 
         bulk_connect(
             self,
-            {
-                "map": self.update_state,
-                "clicked": self.on_click
-            },
+            {"map": self.update_state, "clicked": self.on_click},
         )
 
         self.update_state()
