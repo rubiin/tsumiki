@@ -191,6 +191,7 @@ class Popover(Widget):
         enable_boundary_checking=True,
         transition_type: str | None = None,
         transition_duration: int = 250,
+        use_overlay: bool = True,
     ):
         super().__init__()
 
@@ -198,6 +199,7 @@ class Popover(Widget):
 
         self._content_factory = content_factory
         self._point_to = point_to
+        self._use_overlay = bool(use_overlay)
         self._content_window = None
         self._content = content
         self._content_box = None
@@ -270,7 +272,8 @@ class Popover(Widget):
             if not created:
                 return
         else:
-            self._manager.activate_popover(self)
+            if self._use_overlay:
+                self._manager.activate_popover(self)
             self.set_position()
             self._content_window.show()
             self._reveal_content()
@@ -328,8 +331,19 @@ class Popover(Widget):
                         toplevel, GtkLayerShell.Edge.BOTTOM
                     )
 
-                    if anchored_left and anchored_right:
+                    if anchored_left:
                         layer_x = relative_x
+                    elif anchored_right:
+                        layer_x = (
+                            monitor_geometry.width
+                            - toplevel_allocation.width
+                            + relative_x
+                        )
+                    else:
+                        layer_x = (
+                            (monitor_geometry.width - toplevel_allocation.width) / 2
+                            + relative_x
+                        )
 
                     if anchored_bottom and not anchored_top:
                         layer_y = (
@@ -337,8 +351,13 @@ class Popover(Widget):
                             - toplevel_allocation.height
                             + relative_y
                         )
-                    elif anchored_top and not anchored_bottom:
+                    elif anchored_top:
                         layer_y = relative_y
+                    else:
+                        layer_y = (
+                            (monitor_geometry.height - toplevel_allocation.height) / 2
+                            + relative_y
+                        )
 
         widget_x = layer_x
         if widget_x is None:
@@ -493,7 +512,8 @@ class Popover(Widget):
 
     def _activate_popover(self):
         """Register with manager, position, show window, mark visible."""
-        self._manager.activate_popover(self)
+        if self._use_overlay:
+            self._manager.activate_popover(self)
         self.set_position()
         self._content_window.show()
         self._reveal_content()
@@ -617,7 +637,8 @@ class Popover(Widget):
         if self._visible:
             return False
         self._content_window.hide()
-        self._manager.clear_active_popover(self)
+        if self._use_overlay:
+            self._manager.clear_active_popover(self)
         self.emit("popover-closed")
         return False
 

@@ -720,6 +720,8 @@ DEFAULT_CONFIG = {
             "icon_size": 40,
             "behavior": "intellihide",  # can be "always_show" or "intellihide"
             "tooltip": False,
+            "preview_apps": True,
+            "preview_size": [200, 130],
             "layer": "top",
             "show_when_no_windows": False,
             "hide_special_workspace_apps": False,

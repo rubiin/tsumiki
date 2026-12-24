@@ -354,6 +354,8 @@ Dock = TypedDict(
         "show_launcher": bool,
         "launcher_position": str,
         "icon_size": int,
+        "preview_apps": bool,
+        "preview_size": list[int],
         "show_when_no_windows": bool,
         "hide_special_workspace_apps": bool,
         "group_apps": bool,

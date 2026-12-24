@@ -95,3 +95,20 @@
 #dock-bezel {
   @include common.bar-background(variable.$modules-dock-opacity);
 }
+
+#dock-preview {
+  min-width: 200px;
+  padding: variable.$spacing-sm;
+  border-radius: variable.$radius-2xl;
+
+  #dock-preview-image {
+    border-radius: variable.$radius-xl;
+    background-color: theme.$background-alt;
+  }
+
+  #dock-preview-status {
+    padding: 24px 12px;
+    color: theme.$text-muted;
+    font-size: variable.$font-size-lg;
+  }
+}
