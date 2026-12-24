@@ -1,6 +1,6 @@
 from functools import partial
 
-from fabric.utils import Gdk, Gtk, bulk_connect, logger, truncate
+from fabric.utils import Gdk, GLib, Gtk, bulk_connect, logger, truncate
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.centerbox import CenterBox
@@ -9,6 +9,7 @@ from fabric.widgets.image import Image
 from fabric.widgets.revealer import Revealer
 from fabric.widgets.shapes import Corner
 
+from services import window_capture_service
 from shared.widget_container import BaseWindow, BoxWidget, tooltips_enabled
 from utils.app import AppUtils
 from utils.config import tsumiki_config
@@ -28,6 +29,7 @@ from utils.widget_settings import BarConfig
 DOCK_DND_TARGET = [Gtk.TargetEntry.new("dock-app", Gtk.TargetFlags.SAME_APP, 0)]
 DOCK_SYNC_DEBOUNCE_MS = 60
 DOCK_BEZEL_SIZE = 20
+DOCK_PREVIEW_HIDE_DELAY_MS = 100
 _DOCK_DEFAULTS = get_defaults("modules.dock", {})
 
 
@@ -368,6 +370,7 @@ class DockDragDropMixin:
 
     def _on_drag_begin(self, widget, context, box, client_image):
         """Handle drag start."""
+        self._hide_preview(immediate=True)
         self._is_dragging = True
         self._dragging_box = box
         # Use the app's actual icon as drag icon
@@ -427,6 +430,10 @@ class DockPresentationMixin:
         if not app:
             return False
 
+        def on_clicked(*_, app=app):
+            self._hide_preview(immediate=True)
+            app.launch()
+
         btn = self._bake_button(
             name="pinned_app",
             tooltip_markup=app.display_name,
@@ -436,8 +443,9 @@ class DockPresentationMixin:
                 ),
                 size=self.icon_size,
             ),
-            on_clicked=lambda *_, app=app: app.launch(),
+            on_clicked=on_clicked,
         )
+        self._wire_preview(btn, app_id=app_id)
         self._pinned_app_buttons[app_id] = btn
         self.pinned_apps_container.add(btn)
         return True
@@ -601,6 +609,7 @@ class DockPresentationMixin:
         def on_button_press(_widget, event):
             if event.button != 3:
                 return False
+            self._hide_preview(immediate=True)
             app_clients = self._app_groups.get(app_id, {}).get("clients", [])
             if app_clients:
                 self._show_context_menu(app_clients)
@@ -609,6 +618,7 @@ class DockPresentationMixin:
 
         def on_button_release(_widget, event):
             if event.button == 1 and not self._is_dragging:
+                self._hide_preview(immediate=True)
                 self._activate_group(app_id)
                 return True
             return False
@@ -616,6 +626,7 @@ class DockPresentationMixin:
         box, client_button = self._bake_entry(
             client_image, indicator, app_id, on_button_press, on_button_release
         )
+        self._wire_preview(client_button, app_id=app_id)
 
         self._app_groups[app_id] = {
             "box": box,
@@ -696,6 +707,7 @@ class DockPresentationMixin:
             lambda w, e, addr=address: self._on_button_press(w, e, addr),
             lambda w, e, addr=address: self._on_button_release(w, e, addr),
         )
+        self._wire_preview(client_button, address=address)
 
         self._running_app_boxes[address] = {
             "box": box,
@@ -751,6 +763,7 @@ class DockPresentationMixin:
         if not client:
             return False
         if event.button == 3:
+            self._hide_preview(immediate=True)
             self._show_context_menu([client])
             self.menu.popup_at_pointer(event)
             return True
@@ -762,9 +775,162 @@ class DockPresentationMixin:
         if not client:
             return False
         if event.button == 1 and not self._is_dragging:
+            self._hide_preview(immediate=True)
             client.activate()
             return True
         return False
+
+    def _preview_enabled(self) -> bool:
+        """Return whether dock item hover previews are enabled."""
+        configured = getattr(self, "preview_apps", None)
+        if isinstance(configured, bool):
+            return configured
+        return bool(
+            self.config.get(
+                "preview_apps", _DOCK_DEFAULTS.get("preview_apps", True)
+            )
+        )
+
+    def _preview_max_size(self) -> tuple[int, int]:
+        """Return the configured preview size with a safe fallback."""
+        size = getattr(self, "preview_size", None)
+        if size is None:
+            size = self.config.get(
+                "preview_size", _DOCK_DEFAULTS.get("preview_size", [200, 130])
+            )
+        try:
+            width, height = int(size[0]), int(size[1])
+        except (TypeError, ValueError, IndexError):
+            width, height = 200, 130
+        if width <= 0 or height <= 0:
+            width, height = 200, 130
+        return width, height
+
+    def _wire_preview(self, button, *, address: str = "", app_id: str = "") -> None:
+        """Attach hover preview handlers to a dock item button."""
+        if not self._preview_enabled() or not callable(
+            getattr(button, "connect", None)
+        ):
+            return
+        add_events = getattr(button, "add_events", None)
+        if callable(add_events):
+            add_events(
+                Gdk.EventMask.ENTER_NOTIFY_MASK | Gdk.EventMask.LEAVE_NOTIFY_MASK
+            )
+        button.connect(
+            "enter-notify-event",
+            partial(self._on_preview_enter, address=address, app_id=app_id),
+        )
+        button.connect("leave-notify-event", self._on_preview_leave)
+
+    def _on_preview_enter(
+        self, widget, _event=None, *, address: str = "", app_id: str = ""
+    ) -> bool:
+        if not self._preview_enabled() or getattr(self, "_is_dragging", False):
+            return False
+        self._cancel_preview_hide()
+        target = self._preview_address(address=address, app_id=app_id)
+        if target:
+            self._show_preview(widget, target)
+        return False
+
+    def _on_preview_leave(self, *_args) -> bool:
+        if not self._preview_enabled():
+            return False
+        self._schedule_preview_hide()
+        return False
+
+    def _preview_address(self, *, address: str = "", app_id: str = "") -> str:
+        """Resolve the window address to preview for a dock item."""
+        if address:
+            client = self._clients_by_address.get(address)
+            if client is not None:
+                return client.get_address_str() or address
+
+        clients = []
+        if app_id:
+            group = self._app_groups.get(app_id)
+            if group:
+                clients = list(group.get("clients", []))
+            else:
+                clients = [
+                    client
+                    for client in self._clients_by_address.values()
+                    if client.get_app_id() == app_id
+                ]
+        if not clients:
+            return ""
+        active = next(
+            (client for client in clients if client.get_activated()), clients[0]
+        )
+        return active.get_address_str() or ""
+
+    def _show_preview(self, button, address: str) -> None:
+        """Show or update the shared dock preview popup for *address*."""
+        popover = getattr(self, "_preview_popover", None)
+        if popover is None:
+            from shared.popover import Popover
+            from shared.window_preview import WindowPreviewPopover
+
+            content = WindowPreviewPopover(
+                name="dock-preview",
+                image_name="dock-preview-image",
+                status_name="dock-preview-status",
+            )
+            popover = Popover(
+                point_to=button,
+                content_factory=lambda: content,
+                use_overlay=False,
+            )
+            self._preview_content = content
+            self._preview_popover = popover
+            if not getattr(self, "_preview_destroy_connected", False):
+                try:
+                    self.connect("destroy", self._on_preview_destroy)
+                    self._preview_destroy_connected = True
+                except Exception:
+                    pass
+        else:
+            content = getattr(self, "_preview_content", None)
+            if content is None:
+                return
+        popover.set_pointing_to(button)
+        content.set_capture(
+            partial(
+                window_capture_service.capture_window,
+                address=address,
+                max_size=self._preview_max_size(),
+            )
+        )
+        popover.open()
+        content.refresh()
+
+    def _schedule_preview_hide(self) -> None:
+        self._cancel_preview_hide()
+        self._preview_hide_timeout = GLib.timeout_add(
+            DOCK_PREVIEW_HIDE_DELAY_MS, self._hide_preview_timeout
+        )
+
+    def _hide_preview_timeout(self):
+        self._preview_hide_timeout = None
+        self._hide_preview()
+        return False
+
+    def _cancel_preview_hide(self) -> None:
+        timeout = getattr(self, "_preview_hide_timeout", None)
+        if timeout is not None:
+            GLib.source_remove(timeout)
+            self._preview_hide_timeout = None
+
+    def _hide_preview(self, *, immediate: bool = False) -> None:
+        if immediate:
+            self._cancel_preview_hide()
+        popover = getattr(self, "_preview_popover", None)
+        if popover is not None:
+            popover.hide_popover()
+
+    def _on_preview_destroy(self, *_args) -> None:
+        self._cancel_preview_hide()
 
 
 class AppBar(
@@ -807,6 +973,22 @@ class AppBar(
         self.config = parent.config
         self.menu = None
         self.launcher = None
+        self.preview_apps = bool(
+            self.config.get("preview_apps", _DOCK_DEFAULTS.get("preview_apps", True))
+        )
+        preview_size = self.config.get(
+            "preview_size", _DOCK_DEFAULTS.get("preview_size", [200, 130])
+        )
+        try:
+            self.preview_size = (int(preview_size[0]), int(preview_size[1]))
+        except (TypeError, ValueError, IndexError):
+            self.preview_size = (200, 130)
+        if self.preview_size[0] <= 0 or self.preview_size[1] <= 0:
+            self.preview_size = (200, 130)
+        self._preview_popover = None
+        self._preview_content = None
+        self._preview_hide_timeout = None
+        self._preview_destroy_connected = False
         self.icon_size = self.config.get("icon_size", _DOCK_DEFAULTS["icon_size"])
         self.orientation = self.config.get("orientation", _DOCK_DEFAULTS["orientation"])
         self._group_apps = self.config.get("group_apps", _DOCK_DEFAULTS["group_apps"])
@@ -983,6 +1165,9 @@ class Dock(BaseWindow):
         """Hide dock on leave, unless a drag is in progress."""
         if not self._app_bar._is_dragging:
             self.revealer.set_reveal_child(False)
+            hide_preview = getattr(self._app_bar, "_hide_preview", None)
+            if callable(hide_preview):
+                hide_preview(immediate=True)
 
     def _handle_workspace_response(self, data, *_) -> None:
         """Reveal the dock while the active workspace has no windows."""

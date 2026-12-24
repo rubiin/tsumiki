@@ -95,6 +95,8 @@ ignored = []
 icon_size = 40
 behavior = "intellihide" # "intellihide" | "always_show"
 tooltip = false
+preview_apps = true
+preview_size = [200, 130]
 layer = "top"
 show_when_no_windows = false
 group_apps = true
@@ -111,7 +113,8 @@ ignored = []
 
 - **`bezels`**: Adds curved corners that join the dock to the screen edge (the bottom edge for a horizontal dock, the left edge for a vertical one). The outer margin and the edge-facing corner radius collapse while enabled, so match `bezel_size` to the dock's border radius for a seamless curve.
 - **`behavior`**: `intellihide` hides the dock when a window overlaps it; `always_show` keeps it visible.
-- **`s`**: Shows window preview thumbnails on hover.
+- **`preview_apps`**: Shows a window preview popup when you hover a dock item.
+- **`preview_size`**: Maximum width and height of dock previews in pixels. Defaults to `[200, 130]`.
 - **`group_apps`**: Groups multiple windows from the same application.
 - **`show_launcher`**: Adds an application launcher icon to the dock.
 - **`hide_special_workspace_apps`**: Hides apps on special workspaces (scratchpads).

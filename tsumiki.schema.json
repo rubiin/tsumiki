@@ -3542,6 +3542,22 @@
               "description": "Specifies the size of the dock icons.",
               "default": 40
             },
+            "preview_apps": {
+              "type": "boolean",
+              "default": true,
+              "description": "Determines whether hovering a dock item shows a preview of its window."
+            },
+            "preview_size": {
+              "type": "array",
+              "default": [200, 130],
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "Maximum width and height of dock window previews in pixels."
+            },
             "show_when_no_windows": {
               "type": "boolean",
               "default": false,

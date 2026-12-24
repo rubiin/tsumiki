@@ -13,7 +13,8 @@
     "disabled": "Disabled",
     "on": "On",
     "off": "Off",
-    "details": "Details"
+    "details": "Details",
+    "preview_error": "Window preview unavailable"
   },
   "widget": {
     "battery": {
