@@ -881,6 +881,7 @@ class DockPresentationMixin:
                 point_to=button,
                 content_factory=lambda: content,
                 use_overlay=False,
+                bezel=False,
             )
             self._preview_content = content
             self._preview_popover = popover
