@@ -1029,6 +1029,14 @@ sound_file = "notification4"
 max_lines = 4
 max_expanded_lines = 20
 
+[modules.notification.throttle]
+enabled = false
+window_ms = 60000
+max_count = 20
+
+[modules.notification.throttle.per_app]
+# "Spotify" = { window_ms = 30000, max_count = 2 }
+
 [modules.notification.timeout]
 low = 5000
 normal = 10000

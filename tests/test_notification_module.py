@@ -482,6 +482,153 @@ class NotificationSwipeTest(unittest.TestCase):
         self.assertEqual(viewport.get_preferred_height(), height_before)
 
 
+class NotificationThrottleTest(unittest.TestCase):
+    """Per-app notification throttling suppresses noisy popup bursts."""
+
+    def _make_popup(self, config: dict | None = None) -> NotificationPopup:
+        popup = NotificationPopup.__new__(NotificationPopup)
+        popup.config = config or {}
+        popup._throttle_history = {}
+        popup._server = mock.MagicMock()
+        popup._server.dont_disturb = False
+        popup._active_notifications = {}
+        popup._ignored_patterns = []
+        popup.persist = {
+            "enabled": True,
+            "low": True,
+            "normal": True,
+            "critical": True,
+            "max_count": 200,
+        }
+        popup.notifications = mock.MagicMock()
+        return popup
+
+    def test_disabled_throttle_does_not_block(self):
+        popup = self._make_popup({"throttle": {"enabled": False, "max_count": 1}})
+        with mock.patch.object(
+            notification_module.GLib, "get_monotonic_time", return_value=1_000_000
+        ):
+            self.assertFalse(popup._is_throttled("Discord"))
+            self.assertFalse(popup._is_throttled("Discord"))
+
+    def test_limits_notifications_per_app_within_window(self):
+        popup = self._make_popup(
+            {"throttle": {"enabled": True, "window_ms": 1000, "max_count": 2}}
+        )
+        with mock.patch.object(
+            notification_module.GLib, "get_monotonic_time", return_value=1_000_000
+        ):
+            self.assertFalse(popup._is_throttled("Discord"))
+            self.assertFalse(popup._is_throttled("Discord"))
+            self.assertTrue(popup._is_throttled("Discord"))
+
+    def test_throttle_is_scoped_per_app(self):
+        popup = self._make_popup(
+            {"throttle": {"enabled": True, "window_ms": 1000, "max_count": 1}}
+        )
+        with mock.patch.object(
+            notification_module.GLib, "get_monotonic_time", return_value=1_000_000
+        ):
+            self.assertFalse(popup._is_throttled("Discord"))
+            self.assertTrue(popup._is_throttled("Discord"))
+            self.assertFalse(popup._is_throttled("Slack"))
+
+    def test_window_expiry_allows_new_notification(self):
+        popup = self._make_popup(
+            {"throttle": {"enabled": True, "window_ms": 1000, "max_count": 1}}
+        )
+        with mock.patch.object(
+            notification_module.GLib, "get_monotonic_time", return_value=1_000_000
+        ):
+            self.assertFalse(popup._is_throttled("Discord"))
+            self.assertTrue(popup._is_throttled("Discord"))
+        with mock.patch.object(
+            notification_module.GLib, "get_monotonic_time", return_value=2_500_000
+        ):
+            self.assertFalse(popup._is_throttled("Discord"))
+
+    def test_per_app_override_applies(self):
+        popup = self._make_popup(
+            {
+                "throttle": {
+                    "enabled": True,
+                    "window_ms": 1000,
+                    "max_count": 5,
+                    "per_app": {"Discord": {"window_ms": 1000, "max_count": 1}},
+                }
+            }
+        )
+        with mock.patch.object(
+            notification_module.GLib, "get_monotonic_time", return_value=1_000_000
+        ):
+            self.assertFalse(popup._is_throttled("Discord"))
+            self.assertTrue(popup._is_throttled("Discord"))
+            self.assertFalse(popup._is_throttled("Slack"))
+
+    def test_on_new_notification_drops_throttled_popup(self):
+        popup = self._make_popup(
+            {"throttle": {"enabled": True, "window_ms": 1000, "max_count": 1}}
+        )
+        popup._persist_notification = mock.MagicMock()
+        popup._server.replacement_target_id.return_value = None
+
+        notifications = {
+            1: make_notification(1, app_name="SpamApp"),
+            2: make_notification(2, app_name="SpamApp"),
+        }
+        fabric_notification = mock.MagicMock()
+        fabric_notification.get_notification_from_id.side_effect = notifications.get
+
+        with (
+            mock.patch.object(
+                notification_module.GLib, "get_monotonic_time", return_value=1_000_000
+            ),
+            mock.patch.object(notification_module, "NotificationRevealer") as rev_cls,
+            mock.patch.object(notification_module.helpers, "play_sound"),
+        ):
+            popup.on_new_notification(fabric_notification, 1)
+            popup.on_new_notification(fabric_notification, 2)
+
+        self.assertEqual(rev_cls.call_count, 1)
+        popup._persist_notification.assert_called_once()
+
+    def test_replacement_is_not_throttled(self):
+        popup = self._make_popup(
+            {"throttle": {"enabled": True, "window_ms": 1000, "max_count": 1}}
+        )
+        popup._persist_notification = mock.MagicMock()
+
+        # Fill the throttle budget with a normal notification.
+        popup._server.replacement_target_id.return_value = None
+        first = make_notification(1, app_name="SpamApp")
+        fabric_notification = mock.MagicMock()
+        fabric_notification.get_notification_from_id.return_value = first
+        with (
+            mock.patch.object(
+                notification_module.GLib, "get_monotonic_time", return_value=1_000_000
+            ),
+            mock.patch.object(notification_module, "NotificationRevealer") as rev_cls,
+            mock.patch.object(notification_module.helpers, "play_sound"),
+        ):
+            popup.on_new_notification(fabric_notification, 1)
+        self.assertEqual(rev_cls.call_count, 1)
+
+        # A replacement for an active card must still go through.
+        existing = mock.MagicMock()
+        existing._destroy_handler_id = 1
+        popup._active_notifications[10] = existing
+        popup._server.replacement_target_id.return_value = 10
+        replacement = make_notification(11, app_name="SpamApp")
+        fabric_notification.get_notification_from_id.return_value = replacement
+
+        with mock.patch.object(
+            notification_module.GLib, "get_monotonic_time", return_value=1_000_000
+        ):
+            popup.on_new_notification(fabric_notification, 11)
+
+        existing.replace_notification.assert_called_once_with(replacement)
+
+
 class NotificationTimestampFormatTest(unittest.TestCase):
     """Notification timestamps support relative and absolute formats."""
 

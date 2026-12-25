@@ -693,6 +693,12 @@ DEFAULT_CONFIG = {
             "transition_duration": 350,
             "icon_size": 20,
             "per_app_limits": {},
+            "throttle": {
+                "enabled": False,
+                "window_ms": 60000,
+                "max_count": 20,
+                "per_app": {},
+            },
             "play_sound": False,
             "max_actions": 3,
             "max_lines": 4,
