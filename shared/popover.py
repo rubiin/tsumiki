@@ -192,6 +192,7 @@ class Popover(Widget):
         transition_type: str | None = None,
         transition_duration: int = 250,
         use_overlay: bool = True,
+        bezel: bool | None = None,
     ):
         super().__init__()
 
@@ -210,7 +211,7 @@ class Popover(Widget):
         self._revealer = None
         self._animate = bool(options["animation"])
         self._close_on_escape = bool(options["close_on_escape"])
-        self._bezel = bool(options["bezel"])
+        self._bezel = bool(options["bezel"]) if bezel is None else bool(bezel)
         self._bezel_size = coerce_non_negative(
             options["bezel_size"], POPOVER_DEFAULTS["bezel_size"]
         )
