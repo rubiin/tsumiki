@@ -829,9 +829,9 @@ class DockPresentationMixin:
         if not self._preview_enabled() or getattr(self, "_is_dragging", False):
             return False
         self._cancel_preview_hide()
-        target = self._preview_address(address=address, app_id=app_id)
-        if target:
-            self._show_preview(widget, target)
+        targets = self._preview_targets(address=address, app_id=app_id)
+        if targets:
+            self._show_preview(widget, targets)
         return False
 
     def _on_preview_leave(self, *_args) -> bool:
@@ -840,12 +840,30 @@ class DockPresentationMixin:
         self._schedule_preview_hide()
         return False
 
-    def _preview_address(self, *, address: str = "", app_id: str = "") -> str:
-        """Resolve the window address to preview for a dock item."""
+    def _preview_target_for_client(self, client) -> dict[str, object]:
+        address = client.get_address_str() or ""
+        return {
+            "address": address,
+            "title": client.get_title() or "",
+            "on_activate": lambda addr=address: self._activate_preview_target(addr),
+        }
+
+    def _activate_preview_target(self, address: str) -> None:
+        client = self._clients_by_address.get(address)
+        if client is None:
+            return
+        self._hide_preview(immediate=True)
+        client.activate()
+
+    def _preview_targets(
+        self, *, address: str = "", app_id: str = ""
+    ) -> list[dict[str, object]]:
+        """Resolve windows to preview for a dock item."""
         if address:
             client = self._clients_by_address.get(address)
-            if client is not None:
-                return client.get_address_str() or address
+            if client is None:
+                return []
+            return [self._preview_target_for_client(client)]
 
         clients = []
         if app_id:
@@ -859,14 +877,11 @@ class DockPresentationMixin:
                     if client.get_app_id() == app_id
                 ]
         if not clients:
-            return ""
-        active = next(
-            (client for client in clients if client.get_activated()), clients[0]
-        )
-        return active.get_address_str() or ""
+            return []
+        return [self._preview_target_for_client(client) for client in clients]
 
-    def _show_preview(self, button, address: str) -> None:
-        """Show or update the shared dock preview popup for *address*."""
+    def _show_preview(self, button, targets: list[dict[str, object]]) -> None:
+        """Show or update the shared dock preview popup for *targets*."""
         popover = getattr(self, "_preview_popover", None)
         if popover is None:
             from shared.popover import Popover
@@ -896,12 +911,10 @@ class DockPresentationMixin:
             if content is None:
                 return
         popover.set_pointing_to(button)
-        content.set_capture(
-            partial(
-                window_capture_service.capture_window,
-                address=address,
-                max_size=self._preview_max_size(),
-            )
+        content.set_targets(
+            targets,
+            capture_window=window_capture_service.capture_window,
+            max_size=self._preview_max_size(),
         )
         popover.open()
         content.refresh()

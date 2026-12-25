@@ -101,6 +101,20 @@
   padding: variable.$spacing-sm;
   border-radius: variable.$radius-2xl;
 
+  #dock-preview-items {
+    min-height: 10px;
+  }
+
+  #dock-preview-item {
+    padding: 2px;
+  }
+
+  #dock-preview-item-button {
+    padding: 0;
+    border-radius: variable.$radius-xl;
+    background: transparent;
+  }
+
   #dock-preview-image {
     border-radius: variable.$radius-xl;
     background-color: theme.$background-alt;
@@ -110,5 +124,10 @@
     padding: 24px 12px;
     color: theme.$text-muted;
     font-size: variable.$font-size-lg;
+  }
+
+  #dock-preview-title {
+    color: theme.$text-muted;
+    font-size: variable.$font-size-sm;
   }
 }

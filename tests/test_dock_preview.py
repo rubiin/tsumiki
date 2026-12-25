@@ -12,10 +12,11 @@ from modules.dock import AppBar
 class FakeClient:
     """Minimal Hyprland client for preview resolution."""
 
-    def __init__(self, address, app_id="firefox", activated=False):
+    def __init__(self, address, app_id="firefox", activated=False, title=""):
         self._address = address
         self._app_id = app_id
         self._activated = activated
+        self._title = title
 
     def get_address_str(self):
         return self._address
@@ -25,6 +26,9 @@ class FakeClient:
 
     def get_activated(self):
         return self._activated
+
+    def get_title(self):
+        return self._title
 
 
 def make_bar(**overrides):
@@ -46,25 +50,23 @@ def make_bar(**overrides):
 class DockPreviewWiringTest(unittest.TestCase):
     """Hover wiring, resolution, and hide scheduling."""
 
-    def test_group_hover_shows_active_window_or_first_window(self):
-        first = FakeClient("0x1")
-        active = FakeClient("0x2", activated=True)
+    def test_group_hover_shows_all_windows_in_same_popup(self):
+        first = FakeClient("0x1", title="One")
+        second = FakeClient("0x2", activated=True, title="Two")
         bar = make_bar()
-        bar._app_groups["firefox"] = {"clients": [first, active]}
+        bar._app_groups["firefox"] = {"clients": [first, second]}
         bar._show_preview = mock.Mock()
         button = object()
 
         self.assertFalse(bar._on_preview_enter(button, app_id="firefox"))
 
-        bar._show_preview.assert_called_once_with(button, "0x2")
-        for client in (first, active):
-            client._activated = False
-        bar._show_preview.reset_mock()
-        bar._on_preview_enter(button, app_id="firefox")
-        bar._show_preview.assert_called_once_with(button, "0x1")
+        targets = bar._show_preview.call_args.args[1]
+        self.assertEqual(["0x1", "0x2"], [t["address"] for t in targets])
+        self.assertEqual(["One", "Two"], [t["title"] for t in targets])
+        self.assertTrue(all(callable(t["on_activate"]) for t in targets))
 
     def test_ungrouped_address_is_resolved_from_client_map(self):
-        client = FakeClient("0xdead")
+        client = FakeClient("0xdead", title="Dead")
         bar = make_bar()
         bar._clients_by_address["0xdead"] = client
         bar._show_preview = mock.Mock()
@@ -72,23 +74,23 @@ class DockPreviewWiringTest(unittest.TestCase):
 
         bar._on_preview_enter(button, address="0xdead")
 
-        bar._show_preview.assert_called_once_with(button, "0xdead")
+        targets = bar._show_preview.call_args.args[1]
+        self.assertEqual(["0xdead"], [t["address"] for t in targets])
 
     def test_pinned_app_falls_back_to_running_clients_without_groups(self):
         client = FakeClient("0xbeef", app_id="firefox")
         bar = make_bar()
         bar._clients_by_address["0xbeef"] = client
 
-        self.assertEqual(
-            "0xbeef",
-            bar._preview_address(app_id="firefox"),
-        )
+        targets = bar._preview_targets(app_id="firefox")
+
+        self.assertEqual(["0xbeef"], [t["address"] for t in targets])
 
     def test_missing_window_does_not_show_a_preview(self):
         bar = make_bar()
         bar._show_preview = mock.Mock()
 
-        self.assertEqual("", bar._preview_address(address="0xmissing"))
+        self.assertEqual([], bar._preview_targets(address="0xmissing"))
         self.assertFalse(bar._on_preview_enter(object(), app_id="missing"))
         bar._show_preview.assert_not_called()
 
@@ -118,7 +120,8 @@ class DockPreviewWiringTest(unittest.TestCase):
         self.assertIn("leave-notify-event", signals)
         bar._show_preview = mock.Mock()
         signals["enter-notify-event"](button, None)
-        bar._show_preview.assert_called_once_with(button, "0x1")
+        targets = bar._show_preview.call_args.args[1]
+        self.assertEqual(["0x1"], [t["address"] for t in targets])
 
     def test_leave_schedules_hide_and_enter_cancels_it(self):
         bar = make_bar()
@@ -143,6 +146,17 @@ class DockPreviewWiringTest(unittest.TestCase):
 
         popover.hide_popover.assert_called_once_with()
 
+    def test_activate_preview_target_hides_and_activates_client(self):
+        client = mock.Mock()
+        client.get_address_str.return_value = "0x1"
+        bar = make_bar(_clients_by_address={"0x1": client})
+        bar._hide_preview = mock.Mock()
+
+        bar._activate_preview_target("0x1")
+
+        bar._hide_preview.assert_called_once_with(immediate=True)
+        client.activate.assert_called_once_with()
+
 
 class DockPreviewPopupTest(unittest.TestCase):
     """The shared popover is created lazily and updated for each target."""
@@ -150,6 +164,7 @@ class DockPreviewPopupTest(unittest.TestCase):
     def test_show_preview_creates_popover_without_overlay_and_refreshes(self):
         bar = make_bar()
         button = object()
+        targets = [{"address": "0xabc", "title": "A"}]
         with (
             mock.patch("shared.popover.Popover") as popover_cls,
             mock.patch(
@@ -157,13 +172,14 @@ class DockPreviewPopupTest(unittest.TestCase):
             ) as content_cls,
             mock.patch.object(dock_module, "window_capture_service") as service,
         ):
-            bar._show_preview(button, "0xabc")
+            bar._show_preview(button, targets)
 
         popover = popover_cls.return_value
         content = content_cls.return_value
         popover_cls.assert_called_once()
         self.assertIs(button, popover_cls.call_args.kwargs["point_to"])
         self.assertFalse(popover_cls.call_args.kwargs["use_overlay"])
+        self.assertFalse(popover_cls.call_args.kwargs["bezel"])
         self.assertIs(content, popover_cls.call_args.kwargs["content_factory"]())
         content_cls.assert_called_once_with(
             name="dock-preview",
@@ -171,17 +187,17 @@ class DockPreviewPopupTest(unittest.TestCase):
             status_name="dock-preview-status",
         )
         popover.set_pointing_to.assert_called_once_with(button)
-        capture = content.set_capture.call_args.args[0]
-        self.assertEqual(service.capture_window, capture.func)
-        self.assertEqual(
-            {"address": "0xabc", "max_size": (240, 160)}, capture.keywords
+        content.set_targets.assert_called_once_with(
+            targets,
+            capture_window=service.capture_window,
+            max_size=(240, 160),
         )
         popover.open.assert_called_once_with()
         content.refresh.assert_called_once_with()
         self.assertIs(popover, bar._preview_popover)
         self.assertIs(content, bar._preview_content)
 
-    def test_second_hover_reuses_the_same_popover_and_updates_target(self):
+    def test_second_hover_reuses_the_same_popover_and_updates_targets(self):
         bar = make_bar()
         first_button = object()
         second_button = object()
@@ -190,8 +206,8 @@ class DockPreviewPopupTest(unittest.TestCase):
             mock.patch("shared.window_preview.WindowPreviewPopover"),
             mock.patch.object(dock_module, "window_capture_service"),
         ):
-            bar._show_preview(first_button, "0x1")
-            bar._show_preview(second_button, "0x2")
+            bar._show_preview(first_button, [{"address": "0x1"}])
+            bar._show_preview(second_button, [{"address": "0x2"}])
 
         popover = popover_cls.return_value
         content = bar._preview_content
@@ -200,9 +216,11 @@ class DockPreviewPopupTest(unittest.TestCase):
             [mock.call(first_button), mock.call(second_button)],
             popover.set_pointing_to.call_args_list,
         )
-        self.assertEqual(2, content.set_capture.call_count)
-        capture = content.set_capture.call_args.args[0]
-        self.assertEqual("0x2", capture.keywords["address"])
+        self.assertEqual(2, content.set_targets.call_count)
+        self.assertEqual(
+            [{"address": "0x2"}],
+            content.set_targets.call_args.args[0],
+        )
         popover.open.assert_called()
 
 
