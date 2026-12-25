@@ -190,6 +190,26 @@ Notification_Persist = TypedDict(
     },
 )
 
+
+Notification_Throttle_PerApp = TypedDict(
+    "Notification_Throttle_PerApp",
+    {
+        "window_ms": int,
+        "max_count": int,
+    },
+)
+
+
+Notification_Throttle = TypedDict(
+    "Notification_Throttle",
+    {
+        "enabled": bool,
+        "window_ms": int,
+        "max_count": int,
+        "per_app": dict[str, Notification_Throttle_PerApp],
+    },
+)
+
 # Notification configuration
 Notification = TypedDict(
     "Notification",
@@ -212,6 +232,7 @@ Notification = TypedDict(
         "show_timestamp": bool,
         "timestamp_format": str,
         "per_app_limits": dict[str, int],
+        "throttle": Notification_Throttle,
         "transition_type": Reveal_Animations,
         "transition_duration": int,
         "icon_size": int,

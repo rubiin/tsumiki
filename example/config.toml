@@ -100,6 +100,14 @@ dismiss_on_hover = false          # Close the notification when hovered
 play_sound = false                # Play a sound on arrival
 sound_file = "notification4"      # notification1 ... notification10
 
+[modules.notification.throttle]
+enabled = false                   # Rate-limit popups per app within a rolling window
+window_ms = 60000                 # Window length in milliseconds
+max_count = 20                    # Max notifications per app per window
+
+[modules.notification.throttle.per_app]
+# "Spotify" = { window_ms = 30000, max_count = 2 }
+
 [modules.notification.timeout]
 low = 5000
 normal = 10000

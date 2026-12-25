@@ -106,6 +106,8 @@ class NotificationPopup(BaseWindow):
             self.config.get("ignored", _NOTIFICATION_DEFAULTS["ignored"])
         )
         self._ignored_patterns = self._compile_ignored_patterns()
+        # Per-app notification timestamps (monotonic ms) for throttling.
+        self._throttle_history: dict[str, list[int]] = {}
 
         self.persist = self.config.get("persist", _NOTIFICATION_DEFAULTS["persist"])
 
@@ -161,6 +163,49 @@ class NotificationPopup(BaseWindow):
             return False
         return any(pattern.search(app_name) for pattern in self._ignored_patterns)
 
+    def _throttle_config(self) -> dict:
+        """Return the notification throttle config block."""
+        return self.config.get(
+            "throttle", _NOTIFICATION_DEFAULTS.get("throttle", {})
+        )
+
+    def _is_throttled(self, app_name: str) -> bool:
+        """Return True when an app exceeded its notification rate limit."""
+        cfg = self._throttle_config()
+        if not isinstance(cfg, dict) or not cfg.get("enabled", False):
+            return False
+
+        app_name = app_name or ""
+        per_app = cfg.get("per_app", {})
+        if not isinstance(per_app, dict):
+            per_app = {}
+        app_cfg = per_app.get(app_name, {})
+        if not isinstance(app_cfg, dict):
+            app_cfg = {}
+
+        try:
+            window_ms = int(app_cfg.get("window_ms", cfg.get("window_ms", 60000)))
+            max_count = int(app_cfg.get("max_count", cfg.get("max_count", 20)))
+        except (TypeError, ValueError):
+            return False
+
+        if window_ms <= 0 or max_count <= 0:
+            return False
+
+        now_ms = GLib.get_monotonic_time() // 1000
+        cutoff = now_ms - window_ms
+        timestamps = [
+            ts for ts in self._throttle_history.get(app_name, []) if ts > cutoff
+        ]
+
+        if len(timestamps) >= max_count:
+            self._throttle_history[app_name] = timestamps
+            return True
+
+        timestamps.append(now_ms)
+        self._throttle_history[app_name] = timestamps
+        return False
+
     def on_new_notification(self, fabric_notification: Notifications, id):
         notification = fabric_notification.get_notification_from_id(id)
 
@@ -180,6 +225,13 @@ class NotificationPopup(BaseWindow):
                 self._discard_active_notification(target_id)
             if history_target is not None:
                 self._persist_notification(notification)
+            return
+
+        # Throttle noisy apps: suppress new popups, but keep replacements flowing.
+        if target_id is None and self._is_throttled(notification.app_name):
+            logger.debug(
+                f"[Notification] Throttled notification from {notification.app_name}"
+            )
             return
 
         old_box = None

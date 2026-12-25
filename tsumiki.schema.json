@@ -3970,6 +3970,52 @@
                 }
               }
             },
+            "throttle": {
+              "type": "object",
+              "description": "Rate-limit notification popups per app within a rolling time window.",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Enable per-app notification throttling."
+                },
+                "window_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "default": 60000,
+                  "description": "Rolling window length in milliseconds."
+                },
+                "max_count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "default": 20,
+                  "description": "Maximum notifications allowed per app within the window."
+                },
+                "per_app": {
+                  "type": "object",
+                  "description": "Per-app throttle overrides keyed by app name.",
+                  "patternProperties": {
+                    "^.*$": {
+                      "type": "object",
+                      "properties": {
+                        "window_ms": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Rolling window length in milliseconds for this app."
+                        },
+                        "max_count": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Maximum notifications allowed for this app within the window."
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "default": {}
+                }
+              }
+            },
             "max_lines": {
               "type": "integer",
               "description": "Maximum number of lines to show in a notification",
