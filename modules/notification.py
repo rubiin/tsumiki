@@ -1008,6 +1008,7 @@ class NotificationWidget(EventBox, TeardownMixin):
     def on_hover(self, *_):
         self.pause_timeout()
         set_cursor(self, "hand2")
+        self.notification_box.add_style_class("hovered")
 
         if self.config.get(
             "dismiss_on_hover", _NOTIFICATION_DEFAULTS["dismiss_on_hover"]
@@ -1017,6 +1018,7 @@ class NotificationWidget(EventBox, TeardownMixin):
     def on_unhover(self, *_):
         self.resume_timeout()
         set_cursor(self, "arrow")
+        self.notification_box.remove_style_class("hovered")
 
 
 class NotificationRevealer(Revealer, TeardownMixin):
