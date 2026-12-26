@@ -64,8 +64,8 @@ class DateMenuNotification(Box):
         self,
         id: int,
         notification: Notification,
-        on_close=None,
         icon_size: int = APP_ICON_SIZE,
+        on_dismiss=None,
         **kwargs,
     ):
         super().__init__(
@@ -79,21 +79,11 @@ class DateMenuNotification(Box):
 
         self._notification = notification
         self._id = id
+        self._on_dismiss = on_dismiss
 
         title = self._notification.summary or notification.app_name
 
-        # A grouped row clears the whole deck instead of a single entry.
-        style_classes = ["close-button"]
-        tooltip_text = None
-        if on_close is not None:
-            style_classes.append("group-clear-button")
-            tooltip_text = _("widget.date_time.clear_group")
-
-        self.close_button = close_button(
-            on_close or self.remove_notification,
-            tooltip_text=tooltip_text,
-            style_classes=style_classes,
-        )
+        self.close_button = close_button(self.remove_notification)
 
         header_row = header(
             leading=[
@@ -162,6 +152,9 @@ class DateMenuNotification(Box):
         )
 
     def remove_notification(self, *_):
+        if self._on_dismiss is not None:
+            self._on_dismiss()
+            return
         notification_service.remove_notification(self._id)
         # A count handler may have already reloaded the list, destroying this row.
         if self.get_parent() is not None:
@@ -172,6 +165,7 @@ class DateNotificationMenu(Box):
     """A menu to display the date and time information."""
 
     NUM_STACKED_NOTIFICATIONS = 3
+    _CARD_CLOSE_ANIMATION_MS = 200
 
     def __init__(
         self,
@@ -494,6 +488,52 @@ class DateNotificationMenu(Box):
             else get_text_icon("trash.empty")
         )
 
+    def _build_dismissible_card(
+        self,
+        notification: Notification,
+        *,
+        on_dismissed=None,
+        **card_kwargs,
+    ):
+        """Build a card whose revealer collapses before removing it from history."""
+        notification_id = self._notification_id(notification) or 0
+        revealer = Revealer(
+            child_revealed=True,
+            transition_type="slide_up",
+            transition_duration=self._CARD_CLOSE_ANIMATION_MS,
+        )
+        closing = False
+        removed = False
+
+        def dismiss(*_):
+            nonlocal closing
+            if closing:
+                return
+            closing = True
+            revealer.set_reveal_child(False)
+
+        card = DateMenuNotification(
+            notification=notification,
+            id=notification_id,
+            icon_size=self.notification_icon_size,
+            on_dismiss=dismiss,
+            **card_kwargs,
+        )
+        surface = EventBox(child=card)
+        revealer.add(surface)
+
+        def on_child_revealed(*_):
+            nonlocal removed
+            if closing and not removed and not revealer.get_child_revealed():
+                removed = True
+                if on_dismissed is not None:
+                    on_dismissed()
+                else:
+                    notification_service.remove_notification(notification_id)
+
+        revealer.connect("notify::child-revealed", on_child_revealed)
+        return revealer, surface, card
+
     def _bake_group_deck(
         self,
         app_name: str,
@@ -501,12 +541,9 @@ class DateNotificationMenu(Box):
     ) -> ListBoxRow:
         """Create one collapsible deck row for a single app group."""
         if len(notifications) == 1:
-            single_notification = DateMenuNotification(
-                notification=notifications[0],
-                id=self._notification_id(notifications[0]) or 0,
-                icon_size=self.notification_icon_size,
+            revealer, hover_surface, single_notification = self._build_dismissible_card(
+                notifications[0]
             )
-            hover_surface = EventBox(child=single_notification)
             hover_surface.connect(
                 "enter-notify-event",
                 lambda *_: single_notification.add_style_class("group-hovered"),
@@ -520,7 +557,7 @@ class DateNotificationMenu(Box):
                 selectable=False,
                 activatable=False,
                 name="notification-group-row",
-                child=hover_surface,
+                child=revealer,
             )
 
         expanded = self._app_expand_state.get(app_name, False)
@@ -550,14 +587,21 @@ class DateNotificationMenu(Box):
             on_toggle=_toggle_group,
             on_close=_close_group,
         )
-        top_notification = DateMenuNotification(
-            notification=notifications[0],
-            id=self._notification_id(notifications[0]) or 0,
-            style_classes="notification-group-top",
-            on_close=_close_group,
-            icon_size=self.notification_icon_size,
+        top_id = self._notification_id(notifications[0]) or 0
+
+        def _dismiss_top(*_):
+            if self._app_expand_state.get(app_name, False):
+                notification_service.remove_notification(top_id)
+            else:
+                _close_group()
+
+        top_revealer, top_notification_surface, top_notification = (
+            self._build_dismissible_card(
+                notifications[0],
+                on_dismissed=_dismiss_top,
+                style_classes="notification-group-top",
+            )
         )
-        top_notification_surface = EventBox(child=top_notification)
         top_notification_surface.connect(
             "enter-notify-event",
             lambda *_: top_notification.add_style_class("group-hovered"),
@@ -575,11 +619,11 @@ class DateNotificationMenu(Box):
             name="notification-group-collapsed-stack",
             orientation="v",
             spacing=0,
-            children=(top_notification_surface, peek_box),
+            children=(top_revealer, peek_box),
         )
         revealer = Revealer(
             child=self._build_group_items(notifications[1:]),
-            reveal_child=expanded,
+            child_revealed=expanded,
             transition_type="slide_down",
             transition_duration=600,
         )
@@ -634,6 +678,7 @@ class DateNotificationMenu(Box):
         # Shares the shared builder; the name keeps the group-deck styling.
         close_all_button = close_button(
             on_close,
+            tooltip_text=_("widget.date_time.clear_group"),
             name="notification-group-close-all-button",
         )
 
@@ -680,12 +725,7 @@ class DateNotificationMenu(Box):
 
     def _build_group_items(self, notifications: list[Notification]) -> Box:
         def _wrap(notification: Notification):
-            card = DateMenuNotification(
-                notification=notification,
-                id=self._notification_id(notification) or 0,
-                icon_size=self.notification_icon_size,
-            )
-            surface = EventBox(child=card)
+            revealer, surface, card = self._build_dismissible_card(notification)
             surface.connect(
                 "enter-notify-event",
                 lambda *_: card.add_style_class("group-hovered"),
@@ -694,7 +734,7 @@ class DateNotificationMenu(Box):
                 "leave-notify-event",
                 lambda *_: card.remove_style_class("group-hovered"),
             )
-            return surface
+            return revealer
 
         return Box(
             name="notification-group-items",
