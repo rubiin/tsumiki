@@ -290,8 +290,10 @@
       }
 
       #date_time-menu #notification-group-header {
-        padding: variable.$padding;
+        padding: variable.$padding variable.$modules-notification-padding_x;
         margin-bottom: 8px;
+        border-left: 1px solid transparent;
+        border-right: 1px solid transparent;
 
         .notification-group-title {
           font-size: 0.95em;
