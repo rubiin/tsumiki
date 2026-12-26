@@ -342,9 +342,8 @@ class Popover(Widget):
                         )
                     else:
                         layer_x = (
-                            (monitor_geometry.width - toplevel_allocation.width) / 2
-                            + relative_x
-                        )
+                            monitor_geometry.width - toplevel_allocation.width
+                        ) / 2 + relative_x
 
                     if anchored_bottom and not anchored_top:
                         layer_y = (
@@ -356,9 +355,8 @@ class Popover(Widget):
                         layer_y = relative_y
                     else:
                         layer_y = (
-                            (monitor_geometry.height - toplevel_allocation.height) / 2
-                            + relative_y
-                        )
+                            monitor_geometry.height - toplevel_allocation.height
+                        ) / 2 + relative_y
 
         widget_x = layer_x
         if widget_x is None:

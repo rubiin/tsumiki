@@ -236,13 +236,8 @@
             0 10px 22px -14px color.adjust(theme.$background-dark, $alpha: -0.25);
         }
 
-        #datemenu-notification-box {
-          transition: background-color 150ms ease-in-out;
 
-          &:hover {
-            background-color: color.mix(theme.$background-main, theme.$surface-highlight, 85%);
-          }
-        }
+
 
         // Collapsed-group clear cross: destructive action, red hover
         // (matches #notification-group-close-all-button in the expanded header)
@@ -250,6 +245,15 @@
           &:hover {
             background-color: theme.$accent-red;
           }
+        }
+      }
+
+      #date_time-menu #datemenu-notification-box {
+        transition: background-color 150ms ease-in-out;
+
+        &:hover,
+        &.group-hovered {
+          background-color: color.mix(theme.$background-main, theme.$surface-highlight, 85%);
         }
       }
 

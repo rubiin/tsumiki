@@ -165,9 +165,7 @@ class NotificationPopup(BaseWindow):
 
     def _throttle_config(self) -> dict:
         """Return the notification throttle config block."""
-        return self.config.get(
-            "throttle", _NOTIFICATION_DEFAULTS.get("throttle", {})
-        )
+        return self.config.get("throttle", _NOTIFICATION_DEFAULTS.get("throttle", {}))
 
     def _is_throttled(self, app_name: str) -> bool:
         """Return True when an app exceeded its notification rate limit."""

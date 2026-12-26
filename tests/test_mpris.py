@@ -69,7 +69,6 @@ class MprisPlayerSafetyTest(unittest.TestCase):
             self.assertEqual(player.album, "")
             raw.get_property.assert_not_called()
 
-
     def test_variant_metadata_does_not_crash_membership_check(self):
         from gi.repository import GLib
 

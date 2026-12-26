@@ -786,9 +786,7 @@ class DockPresentationMixin:
         if isinstance(configured, bool):
             return configured
         return bool(
-            self.config.get(
-                "preview_apps", _DOCK_DEFAULTS.get("preview_apps", True)
-            )
+            self.config.get("preview_apps", _DOCK_DEFAULTS.get("preview_apps", True))
         )
 
     def _preview_max_size(self) -> tuple[int, int]:

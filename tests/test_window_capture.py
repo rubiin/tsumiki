@@ -56,9 +56,7 @@ class BuildPreviewImageTest(unittest.TestCase):
         return row * rows * columns
 
     def test_pixels_are_converted_to_rgb(self):
-        image = build_preview_image(
-            self._bgra_pixels(1, 1), 1, 1, 4, 0
-        )
+        image = build_preview_image(self._bgra_pixels(1, 1), 1, 1, 4, 0)
         self.assertEqual(image.mode, "RGB")
         self.assertEqual(image.getpixel((0, 0)), (255, 0, 0))
 
@@ -96,9 +94,7 @@ class PickWindowTest(unittest.TestCase):
         self.assertEqual(chosen, WindowInfo("0x2"))
 
     def test_app_id_matches_before_title_and_substring(self):
-        chosen = pick_window(
-            self.windows, app_id="vlc", title="Downloads - Dolphin"
-        )
+        chosen = pick_window(self.windows, app_id="vlc", title="Downloads - Dolphin")
         self.assertEqual(chosen.address, "0x2")
 
     def test_title_and_substring_fallbacks(self):
@@ -153,9 +149,7 @@ class AsyncCaptureTest(unittest.TestCase):
         error = mock.Mock()
         failure = RuntimeError("No active window")
         with (
-            mock.patch.object(
-                self.service, "capture_window_sync", side_effect=failure
-            ),
+            mock.patch.object(self.service, "capture_window_sync", side_effect=failure),
             mock.patch("services.window_capture.blocking_thread") as thread,
             mock.patch(
                 "services.window_capture.GLib.idle_add",
