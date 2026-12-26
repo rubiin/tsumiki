@@ -505,8 +505,6 @@ class NotificationWidget(EventBox, TeardownMixin):
             self.on_close_button_clicked,
             tooltip_text="Dismiss notification",
         )
-        self.close_button.set_opacity(0.0)
-        self.close_button.set_sensitive(False)
         trailing.append(self.close_button)
 
         return header(
@@ -1010,9 +1008,6 @@ class NotificationWidget(EventBox, TeardownMixin):
     def on_hover(self, *_):
         self.pause_timeout()
         set_cursor(self, "hand2")
-        if hasattr(self, "close_button"):
-            self.close_button.set_opacity(1.0)
-            self.close_button.set_sensitive(True)
 
         if self.config.get(
             "dismiss_on_hover", _NOTIFICATION_DEFAULTS["dismiss_on_hover"]
@@ -1022,9 +1017,6 @@ class NotificationWidget(EventBox, TeardownMixin):
     def on_unhover(self, *_):
         self.resume_timeout()
         set_cursor(self, "arrow")
-        if hasattr(self, "close_button"):
-            self.close_button.set_opacity(0.0)
-            self.close_button.set_sensitive(False)
 
 
 class NotificationRevealer(Revealer, TeardownMixin):
