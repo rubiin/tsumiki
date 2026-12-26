@@ -235,17 +235,6 @@
             0 0 0 1px color.adjust(theme.$accent-purple, $alpha: -0.72),
             0 10px 22px -14px color.adjust(theme.$background-dark, $alpha: -0.25);
         }
-
-
-
-
-        // Collapsed-group clear cross: destructive action, red hover
-        // (matches #notification-group-close-all-button in the expanded header)
-        #close-button.group-clear-button {
-          &:hover {
-            background-color: theme.$accent-red;
-          }
-        }
       }
 
       #date_time-menu #datemenu-notification-box {
