@@ -83,7 +83,8 @@
 
       .header {
         margin-bottom: variable.$spacing;
-        margin-right: variable.$spacing;
+        margin-left: variable.$spacing-xs;
+        margin-right: variable.$spacing-xs;
 
         label {
           @extend %smaller;
@@ -188,6 +189,7 @@
     @at-root {
       #date_time-menu .notification-scrollable {
         #notification-list {
+          margin-left: variable.$spacing;
           margin-right: variable.$spacing;
         }
 

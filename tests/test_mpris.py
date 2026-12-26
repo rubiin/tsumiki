@@ -70,6 +70,102 @@ class MprisPlayerSafetyTest(unittest.TestCase):
             raw.get_property.assert_not_called()
 
 
+    def test_variant_metadata_does_not_crash_membership_check(self):
+        from gi.repository import GLib
+
+        raw = mock.Mock()
+        raw.get_property.side_effect = lambda name, *a: {
+            "player-instance": "vivaldi.instance4312",
+            "source": 1,
+            "metadata": GLib.Variant(
+                "a{sv}",
+                {
+                    "mpris:artUrl": GLib.Variant("s", "file:///tmp/art.png"),
+                    "mpris:length": GLib.Variant("x", 123),
+                },
+            ),
+            "playback_status": 0,
+            "shuffle": False,
+            "loop_status": 0,
+            "can_go_next": True,
+            "can_go_previous": True,
+            "can_seek": True,
+            "can_pause": True,
+            "position": 0,
+            "player-name": "vivaldi",
+        }.get(name)
+        raw.get_title.return_value = "Title"
+        raw.get_artist.return_value = "Artist"
+        raw.get_album.return_value = "Album"
+        raw.connect.return_value = 1
+
+        with (
+            mock.patch("services.mpris.GLib") as glib,
+            mock.patch("services.mpris._player_has_owner", return_value=True),
+        ):
+            glib.PRIORITY_DEFAULT_IDLE = 200
+            glib.idle_add.side_effect = lambda cb, *args, **kw: (cb(*args), 1)[1]
+            player = MprisPlayer(raw)
+
+            self.assertEqual(player.arturl, "file:///tmp/art.png")
+            self.assertEqual(player.length, 123)
+            self.assertEqual(player.metadata["mpris:artUrl"], "file:///tmp/art.png")
+
+
+@unittest.skipUnless(HAS_PLAYERCTL, "Playerctl bindings unavailable")
+class MprisOwnerCheckTest(unittest.TestCase):
+    """The ownership check must use the DBus NameHasOwner call."""
+
+    def test_player_has_owner_checks_bus_name_via_dbus(self):
+        from gi.repository import Playerctl
+
+        from services.mpris import _player_has_owner
+
+        raw = mock.Mock()
+        raw.get_property.side_effect = lambda name: {
+            "player-instance": "vivaldi.instance4312",
+            "source": Playerctl.Source.DBUS_SESSION,
+        }[name]
+
+        conn = mock.Mock(spec=["call_sync"])
+        result = mock.Mock()
+        result.unpack.return_value = (True,)
+        conn.call_sync.return_value = result
+
+        with mock.patch("services.mpris.Gio.bus_get_sync", return_value=conn):
+            alive = _player_has_owner(raw)
+
+        self.assertTrue(alive)
+        conn.call_sync.assert_called_once()
+        args = conn.call_sync.call_args.args
+        self.assertEqual(args[2], "org.freedesktop.DBus")
+        self.assertEqual(args[3], "NameHasOwner")
+        self.assertEqual(
+            args[4].unpack()[0], "org.mpris.MediaPlayer2.vivaldi.instance4312"
+        )
+
+    def test_player_has_owner_returns_false_when_name_missing(self):
+        from gi.repository import Playerctl
+
+        from services.mpris import _player_has_owner
+
+        raw = mock.Mock()
+        raw.get_property.side_effect = lambda name: {
+            "player-instance": "stale",
+            "source": Playerctl.Source.DBUS_SESSION,
+        }[name]
+
+        conn = mock.Mock(spec=["call_sync"])
+        result = mock.Mock()
+        result.unpack.return_value = (False,)
+        conn.call_sync.return_value = result
+
+        with mock.patch("services.mpris.Gio.bus_get_sync", return_value=conn):
+            alive = _player_has_owner(raw)
+
+        self.assertFalse(alive)
+
+
 @unittest.skipUnless(HAS_PLAYERCTL, "Playerctl bindings unavailable")
 class MprisCoalescingTest(unittest.TestCase):
     """One player signal must cost one main-loop wakeup and one ``changed``.

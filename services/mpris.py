@@ -39,7 +39,19 @@ def _player_has_owner(player: Playerctl.Player) -> bool:
     )
     try:
         connection = Gio.bus_get_sync(bus_type, None)
-        return connection.name_has_owner(f"org.mpris.MediaPlayer2.{instance}")
+        bus_name = f"org.mpris.MediaPlayer2.{instance}"
+        result = connection.call_sync(
+            "org.freedesktop.DBus",
+            "/org/freedesktop/DBus",
+            "org.freedesktop.DBus",
+            "NameHasOwner",
+            GLib.Variant("(s)", (bus_name,)),
+            GLib.VariantType("(b)"),
+            Gio.DBusCallFlags.NONE,
+            -1,
+            None,
+        )
+        return bool(result.unpack()[0])
     except Exception:
         return False
 
@@ -218,7 +230,13 @@ class MprisPlayer(Service):
     def metadata(self) -> dict:
         if not self._player_alive():
             return {}
-        return self._player.get_property("metadata")  # type: ignore
+        metadata = self._player.get_property("metadata")  # type: ignore
+        if metadata is None:
+            return {}
+        try:
+            return dict(metadata)
+        except Exception:
+            return {}
 
     @Property(str or None, "readable")
     def arturl(self) -> str | None:
