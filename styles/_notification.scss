@@ -143,8 +143,21 @@ $hover-transition: background 0.15s ease-in-out;
 }
 
 #notification-eventbox {
+  &:hover #notification,
+  #notification.hovered {
+    background-color: color.mix(theme.$background-alt, theme.$surface-highlight, 85%);
+    background-image: none;
+  }
+
   #notification {
     @extend %notification_widget;
+    transition:
+      border variable.$duration-fast variable.$ease-standard,
+      background-color 150ms ease-in-out;
+    box-shadow:
+      0 0 0 1px color.change(theme.$general-shadow-color, $alpha: 0.3),
+      0 1px 3px 1px color.change(theme.$general-shadow-color, $alpha: 0.7),
+      0 2px 6px 2px color.change(theme.$general-shadow-color, $alpha: 0.3);
   }
 }
 
