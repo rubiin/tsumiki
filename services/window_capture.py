@@ -106,9 +106,7 @@ def build_preview_image(
     from PIL import Image
 
     mode, raw_mode = wl_format_to_pillow(fmt)
-    image = Image.frombuffer(
-        mode, (width, height), data, "raw", raw_mode, stride, 1
-    )
+    image = Image.frombuffer(mode, (width, height), data, "raw", raw_mode, stride, 1)
     if flags & 1:
         image = image.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
     image = image.convert("RGB")
@@ -120,9 +118,7 @@ def build_preview_image(
             and max_height > 0
             and (image.width > max_width or image.height > max_height)
         ):
-            image.thumbnail(
-                (max_width, max_height), Image.Resampling.LANCZOS
-            )
+            image.thumbnail((max_width, max_height), Image.Resampling.LANCZOS)
     return image
 
 
@@ -284,8 +280,9 @@ class WindowCaptureService(SingletonService):
             registry = self._registry
             self._pump(
                 self._display,
-                lambda: registry.wl_shm is not None
-                and registry.export_manager is not None,
+                lambda: (
+                    registry.wl_shm is not None and registry.export_manager is not None
+                ),
                 "Wayland globals",
             )
             self._wl_shm = registry.wl_shm
@@ -307,9 +304,7 @@ class WindowCaptureService(SingletonService):
 
         if not app_id and not title and not match:
             active = _hyprctl_json("activewindow")
-            window = (
-                _window_from_client(active) if isinstance(active, dict) else None
-            )
+            window = _window_from_client(active) if isinstance(active, dict) else None
             if window is None:
                 raise RuntimeError("No active window")
             return window

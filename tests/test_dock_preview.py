@@ -113,9 +113,7 @@ class DockPreviewWiringTest(unittest.TestCase):
         button.add_events.assert_called_once_with(
             Gdk.EventMask.ENTER_NOTIFY_MASK | Gdk.EventMask.LEAVE_NOTIFY_MASK
         )
-        signals = {
-            call.args[0]: call.args[1] for call in button.connect.call_args_list
-        }
+        signals = {call.args[0]: call.args[1] for call in button.connect.call_args_list}
         self.assertIn("enter-notify-event", signals)
         self.assertIn("leave-notify-event", signals)
         bar._show_preview = mock.Mock()
@@ -167,9 +165,7 @@ class DockPreviewPopupTest(unittest.TestCase):
         targets = [{"address": "0xabc", "title": "A"}]
         with (
             mock.patch("shared.popover.Popover") as popover_cls,
-            mock.patch(
-                "shared.window_preview.WindowPreviewPopover"
-            ) as content_cls,
+            mock.patch("shared.window_preview.WindowPreviewPopover") as content_cls,
             mock.patch.object(dock_module, "window_capture_service") as service,
         ):
             bar._show_preview(button, targets)

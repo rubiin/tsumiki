@@ -506,12 +506,21 @@ class DateNotificationMenu(Box):
                 id=self._notification_id(notifications[0]) or 0,
                 icon_size=self.notification_icon_size,
             )
+            hover_surface = EventBox(child=single_notification)
+            hover_surface.connect(
+                "enter-notify-event",
+                lambda *_: single_notification.add_style_class("group-hovered"),
+            )
+            hover_surface.connect(
+                "leave-notify-event",
+                lambda *_: single_notification.remove_style_class("group-hovered"),
+            )
             return ListBoxRow(
                 visible=True,
                 selectable=False,
                 activatable=False,
                 name="notification-group-row",
-                child=single_notification,
+                child=hover_surface,
             )
 
         expanded = self._app_expand_state.get(app_name, False)
@@ -548,12 +557,25 @@ class DateNotificationMenu(Box):
             on_close=_close_group,
             icon_size=self.notification_icon_size,
         )
+        top_notification_surface = EventBox(child=top_notification)
+        top_notification_surface.connect(
+            "enter-notify-event",
+            lambda *_: top_notification.add_style_class("group-hovered"),
+        )
+        top_notification_surface.connect(
+            "leave-notify-event",
+            lambda *_: (
+                None
+                if not self._app_expand_state.get(app_name, False)
+                else top_notification.remove_style_class("group-hovered")
+            ),
+        )
         peek_box = self._build_group_peek(len(notifications), expanded)
         collapsed_stack = Box(
             name="notification-group-collapsed-stack",
             orientation="v",
             spacing=0,
-            children=(top_notification, peek_box),
+            children=(top_notification_surface, peek_box),
         )
         revealer = Revealer(
             child=self._build_group_items(notifications[1:]),
@@ -574,10 +596,20 @@ class DateNotificationMenu(Box):
         click_surface = EventBox()
         click_surface.add(deck)
 
+        def _on_group_enter(*_):
+            if not self._app_expand_state.get(app_name, False):
+                top_notification.add_style_class("group-hovered")
+
+        def _on_group_leave(*_):
+            top_notification.remove_style_class("group-hovered")
+
         def _on_group_press(*_):
             if not self._app_expand_state.get(app_name, False):
                 _toggle_group()
+                top_notification.remove_style_class("group-hovered")
 
+        click_surface.connect("enter-notify-event", _on_group_enter)
+        click_surface.connect("leave-notify-event", _on_group_leave)
         click_surface.connect("button-press-event", _on_group_press)
 
         return ListBoxRow(
@@ -647,18 +679,28 @@ class DateNotificationMenu(Box):
         )
 
     def _build_group_items(self, notifications: list[Notification]) -> Box:
+        def _wrap(notification: Notification):
+            card = DateMenuNotification(
+                notification=notification,
+                id=self._notification_id(notification) or 0,
+                icon_size=self.notification_icon_size,
+            )
+            surface = EventBox(child=card)
+            surface.connect(
+                "enter-notify-event",
+                lambda *_: card.add_style_class("group-hovered"),
+            )
+            surface.connect(
+                "leave-notify-event",
+                lambda *_: card.remove_style_class("group-hovered"),
+            )
+            return surface
+
         return Box(
             name="notification-group-items",
             orientation="v",
             spacing=8,
-            children=tuple(
-                DateMenuNotification(
-                    notification=notification,
-                    id=self._notification_id(notification) or 0,
-                    icon_size=self.notification_icon_size,
-                )
-                for notification in notifications
-            ),
+            children=tuple(_wrap(notification) for notification in notifications),
         )
 
     def _load_next_batch(self):
