@@ -4,7 +4,7 @@ import unittest
 from unittest import mock
 
 from shared.widget_container import ButtonWidget
-from widgets.weather import WeatherWidget
+from widgets.weather import WeatherMenu, WeatherWidget
 
 
 def build_widget(**config) -> dict[str, mock.Mock]:
@@ -38,6 +38,20 @@ def build_widget(**config) -> dict[str, mock.Mock]:
         "label": label,
         "revealer": revealer,
     }
+
+
+class WeatherForecastGridAlignmentTest(unittest.TestCase):
+    """The hourly grid is centered within the weather menu."""
+
+    def test_hourly_forecast_grid_is_center_aligned(self):
+        with (
+            mock.patch.object(WeatherMenu, "_add_delayed_repeater"),
+            mock.patch("widgets.weather.weather_service"),
+        ):
+            menu = WeatherMenu(config={})
+
+        self.addCleanup(menu.destroy)
+        self.assertEqual("center", menu.forecast_box.get_halign().value_nick)
 
 
 class WeatherLabelRevealTest(unittest.TestCase):

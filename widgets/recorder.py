@@ -100,5 +100,6 @@ class RecorderWidget(ButtonWidget):
             self.container_box,
             160,
             16,
+            owner=self,
             timer_key=self._RECORDER_FADE_TIMER,
         )

@@ -277,6 +277,7 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
         # Create a grid to display the hourly forecast
         self.forecast_box = Grid(
             column_spacing=20,
+            h_align="center",
             name="weather-grid",
         )
 
@@ -332,6 +333,7 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
             self.title_box,
             200,
             16,
+            owner=self,
             timer_key=self._WEATHER_FADE_TIMER,
         )
 
@@ -604,6 +606,7 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
             self.weather_label,
             200,
             16,
+            owner=self,
             timer_key=self._PANEL_WEATHER_FADE_TIMER,
         )
 
