@@ -31,44 +31,9 @@ MODIFIER_ORDER = (
     ("super", "Super"),
 )
 
-KEY_MAP = {
-    **{f"KEY_{chr(c)}": chr(c) for c in range(ord("A"), ord("Z") + 1)},
-    **{f"KEY_{n}": str(n) for n in range(10)},
-    "KEY_SPACE": "Space",
-    "KEY_ENTER": "Enter",
-    "KEY_KPENTER": "Enter",
-    "KEY_TAB": "Tab",
-    "KEY_BACKSPACE": "Backspace",
-    "KEY_ESC": "Esc",
-    "KEY_UP": "↑",
-    "KEY_DOWN": "↓",
-    "KEY_LEFT": "←",
-    "KEY_RIGHT": "→",
-    "KEY_MINUS": "-",
-    "KEY_EQUAL": "=",
-    "KEY_LEFTBRACE": "[",
-    "KEY_RIGHTBRACE": "]",
-    "KEY_SEMICOLON": ";",
-    "KEY_APOSTROPHE": "'",
-    "KEY_GRAVE": "`",
-    "KEY_BACKSLASH": "\\",
-    "KEY_COMMA": ",",
-    "KEY_DOT": ".",
-    "KEY_SLASH": "/",
-    "KEY_CAPSLOCK": "Caps Lock",
-    "KEY_PAGEUP": "PgUp",
-    "KEY_PAGEDOWN": "PgDown",
-    "KEY_INSERT": "Ins",
-    "KEY_DELETE": "Del",
-    "KEY_HOME": "Home",
-    "KEY_END": "End",
-    **{f"KEY_F{n}": f"F{n}" for n in range(1, 13)},
-}
-
-CHAR_MAP = {
-    **{f"KEY_{c}": c.lower() for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"},
-    **{f"KEY_{n}": str(n) for n in range(10)},
-    "KEY_SPACE": " ",
+_LETTERS = tuple("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+_DIGITS = tuple("0123456789")
+_SYMBOL_UNSHIFTED = {
     "KEY_MINUS": "-",
     "KEY_EQUAL": "=",
     "KEY_LEFTBRACE": "[",
@@ -81,9 +46,7 @@ CHAR_MAP = {
     "KEY_DOT": ".",
     "KEY_SLASH": "/",
 }
-
-SHIFT_CHAR_MAP = {
-    **{f"KEY_{c}": c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"},
+_SYMBOL_SHIFTED = {
     "KEY_0": ")",
     "KEY_1": "!",
     "KEY_2": "@",
@@ -105,6 +68,42 @@ SHIFT_CHAR_MAP = {
     "KEY_COMMA": "<",
     "KEY_DOT": ">",
     "KEY_SLASH": "?",
+}
+
+KEY_MAP = {
+    **{f"KEY_{c}": c for c in _LETTERS},
+    **{f"KEY_{n}": n for n in _DIGITS},
+    "KEY_SPACE": "Space",
+    "KEY_ENTER": "Enter",
+    "KEY_KPENTER": "Enter",
+    "KEY_TAB": "Tab",
+    "KEY_BACKSPACE": "Backspace",
+    "KEY_ESC": "Esc",
+    "KEY_UP": "↑",
+    "KEY_DOWN": "↓",
+    "KEY_LEFT": "←",
+    "KEY_RIGHT": "→",
+    **_SYMBOL_UNSHIFTED,
+    "KEY_CAPSLOCK": "Caps Lock",
+    "KEY_PAGEUP": "PgUp",
+    "KEY_PAGEDOWN": "PgDown",
+    "KEY_INSERT": "Ins",
+    "KEY_DELETE": "Del",
+    "KEY_HOME": "Home",
+    "KEY_END": "End",
+    **{f"KEY_F{n}": f"F{n}" for n in range(1, 13)},
+}
+
+CHAR_MAP = {
+    **{f"KEY_{c}": c.lower() for c in _LETTERS},
+    **{f"KEY_{n}": n for n in _DIGITS},
+    "KEY_SPACE": " ",
+    **_SYMBOL_UNSHIFTED,
+}
+
+SHIFT_CHAR_MAP = {
+    **{f"KEY_{c}": c for c in _LETTERS},
+    **_SYMBOL_SHIFTED,
 }
 
 MODIFIER_KEYS = {

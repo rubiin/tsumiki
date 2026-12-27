@@ -8,7 +8,56 @@ from utils.i18n import _
 from .widget_container import ButtonWidget
 
 
-class CommandSwitcher(ButtonWidget):
+class _StateToggleButton(ButtonWidget):
+    """Shared UI state machine for two-state toggle buttons."""
+
+    def _init_toggle_ui(
+        self,
+        *,
+        enabled_icon: str,
+        disabled_icon: str,
+        label=True,
+        tooltip=True,
+        style_classes="",
+    ):
+        self.add_style_class(style_classes)
+        self.enabled_icon = enabled_icon
+        self.disabled_icon = disabled_icon
+        self.label = label
+        self.tooltip = tooltip
+        self.label_format = self.config.get("label_format", "{state}")
+        self.add_formatted_label(self.label_format, enabled_icon, state="")
+        self._changes = ChangeCache()
+
+    def _connect_toggle_ui(self):
+        bulk_connect(
+            self,
+            {
+                "clicked": self.on_click,
+                "map": self._update_ui,
+            },
+        )
+
+    def _render_toggle_state(self, active: bool, tooltip_text: str | None = None):
+        self._changes.apply(
+            "active", active, lambda value: self.toggle_css_class("active", value)
+        )
+
+        label = _("common.enabled") if active else _("common.disabled")
+        icon = self.enabled_icon if active else self.disabled_icon
+        # Keyed on icon *and* state: hypridle passes one glyph for both states,
+        # so an icon-only key would skip the text when just the state flips.
+        self._changes.apply(
+            "panel",
+            (icon, label if self.label else ""),
+            lambda value: self.refresh_formatted_label(value[0], state=value[1]),
+        )
+
+        if self.tooltip and self.tooltips_enabled and tooltip_text is not None:
+            self._changes.apply("tooltip", tooltip_text, self.set_tooltip_text)
+
+
+class CommandSwitcher(_StateToggleButton):
     """A button widget to toggle a command; useful for two-state services."""
 
     def __init__(
@@ -40,28 +89,18 @@ class CommandSwitcher(ButtonWidget):
             self.command_available = False
             logger.warning(f"[{name}] Command not found: {e}")
 
-        self.add_style_class(style_classes)
-
-        self.enabled_icon = enabled_icon
-        self.disabled_icon = disabled_icon
-        self.label = label
-        self.tooltip = tooltip
-
-        self.label_format = self.config.get("label_format", "{state}")
-        self.add_formatted_label(self.label_format, enabled_icon, state="")
+        self._init_toggle_ui(
+            enabled_icon=enabled_icon,
+            disabled_icon=disabled_icon,
+            label=label,
+            tooltip=tooltip,
+            style_classes=style_classes,
+        )
 
         # The 1 Hz tick re-applies unchanged state otherwise, and each apply
         # invalidates style or re-renders a label.
-        self._changes = ChangeCache()
         self._add_repeater(1000, self._update_ui)
-
-        bulk_connect(
-            self,
-            {
-                "clicked": self.on_click,
-                "map": self._update_ui,
-            },
-        )
+        self._connect_toggle_ui()
         self._update_ui()
 
     def on_click(self, *_args):
@@ -83,34 +122,17 @@ class CommandSwitcher(ButtonWidget):
         is_running = (
             helpers.is_app_running(self.command) if self.command_available else False
         )
-
-        self._changes.apply(
-            "active", is_running, lambda value: self.toggle_css_class("active", value)
-        )
-
         label = _("common.enabled") if is_running else _("common.disabled")
-
-        icon = self.enabled_icon if is_running else self.disabled_icon
-        # Keyed on icon *and* state: hypridle passes one glyph for both states,
-        # so an icon-only key would skip the text when just the state flips.
-        self._changes.apply(
-            "panel",
-            (icon, label if self.label else ""),
-            lambda value: self.refresh_formatted_label(value[0], state=value[1]),
-        )
-
-        if self.tooltip and self.tooltips_enabled:
-            if self.command_available:
-                tooltip = f"{self.command} {label.lower()}"
-            else:
-                missing = _("common.not_found", default="not found")
-                tooltip = f"{self.command}: {missing}"
-            self._changes.apply("tooltip", tooltip, self.set_tooltip_text)
-
+        if self.command_available:
+            tooltip = f"{self.command} {label.lower()}"
+        else:
+            missing = _("common.not_found", default="not found")
+            tooltip = f"{self.command}: {missing}"
+        self._render_toggle_state(is_running, tooltip)
         return True
 
 
-class CaffeineSwitcher(ButtonWidget):
+class CaffeineSwitcher(_StateToggleButton):
     """A two-state button backed by the caffeine idle inhibitor service."""
 
     def __init__(
@@ -131,27 +153,15 @@ class CaffeineSwitcher(ButtonWidget):
             **kwargs,
         )
 
-        self.add_style_class(style_classes)
-
-        self.enabled_icon = enabled_icon
-        self.disabled_icon = disabled_icon
-        self.label = label
-        self.tooltip = tooltip
-
-        self.label_format = self.config.get("label_format", "{state}")
-        self.add_formatted_label(self.label_format, enabled_icon, state="")
-
-        self._changes = ChangeCache()
-        self._register_handlers(self.service, {"notify::active": self._update_ui})
-
-        bulk_connect(
-            self,
-            {
-                "clicked": self.on_click,
-                "map": self._update_ui,
-            },
+        self._init_toggle_ui(
+            enabled_icon=enabled_icon,
+            disabled_icon=disabled_icon,
+            label=label,
+            tooltip=tooltip,
+            style_classes=style_classes,
         )
-
+        self._register_handlers(self.service, {"notify::active": self._update_ui})
+        self._connect_toggle_ui()
         self._update_ui()
 
     def on_click(self, *_args):
@@ -165,21 +175,7 @@ class CaffeineSwitcher(ButtonWidget):
             return True
 
         active = bool(self.service.active)
-
-        self._changes.apply(
-            "active", active, lambda value: self.toggle_css_class("active", value)
-        )
-
         label = _("common.enabled") if active else _("common.disabled")
-        icon = self.enabled_icon if active else self.disabled_icon
-        self._changes.apply(
-            "panel",
-            (icon, label if self.label else ""),
-            lambda value: self.refresh_formatted_label(value[0], state=value[1]),
-        )
-
-        if self.tooltip and self.tooltips_enabled:
-            tooltip = f"{self.switcher_name} {label.lower()}"
-            self._changes.apply("tooltip", tooltip, self.set_tooltip_text)
-
+        tooltip = f"{self.switcher_name} {label.lower()}"
+        self._render_toggle_state(active, tooltip)
         return True

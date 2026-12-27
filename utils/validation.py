@@ -231,7 +231,7 @@ def _validate_indexed_reference(
     id like ``"2024"`` still resolves.
     """
     if not isinstance(collection, list):
-        raise TypeError(f"{collection_name} must be an array")
+        raise ValueError(f"{collection_name} must be an array")
 
     supports_id_lookup = collection_name in (
         "collapsible group",
