@@ -220,20 +220,7 @@ class TodoistStore:
         return depth
 
     def descendant_ids(self, todo_id: str) -> set[str]:
-        result: set[str] = set()
-        changed = True
-        while changed:
-            changed = False
-            for item in self.todos:
-                parent_id = item.get("parentId")
-                if not parent_id:
-                    continue
-                if (parent_id == todo_id or parent_id in result) and item[
-                    "id"
-                ] not in result:
-                    result.add(item["id"])
-                    changed = True
-        return result
+        return self._descendant_ids_within(self.todos, todo_id)
 
     def is_descendant(self, candidate_id: str, ancestor_id: str) -> bool:
         """True when *candidate_id* is *ancestor_id* or sits below it."""

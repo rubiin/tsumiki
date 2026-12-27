@@ -973,7 +973,7 @@ class Launcher(PopupWindow):
             title=f"/{plugin.name}",
             subtitle=plugin.description,
             on_clicked=lambda: self._insert_command(plugin.name),
-            ellipsization=False,
+            ellipsize=False,
         )
 
     def _create_plugin_result_row(self, plugin, result: PluginResult) -> Button:
@@ -1012,11 +1012,11 @@ class Launcher(PopupWindow):
             h_align="end",
             v_align="center",
             v_expand=False,
-            sensitive=killable,
             tooltip_text=(
                 "Send SIGTERM to this process" if killable else "Protected process"
             ),
         )
+        kill_button.set_sensitive(killable)
         kill_button.connect(
             "clicked", lambda *_: self._execute_port_kill(plugin, result)
         )

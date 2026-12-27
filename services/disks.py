@@ -160,6 +160,8 @@ class DisksService(SingletonService):
             size_bytes=int(block_props.get("Size", 0)),
         )
 
+    _MANAGED_OBJECTS_REPLY = "(a{oa{sa{sv}}})"
+
     def _managed_objects(self) -> dict[str, dict[str, Any]] | None:
         if self._bus is None:
             return None
@@ -170,7 +172,7 @@ class DisksService(SingletonService):
                 DBUS_OBJ_MANAGER_IFACE,
                 "GetManagedObjects",
                 None,
-                GLib.VariantType.new("(a{oa{sa{sv}}})"),
+                GLib.VariantType.new(self._MANAGED_OBJECTS_REPLY),
                 Gio.DBusCallFlags.NONE,
                 CALL_TIMEOUT_MS,
                 None,
@@ -179,6 +181,23 @@ class DisksService(SingletonService):
         except GLib.Error as e:
             logger.warning(f"[Disks] Failed to query UDisks2 objects: {e.message}")
             return None
+
+    def _managed_objects_async(self, callback) -> None:
+        """Async GetManagedObjects; *callback* receives (bus, result, *user_data)."""
+        if self._bus is None:
+            return
+        self._bus.call(
+            UDISKS2_SERVICE,
+            UDISKS2_PATH,
+            DBUS_OBJ_MANAGER_IFACE,
+            "GetManagedObjects",
+            None,
+            GLib.VariantType.new(self._MANAGED_OBJECTS_REPLY),
+            Gio.DBusCallFlags.NONE,
+            CALL_TIMEOUT_MS,
+            None,
+            callback,
+        )
 
     def list_filesystems(self) -> list[DiskMountInfo]:
         managed = self._managed_objects()
@@ -414,16 +433,4 @@ class DisksService(SingletonService):
             if info:
                 self._accept_inserted_disk(info)
 
-        if self._bus is not None:
-            self._bus.call(
-                UDISKS2_SERVICE,
-                UDISKS2_PATH,
-                DBUS_OBJ_MANAGER_IFACE,
-                "GetManagedObjects",
-                None,
-                GLib.VariantType.new("(a{oa{sa{sv}}})"),
-                Gio.DBusCallFlags.NONE,
-                CALL_TIMEOUT_MS,
-                None,
-                _reply,
-            )
+        self._managed_objects_async(_reply)
