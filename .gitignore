@@ -198,3 +198,5 @@ bugs.md
 *ignore-me*
 *IGNORE_ME*
 perf.md
+
+.worktrees/
