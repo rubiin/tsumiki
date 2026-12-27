@@ -213,6 +213,7 @@ class CustomWidgetExecutor:
 
     def __init__(self, module_config: dict, on_output, arm_repeater=None):
         self._config = module_config
+        self._destroyed = False
         self._on_output = on_output
         self._arm_repeater = arm_repeater
         self._exec_cmd = module_config.get("exec")
@@ -256,6 +257,8 @@ class CustomWidgetExecutor:
         self.execute_once()
 
     def execute_once(self):
+        if getattr(self, "_destroyed", False):
+            return
         if not self._exec_cmd:
             return
         if self._exec_if:
@@ -264,10 +267,16 @@ class CustomWidgetExecutor:
         self._do_execute_once()
 
     def _do_execute_once(self):
+        if getattr(self, "_destroyed", False):
+            return
         argv = shlex.split(os.path.expanduser(self._exec_cmd))
         process.run_command_async_capture(
             argv,
-            lambda _ok, stdout, _err: self._on_output(stdout.strip()),
+            lambda _ok, stdout, _err: (
+                None
+                if getattr(self, "_destroyed", False)
+                else self._on_output(stdout.strip())
+            ),
         )
 
     def _run_condition(self, on_ok):
@@ -282,20 +291,27 @@ class CustomWidgetExecutor:
             return
 
         def _done(child, res):
+            if getattr(self, "_destroyed", False):
+                return
             try:
                 child.wait_check_finish(res)
             except Exception:
                 # Condition not met; skip this update.
                 return
-            on_ok()
+            if not getattr(self, "_destroyed", False):
+                on_ok()
 
         proc.wait_check_async(None, _done)
 
     def _periodic_execute(self, *_) -> bool:
+        if getattr(self, "_destroyed", False):
+            return False
         self.execute_once()
         return True
 
     def _start_continuous(self):
+        if getattr(self, "_destroyed", False):
+            return
         if not self._exec_cmd:
             return
         if self._process and self._process.get_if_running():
@@ -306,6 +322,8 @@ class CustomWidgetExecutor:
         self._start_continuous_inner()
 
     def _start_continuous_inner(self):
+        if getattr(self, "_destroyed", False):
+            return
         restart = self._config.get("restart_interval", 0)
 
         try:
@@ -325,7 +343,10 @@ class CustomWidgetExecutor:
                     except GLib.Error:
                         return
                     if isinstance(output, str):
-                        idle_add(self._on_output, output.strip())
+                        if not getattr(self, "_destroyed", False):
+                            idle_add(self._on_output, output.strip())
+                        if getattr(self, "_destroyed", False):
+                            return
                         reader_loop(s)
 
                 stream.read_line_async(GLib.PRIORITY_DEFAULT, None, read_line)

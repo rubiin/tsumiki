@@ -22,6 +22,7 @@ class StopWatchWidget(ButtonWidget):
         self.start_time = 0
         self.elapsed_time = 0
         self.running = False
+        self._destroyed = False
 
         self.icon = nerd_font_icon(
             icon=self.config.get("stopped_icon", _STOPWATCH_DEFAULTS["stopped_icon"]),
@@ -31,16 +32,37 @@ class StopWatchWidget(ButtonWidget):
         self.time_label = Label(label="00:00", style_classes="panel-text")
         self.container_box.children = (self.icon, self.time_label)
 
+        self.timeout_id = None
         self.connect("clicked", self.on_click)
+        self.connect("unmap", self._on_unmap)
+        self.connect("destroy", self._on_destroy)
 
+    def _start_timer(self):
+        if self.timeout_id is not None:
+            return
         self.timeout_id = self._register_repeater(
             GLib.timeout_add(1000, self.update_time)
         )
+
+    def _stop_timer(self):
+        if self.timeout_id is None:
+            return
+        GLib.source_remove(self.timeout_id)
+        self.timeout_id = None
+
+    def _on_unmap(self, *_):
+        if not self.running:
+            self._stop_timer()
+
+    def _on_destroy(self, *_):
+        self._destroyed = True
+        self._stop_timer()
 
     # stop or run on click
     def on_click(self, *_):
         if self.running:
             self.running = False
+            self._stop_timer()
             self.icon.set_label(
                 self.config.get("stopped_icon", _STOPWATCH_DEFAULTS["stopped_icon"]),
             )
@@ -50,8 +72,12 @@ class StopWatchWidget(ButtonWidget):
             self.icon.set_label(
                 self.config.get("running_icon", _STOPWATCH_DEFAULTS["running_icon"]),
             )
+            self._start_timer()
 
     def update_time(self):
+        if getattr(self, "_destroyed", False):
+            self.timeout_id = None
+            return False
         if self.running:
             self.elapsed_time = monotonic() - self.start_time
             minutes, seconds = divmod(self.elapsed_time, 60)

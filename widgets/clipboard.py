@@ -49,6 +49,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
             **kwargs,
         )
 
+        self._destroyed = False
         self._parent = parent
         self.clipboard_service = (
             clipboard_service if clipboard_service is not None else ClipboardService()
@@ -183,6 +184,8 @@ class ClipHistoryMenu(Box, TeardownMixin):
 
     def _fill_viewport(self):
         """Load more items if the viewport still has room."""
+        if getattr(self, "_destroyed", False):
+            return False
         if self.loading or self.max_items == 0 or self.items_loaded >= self.max_items:
             return False
 
@@ -238,6 +241,8 @@ class ClipHistoryMenu(Box, TeardownMixin):
 
     def _on_clipboard_list_ready(self, new_items):
         """Callback when clipboard list command completes"""
+        if getattr(self, "_destroyed", False):
+            return
         try:
             self._update_items(new_items)
         except ValueError as e:
@@ -803,6 +808,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
             self.tmp_dir = ""
 
     def _on_destroy(self, *_):
+        self._destroyed = True
         self._cleanup_resources()
 
     def __del__(self):
