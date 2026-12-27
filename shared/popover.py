@@ -597,9 +597,19 @@ class Popover(Widget, TeardownMixin):
             # A focus-out may have been queued before suppression took effect.
             self._cancel_timeout(self._FOCUS_OUT_TIMER)
 
-    def on_popover_focus_out(self, widget, event):
-        # This helps with keyboard focus issues
+    def _focus_still_inside_popover(self) -> bool:
         if getattr(self, "_suppress_focus_out", False):
+            return True
+        window = getattr(self, "_content_window", None)
+        shell = getattr(self, "_shell", None)
+        if window is None or shell is None:
+            return False
+        focused = window.get_focus()
+        return focused is not None and bool(shell.is_ancestor(focused))
+
+    def on_popover_focus_out(self, widget, event):
+        if self._focus_still_inside_popover():
+            self._cancel_timeout(self._FOCUS_OUT_TIMER)
             return False
         self._schedule_timeout(
             self._FOCUS_OUT_TIMER,
@@ -611,6 +621,9 @@ class Popover(Widget, TeardownMixin):
 
     def _hide_after_focus_out(self):
         if getattr(self, "_suppress_focus_out", False):
+            return False
+        if self._focus_still_inside_popover():
+            self._cancel_timeout(self._FOCUS_OUT_TIMER)
             return False
         return self.hide_popover()
 
