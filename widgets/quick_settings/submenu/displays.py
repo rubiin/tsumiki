@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from time import monotonic
 
-from fabric.utils import GLib, logger
+from fabric.utils import logger
 from fabric.widgets.box import Box
 from fabric.widgets.label import Label
 
@@ -9,6 +9,7 @@ from shared.buttons import QSChevronButton, ScanButton
 from shared.list import ListBox, SubmenuRowMixin, add_list_row
 from shared.listboxrow import ListBoxRow
 from shared.submenu import QuickSubMenu, scrolled_list_content
+from shared.widget_container import TeardownMixin
 from utils.functions import safe_disconnect
 from utils.hyprland import hyprland_service
 from utils.i18n import _
@@ -35,7 +36,7 @@ def monitor_summary(monitor: dict) -> str:
     return summary
 
 
-class DisplayItem(ListBoxRow, SubmenuRowMixin):
+class DisplayItem(ListBoxRow, SubmenuRowMixin, TeardownMixin):
     """One monitor row; activating it moves focus to that output."""
 
     def __init__(
@@ -86,6 +87,7 @@ class DisplayItem(ListBoxRow, SubmenuRowMixin):
         )
 
         super().__init__(visible=True, **kwargs)
+        self._ensure_teardown_hooked()
         self.set_name("display-item")
         self.setup_submenu_row(self._content_box, "display-item")
         self.set_active(bool(monitor.get("focused", False)))
@@ -114,7 +116,11 @@ class DisplayItem(ListBoxRow, SubmenuRowMixin):
             self._focus_icon.set_opacity(progress)
             return progress < 1.0
 
-        GLib.timeout_add(_FADE_FRAME_MS, step)
+        self._schedule_repeater(
+            "display-focus-fade",
+            _FADE_FRAME_MS,
+            step,
+        )
 
 
 class DisplaysSubMenu(QuickSubMenu):

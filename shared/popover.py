@@ -2,14 +2,14 @@ import contextlib
 from typing import ClassVar
 
 from fabric import Signal
-from fabric.utils import Gdk, GLib, GObject, Gtk, bulk_connect, logger
+from fabric.utils import Gdk, GObject, Gtk, bulk_connect, logger
 from fabric.widgets.box import Box
 from fabric.widgets.revealer import Revealer
 from fabric.widgets.shapes import Corner
 from fabric.widgets.widget import Widget
 from gi.repository import GtkLayerShell
 
-from shared.widget_container import BaseWindow
+from shared.widget_container import BaseWindow, TeardownMixin
 from utils.functions import get_defaults, safe_disconnect
 from utils.hyprland import hyprland_service
 from utils.singleton import SingletonMixin
@@ -175,7 +175,7 @@ def popover_closed(widget: Widget): ...
 
 
 @GObject.type_register
-class Popover(Widget):
+class Popover(Widget, TeardownMixin):
     """Memory-efficient popover implementation."""
 
     __gsignals__: ClassVar = {
@@ -234,6 +234,7 @@ class Popover(Widget):
         self._suppress_focus_out = False
 
         self._manager = PopoverManager()
+        self._ensure_teardown_hooked()
 
     def set_content_factory(self, content_factory):
         """Set the content factory for the popover."""
@@ -586,27 +587,29 @@ class Popover(Widget):
         self._activate_popover()
         return True
 
+    _FOCUS_OUT_TIMER = "popover-focus-out"
+    _FINALIZE_HIDE_TIMER = "popover-finalize-hide"
+
     def set_suppress_focus_out(self, suppress: bool) -> None:
         """Prevent focus-out from auto-closing the popover (e.g. during DnD)."""
         self._suppress_focus_out = bool(suppress)
-        if not suppress and self._focus_out_timeout_id is not None:
+        if not suppress:
             # A focus-out may have been queued before suppression took effect.
-            GLib.source_remove(self._focus_out_timeout_id)
-            self._focus_out_timeout_id = None
+            self._cancel_timeout(self._FOCUS_OUT_TIMER)
 
     def on_popover_focus_out(self, widget, event):
         # This helps with keyboard focus issues
         if getattr(self, "_suppress_focus_out", False):
             return False
-        if self._focus_out_timeout_id is not None:
-            GLib.source_remove(self._focus_out_timeout_id)
-        self._focus_out_timeout_id = GLib.timeout_add(
-            self._close_delay, self._hide_after_focus_out
+        self._schedule_timeout(
+            self._FOCUS_OUT_TIMER,
+            self._close_delay,
+            self._hide_after_focus_out,
+            replace=True,
         )
         return False
 
     def _hide_after_focus_out(self):
-        self._focus_out_timeout_id = None
         if getattr(self, "_suppress_focus_out", False):
             return False
         return self.hide_popover()
@@ -615,9 +618,7 @@ class Popover(Widget):
         if not self._visible or not self._content_window:
             return False
 
-        if self._focus_out_timeout_id is not None:
-            GLib.source_remove(self._focus_out_timeout_id)
-            self._focus_out_timeout_id = None
+        self._cancel_timeout(self._FOCUS_OUT_TIMER)
 
         self._visible = False
 
@@ -626,7 +627,12 @@ class Popover(Widget):
 
         if self._revealer is not None:
             self._revealer.set_reveal_child(False)
-            GLib.timeout_add(self._transition_duration, self._finish_hide)
+            self._schedule_timeout(
+                self._FINALIZE_HIDE_TIMER,
+                self._transition_duration,
+                self._finish_hide,
+                replace=True,
+            )
         else:
             self._finish_hide()
 

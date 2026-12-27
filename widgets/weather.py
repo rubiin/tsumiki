@@ -325,9 +325,15 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
 
         self.update_widget(forced=True)
 
+    _WEATHER_FADE_TIMER = "weather-fade"
+
     def _start_weather_fade(self):
         self._weather_fade_started = monotonic()
-        GLib.timeout_add(16, self._advance_weather_fade)
+        self._schedule_repeater(
+            self._WEATHER_FADE_TIMER,
+            16,
+            self._advance_weather_fade,
+        )
 
     def _advance_weather_fade(self) -> bool:
         elapsed_ms = (monotonic() - self._weather_fade_started) * 1000
@@ -591,9 +597,15 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
 
         return False
 
+    _PANEL_WEATHER_FADE_TIMER = "panel-weather-fade"
+
     def _start_panel_weather_fade(self):
         self._panel_weather_fade_started = monotonic()
-        GLib.timeout_add(16, self._advance_panel_weather_fade)
+        self._schedule_repeater(
+            self._PANEL_WEATHER_FADE_TIMER,
+            16,
+            self._advance_panel_weather_fade,
+        )
 
     def _advance_panel_weather_fade(self) -> bool:
         elapsed_ms = (monotonic() - self._panel_weather_fade_started) * 1000
