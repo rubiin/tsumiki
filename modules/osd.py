@@ -3,7 +3,7 @@ from importlib import import_module
 from time import monotonic
 from typing import Literal
 
-from fabric.utils import GLib, idle_add
+from fabric.utils import idle_add
 from fabric.widgets.box import Box
 from fabric.widgets.image import Image
 from fabric.widgets.label import Label
@@ -184,7 +184,7 @@ class OSDContainer(BaseWindow):
             child_to_show.set_opacity(0.0)
             self._osd_fade_child = child_to_show
             self._osd_fade_started = monotonic()
-            GLib.timeout_add(OSD_SWAP_FRAME_MS, self._advance_osd_fade)
+            self._schedule_osd_fade()
 
         # First make the window visible
         self.set_visible(True)
@@ -197,6 +197,13 @@ class OSDContainer(BaseWindow):
         idle_add(lambda: self.revealer.set_reveal_child(True))
 
         self._schedule_timeout(self._HIDE_TIMER, self.timeout, self._hide)
+
+    def _schedule_osd_fade(self) -> bool:
+        return self._schedule_repeater(
+            "osd-fade",
+            OSD_SWAP_FRAME_MS,
+            self._advance_osd_fade,
+        )
 
     def _advance_osd_fade(self) -> bool:
         child = getattr(self, "_osd_fade_child", None)
