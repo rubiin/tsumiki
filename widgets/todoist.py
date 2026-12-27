@@ -17,6 +17,7 @@ from fabric.widgets.scrolledwindow import ScrolledWindow
 
 from services import todoist_service
 from services.todoist import COUNT_MODES
+from shared.gtk_events import is_escape
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
 from utils.functions import get_defaults, toggle_class
@@ -469,7 +470,7 @@ class TodoistMenu(Box, TeardownMixin):
         return False
 
     def _on_entry_key_press(self, _widget, event):
-        if event.keyval == Gdk.KEY_Escape:
+        if is_escape(event):
             self.cancel_composer()
             return True
         return False

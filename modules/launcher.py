@@ -532,6 +532,13 @@ class Launcher(PopupWindow):
         if keyval == Gdk.KEY_Escape:
             self.close_launcher()
             return True
+        ctrl_space = (
+            keyval == Gdk.KEY_space
+            and bool(getattr(event, "state", 0) & Gdk.ModifierType.CONTROL_MASK)
+        )
+        if ctrl_space:
+            self._autocomplete_query(1)
+            return True
         if keyval in (Gdk.KEY_Tab, Gdk.KEY_KP_Tab):
             # Tab cycles the query instead of moving focus off the entry.
             self._autocomplete_query(1)
@@ -1085,6 +1092,40 @@ class Launcher(PopupWindow):
         if index == 0:
             button.add_style_class("selected")
 
+    @staticmethod
+    def _row_accessible_name(
+        label: str, subtitle: str = "", selected: bool = False
+    ) -> str:
+        text = ", ".join(part for part in (label, subtitle) if part)
+        return f"{text} (selected)" if selected else text
+
+    def _set_app_row_selection(self, index: int) -> None:
+        for row_index, (button, app) in enumerate(self._app_rows):
+            button.remove_style_class("selected")
+            button.set_can_focus(False)
+            label = app.display_name or app.name or "Unknown"
+            button.set_name(
+                self._row_accessible_name(
+                    label,
+                    app.generic_name or app.description or "",
+                    row_index == index,
+                )
+            )
+        if 0 <= index < len(self._app_rows):
+            self._app_rows[index][0].add_style_class("selected")
+
+    def _set_plugin_row_selection(self, index: int) -> None:
+        for row_index, button in enumerate(self._plugin_rows):
+            button.remove_style_class("selected")
+            button.set_can_focus(False)
+            base_name = button.get_name() or "Plugin result"
+            base_name = base_name.replace(" (selected)", "")
+            button.set_name(
+                f"{base_name} (selected)" if row_index == index else base_name
+            )
+        if 0 <= index < len(self._plugin_rows):
+            self._plugin_rows[index].add_style_class("selected")
+
     def _move_plugin_selection(self, delta: int):
         """Move the highlighted plugin row by *delta* steps."""
         if not self._plugin_rows:
@@ -1094,8 +1135,7 @@ class Launcher(PopupWindow):
         if new == old:
             return
         self._plugin_selected = new
-        self._plugin_rows[old].remove_style_class("selected")
-        self._plugin_rows[new].add_style_class("selected")
+        self._set_plugin_row_selection(new)
         idle_add(self._scroll_to_row, self._plugin_rows[new])
 
     def _move_app_selection(self, delta: int):
@@ -1112,9 +1152,7 @@ class Launcher(PopupWindow):
         if new == old:
             return
         self._app_selected = new
-        if old != -1:
-            self._app_rows[old][0].remove_style_class("selected")
-        self._app_rows[new][0].add_style_class("selected")
+        self._set_app_row_selection(new)
         idle_add(self._scroll_to_row, self._app_rows[new][0])
 
     def _scroll_to_row(self, button: Button):
@@ -1184,8 +1222,8 @@ class Launcher(PopupWindow):
         if item is None:
             # Done rendering — highlight the first result by default.
             if self._app_rows and self._app_selected == -1:
-                self._app_rows[0][0].add_style_class("selected")
                 self._app_selected = 0
+                self._set_app_row_selection(0)
             return False
 
         if isinstance(item, _SectionHeader):

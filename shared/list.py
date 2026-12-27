@@ -57,12 +57,14 @@ class SubmenuRowMixin:
         setup_cursor_hover(self)
         self._submenu_row_content = content
 
-    def set_row_active(self, active: bool) -> None:
-        """Toggle the ``active`` class on the row content."""
+    def set_row_active(self, active: bool, label: str | None = None) -> None:
+        """Toggle visual and accessible active state on a submenu row."""
         if active:
             self._submenu_row_content.add_style_class("active")
         else:
             self._submenu_row_content.remove_style_class("active")
+        if label:
+            self.set_name(f"{label} (active)" if active else label)
 
 
 class ListBox(Gtk.ListBox, Widget):

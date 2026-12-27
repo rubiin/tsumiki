@@ -14,6 +14,7 @@ from fabric.widgets.label import Label
 from fabric.widgets.revealer import Revealer
 
 from services import polkit_service
+from shared.gtk_events import is_escape
 from shared.popup import make_layout
 from shared.widget_container import BaseWindow
 from utils.functions import get_defaults
@@ -287,7 +288,7 @@ class PolkitAgentWindow(BaseWindow):
         self._service.cancel_current()
 
     def _on_window_key_press(self, _widget, event: Gdk.EventKey) -> bool:
-        if event.keyval == Gdk.KEY_Escape:
+        if is_escape(event):
             self._cancel()
             return True
         if event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
