@@ -48,6 +48,27 @@ class LauncherHelpTest(unittest.TestCase):
         launcher._render_plugin_hint.assert_not_called()
         launcher.plugin_manager.get.assert_not_called()
 
+    def test_ordinary_search_cancels_pending_and_active_plugin_work(self):
+        launcher = bare_launcher()
+        launcher._prepare_viewport_render = mock.Mock()
+        launcher.config = mock.Mock(layout_mode="list", plugins_enabled=True)
+        launcher.plugin_manager = None
+        launcher._ensure_apps_loaded = mock.Mock()
+        launcher._all_apps = []
+        launcher._filter_applications = mock.Mock(return_value=iter(()))
+        launcher._schedule_viewport_render = mock.Mock(return_value=0)
+
+        handler_manager = mock.Mock(set_new_handler=mock.Mock())
+        with mock.patch.object(
+            launcher_module.HandlerManager,
+            "__enter__",
+            return_value=handler_manager,
+        ):
+            launcher.arrange_viewport("firefox")
+
+        launcher._cancel_plugin_query_timer.assert_called_once_with()
+        launcher._cancel_active_plugin.assert_called_once_with()
+
     def test_help_accepts_optional_filter(self):
         launcher = bare_launcher()
         launcher._arrange_plugins("/help port")

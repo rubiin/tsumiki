@@ -33,6 +33,7 @@
 ### Task 1: Widget Reference Resolution
 
 **Files:**
+
 - Modify: `utils/validation.py`
 - Modify: `utils/widget_factory.py`
 - Test: `tests/test_validation.py`
@@ -47,6 +48,7 @@
 ### Task 2: Weather Forecast Projection
 
 **Files:**
+
 - Modify: `widgets/weather.py`
 - Modify: `services/weather.py`
 - Test: `tests/test_weather_service.py`
@@ -61,6 +63,7 @@
 ### Task 3: Notification Replacement State
 
 **Files:**
+
 - Modify: `services/custom_notification.py`
 - Modify: `modules/notification.py`
 - Modify: `widgets/datetime_menu.py`
@@ -77,6 +80,7 @@
 ### Task 4: Launcher Plugin Query Lifecycle
 
 **Files:**
+
 - Modify: `modules/launcher.py`
 - Test: `tests/test_launcher_help.py`
 - Test: `tests/test_plugin_manager.py` if plugin cancellation behavior needs it

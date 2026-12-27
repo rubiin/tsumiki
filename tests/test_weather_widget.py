@@ -3,6 +3,7 @@
 import unittest
 from unittest import mock
 
+from services import weather as weather_module
 from shared.widget_container import ButtonWidget
 from widgets.weather import WeatherMenu, WeatherWidget
 
@@ -52,6 +53,34 @@ class WeatherForecastGridAlignmentTest(unittest.TestCase):
 
         self.addCleanup(menu.destroy)
         self.assertEqual("center", menu.forecast_box.get_halign().value_nick)
+
+    def test_projected_entries_keep_weather_time_and_temperature_together(self):
+        menu = WeatherMenu.__new__(WeatherMenu)
+        menu.hourly_forecast = [
+            {
+                "time": "2024-01-01T13:00",
+                "weatherCode": "113",
+                "tempC": "20",
+                "tempF": "68",
+            },
+            {
+                "time": "2024-01-01T14:00",
+                "weatherCode": "116",
+                "tempC": "21",
+                "tempF": "70",
+            },
+        ]
+        menu.current_weather = {"time": "2024-01-01T12:45"}
+        menu.config = {"temperature_unit": "celsius"}
+
+        entries = weather_module.WeatherService.project_forecast_entries(
+            menu.hourly_forecast,
+            menu.current_weather["time"],
+            temperature_unit="celsius",
+        )
+
+        self.assertEqual("13:00", entries[0]["time"])
+        self.assertEqual("20°C", entries[0]["temperature"])
 
 
 class WeatherLabelRevealTest(unittest.TestCase):
