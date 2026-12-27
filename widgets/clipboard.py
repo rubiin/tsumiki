@@ -21,6 +21,7 @@ from fabric.widgets.scrolledwindow import ScrolledWindow
 
 from services.clipboard import ClipboardService
 from shared.list import ListBox, near_list_end, next_batch_size
+from shared.list_row import list_row_label
 from shared.mixins import PopoverMixin
 from shared.widget_container import ButtonWidget, TeardownMixin
 from utils.functions import get_defaults
@@ -356,13 +357,9 @@ class ClipHistoryMenu(Box, TeardownMixin):
                     spacing=10,
                     children=[
                         Image(name="clip-icon", h_align="start"),  # Placeholder
-                        Label(
+                        list_row_label(
+                            self._format_item_label("[Image]", is_pinned),
                             name="clip-label",
-                            label=self._format_item_label("[Image]", is_pinned),
-                            ellipsization="end",
-                            v_align="center",
-                            h_align="start",
-                            h_expand=True,
                         ),
                     ],
                 ),
@@ -390,13 +387,9 @@ class ClipHistoryMenu(Box, TeardownMixin):
                             image_file=unquote(urlparse(content).path),
                             size=72,
                         ),  # Placeholder
-                        Label(
+                        list_row_label(
+                            self._format_item_label("[File]", is_pinned),
                             name="clip-label",
-                            label=self._format_item_label("[File]", is_pinned),
-                            ellipsization="end",
-                            v_align="center",
-                            h_align="start",
-                            h_expand=True,
                         ),
                     ],
                 ),
@@ -549,13 +542,9 @@ class ClipHistoryMenu(Box, TeardownMixin):
         """Create a button for a text clipboard item"""
         return Button(
             name="slot-button",
-            child=Label(
+            child=list_row_label(
+                self._format_item_label(display_text, is_pinned),
                 name="clip-label",
-                label=self._format_item_label(display_text, is_pinned),
-                ellipsization="end",
-                v_align="center",
-                h_align="start",
-                h_expand=True,
             ),
             tooltip_text=(
                 self._format_item_tooltip(display_text, is_pinned)

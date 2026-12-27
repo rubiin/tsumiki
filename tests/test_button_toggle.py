@@ -161,6 +161,46 @@ def _make_caffeine_switcher(
 class CaffeineSwitcherTest(unittest.TestCase):
     """The widget must follow the service, including a failed lock."""
 
+    def test_both_subclasses_render_state_and_cache_changes_identically(self):
+        command = _make_switcher(enabled_icon="idle", disabled_icon="idle")
+        caffeine = _make_caffeine_switcher(
+            enabled_icon="idle", disabled_icon="idle"
+        )
+
+        for _tick in range(3):
+            with mock.patch("utils.functions.is_app_running", return_value=False):
+                command._update_ui()
+            caffeine._update_ui()
+
+        with mock.patch("utils.functions.is_app_running", return_value=True):
+            command._update_ui()
+        caffeine.service.active = True
+        caffeine._update_ui()
+
+        for widget in (command, caffeine):
+            self.assertEqual(
+                [mock.call("active", False), mock.call("active", True)],
+                widget.toggle_css_class.call_args_list,
+            )
+            label_calls = widget.refresh_formatted_label.call_args_list
+            self.assertEqual(["idle", "idle"], [call.args[0] for call in label_calls])
+            self.assertEqual(
+                [_("common.disabled"), _("common.enabled")],
+                [call.kwargs["state"] for call in label_calls],
+            )
+            self.assertEqual(2, widget.set_tooltip_text.call_count)
+            self.assertTrue(
+                widget.set_tooltip_text.call_args_list[0].args[0].endswith("disabled")
+            )
+            self.assertTrue(
+                widget.set_tooltip_text.call_args_list[1].args[0].endswith("enabled")
+            )
+
+        self.assertEqual(
+            command.refresh_formatted_label.call_args_list,
+            caffeine.refresh_formatted_label.call_args_list,
+        )
+
     def test_unchanged_refreshes_apply_once(self):
         widget = _make_caffeine_switcher()
 

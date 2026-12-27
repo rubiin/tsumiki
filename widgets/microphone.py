@@ -1,6 +1,5 @@
-from time import monotonic
-
 from services import audio_service
+from shared.fade import fade_widget
 from shared.widget_container import ButtonWidget
 from utils.functions import get_defaults
 
@@ -72,15 +71,9 @@ class MicrophoneIndicatorWidget(ButtonWidget):
     _PANEL_LABEL_FADE_TIMER = "panel-label-fade"
 
     def _start_panel_label_fade(self):
-        started = monotonic()
-
-        def step() -> bool:
-            progress = min(1.0, (monotonic() - started) * 1000 / _FADE_MS)
-            self.panel_label.set_opacity(progress)
-            return progress < 1.0
-
-        self._schedule_repeater(
-            self._PANEL_LABEL_FADE_TIMER,
+        fade_widget(
+            self.panel_label,
+            _FADE_MS,
             _FADE_FRAME_MS,
-            step,
+            timer_key=self._PANEL_LABEL_FADE_TIMER,
         )

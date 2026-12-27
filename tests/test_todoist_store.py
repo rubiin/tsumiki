@@ -92,6 +92,29 @@ class TodoistStoreTest(unittest.TestCase):
         self.assertEqual(["todo"], [t["text"] for t in store.filtered("all")])
         self.assertTrue(store.find(done_id)["deletedAt"])
 
+    def test_move_after_uses_shared_descendant_closure_for_nested_target(self):
+        store = self.make_store()
+        store.todos = [
+            {"id": "source", "text": "source", "parentId": None},
+            {"id": "target", "text": "target", "parentId": None},
+            {"id": "child", "text": "child", "parentId": "target"},
+            {"id": "grandchild", "text": "grandchild", "parentId": "child"},
+            {"id": "tail", "text": "tail", "parentId": None},
+        ]
+
+        with mock.patch.object(
+            store,
+            "_descendant_ids_within",
+            wraps=store._descendant_ids_within,
+        ) as descendants:
+            self.assertTrue(store.move("source", "target", "after"))
+
+        descendants.assert_any_call(mock.ANY, "target")
+        self.assertEqual(
+            ["target", "child", "grandchild", "source", "tail"],
+            [todo["id"] for todo in store.todos],
+        )
+
     def test_move_before_and_after_use_the_target_parent(self):
         store = self.make_store()
         for text in ("a", "b", "c"):

@@ -27,6 +27,7 @@ from modules.launcher_search import (
     _SectionHeader,
 )
 from modules.launcher_search import _app_ignore_keys as _app_ignore_keys
+from shared.list_row import list_row_text
 from shared.popup import PopupWindow
 from utils.app import AppUtils
 from utils.constants import LAUNCHER_PINNED_APPS_FILE, LAUNCHER_USAGE_FILE
@@ -928,33 +929,15 @@ class Launcher(PopupWindow):
         if icon_widget is not None:
             children.append(icon_widget)
 
-        text_children = [
-            _make_label(
-                title,
-                "launcher-item-title",
-                justification="left",
-                ellipsization="end" if ellipsize else "none",
-            )
-        ]
-        if subtitle:
-            text_children.append(
-                _make_label(
-                    subtitle,
-                    "launcher-item-subtitle",
-                    justification="left",
-                    ellipsization="end" if ellipsize else "none",
-                )
-            )
-        # Same tree as an application row so both lists lay out identically.
-        children.append(
-            Box(
-                orientation="v",
-                spacing=1,
-                h_expand=True,
-                v_align="center",
-                children=text_children,
-            )
+        text_column, _, _ = list_row_text(
+            title,
+            subtitle if subtitle else None,
+            title_classes="launcher-item-title",
+            subtitle_classes="launcher-item-subtitle",
+            ellipsization="end" if ellipsize else "none",
+            justification="left",
         )
+        children.append(text_column)
 
         button = Button(
             style_classes=["launcher-button", "launcher-list-button"],

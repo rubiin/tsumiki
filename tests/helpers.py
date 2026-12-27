@@ -24,6 +24,34 @@ DEFAULT_PARSED_CONFIG = {
 _UNSET = object()
 
 
+class FakeSignalSource:
+    """Minimal signal emitter for service tests without GLib objects."""
+
+    def __init__(self, active_access_point=None):
+        self.handlers: dict[str, list] = {}
+        self._handlers_by_id: dict[int, tuple[str, object]] = {}
+        self._next_handler_id = 0
+        self.active_access_point = active_access_point
+
+    def connect(self, signal, callback):
+        self._next_handler_id += 1
+        self.handlers.setdefault(signal, []).append(callback)
+        self._handlers_by_id[self._next_handler_id] = (signal, callback)
+        return self._next_handler_id
+
+    def disconnect(self, handler_id):
+        signal, callback = self._handlers_by_id.pop(handler_id, (None, None))
+        if callback is not None and callback in self.handlers.get(signal, []):
+            self.handlers[signal].remove(callback)
+
+    def fire(self, signal, *args):
+        for callback in list(self.handlers.get(signal, [])):
+            callback(self, *args)
+
+    def get_active_access_point(self):
+        return self.active_access_point
+
+
 def notification_data(**overrides: Any) -> dict[str, Any]:
     """Return a serialized notification payload, as persisted in the cache."""
     data: dict[str, Any] = {

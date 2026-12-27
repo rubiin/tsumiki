@@ -1,6 +1,5 @@
-from time import monotonic
-
 from services import recorder_service
+from shared.fade import fade_widget
 from shared.widget_container import ButtonWidget
 from utils.constants import ASSETS_DIR
 from utils.i18n import _
@@ -97,18 +96,9 @@ class RecorderWidget(ButtonWidget):
     _RECORDER_FADE_TIMER = "recorder-fade"
 
     def _start_recorder_fade(self):
-        self._recorder_fade_started = monotonic()
-        self._schedule_repeater(
-            self._RECORDER_FADE_TIMER,
+        fade_widget(
+            self.container_box,
+            160,
             16,
-            self._advance_recorder_fade,
+            timer_key=self._RECORDER_FADE_TIMER,
         )
-
-    def _advance_recorder_fade(self) -> bool:
-        elapsed_ms = (monotonic() - self._recorder_fade_started) * 1000
-        progress = min(1.0, elapsed_ms / 160.0)
-        self.container_box.set_opacity(progress)
-        if progress < 1.0:
-            return True
-        self.container_box.set_opacity(1.0)
-        return False

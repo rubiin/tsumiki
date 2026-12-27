@@ -1,7 +1,11 @@
+import string
 import unittest
 
 from services.screenkey import (
+    CHAR_MAP,
     DEFAULT_SETTINGS,
+    KEY_MAP,
+    SHIFT_CHAR_MAP,
     ScreenkeyEngine,
     build_input_commands,
     discover_keyboards,
@@ -73,6 +77,36 @@ class ParseInputLineTest(unittest.TestCase):
 
 class MappingTest(unittest.TestCase):
     """Kernel key names to display text."""
+
+    def test_letter_digit_and_symbol_maps_as_a_table(self):
+        cases = [
+            (f"KEY_{letter}", letter, letter.lower(), letter)
+            for letter in string.ascii_uppercase
+        ]
+        cases.extend(
+            (f"KEY_{digit}", digit, digit, shifted)
+            for digit, shifted in zip("0123456789", ")!@#$%^&*(")
+        )
+        cases.extend(
+            (
+                ("KEY_MINUS", "-", "-", "_"),
+                ("KEY_EQUAL", "=", "=", "+"),
+                ("KEY_LEFTBRACE", "[", "[", "{"),
+                ("KEY_RIGHTBRACE", "]", "]", "}"),
+                ("KEY_SEMICOLON", ";", ";", ":"),
+                ("KEY_APOSTROPHE", "'", "'", '"'),
+                ("KEY_GRAVE", "`", "`", "~"),
+                ("KEY_BACKSLASH", "\\", "\\", "|"),
+                ("KEY_COMMA", ",", ",", "<"),
+                ("KEY_DOT", ".", ".", ">"),
+                ("KEY_SLASH", "/", "/", "?"),
+            )
+        )
+        for name, display, character, shifted in cases:
+            with self.subTest(key=name):
+                self.assertEqual(display, KEY_MAP[name])
+                self.assertEqual(character, CHAR_MAP[name])
+                self.assertEqual(shifted, SHIFT_CHAR_MAP[name])
 
     def test_display_keys(self):
         self.assertEqual(display_key("KEY_F5"), "F5")

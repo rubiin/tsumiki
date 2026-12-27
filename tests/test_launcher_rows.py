@@ -22,6 +22,7 @@ from fabric.utils import DesktopApp
 
 from modules import launcher as launcher_module
 from modules.launcher import Launcher, LauncherConfig, _score_app_match
+from shared import list_row as list_row_module
 from utils.plugin_manager import PluginResult
 
 # The TTL cache is process-wide and never cleared, so keys must be unique.
@@ -93,9 +94,14 @@ class SelectableRowTest(unittest.TestCase):
         self.recorder = Recorder()
         patches = [
             mock.patch.object(
-                launcher_module, cls_name, functools.partial(self.recorder, cls_name)
+                module, cls_name, functools.partial(self.recorder, cls_name)
             )
-            for cls_name in ("Box", "Label", "Button")
+            for module in (launcher_module, list_row_module)
+            for cls_name in ("Box", "Label")
+        ] + [
+            mock.patch.object(
+                launcher_module, "Button", functools.partial(self.recorder, "Button")
+            )
         ]
         for patcher in patches:
             self.addCleanup(patcher.stop)

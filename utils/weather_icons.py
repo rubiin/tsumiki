@@ -44,6 +44,11 @@ WEATHER_SYMBOL_WI_NIGHT = {
     "VeryCloudy": "",
 }
 
+_THUNDER_SHOWERS_QUOTE = (
+    "There's thunder in the air, showers will soon appear \n"
+    "Find a cozy spot indoors, and let the storm draw near"
+)
+
 WEATHER_ICONS = {
     "113": {
         "description": "Sunny",
@@ -448,7 +453,7 @@ WEATHER_ICONS = {
         "image": "sleet",
         "image-night": "sleet",
         "color": "#5B6D7A",
-        "quote": "There's thunder in the air, showers will soon appear \nFind a cozy spot indoors, and let the storm draw near",
+        "quote": _THUNDER_SHOWERS_QUOTE,
     },
     "389": {
         "description": "ThunderyHeavyRain",
@@ -457,7 +462,7 @@ WEATHER_ICONS = {
         "image": "sleet",
         "image-night": "sleet",
         "color": "#3B4C61",
-        "quote": "There's thunder in the air, showers will soon appear \nFind a cozy spot indoors, and let the storm draw near",
+        "quote": _THUNDER_SHOWERS_QUOTE,
     },
     "392": {
         "description": "ThunderySnowShowers",
