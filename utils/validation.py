@@ -222,14 +222,29 @@ def _get_config_collection(parsed_data: dict, widget_type: str) -> list:
     return []
 
 
+def resolve_indexed_reference(
+    identifier: str, collection: list, *, match_id: bool = True
+) -> int | None:
+    """Resolve an entry ID first, then interpret a digit string as its index."""
+    if not isinstance(collection, list):
+        return None
+
+    if match_id:
+        for index, item in enumerate(collection):
+            if isinstance(item, dict) and item.get("id") == identifier:
+                return index
+
+    if identifier.isdigit():
+        index = int(identifier)
+        return index if index < len(collection) else None
+
+    return None
+
+
 def _validate_indexed_reference(
     identifier: str, collection: list, collection_name: str, section: str
 ) -> int:
-    """Return the index *identifier* names in *collection*.
-
-    String ``id`` matching is tried before the numeric reading, so an all-digit
-    id like ``"2024"`` still resolves.
-    """
+    """Return the index *identifier* names in *collection*."""
     if not isinstance(collection, list):
         raise ValueError(f"{collection_name} must be an array")
 
@@ -238,22 +253,19 @@ def _validate_indexed_reference(
         "custom widget",
         "widget group",
     )
-    if supports_id_lookup:
-        for idx, item in enumerate(collection):
-            if isinstance(item, dict) and item.get("id") == identifier:
-                return idx
+    index = resolve_indexed_reference(
+        identifier, collection, match_id=supports_id_lookup
+    )
+    if index is not None:
+        return index
 
     if identifier.isdigit():
         idx = int(identifier)
-
-        if not (0 <= idx < len(collection)):
-            raise ValueError(
-                f"{collection_name.title()} index {idx} is out of range "
-                f"in section {section}. "
-                f"Available indices: 0-{len(collection) - 1}"
-            )
-
-        return idx
+        raise ValueError(
+            f"{collection_name.title()} index {idx} is out of range "
+            f"in section {section}. "
+            f"Available indices: 0-{len(collection) - 1}"
+        )
 
     if supports_id_lookup:
         raise ValueError(

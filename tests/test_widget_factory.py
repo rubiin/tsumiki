@@ -27,6 +27,19 @@ class IndexedWidgetHelperValidateAndGetIndexTest(unittest.TestCase):
         result = IndexedWidgetHelper.validate_and_get_index("0", "not-a-list", "group")
         self.assertIsNone(result)
 
+    def test_all_digit_id_precedes_numeric_index(self):
+        cases = (
+            ("group", [{"id": "1"}, {"id": "other"}]),
+            ("collapsible", [{"id": "1"}, {"id": "other"}]),
+            ("custom_widget", [{"id": "1"}, {"id": "other"}]),
+        )
+        for collection_name, collection in cases:
+            with self.subTest(collection_name=collection_name):
+                result = IndexedWidgetHelper.validate_and_get_index(
+                    "1", collection, collection_name
+                )
+                self.assertEqual(result, 0)
+
     def test_string_id_finds_match(self):
         collection = [{"id": "tools"}, {"id": "utils"}]
         result = IndexedWidgetHelper.validate_and_get_index(
