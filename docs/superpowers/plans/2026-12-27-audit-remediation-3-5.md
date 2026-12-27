@@ -32,12 +32,14 @@
 ### Task 1: Lifecycle and maintenance seams
 
 **Files:**
+
 - Modify: `services/__init__.py`
 - Modify: selected external-boundary handlers identified from the audit
 - Test: `tests/test_service_lifecycle.py`
 - Test: relevant existing service tests
 
 **Interfaces:**
+
 - Add explicit singleton reset hooks only where tests already override module globals.
 - Preserve existing service instances and signal behavior.
 
@@ -48,12 +50,14 @@
 ### Task 2: Shared list-row and test fixture consolidation
 
 **Files:**
+
 - Modify: `modules/launcher.py`
 - Modify: `widgets/clipboard.py`
 - Modify: `shared/list.py`
 - Modify: representative tests
 
 **Interfaces:**
+
 - Add a small shared list-row constructor helper under `shared/list.py`.
 - Keep row-specific callback and layout behavior in callers.
 
@@ -65,10 +69,12 @@
 ### Task 3: Dynamic accessibility state and keyboard targets
 
 **Files:**
+
 - Modify: shared and quick-settings controls identified in the audit
 - Test: accessibility regression tests
 
 **Interfaces:**
+
 - Update accessible names/tooltips when active, muted, enabled, or disabled state changes.
 - Keep existing visual state synchronization.
 
@@ -79,11 +85,13 @@
 ### Task 4: Reduced-motion and focus/high-contrast verification
 
 **Files:**
+
 - Modify: config only if an existing accessibility preference is absent
 - Modify: shared animation helpers if needed
 - Test: relevant animation/config tests
 
 **Interfaces:**
+
 - Reuse existing transition settings if available.
 - Do not add speculative public config switches.
 
