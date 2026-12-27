@@ -1,7 +1,5 @@
 from time import monotonic
 
-from fabric.utils import GLib
-
 from services import recorder_service
 from shared.widget_container import ButtonWidget
 from utils.constants import ASSETS_DIR
@@ -96,9 +94,15 @@ class RecorderWidget(ButtonWidget):
 
         self._start_recorder_fade()
 
+    _RECORDER_FADE_TIMER = "recorder-fade"
+
     def _start_recorder_fade(self):
         self._recorder_fade_started = monotonic()
-        GLib.timeout_add(16, self._advance_recorder_fade)
+        self._schedule_repeater(
+            self._RECORDER_FADE_TIMER,
+            16,
+            self._advance_recorder_fade,
+        )
 
     def _advance_recorder_fade(self) -> bool:
         elapsed_ms = (monotonic() - self._recorder_fade_started) * 1000

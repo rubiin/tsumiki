@@ -1,7 +1,5 @@
 from time import monotonic
 
-from fabric.utils import GLib
-
 from services import audio_service
 from shared.widget_container import ButtonWidget
 from utils.functions import get_defaults
@@ -71,6 +69,8 @@ class MicrophoneIndicatorWidget(ButtonWidget):
 
         return True
 
+    _PANEL_LABEL_FADE_TIMER = "panel-label-fade"
+
     def _start_panel_label_fade(self):
         started = monotonic()
 
@@ -79,4 +79,8 @@ class MicrophoneIndicatorWidget(ButtonWidget):
             self.panel_label.set_opacity(progress)
             return progress < 1.0
 
-        GLib.timeout_add(_FADE_FRAME_MS, step)
+        self._schedule_repeater(
+            self._PANEL_LABEL_FADE_TIMER,
+            _FADE_FRAME_MS,
+            step,
+        )

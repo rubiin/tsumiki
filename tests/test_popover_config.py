@@ -97,7 +97,26 @@ class PopoverWiringTest(unittest.TestCase):
         with patch.object(popover.GLib, "timeout_add", return_value=7) as timeout:
             instance.on_popover_focus_out(None, None)
 
-        timeout.assert_called_once_with(350, instance._hide_after_focus_out)
+        timeout.assert_called_once()
+        delay, _callback = timeout.call_args.args
+        self.assertEqual(350, delay)
+        self.assertTrue(instance._has_timeout(instance._FOCUS_OUT_TIMER))
+
+    def test_hide_schedules_tracked_finalization(self):
+        instance = self._make(close_delay=350)
+        instance._visible = True
+        instance._content_window = mock.Mock()
+        instance._revealer = mock.Mock()
+        instance._schedule_timeout = mock.Mock(return_value=True)
+
+        instance.hide_popover()
+
+        instance._schedule_timeout.assert_called_once_with(
+            instance._FINALIZE_HIDE_TIMER,
+            instance._transition_duration,
+            instance._finish_hide,
+            replace=True,
+        )
 
     def test_escape_closes_only_when_enabled(self):
         instance = self._make(close_on_escape=False)
