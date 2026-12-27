@@ -24,6 +24,7 @@ from utils.validation import (
     validate_widgets,
     warn_deprecated_keys,
 )
+from utils.widget_factory import IndexedWidgetHelper
 
 
 class ResolveSchemaRefTest(unittest.TestCase):
@@ -306,6 +307,23 @@ class ValidateIndexedReferenceTest(unittest.TestCase):
             "work", collection, "widget group", "layout"
         )
         self.assertEqual(result, 0)
+
+    def test_all_digit_ids_resolve_before_numeric_indices_for_every_type(self):
+        cases = (
+            ("group", "widget group", [{"id": "1"}, {"id": "other"}]),
+            ("collapsible", "collapsible group", [{"id": "1"}, {"id": "other"}]),
+            ("custom_widget", "custom widget", [{"id": "1"}, {"id": "other"}]),
+        )
+        for widget_type, collection_name, collection in cases:
+            with self.subTest(widget_type=widget_type):
+                validation_index = _validate_indexed_reference(
+                    "1", collection, collection_name, "layout"
+                )
+                runtime_index = IndexedWidgetHelper.validate_and_get_index(
+                    "1", collection, collection_name
+                )
+                self.assertEqual(validation_index, 0)
+                self.assertEqual(runtime_index, validation_index)
 
     def test_string_id_not_found(self):
         collection = [{"id": "a"}]

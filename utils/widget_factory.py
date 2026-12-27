@@ -4,6 +4,8 @@ from typing import Any
 
 from fabric.utils import logger
 
+from utils.validation import resolve_indexed_reference
+
 
 class IndexedWidgetHelper:
     """Indexed widget resolution shared by every collection type."""
@@ -12,29 +14,18 @@ class IndexedWidgetHelper:
     def validate_and_get_index(
         identifier: str, collection: list, collection_name: str
     ) -> int | None:
-        """Return the index *identifier* names in *collection*, or None.
-
-        Digits are read as an index; anything else is matched against each
-        item's ``id`` field.
-        """
-        if identifier.isdigit():
-            index = int(identifier)
-            if not isinstance(collection, list) or not (0 <= index < len(collection)):
-                logger.warning(
-                    f"{collection_name} index {index} out of range "
-                    f"(0-{len(collection) - 1})"
-                )
-                return None
+        """Return the index *identifier* names in *collection*, or None."""
+        index = resolve_indexed_reference(identifier, collection)
+        if index is not None:
             return index
 
-        try:
-            for idx, item in enumerate(collection):
-                if isinstance(item, dict) and item.get("id") == identifier:
-                    return idx
-        except (ValueError, TypeError):
-            pass
-
-        logger.warning(f"{collection_name}: no item with id '{identifier}' found")
+        if identifier.isdigit():
+            logger.warning(
+                f"{collection_name} index {int(identifier)} out of range "
+                f"(0-{len(collection) - 1})"
+            )
+        else:
+            logger.warning(f"{collection_name}: no item with id '{identifier}' found")
         return None
 
     @staticmethod
