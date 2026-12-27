@@ -38,6 +38,7 @@ class SettingSlider(Box, BaseWidget):
         )
 
         self.icon_button = HoverButton(image=self.icon, name="setting-slider-button")
+        self.icon_button.set_name("Setting slider")
 
         # Non-expanding scale: CSS min-width is the single source of truth for
         # track length, so every row's track is identical regardless of extras.
@@ -52,6 +53,8 @@ class SettingSlider(Box, BaseWidget):
             h_expand=False,
             h_align="start",
         )
+        self.scale.set_can_focus(True)
+        self.scale.set_name("Setting slider value")
         self.value_label = Label(
             name="setting-slider-value",
             label=f"{round(start_value)}%",
@@ -65,7 +68,9 @@ class SettingSlider(Box, BaseWidget):
 
     def set_value_label(self, value: float) -> None:
         """Show *value* as a percentage after the scale."""
-        self.value_label.set_label(f"{round(value)}%")
+        value_text = f"{round(value)}%"
+        self.value_label.set_label(value_text)
+        self.scale.set_tooltip_text(value_text)
 
     def set_scale_tooltip(self, text: str) -> None:
         """Set the scale's value tooltip, honouring the global tooltip switch.
