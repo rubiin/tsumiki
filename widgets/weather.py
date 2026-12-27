@@ -499,6 +499,8 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
             **kwargs,
         )
 
+        self._destroyed = False
+        self.connect("destroy", self._on_destroy)
         self.connect("button-press-event", self.on_button_press)
 
         self.setup_popover(
@@ -551,8 +553,15 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
             },
         )
 
-        GLib.idle_add(lambda: self._update_ui(forced=True))
+        GLib.idle_add(
+            lambda: False
+            if getattr(self, "_destroyed", False)
+            else (self._update_ui(forced=True), False)[1]
+        )
         self._add_delayed_repeater(60000, self._update_ui)
+
+    def _on_destroy(self, *_):
+        self._destroyed = True
 
     def update_data(self, data):
         self.update_time = datetime.now()

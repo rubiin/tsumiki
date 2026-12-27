@@ -94,7 +94,11 @@ class PopoverWiringTest(unittest.TestCase):
     def test_focus_out_honours_close_delay(self):
         instance = self._make(close_delay=350)
 
-        with patch.object(popover.GLib, "timeout_add", return_value=7) as timeout:
+        from shared import widget_container
+
+        with patch.object(
+            widget_container.GLib, "timeout_add", return_value=7
+        ) as timeout:
             instance.on_popover_focus_out(None, None)
 
         timeout.assert_called_once()

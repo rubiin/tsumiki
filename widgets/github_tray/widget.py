@@ -70,6 +70,8 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
         self._refresh_queued = False
         self._queued_manual = False
         self._generation = 0
+        self._destroyed = False
+        self.connect("destroy", self._on_destroy)
 
         # dataset state (owned here, rendered by the popover content)
         self.user: dict = {}
@@ -107,6 +109,14 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
         self._repo_timer = None
         self._first_timer = None
         self._start_timers()
+
+    def _on_destroy(self, *_):
+        self._destroyed = True
+        self._generation += 1
+        self._detail_generation += 1
+
+    def _async_active(self) -> bool:
+        return not getattr(self, "_destroyed", False)
 
     @property
     def cache_ttl(self) -> int:
@@ -384,7 +394,7 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
 
     # -- apply (main thread) --
     def _apply_notifications(self, generation, notifications, error):
-        if generation != self._generation:
+        if getattr(self, "_destroyed", False) or generation != self._generation:
             return False
         if error is not None:
             self.error_message = self._friendly_error(error)
@@ -401,7 +411,7 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
         return False
 
     def _apply_menu(self, generation, payload, workflows, error):
-        if generation != self._generation:
+        if getattr(self, "_destroyed", False) or generation != self._generation:
             return False
         if error is not None:
             self.error_message = self._friendly_error(error)
@@ -550,6 +560,8 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
         _fetch(avatar_url, size)
 
     def _apply_avatar(self, pixbuf):
+        if getattr(self, "_destroyed", False):
+            return
         if pixbuf is None:
             # Forget the URL so a later refresh may retry this download.
             self._avatar_url = ""
@@ -712,7 +724,7 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
     def _apply_detail(self, generation, kind, repo, items, error):
         # A drill-down is abandoned by Back or replaced by another repo; a late
         # reply must not overwrite whichever one is on screen now.
-        if generation != self._detail_generation:
+        if getattr(self, "_destroyed", False) or generation != self._detail_generation:
             return False
         self.detail = {
             "kind": kind,
@@ -743,6 +755,8 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
         _mark()
 
     def _apply_mark_read(self, thread_id: str, open_after: bool, error):
+        if getattr(self, "_destroyed", False):
+            return
         self.pending_notification_id = None
         if error is not None:
             self._toast(f"Failed to mark as read: {error}")
@@ -778,6 +792,8 @@ class GitHubTrayWidget(ButtonWidget, PopoverMixin):
         _rerun()
 
     def _apply_rerun(self, error):
+        if getattr(self, "_destroyed", False):
+            return
         if error is not None:
             self._toast(f"Re-run failed: {error}")
             return
