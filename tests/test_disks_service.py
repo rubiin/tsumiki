@@ -53,6 +53,13 @@ class FormatMountErrorTest(unittest.TestCase):
 class BuildDiskInfoTest(unittest.TestCase):
     """UDisks2 interfaces are flattened into one mount record."""
 
+    def test_cache_helper_stores_and_returns_the_same_disk(self):
+        service = _service()
+        info = DiskMountInfo("/p", "/dev/sdb1")
+
+        self.assertIs(info, service._cache_disk_info(info))
+        self.assertIs(info, service._known_disks["/p"])
+
     def test_mount_points_and_block_properties_are_decoded(self):
         info = _service()._build_disk_info_from_ifaces("/p", FILESYSTEM)
 
@@ -125,6 +132,15 @@ class DiscoveryTest(unittest.TestCase):
         filesystems = service.list_unmounted_filesystems()
 
         self.assertEqual(["/unmounted"], [fs.object_path for fs in filesystems])
+        self.assertIs(filesystems[0], service._known_disks["/unmounted"])
+
+    def test_get_disk_info_caches_the_returned_record(self):
+        service = _service()
+        service._managed_objects = mock.Mock(return_value={"/p": FILESYSTEM})
+
+        info = service.get_disk_info("/p")
+
+        self.assertIs(info, service._known_disks["/p"])
 
     def test_a_failed_query_lists_nothing(self):
         service = _service()
@@ -157,6 +173,7 @@ class DiscoveryTest(unittest.TestCase):
 
         self.assertEqual(["/partition"], [p.object_path for p in partitions])
         self.assertEqual("/dev/sdb1", partitions[0].device_node)
+        self.assertIs(partitions[0], service._known_disks["/partition"])
 
     def test_partition_filtering_can_be_disabled(self):
         service = _service()
@@ -246,7 +263,20 @@ class InterfacesAddedTest(unittest.TestCase):
         )
 
         self.assertEqual("/p", service.last_inserted_disk.object_path)
+        self.assertIs(service.last_inserted_disk, service._known_disks["/p"])
         service.emit.assert_called_once_with("disk_inserted")
+
+    def test_async_resolution_caches_disk_before_announcement(self):
+        service = _service()
+        managed = {"/p": FILESYSTEM}
+        service._managed_objects_async = mock.Mock()
+        service._bus.call_finish.return_value.unpack.return_value = (managed,)
+
+        service._resolve_inserted_disk_async("/p")
+        callback = service._managed_objects_async.call_args.args[0]
+        callback(service._bus, mock.Mock())
+
+        self.assertIs(service.last_inserted_disk, service._known_disks["/p"])
 
     def test_ignored_and_system_filesystems_stay_quiet(self):
         service = _service()

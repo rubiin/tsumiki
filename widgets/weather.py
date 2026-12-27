@@ -1,5 +1,4 @@
 from datetime import datetime
-from time import monotonic
 
 from fabric.utils import (
     GLib,
@@ -18,6 +17,7 @@ from fabric.widgets.svg import Svg
 from services import weather_service
 from shared.buttons import ScanButton
 from shared.click_action import button_slot, dispatch_dropdown
+from shared.fade import fade_widget
 from shared.mixins import PopoverMixin
 from shared.widget_container import (
     BoxWidget,
@@ -328,21 +328,12 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
     _WEATHER_FADE_TIMER = "weather-fade"
 
     def _start_weather_fade(self):
-        self._weather_fade_started = monotonic()
-        self._schedule_repeater(
-            self._WEATHER_FADE_TIMER,
+        fade_widget(
+            self.title_box,
+            200,
             16,
-            self._advance_weather_fade,
+            timer_key=self._WEATHER_FADE_TIMER,
         )
-
-    def _advance_weather_fade(self) -> bool:
-        elapsed_ms = (monotonic() - self._weather_fade_started) * 1000
-        progress = min(1.0, elapsed_ms / 200.0)
-        self.title_box.set_opacity(progress)
-        if progress < 1.0:
-            return True
-        self.title_box.set_opacity(1.0)
-        return False
 
     def update_widget(self, *args, **kwargs):
         forced = kwargs.get("forced", False)
@@ -609,21 +600,12 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
     _PANEL_WEATHER_FADE_TIMER = "panel-weather-fade"
 
     def _start_panel_weather_fade(self):
-        self._panel_weather_fade_started = monotonic()
-        self._schedule_repeater(
-            self._PANEL_WEATHER_FADE_TIMER,
+        fade_widget(
+            self.weather_label,
+            200,
             16,
-            self._advance_panel_weather_fade,
+            timer_key=self._PANEL_WEATHER_FADE_TIMER,
         )
-
-    def _advance_panel_weather_fade(self) -> bool:
-        elapsed_ms = (monotonic() - self._panel_weather_fade_started) * 1000
-        progress = min(1.0, elapsed_ms / 200.0)
-        self.weather_label.set_opacity(progress)
-        if progress < 1.0:
-            return True
-        self.weather_label.set_opacity(1.0)
-        return False
 
     def _on_hover_enter(self, *_args):
         """Switch markup colors to hover-friendly color."""

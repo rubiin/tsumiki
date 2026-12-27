@@ -160,6 +160,10 @@ class DisksService(SingletonService):
             size_bytes=int(block_props.get("Size", 0)),
         )
 
+    def _cache_disk_info(self, info: DiskMountInfo) -> DiskMountInfo:
+        self._known_disks[info.object_path] = info
+        return info
+
     _MANAGED_OBJECTS_REPLY = "(a{oa{sa{sv}}})"
 
     def _managed_objects(self) -> dict[str, dict[str, Any]] | None:
@@ -208,8 +212,7 @@ class DisksService(SingletonService):
         for path, ifaces in managed.items():
             info = self._build_disk_info_from_ifaces(str(path), ifaces)
             if info:
-                self._known_disks[info.object_path] = info
-                results.append(info)
+                results.append(self._cache_disk_info(info))
         return results
 
     def get_disk_info(self, object_path: str) -> DiskMountInfo | None:
@@ -220,9 +223,7 @@ class DisksService(SingletonService):
         if not ifaces:
             return None
         info = self._build_disk_info_from_ifaces(str(object_path), ifaces)
-        if info:
-            self._known_disks[info.object_path] = info
-        return info
+        return self._cache_disk_info(info) if info else None
 
     def should_ignore(self, disk: DiskMountInfo) -> bool:
         if (
@@ -266,7 +267,7 @@ class DisksService(SingletonService):
             info = self._build_block_info(str(path), ifaces)
             if info is None:
                 continue
-            self._known_disks[info.object_path] = info
+            self._cache_disk_info(info)
             if all_partitions or not self.should_ignore(info):
                 results.append(info)
         return results
@@ -301,7 +302,7 @@ class DisksService(SingletonService):
                 object_path=object_path, device_node=object_path
             )
             info.mount_points = [mount_path]
-            self._known_disks[object_path] = info
+            info = self._cache_disk_info(info)
             self.last_mounted_disk = (info, mount_path)
             self.emit("disk_mounted")
             if on_success:
@@ -378,7 +379,7 @@ class DisksService(SingletonService):
     # ── Hotplug ──────────────────────────────────────────────────
 
     def _accept_inserted_disk(self, info: DiskMountInfo) -> None:
-        self._known_disks[info.object_path] = info
+        info = self._cache_disk_info(info)
         if self.should_ignore(info):
             return
         self.last_inserted_disk = info

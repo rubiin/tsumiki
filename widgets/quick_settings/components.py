@@ -2,8 +2,8 @@ from collections.abc import Callable
 from typing import Literal
 
 from fabric.widgets.box import Box
-from fabric.widgets.label import Label
 
+from shared.list_row import list_row_text
 from utils.widget_utils import nerd_font_icon
 
 
@@ -31,34 +31,15 @@ class QuickSettingsIconLabelRow(Box):
             },
         )
 
-        self.label = Label(
-            label=label,
-            h_align="start",
-            h_expand=True,
-            ellipsization="end",
-            style_classes=["panel-text", "quicksettings-row-label"]
+        text_column, self.label, self.subtitle = list_row_text(
+            label,
+            subtitle,
+            title_classes=["panel-text", "quicksettings-row-label"]
             + (label_classes or []),
+            subtitle_classes=["panel-text", "quicksettings-row-subtitle"]
+            + (label_classes or []),
+            spacing=0,
         )
-
-        self.subtitle: Label | None = None
-        text_children = (self.label,)
-        if subtitle is not None:
-            self.subtitle = Label(
-                label=subtitle,
-                h_align="start",
-                h_expand=True,
-                ellipsization="end",
-                style_classes=["panel-text", "quicksettings-row-subtitle"]
-                + (label_classes or []),
-            )
-            text_children = (
-                Box(
-                    orientation="v",
-                    v_align="center",
-                    h_expand=True,
-                    children=(self.label, self.subtitle),
-                ),
-            )
 
         super().__init__(
             orientation="h",
@@ -66,7 +47,7 @@ class QuickSettingsIconLabelRow(Box):
             h_align=h_align,
             v_align="center",
             style_classes=["quicksettings-row"] + (row_classes or []),
-            children=(self.icon, *text_children),
+            children=(self.icon, text_column),
             **kwargs,
         )
 

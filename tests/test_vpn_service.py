@@ -3,6 +3,8 @@
 import unittest
 from unittest import mock
 
+from tests.helpers import FakeSignalSource
+
 try:
     import gi
 
@@ -14,30 +16,6 @@ try:
     HAS_NM = True
 except (ImportError, ValueError):  # NetworkManager bindings unavailable
     HAS_NM = False
-
-
-class _FakeGObject:
-    """Duck-typed stand-in for NM.Client / NM.ActiveConnection."""
-
-    def __init__(self):
-        self.handlers: dict[str, list] = {}
-        self._handlers_by_id: dict[int, tuple[str, object]] = {}
-        self._next_handler_id = 0
-
-    def connect(self, signal, callback):
-        self._next_handler_id += 1
-        self.handlers.setdefault(signal, []).append(callback)
-        self._handlers_by_id[self._next_handler_id] = (signal, callback)
-        return self._next_handler_id
-
-    def disconnect(self, handler_id):
-        signal, callback = self._handlers_by_id.pop(handler_id, (None, None))
-        if callback is not None and callback in self.handlers.get(signal, []):
-            self.handlers[signal].remove(callback)
-
-    def fire(self, signal, *args):
-        for callback in list(self.handlers.get(signal, [])):
-            callback(self, *args)
 
 
 class _FakeConnection:
@@ -56,7 +34,7 @@ class _FakeConnection:
         return self._kind
 
 
-class _FakeActive(_FakeGObject):
+class _FakeActive(FakeSignalSource):
     def __init__(
         self,
         connection: _FakeConnection,
@@ -73,7 +51,7 @@ class _FakeActive(_FakeGObject):
         return self._state
 
 
-class _FakeClient(_FakeGObject):
+class _FakeClient(FakeSignalSource):
     def __init__(self, connections=(), active=()):
         super().__init__()
         self.connections = list(connections)

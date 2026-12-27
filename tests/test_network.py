@@ -7,6 +7,8 @@ dedups and sorts every AP, so a burst of per-AP signals must cost one rebuild.
 import unittest
 from unittest import mock
 
+from tests.helpers import FakeSignalSource
+
 try:
     import gi
 
@@ -16,33 +18,6 @@ try:
     HAS_NM = True
 except (ImportError, ValueError):  # NetworkManager bindings unavailable
     HAS_NM = False
-
-
-class _FakeGObject:
-    """Duck-typed stand-in for NM.Client / NM.DeviceWifi signal sources."""
-
-    def __init__(self):
-        self.handlers: dict[str, list] = {}
-        self._handlers_by_id: dict[int, tuple[str, object]] = {}
-        self._next_handler_id = 0
-
-    def connect(self, signal, callback):
-        self._next_handler_id += 1
-        self.handlers.setdefault(signal, []).append(callback)
-        self._handlers_by_id[self._next_handler_id] = (signal, callback)
-        return self._next_handler_id
-
-    def disconnect(self, handler_id):
-        signal, callback = self._handlers_by_id.pop(handler_id, (None, None))
-        if callback is not None and callback in self.handlers.get(signal, []):
-            self.handlers[signal].remove(callback)
-
-    def fire(self, signal, *args):
-        for callback in list(self.handlers.get(signal, [])):
-            callback(self, *args)
-
-    def get_active_access_point(self):
-        return None
 
 
 class _FakeGLib:
@@ -75,8 +50,8 @@ class WifiApUpdateCoalescingTest(unittest.TestCase):
     """A burst of AP signals must cost one list rebuild, not one per signal."""
 
     def setUp(self):
-        self.client = _FakeGObject()
-        self.device = _FakeGObject()
+        self.client = FakeSignalSource()
+        self.device = FakeSignalSource()
         self.glib = _FakeGLib()
         # replace_timeout (used for coalescing) lives in utils.decorators.
         for target in ("utils.decorators.GLib", "services.network.GLib"):
@@ -120,7 +95,7 @@ class WifiApUpdateCoalescingTest(unittest.TestCase):
         self.assertEqual(2, len(self.rebuilds))
 
     def test_an_ap_strength_change_is_coalesced_too(self):
-        ap = _FakeGObject()
+        ap = FakeSignalSource()
         self.device.get_active_access_point = lambda: ap
         self.wifi._activate_ap()
 
@@ -148,8 +123,8 @@ class WifiApUpdateCoalescingTest(unittest.TestCase):
         self.assertEqual(1, len(self.rebuilds))
 
     def test_switching_active_access_point_refreshes_once(self):
-        first_ap = _FakeGObject()
-        second_ap = _FakeGObject()
+        first_ap = FakeSignalSource()
+        second_ap = FakeSignalSource()
         self.device.get_active_access_point = lambda: first_ap
         self.device.fire("notify::active-access-point")
         self.glib.run_pending()
@@ -165,7 +140,7 @@ class WifiApUpdateCoalescingTest(unittest.TestCase):
         self.assertIs(second_ap, self.wifi._ap)
 
     def test_losing_the_active_access_point_refreshes(self):
-        self.device.get_active_access_point = _FakeGObject
+        self.device.get_active_access_point = FakeSignalSource
         self.device.fire("notify::active-access-point")
         self.glib.run_pending()
         self.rebuilds.clear()
@@ -193,7 +168,7 @@ class WifiIsActiveApTest(unittest.TestCase):
     """The active row is matched by BSSID/path, with SSID as a fallback."""
 
     def setUp(self):
-        self.wifi = Wifi(_FakeGObject(), _FakeGObject())
+        self.wifi = Wifi(FakeSignalSource(), FakeSignalSource())
 
         self.active = mock.Mock()
         self.active.get_bssid.return_value = "AA:BB:CC:DD:EE:FF"
