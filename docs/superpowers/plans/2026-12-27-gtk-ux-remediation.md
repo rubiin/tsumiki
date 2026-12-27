@@ -32,6 +32,7 @@
 ### Task 1: Add shared GTK3 accessibility helpers
 
 **Files:**
+
 - Modify: `shared/widget_container.py`
 - Modify: `shared/buttons.py`
 - Modify: `shared/setting_scale.py`
@@ -39,6 +40,7 @@
 - Test: `tests/test_accessibility_helpers.py`
 
 **Interfaces:**
+
 - Consumes: GTK3 `Gtk.Widget` methods.
 - Produces: `set_widget_accessible_name(widget, name)`, `set_widget_accessible_description(widget, description)` in `shared/widget_container.py`.
 - Produces: `SubmenuRowMixin.set_row_active(active, label=None)` updating CSS and `set_tooltip_text`/accessible name/description.
@@ -64,16 +66,19 @@ Expected: PASS.
 ### Task 2: Implement launcher selected-row accessibility and approved keyboard behavior
 
 **Files:**
+
 - Modify: `modules/launcher.py`
 - Test: `tests/test_launcher_accessibility.py`
 
 **Interfaces:**
+
 - Consumes: `_app_rows`, `_plugin_rows`, `_app_selected`, `_plugin_selected`, `search_entry`.
 - Produces: `_set_app_selection(index)`, `_set_plugin_selection(index)`, and `_update_row_accessible_state(row, label, selected)` helpers.
 
 - [ ] **Step 1: Write failing tests**
 
 Add table-driven tests for:
+
 - Tab and Shift+Tab autocomplete.
 - Ctrl+Space autocomplete/completion.
 - Arrow keys and Enter preserve app/plugin selection behavior.
@@ -97,10 +102,12 @@ Expected: PASS.
 ### Task 3: Fix popover focus-out ownership and internal focus transitions
 
 **Files:**
+
 - Modify: `shared/popover.py`
 - Test: `tests/test_popover_focus.py`
 
 **Interfaces:**
+
 - Consumes: `_content_window`, `_visible`, `_suppress_focus_out`, `_schedule_timeout`, `_cancel_timeout`.
 - Produces: `_focus_still_inside_popover() -> bool` and `_hide_after_focus_out() -> bool` that only closes after focus is outside the shell.
 
@@ -125,6 +132,7 @@ Expected: PASS.
 ### Task 4: Consolidate GTK3 event handling for named legacy widgets
 
 **Files:**
+
 - Create: `shared/gtk_events.py`
 - Modify: `widgets/system_tray.py`
 - Modify: `widgets/ocr.py`
@@ -133,6 +141,7 @@ Expected: PASS.
 - Test: `tests/test_gtk_events.py`
 
 **Interfaces:**
+
 - Produces: `connect_key_activate(widget, callback)`, `connect_button_activate(widget, callback)`, `is_primary_press(event)`, `is_escape(event)` in `shared/gtk_events.py`.
 - Uses GTK3 signal names only (`key-press-event`, `button-press-event`).
 
@@ -157,12 +166,14 @@ Expected: PASS.
 ### Task 5: Verify and tighten theme reload separation
 
 **Files:**
+
 - Modify: `utils/config_watcher.py` if needed
 - Modify: `services/style.py` if needed
 - Test: `tests/test_config_watcher.py`
 - Test: `tests/test_style_service.py`
 
 **Interfaces:**
+
 - Produces: no API change.
 - Preserves: `_styling_only_change(data)`, `_apply_styling(styling)`, `StyleService.reload_from_config()`.
 
@@ -187,6 +198,7 @@ Expected: PASS.
 ### Task 6: Verify the combined remediation
 
 **Files:**
+
 - Modify: `duplicate-code-report.md` status notes only if requested
 - Test: all touched test modules
 
