@@ -54,6 +54,17 @@ def format_panel_label(template: str, glyph: str = "", **fields: str) -> str:
     return " ".join(f"{glyph} {markup}".split())
 
 
+def set_widget_accessible_name(widget, name: str) -> None:
+    """Make an interactive GTK3 widget keyboard-focusable with a stable name."""
+    widget.set_can_focus(True)
+    widget.set_name(name)
+
+
+def set_widget_accessible_description(widget, description: str) -> None:
+    """Expose meaningful text without requiring a native AT API wrapper."""
+    widget.set_tooltip_text(description)
+
+
 class TeardownMixin:
     """Track GLib timers and signal handlers so ``destroy`` can remove them.
 
