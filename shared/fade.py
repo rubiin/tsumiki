@@ -8,9 +8,10 @@ def fade_widget(
     frame_ms: int,
     on_complete: Callable[[], None] | None = None,
     *,
+    owner,
     timer_key: str = "fade",
 ) -> bool:
-    """Fade *widget* to full opacity using its teardown-tracked repeater."""
+    """Fade *widget* using *owner*'s teardown-tracked repeater."""
     started = monotonic()
 
     def step() -> bool:
@@ -22,5 +23,5 @@ def fade_widget(
             on_complete()
         return False
 
-    widget._cancel_timeout(timer_key)
-    return widget._schedule_repeater(timer_key, frame_ms, step)
+    owner._cancel_timeout(timer_key)
+    return owner._schedule_repeater(timer_key, frame_ms, step)

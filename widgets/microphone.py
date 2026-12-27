@@ -75,5 +75,6 @@ class MicrophoneIndicatorWidget(ButtonWidget):
             self.panel_label,
             _FADE_MS,
             _FADE_FRAME_MS,
+            owner=self,
             timer_key=self._PANEL_LABEL_FADE_TIMER,
         )
