@@ -70,7 +70,9 @@ class SettingSlider(Box, BaseWidget):
         """Show *value* as a percentage after the scale."""
         value_text = f"{round(value)}%"
         self.value_label.set_label(value_text)
-        self.scale.set_tooltip_text(value_text)
+        scale = getattr(self, "scale", None)
+        if scale is not None:
+            scale.set_tooltip_text(value_text)
 
     def set_scale_tooltip(self, text: str) -> None:
         """Set the scale's value tooltip, honouring the global tooltip switch.
