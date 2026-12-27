@@ -757,6 +757,8 @@ class Launcher(PopupWindow):
                     )
                     handler_id = 0
                 else:
+                    self._cancel_plugin_query_timer()
+                    self._cancel_active_plugin()
                     self._ensure_apps_loaded()
                     if not query and self.config.layout_mode == "list":
                         items = self._default_view()

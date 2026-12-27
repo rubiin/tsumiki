@@ -841,15 +841,26 @@ class DateNotificationMenu(Box):
             fabric_notification.get_notification_from_id(id)
         )
 
-        # A replacement supersedes its target, so drop the stale entry.
-        # Resolve via the service so sync-hint replacements are caught too.
+        # A replacement supersedes its target while keeping the history identity
+        # and position. Resolve through the service for replaces-id and sync hints.
         target_id = notification_service.replacement_target_id(fabric_notification)
         if target_id is not None:
-            self.all_notifications = [
-                n
-                for n in self.all_notifications
-                if self._notification_id(n) != target_id
-            ]
+            for index, notification in enumerate(self.all_notifications):
+                if self._notification_id(notification) == target_id:
+                    serialized = fabric_notification.serialize()
+                    serialized.update(
+                        {"id": target_id, "app_name": fabric_notification.app_name}
+                    )
+                    try:
+                        replacement = notification_service._deserialize_notification(
+                            serialized
+                        )
+                    except Exception:
+                        replacement = fabric_notification
+                    self.all_notifications[index] = replacement
+                    self._last_synced_count = notification_service.count
+                    self._reload_grouped_list()
+                    return
 
         # The count handler may already have synced this one in.
         if any(self._notification_id(n) == id for n in self.all_notifications):

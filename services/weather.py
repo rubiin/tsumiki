@@ -1,6 +1,7 @@
 import json
 from collections.abc import Callable
 from contextlib import suppress
+from datetime import datetime
 
 from fabric.utils import logger, os, time
 
@@ -178,6 +179,58 @@ class WeatherService(SingletonService):
         return None
 
     @staticmethod
+    def project_forecast_entries(
+        hourly: list[dict],
+        location_local_now: str,
+        temperature_unit: str = "celsius",
+    ) -> list[dict]:
+        """Project provider hourly records into the next four local entries."""
+        try:
+            current = datetime.fromisoformat(location_local_now.replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            current = None
+
+        projected: list[dict] = []
+        for entry in hourly:
+            raw_time = str(entry.get("time", ""))
+            try:
+                if "T" in raw_time:
+                    entry_time = datetime.fromisoformat(raw_time.replace("Z", "+00:00"))
+                else:
+                    entry_time = datetime.strptime(raw_time, "%H%M")
+                    if current is not None:
+                        entry_time = entry_time.replace(
+                            year=current.year,
+                            month=current.month,
+                            day=current.day,
+                        )
+            except (TypeError, ValueError):
+                continue
+
+            if current is not None:
+                if entry_time.replace(tzinfo=None) <= current.replace(tzinfo=None):
+                    continue
+                if entry_time.date() != current.date():
+                    break
+
+            display_time = entry_time.strftime("%H:%M")
+            temperature = (
+                f"{entry.get('tempC', '')}°C"
+                if temperature_unit == "celsius"
+                else f"{entry.get('tempF', '')}°F"
+            )
+            projected.append(
+                {
+                    "time": display_time,
+                    "weatherCode": str(entry.get("weatherCode", "113")),
+                    "temperature": temperature,
+                }
+            )
+            if len(projected) == 4:
+                break
+        return projected
+
+    @staticmethod
     def _openmeteo_hour_index(hourly: dict, current_time: str) -> int:
         if not current_time:
             return 0
@@ -236,6 +289,7 @@ class WeatherService(SingletonService):
         temp_c = int(current_weather.get("temperature", 0))
         wind_ms = current_weather.get("windspeed", 0)
         return {
+            "time": str(current_weather.get("time", "")),
             "weatherDesc": [
                 {
                     "value": self._get_weather_description(

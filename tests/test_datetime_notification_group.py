@@ -150,6 +150,37 @@ class GroupDeckCloseTest(unittest.TestCase):
         self.assertEqual([3], removed_ids)
 
 
+class DateMenuReplacementTest(unittest.TestCase):
+    """The date menu resolves replacements like history without moving entries."""
+
+    def test_replacement_updates_target_in_place_by_resolved_id(self):
+        menu = DateNotificationMenu.__new__(DateNotificationMenu)
+        menu.notification_service = mock.Mock()
+        menu.all_notifications = [
+            make_notification(7, summary="old"),
+            make_notification(8, summary="other"),
+        ]
+        menu._notifications_loaded = True
+        menu._last_synced_count = 2
+        menu._syncing_notification_count = False
+        menu._reload_grouped_list = mock.Mock()
+        menu._notification_id = lambda notification: notification.id
+
+        replacement = make_notification(99, sync_hint="progress", summary="new")
+        fabric = mock.Mock()
+        fabric.get_notification_from_id.return_value = replacement
+
+        service = mock.Mock(dont_disturb=False)
+        service.replacement_target_id.return_value = 7
+        replacement_target = make_notification(7, sync_hint="progress", summary="new")
+        service._deserialize_notification.return_value = replacement_target
+        with mock.patch.object(datetime_menu, "notification_service", service):
+            menu.on_new_notification(fabric, 99)
+
+        self.assertEqual([7, 8], [n.id for n in menu.all_notifications])
+        self.assertEqual("new", menu.all_notifications[0].summary)
+
+
 class DismissibleCardAnimationTest(unittest.TestCase):
     """A single card collapses before its history entry is removed."""
 

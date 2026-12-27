@@ -129,6 +129,92 @@ class RetryBackoffTest(unittest.TestCase):
         self.assertIn("down", logged)
 
 
+class ForecastEntryProjectionTest(unittest.TestCase):
+    """Coherent forecast entries are projected at the forecast location's local time."""
+
+    def test_skips_the_current_in_progress_hour_and_stops_at_midnight(self):
+        hourly = [
+            {
+                "time": "2024-01-01T12:00",
+                "weatherCode": "113",
+                "tempC": "20",
+                "tempF": "68",
+            },
+            {
+                "time": "2024-01-01T13:00",
+                "weatherCode": "116",
+                "tempC": "21",
+                "tempF": "70",
+            },
+            {
+                "time": "2024-01-01T23:00",
+                "weatherCode": "119",
+                "tempC": "12",
+                "tempF": "54",
+            },
+            {
+                "time": "2024-01-02T00:00",
+                "weatherCode": "122",
+                "tempC": "10",
+                "tempF": "50",
+            },
+        ]
+
+        entries = WeatherService.project_forecast_entries(
+            hourly,
+            "2024-01-01T12:45",
+            temperature_unit="celsius",
+        )
+
+        self.assertEqual(["13:00", "23:00"], [entry["time"] for entry in entries])
+
+    def test_returns_only_up_to_four_upcoming_entries(self):
+        hourly = [
+            {
+                "time": "2024-01-01T13:00",
+                "weatherCode": "113",
+                "tempC": "20",
+                "tempF": "68",
+            },
+            {
+                "time": "2024-01-01T14:00",
+                "weatherCode": "116",
+                "tempC": "21",
+                "tempF": "70",
+            },
+            {
+                "time": "2024-01-01T15:00",
+                "weatherCode": "119",
+                "tempC": "19",
+                "tempF": "66",
+            },
+            {
+                "time": "2024-01-01T16:00",
+                "weatherCode": "122",
+                "tempC": "18",
+                "tempF": "64",
+            },
+            {
+                "time": "2024-01-01T17:00",
+                "weatherCode": "143",
+                "tempC": "17",
+                "tempF": "63",
+            },
+        ]
+
+        entries = WeatherService.project_forecast_entries(
+            hourly,
+            "2024-01-01T12:45",
+            temperature_unit="fahrenheit",
+        )
+
+        self.assertEqual(4, len(entries))
+        self.assertEqual(
+            ["68°F", "70°F", "66°F", "64°F"],
+            [entry["temperature"] for entry in entries],
+        )
+
+
 class GeocodeFailureLogTest(unittest.TestCase):
     """The offline path must log the reason instead of dropping the format arg."""
 

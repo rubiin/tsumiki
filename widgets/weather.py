@@ -370,11 +370,21 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
             self.wind_speed.set_label(f" {self.get_wind_speed()}")
             self._start_weather_fade()
 
-        self.next_values = self.hourly_forecast[:4]
+        unit = self.config.get(
+            "temperature_unit", _WEATHER_DEFAULTS["temperature_unit"]
+        )
 
-        if current_time > 1200:
-            self.next_values = self.hourly_forecast[4:8]
+        now_local = str(
+            getattr(self, "current_weather", {}).get("time", "")
+            or datetime.now().strftime("%Y-%m-%dT%H:%M")
+        )
+        self.next_values = weather_service.project_forecast_entries(
+            self.hourly_forecast,
+            now_local,
+            temperature_unit=unit,
+        )
 
+        if forced:
             # clear the forecast box
             for child in self.forecast_box.get_children():
                 self.forecast_box.remove(child)
@@ -389,7 +399,7 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
             for col, value in enumerate(self.next_values):
                 hour = Label(
                     style_classes="weather-forecast-time",
-                    label=format_time(value["time"], time_format),
+                    label=format_time(value["time"].replace(":", ""), time_format),
                     h_align="center",
                 )
                 icon = Svg(
@@ -405,7 +415,7 @@ class WeatherMenu(BoxWidget, BaseWeatherWidget):
 
                 temp = Label(
                     style_classes="weather-forecast-temp",
-                    label=self.get_temperature_hour(col),
+                    label=value["temperature"],
                     h_align="center",
                 )
 
