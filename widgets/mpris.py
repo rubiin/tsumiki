@@ -358,6 +358,7 @@ class MprisWidget(ButtonWidget, PopoverMixin):
                 album=self.player.album or "",
                 name=self.player.player_name or "",
             )
+
         except (KeyError, ValueError, IndexError):
             label_text = title
         self.label.set_text(label_text)
