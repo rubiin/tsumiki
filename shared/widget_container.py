@@ -3,7 +3,7 @@ from collections.abc import Callable, Iterable
 from string import Formatter
 from typing import TYPE_CHECKING
 
-from fabric.utils import GLib, Gtk, bulk_connect
+from fabric.utils import GLib, Gtk, bulk_connect, remove_handler
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.eventbox import EventBox
@@ -239,7 +239,7 @@ class TeardownMixin:
         """Cancel a timer armed by :meth:`_schedule_timeout`, if one is pending."""
         self._ensure_teardown_hooked()
         if key in self._timeouts:
-            GLib.source_remove(self._timeouts.pop(key))
+            remove_handler(self._timeouts.pop(key))
 
     def _teardown(self, *_):
         # ``destroy`` can be emitted before anything was tracked, so nothing
@@ -248,10 +248,10 @@ class TeardownMixin:
             handle.cancel()
         for repeater_id in list(getattr(self, "_repeaters", ())):
             if repeater_id and _source_is_alive(repeater_id):
-                GLib.source_remove(repeater_id)
+                remove_handler(repeater_id)
         for timeout_id in getattr(self, "_timeouts", {}).values():
             if timeout_id:
-                GLib.source_remove(timeout_id)
+                remove_handler(timeout_id)
         for widget, tick_id in getattr(self, "_ticks", {}).values():
             widget.remove_tick_callback(tick_id)
         for source, handler_id in getattr(self, "_handlers", ()):

@@ -9,6 +9,7 @@ from fabric.utils import (
     get_relative_path,
     logger,
     os,
+    remove_handler,
 )
 
 from utils.config import tsumiki_config
@@ -200,7 +201,7 @@ class ConfigWatcher:
         self._restart_pending = True
         logger.debug(f"[ConfigWatcher] Config changed: {file.get_basename()}")
         if self._restart_timer_id is not None:
-            GLib.source_remove(self._restart_timer_id)
+            remove_handler(self._restart_timer_id)
         # Delay restart slightly to batch rapid config writes.
         self._restart_timer_id = GLib.timeout_add(
             self._restart_delay, self._restart_if_allowed
@@ -215,7 +216,7 @@ class ConfigWatcher:
             if elapsed_ms < _RESTART_COOLDOWN_MS:
                 wait_ms = max(1, _RESTART_COOLDOWN_MS - elapsed_ms)
                 if self._cooldown_timer_id is not None:
-                    GLib.source_remove(self._cooldown_timer_id)
+                    remove_handler(self._cooldown_timer_id)
                 self._cooldown_timer_id = GLib.timeout_add(
                     wait_ms, self._restart_if_allowed
                 )
@@ -248,10 +249,10 @@ class ConfigWatcher:
         self.monitors.clear()
         self._file_hashes.clear()
         if self._restart_timer_id is not None:
-            GLib.source_remove(self._restart_timer_id)
+            remove_handler(self._restart_timer_id)
             self._restart_timer_id = None
         if self._cooldown_timer_id is not None:
-            GLib.source_remove(self._cooldown_timer_id)
+            remove_handler(self._cooldown_timer_id)
             self._cooldown_timer_id = None
 
 

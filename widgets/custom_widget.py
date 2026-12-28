@@ -11,6 +11,7 @@ from fabric.utils import (
     idle_add,
     logger,
     os,
+    remove_handler,
 )
 from fabric.widgets.label import Label
 
@@ -398,7 +399,7 @@ class CustomWidgetExecutor:
             self._delayed_repeater = None
 
         if self._restart_timer_id is not None:
-            GLib.source_remove(self._restart_timer_id)
+            remove_handler(self._restart_timer_id)
             self._restart_timer_id = None
 
         if (

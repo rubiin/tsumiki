@@ -15,7 +15,7 @@ from typing import Any
 
 import httpx
 from fabric.core.service import Signal
-from fabric.utils import GLib
+from fabric.utils import GLib, remove_handler
 
 from services.base import SingletonService
 from utils import process
@@ -1184,7 +1184,7 @@ class AIUsageService(SingletonService):
             list(providers) if providers is not None else None
         )
         if self._timer_id is not None:
-            GLib.source_remove(self._timer_id)
+            remove_handler(self._timer_id)
             self._timer_id = None
         self._stopped = False
         if self._active_providers:
@@ -1196,7 +1196,7 @@ class AIUsageService(SingletonService):
         self._refresh_requested = False
         self._pending_providers = None
         if self._timer_id is not None:
-            GLib.source_remove(self._timer_id)
+            remove_handler(self._timer_id)
             self._timer_id = None
 
 

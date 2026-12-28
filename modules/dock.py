@@ -1,6 +1,6 @@
 from functools import partial
 
-from fabric.utils import Gdk, GLib, Gtk, bulk_connect, logger, truncate
+from fabric.utils import Gdk, GLib, Gtk, bulk_connect, logger, remove_handler, truncate
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.centerbox import CenterBox
@@ -931,7 +931,7 @@ class DockPresentationMixin:
     def _cancel_preview_hide(self) -> None:
         timeout = getattr(self, "_preview_hide_timeout", None)
         if timeout is not None:
-            GLib.source_remove(timeout)
+            remove_handler(timeout)
             self._preview_hide_timeout = None
 
     def _hide_preview(self, *, immediate: bool = False) -> None:

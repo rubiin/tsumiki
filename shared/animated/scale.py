@@ -1,6 +1,6 @@
 from functools import partial
 
-from fabric.utils import GLib
+from fabric.utils import GLib, remove_handler
 from fabric.widgets.scale import Scale
 
 from ..animator import cubic_bezier
@@ -52,7 +52,7 @@ class AnimatedScale(AnimatedBase, Scale, BaseWidget):
             )
 
         if self._animation_timeout:
-            GLib.source_remove(self._animation_timeout)
+            remove_handler(self._animation_timeout)
 
         # idle_add, not a timeout: rapid calls cancel the previous idle.
         self._animation_timeout = self._register_repeater(

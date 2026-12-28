@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 from typing import Any, TypeVar
 
-from fabric.utils import GLib, logger
+from fabric.utils import GLib, logger, remove_handler
 
 # Auto-tune max_workers based on CPU count, fallback to 4
 _cpu_count = os.cpu_count() or 4
@@ -147,7 +147,7 @@ def replace_timeout(owner, attribute: str, delay_ms: int, callback: Callable[[],
     """
     existing = getattr(owner, attribute, None)
     if existing:
-        GLib.source_remove(existing)
+        remove_handler(existing)
     setattr(owner, attribute, GLib.timeout_add(delay_ms, callback))
     return getattr(owner, attribute)
 
@@ -156,7 +156,7 @@ def cancel_timeout(owner, attribute: str) -> None:
     """Cancel a timer armed by :func:`replace_timeout`, if one is pending."""
     existing = getattr(owner, attribute, None)
     if existing:
-        GLib.source_remove(existing)
+        remove_handler(existing)
         setattr(owner, attribute, None)
 
 

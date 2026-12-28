@@ -9,7 +9,7 @@ from time import sleep
 from typing import Literal
 
 import psutil
-from fabric.utils import Gdk, GLib, bulk_connect, cairo
+from fabric.utils import Gdk, GLib, bulk_connect, cairo, remove_handler
 from fabric.widgets.label import Label
 from fabric.widgets.scale import ScaleMark
 from fabric.widgets.widget import Widget
@@ -210,7 +210,7 @@ class DelayedRepeater:
         context = GLib.MainContext.default()
         for source_id in (self._repeat_id, self._delay_id):
             if source_id and context.find_source_by_id(source_id) is not None:
-                GLib.source_remove(source_id)
+                remove_handler(source_id)
         self._delay_id = self._repeat_id = 0
 
 

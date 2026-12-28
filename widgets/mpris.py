@@ -3,7 +3,7 @@ import os
 import tempfile
 import urllib.parse
 
-from fabric.utils import GLib, bulk_connect, idle_add, logger
+from fabric.utils import GLib, bulk_connect, idle_add, logger, remove_handler
 from fabric.widgets.box import Box
 
 from services.mpris import MprisPlayer, MprisPlayerManager
@@ -150,7 +150,7 @@ class MprisWidget(ButtonWidget, PopoverMixin):
     def _stop_progress_timer(self):
         if self._progress_timer_id is None:
             return
-        GLib.source_remove(self._progress_timer_id)
+        remove_handler(self._progress_timer_id)
         self._unregister_repeater(self._progress_timer_id)
         self._progress_timer_id = None
 

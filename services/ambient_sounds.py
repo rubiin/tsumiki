@@ -6,7 +6,7 @@ import socket
 import tempfile
 
 from fabric.core.service import Signal
-from fabric.utils import GLib, logger
+from fabric.utils import GLib, logger, remove_handler
 
 from services.base import SingletonService
 from utils.constants import AMBIENT_SOUNDS_FILE, ASSETS_DIR
@@ -374,7 +374,7 @@ class _PlayerSession:
     def stop(self) -> None:
         self.stopping = True
         if self._retry_id is not None:
-            GLib.source_remove(self._retry_id)
+            remove_handler(self._retry_id)
             self._retry_id = None
         self._close_ipc()
         if self.process is not None:
@@ -808,7 +808,7 @@ class AmbientSoundsService(SingletonService):
 
     def cancel_timer(self) -> None:
         if self._timer_id is not None:
-            GLib.source_remove(self._timer_id)
+            remove_handler(self._timer_id)
             self._timer_id = None
         if self._timer_remaining:
             self._timer_remaining = 0

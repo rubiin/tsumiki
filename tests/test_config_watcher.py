@@ -431,7 +431,7 @@ class ConfigWatcherStopTest(unittest.TestCase):
             _restart_timer_id=42,
             _cooldown_timer_id=99,
         )
-        with mock.patch("utils.config_watcher.GLib.source_remove") as rm:
+        with mock.patch("utils.config_watcher.remove_handler") as rm:
             w.stop()
 
         mock_monitor.cancel.assert_called_once()

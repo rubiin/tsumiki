@@ -1,4 +1,4 @@
-from fabric.utils import GLib, Gtk, math
+from fabric.utils import GLib, Gtk, math, remove_handler
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.eventbox import EventBox
@@ -400,7 +400,7 @@ class BreathingMenu(BoxWidget):
         self._total_remaining = 0
         self._current_cycle = 0
         if self._timer_id is not None:
-            GLib.source_remove(self._timer_id)
+            remove_handler(self._timer_id)
             self._timer_id = None
         self._update_display()
 
@@ -410,7 +410,7 @@ class BreathingMenu(BoxWidget):
         self._is_paused = not self._is_paused
         if self._is_paused:
             if self._timer_id is not None:
-                GLib.source_remove(self._timer_id)
+                remove_handler(self._timer_id)
                 self._timer_id = None
         else:
             self._schedule_tick()
@@ -418,7 +418,7 @@ class BreathingMenu(BoxWidget):
 
     def _schedule_tick(self):
         if self._timer_id is not None:
-            GLib.source_remove(self._timer_id)
+            remove_handler(self._timer_id)
         self._timer_id = GLib.timeout_add(1000, self._tick)
 
     def _tick(self):

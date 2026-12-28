@@ -5,7 +5,7 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from fabric import Service
-from fabric.utils import Gio, GLib, logger
+from fabric.utils import Gio, GLib, logger, remove_handler
 
 from utils.functions import find_executable
 from utils.process import run_command_async
@@ -116,7 +116,7 @@ class PollingController:
     def _disarm(self) -> None:
         """Cancel the armed source, so a stopped poller leaves no timer behind."""
         if self._source_id:
-            GLib.source_remove(self._source_id)
+            remove_handler(self._source_id)
             self._source_id = 0
 
     def _poll(self) -> None:
