@@ -54,8 +54,12 @@ class WifiApUpdateCoalescingTest(unittest.TestCase):
         self.device = FakeSignalSource()
         self.glib = _FakeGLib()
         # replace_timeout (used for coalescing) lives in utils.decorators.
-        for target in ("utils.decorators.GLib", "services.network.GLib"):
-            patcher = mock.patch(target, self.glib)
+        patchers = (
+            mock.patch("utils.decorators.GLib", self.glib),
+            mock.patch("utils.decorators.remove_handler", self.glib.source_remove),
+            mock.patch("services.network.GLib", self.glib),
+        )
+        for patcher in patchers:
             patcher.start()
             self.addCleanup(patcher.stop)
 

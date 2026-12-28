@@ -49,6 +49,13 @@ class Widget(TeardownMixin):
 class TeardownMixinTests(unittest.TestCase):
     """TeardownMixin must leave no connection of its own behind."""
 
+    def test_cancel_before_initialization_is_a_noop(self):
+        class UninitializedWidget(TeardownMixin):
+            def connect(self, *_):
+                raise AssertionError("must not connect before initialization")
+
+        UninitializedWidget()._cancel_timeout("pending")
+
     def test_bulk_registration_connects_every_signal(self):
         widget, source = Widget(), FakeSource()
 

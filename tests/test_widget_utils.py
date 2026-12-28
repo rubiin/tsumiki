@@ -279,9 +279,13 @@ class InvokeRepeaterAfterTest(unittest.TestCase):
 
     def setUp(self):
         self.glib = _FakeGLib()
-        patcher = mock.patch.object(wu, "GLib", self.glib)
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        patchers = (
+            mock.patch.object(wu, "GLib", self.glib),
+            mock.patch.object(wu, "remove_handler", self.glib.source_remove),
+        )
+        for patcher in patchers:
+            patcher.start()
+            self.addCleanup(patcher.stop)
         self.calls: list = []
 
     def tick_forever(self, value=True) -> bool:

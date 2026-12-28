@@ -237,9 +237,9 @@ class TeardownMixin:
 
     def _cancel_timeout(self, key: str) -> None:
         """Cancel a timer armed by :meth:`_schedule_timeout`, if one is pending."""
-        self._ensure_teardown_hooked()
-        if key in self._timeouts:
-            remove_handler(self._timeouts.pop(key))
+        timeouts = getattr(self, "_timeouts", None)
+        if timeouts and key in timeouts:
+            remove_handler(timeouts.pop(key))
 
     def _teardown(self, *_):
         # ``destroy`` can be emitted before anything was tracked, so nothing

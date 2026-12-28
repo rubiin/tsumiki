@@ -70,7 +70,7 @@ class WarpToggleTest(unittest.TestCase):
         self._patch(decorators, "blocking_thread", self.pool.submit)
         self._patch(warp_module, "run_command", self._fake_run_command)
         self._patch(warp_module.process, "run_command_async_capture", mock.Mock())
-        self._patch(decorators, "GLib", mock.Mock(idle_add=self._capture_idle))
+        self._patch(decorators, "idle_add", self._capture_idle)
 
         # Cleanups run last-in-first-out: release the worker, then join it, so it
         # can never reach the next test's idle_add.

@@ -358,16 +358,19 @@ class PlayerBoxSeekbarTickTest(unittest.TestCase):
         box = self._make_box(self._make_player(status="paused"))
         box._timeouts[_SEEKBAR_TIMER] = 5
 
-        with mock.patch("shared.widget_container.GLib") as glib:
+        with mock.patch("shared.widget_container.remove_handler") as remove_handler:
             box.on_playback_change(box.player, None)
 
-        glib.source_remove.assert_called_once_with(5)
+        remove_handler.assert_called_once_with(5)
         self.assertNotIn(_SEEKBAR_TIMER, box._timeouts)
 
     def test_resume_restarts_the_tick(self):
         box = self._make_box(self._make_player(status="playing"))
 
-        with mock.patch("shared.widget_container.GLib") as glib:
+        with (
+            mock.patch("shared.widget_container.GLib") as glib,
+            mock.patch("shared.widget_container.remove_handler"),
+        ):
             glib.timeout_add.return_value = 4321
             box.on_playback_change(box.player, None)
 
@@ -376,7 +379,10 @@ class PlayerBoxSeekbarTickTest(unittest.TestCase):
     def test_starting_the_tick_is_idempotent(self):
         box = self._make_box(self._make_player(status="playing"))
 
-        with mock.patch("shared.widget_container.GLib") as glib:
+        with (
+            mock.patch("shared.widget_container.GLib") as glib,
+            mock.patch("shared.widget_container.remove_handler"),
+        ):
             glib.timeout_add.return_value = 4321
             box._start_seekbar_timer()
             box._start_seekbar_timer()
@@ -387,7 +393,10 @@ class PlayerBoxSeekbarTickTest(unittest.TestCase):
         box = self._make_box(self._make_player(status="playing"))
         box.exit = True
 
-        with mock.patch("shared.widget_container.GLib") as glib:
+        with (
+            mock.patch("shared.widget_container.GLib") as glib,
+            mock.patch("shared.widget_container.remove_handler"),
+        ):
             box._start_seekbar_timer()
 
         glib.timeout_add.assert_not_called()
