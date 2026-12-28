@@ -407,6 +407,18 @@ class MprisProgressFillTest(unittest.TestCase):
 
         widget.progress_fill.set_size_request.assert_called_with(50, -1)
 
+    def test_untitled_track_shows_progress_when_playing_or_paused(self):
+        for status in ("playing", "paused"):
+            with self.subTest(status=status):
+                widget = self._make_widget(position=100)
+                widget.player.playback_status = status
+                widget.player.title = ""
+
+                widget._update_progress()
+
+                widget.progress.set_visible.assert_called_once_with(True)
+                widget.progress_fill.set_size_request.assert_called_once_with(50, -1)
+
     def test_fill_never_uses_a_css_min_width(self):
         widget = self._make_widget(position=20)
 
@@ -483,6 +495,36 @@ class MprisProgressTimerTest(unittest.TestCase):
 
         widget._start_progress_timer.assert_called_once()
         widget._stop_progress_timer.assert_not_called()
+
+    def test_missing_metadata_uses_fallbacks_in_label_and_tooltip(self):
+        widget = self._make_widget("playing")
+        widget.label = mock.Mock()
+        widget.label_format = "{title} | {artist} | {album} | {name}"
+        widget.default_cover = "/tmp/cover.png"
+        widget.show = mock.Mock()
+        widget._set_artwork = mock.Mock()
+        widget._update_progress = mock.Mock()
+        widget.set_tooltip_if_enabled = mock.Mock()
+        widget.player.title = " \n "
+        widget.player.artist = ""
+        widget.player.album = ""
+        widget.player.player_name = ""
+        widget.player.arturl = None
+        translations = {
+            "widget.mpris.nothing_playing": "Nothing playing",
+            "widget.mpris.no_title": "No Title",
+            "widget.mpris.no_artist": "No Artist",
+            "widget.mpris.no_album": "No Album",
+            "widget.mpris.no_player": "No Player",
+        }
+
+        with mock.patch("widgets.mpris._", side_effect=translations.__getitem__):
+            widget.get_current()
+
+        widget.label.set_text.assert_called_once_with(
+            "No Title | No Artist | No Album | No Player"
+        )
+        widget.set_tooltip_if_enabled.assert_called_once_with("No Title")
 
     def test_vanished_player_with_no_fallback_stops_the_tick(self):
         widget = self._make_widget("playing")
