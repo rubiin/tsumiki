@@ -7,7 +7,7 @@ every monitor; right click (or Shift+Enter / Menu) picks a single monitor.
 import os
 from collections.abc import Callable
 
-from fabric.utils import Gdk, GLib, Gtk, bulk_connect, logger
+from fabric.utils import Gdk, Gtk, bulk_connect, idle_add, logger
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.centerbox import CenterBox
@@ -188,7 +188,7 @@ class WallpaperCard(HoverButton):
     @run_in_thread
     def _create_thumbnail(self, thumb_file: str):
         if _build_thumbnail(self.wp_path, thumb_file):
-            GLib.idle_add(self._set_thumbnail, thumb_file)
+            idle_add(self._set_thumbnail, thumb_file)
 
 
 class WallpaperGrid(ScrolledWindow):

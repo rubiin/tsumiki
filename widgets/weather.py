@@ -1,10 +1,10 @@
 from datetime import datetime
 
 from fabric.utils import (
-    GLib,
     Gtk,
     bulk_connect,
     cooldown,
+    idle_add,
     logger,
     time,
 )
@@ -556,7 +556,7 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
             },
         )
 
-        GLib.idle_add(
+        idle_add(
             lambda: (
                 False
                 if getattr(self, "_destroyed", False)

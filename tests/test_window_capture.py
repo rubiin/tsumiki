@@ -123,7 +123,7 @@ class AsyncCaptureTest(unittest.TestCase):
             mock.patch.object(self.service, "capture_window_sync", sync),
             mock.patch("services.window_capture.blocking_thread") as thread,
             mock.patch(
-                "services.window_capture.GLib.idle_add",
+                "services.window_capture.idle_add",
                 side_effect=lambda cb, *args: cb(*args),
             ),
         ):
@@ -152,7 +152,7 @@ class AsyncCaptureTest(unittest.TestCase):
             mock.patch.object(self.service, "capture_window_sync", side_effect=failure),
             mock.patch("services.window_capture.blocking_thread") as thread,
             mock.patch(
-                "services.window_capture.GLib.idle_add",
+                "services.window_capture.idle_add",
                 side_effect=lambda cb, *args: cb(*args),
             ),
         ):

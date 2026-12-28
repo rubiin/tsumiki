@@ -15,7 +15,7 @@ from typing import Any
 
 import httpx
 from fabric.core.service import Signal
-from fabric.utils import GLib, remove_handler
+from fabric.utils import GLib, idle_add, remove_handler
 
 from services.base import SingletonService
 from utils import process
@@ -1138,7 +1138,7 @@ class AIUsageService(SingletonService):
 
     def _worker(self, provider_ids: list[str]) -> None:
         results = self._fetch_all(provider_ids)
-        GLib.idle_add(self._publish, results)
+        idle_add(self._publish, results)
 
     def _refresh_sync(self, provider_ids: list[str]) -> None:
         """Synchronous test hook; production refresh is always off-thread."""

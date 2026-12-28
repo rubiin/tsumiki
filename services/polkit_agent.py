@@ -16,7 +16,7 @@ import threading
 from dataclasses import dataclass, field
 
 from fabric.core.service import Signal
-from fabric.utils import Gio, GLib, logger
+from fabric.utils import Gio, GLib, idle_add, logger
 
 from services.base import SingletonService
 from utils.polkit_helper import (
@@ -231,7 +231,7 @@ class PolkitAgentService(SingletonService):
 
         def work() -> None:
             result = session.run()
-            GLib.idle_add(self._on_attempt_done, generation, session, result)
+            idle_add(self._on_attempt_done, generation, session, result)
 
         self._worker = threading.Thread(target=work, name="polkit-helper", daemon=True)
         self._worker.start()
@@ -358,7 +358,7 @@ class PolkitAgentService(SingletonService):
             self._fallback_registered = False
             self.emit("registration_changed", False)
         elif not old_owner:
-            GLib.idle_add(self._reregister)
+            idle_add(self._reregister)
 
     def _reregister(self) -> bool:
         self._registered = False

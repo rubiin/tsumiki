@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 from typing import Any, TypeVar
 
-from fabric.utils import GLib, logger, remove_handler
+from fabric.utils import GLib, idle_add, logger, remove_handler
 
 # Auto-tune max_workers based on CPU count, fallback to 4
 _cpu_count = os.cpu_count() or 4
@@ -121,7 +121,7 @@ def run_worker_with_idle[T](
 
     def _run() -> T:
         result = worker(*args, **kwargs)
-        GLib.idle_add(callback, result)
+        idle_add(callback, result)
         return result
 
     return blocking_thread(_run)

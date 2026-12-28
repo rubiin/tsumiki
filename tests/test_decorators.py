@@ -1,7 +1,7 @@
 """Tests for :func:`utils.decorators.run_worker_with_idle`.
 
 The point of the helper is the hand-off: the worker runs off the GTK thread and
-its value is delivered back through ``GLib.idle_add``, in that order.
+its value is delivered back through ``idle_add``, in that order.
 """
 
 import contextlib

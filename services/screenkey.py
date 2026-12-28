@@ -12,7 +12,7 @@ import re
 import threading
 
 from fabric.core.service import Signal
-from fabric.utils import GLib, logger, remove_handler
+from fabric.utils import GLib, idle_add, logger, remove_handler
 
 from services.base import SingletonService
 from utils import process
@@ -573,7 +573,7 @@ class ScreenkeyService(SingletonService):
             return
         try:
             for line in stream:
-                GLib.idle_add(self._consume, line)
+                idle_add(self._consume, line)
         except (OSError, ValueError):
             return
         finally:
