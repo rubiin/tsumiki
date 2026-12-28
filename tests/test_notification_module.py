@@ -18,6 +18,7 @@ from modules.notification import (
     NotificationWidget,
 )
 from services.custom_notification import CustomNotifications
+from shared.clippingbox import ClippingBox
 from tests.helpers import make_notification, run_inline
 
 
@@ -256,6 +257,15 @@ class NotificationPopupReplacementTest(unittest.TestCase):
 
         self.assertEqual(len(self.service.all_notifications), 1)
         self.assertEqual(self.service.all_notifications[0]["summary"], "60%")
+
+
+class NotificationCardClippingTest(unittest.TestCase):
+    """Notification card content stays inside its rounded surface."""
+
+    def test_card_clips_child_drawing_to_its_rounded_surface(self):
+        widget = NotificationWidget({}, make_notification())
+
+        self.assertIsInstance(widget.notification_box, ClippingBox)
 
 
 class NotificationSwipeTest(unittest.TestCase):
