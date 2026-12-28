@@ -5,7 +5,6 @@ from urllib.parse import unquote, urlparse
 from fabric.utils import (
     Gdk,
     GdkPixbuf,
-    GLib,
     Gtk,
     bulk_connect,
     idle_add,
@@ -178,7 +177,7 @@ class ClipHistoryMenu(Box, TeardownMixin):
 
         # Force GTK to recalculate sizes, then check if viewport needs more items
         self.viewport.queue_resize()
-        GLib.idle_add(self._fill_viewport)
+        idle_add(self._fill_viewport)
 
         if self.search_entry.get_text() and self.viewport.get_children():
             self.update_selection(0)

@@ -5,7 +5,7 @@ import gi
 
 # Fabric imports
 from fabric.core.service import Property, Service, Signal
-from fabric.utils import GLib, bulk_connect, logger
+from fabric.utils import GLib, bulk_connect, idle_add, logger
 
 from utils.change_cache import ChangeCache
 from utils.exceptions import PlayerctlImportError
@@ -119,14 +119,14 @@ class MprisPlayer(Service):
             lambda *_: self.update_status(),
         )
         self._changes = ChangeCache()
-        GLib.idle_add(self.update_status_once)
+        idle_add(self.update_status_once)
 
     def update_status(self):
         if self._player is None:
             return
         # One idle hop per event: players re-emit metadata ~1x/s while playing,
         # so a callback per property turned one track change into ten wakeups.
-        GLib.idle_add(self._flush_metadata, priority=GLib.PRIORITY_DEFAULT_IDLE)
+        idle_add(self._flush_metadata)
 
     def _player_alive(self) -> bool:
         return self._player is not None and _player_has_owner(self._player)
@@ -165,7 +165,7 @@ class MprisPlayer(Service):
             return False
         # schedule a single notifier pass on the main loop
 
-        GLib.idle_add(self._notify_all, priority=GLib.PRIORITY_DEFAULT_IDLE)
+        idle_add(self._notify_all)
         return False
 
     def _notify_and_emit(self, name):
@@ -176,38 +176,38 @@ class MprisPlayer(Service):
         return False
 
     def notifier(self, name: str, args=None):
-        GLib.idle_add(self._notify_and_emit, name, priority=GLib.PRIORITY_DEFAULT_IDLE)
+        idle_add(self._notify_and_emit, name)
 
     def on_player_exit(self, player):
         for id in list(self._signal_connectors.values()):
             safe_disconnect(self._player, id)
         del self._signal_connectors
         self._player = None
-        GLib.idle_add(lambda: (self.emit("exit", True), False))
+        idle_add(lambda: (self.emit("exit", True), False))
 
     def toggle_shuffle(self, *_):
         if self.can_shuffle:
             # schedule the shuffle toggle in the GLib idle loop
-            GLib.idle_add(lambda: (setattr(self, "shuffle", not self.shuffle), False))
+            idle_add(lambda: (setattr(self, "shuffle", not self.shuffle), False))
         # else do nothing
 
     def play_pause(self, *_):
         if self._player is None:
             return
         if self.can_pause:
-            GLib.idle_add(lambda: (self._player.play_pause(), False))
+            idle_add(lambda: (self._player.play_pause(), False))
 
     def next(self, *_):
         if self._player is None:
             return
         if self.can_go_next:
-            GLib.idle_add(lambda: (self._player.next(), False))
+            idle_add(lambda: (self._player.next(), False))
 
     def previous(self, *_):
         if self._player is None:
             return
         if self.can_go_previous:
-            GLib.idle_add(lambda: (self._player.previous(), False))
+            idle_add(lambda: (self._player.previous(), False))
 
     # Properties
     @Property(str, "readable")

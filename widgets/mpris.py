@@ -208,7 +208,7 @@ class MprisWidget(ButtonWidget, PopoverMixin):
             self._set_fill_width(0)
             # Not allocated yet: retry on idle, and clear the sentinel.
             self._last_progress_pct = None
-            GLib.idle_add(self._update_progress)
+            idle_add(self._update_progress)
 
     def _set_fill_width(self, fill_px: int):
         """Resize the fill through the geometry API instead of recompiling CSS."""

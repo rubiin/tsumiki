@@ -18,7 +18,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from fabric.utils import GLib, logger
+from fabric.utils import idle_add, logger
 
 from utils.decorators import blocking_thread
 from utils.functions import run_command
@@ -478,11 +478,11 @@ class WindowCaptureService(SingletonService):
             except Exception as err:
                 logger.debug(f"[WindowCapture] Capture failed: {err}")
                 if on_error:
-                    GLib.idle_add(on_error, err)
+                    idle_add(on_error, err)
                 return
 
             if on_done:
-                GLib.idle_add(on_done, image)
+                idle_add(on_done, image)
 
         blocking_thread(worker)
 

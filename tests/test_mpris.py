@@ -99,11 +99,10 @@ class MprisPlayerSafetyTest(unittest.TestCase):
         raw.connect.return_value = 1
 
         with (
-            mock.patch("services.mpris.GLib") as glib,
+            mock.patch("services.mpris.idle_add") as idle_add,
             mock.patch("services.mpris._player_has_owner", return_value=True),
         ):
-            glib.PRIORITY_DEFAULT_IDLE = 200
-            glib.idle_add.side_effect = lambda cb, *args, **kw: (cb(*args), 1)[1]
+            idle_add.side_effect = lambda cb, *args, **kw: (cb(*args), 1)[1]
             player = MprisPlayer(raw)
 
             self.assertEqual(player.arturl, "file:///tmp/art.png")
@@ -224,7 +223,7 @@ class MprisCoalescingTest(unittest.TestCase):
     def setUp(self):
         self.raw = self._FakePlayer()
         self.glib = self._ImmediateGLib()
-        patcher = mock.patch("services.mpris.GLib", self.glib)
+        patcher = mock.patch("services.mpris.idle_add", side_effect=self.glib.idle_add)
         patcher.start()
         self.addCleanup(patcher.stop)
         owner_patcher = mock.patch(

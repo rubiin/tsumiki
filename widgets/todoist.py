@@ -7,7 +7,7 @@ composer, and drag-and-drop reordering/grouping.
 
 import contextlib
 
-from fabric.utils import Gdk, GLib, Gtk, bulk_connect
+from fabric.utils import Gdk, Gtk, bulk_connect, idle_add
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.entry import Entry
@@ -462,7 +462,7 @@ class TodoistMenu(Box, TeardownMixin):
         self._focus_entry()
 
     def _focus_entry(self):
-        GLib.idle_add(self._grab_entry_focus)
+        idle_add(self._grab_entry_focus)
 
     def _grab_entry_focus(self) -> bool:
         if not self._destroyed:
@@ -492,7 +492,7 @@ class TodoistMenu(Box, TeardownMixin):
         if self._destroyed or self._refresh_pending:
             return
         self._refresh_pending = True
-        GLib.idle_add(self._refresh_idle)
+        idle_add(self._refresh_idle)
 
     def _refresh_idle(self) -> bool:
         self._refresh_pending = False

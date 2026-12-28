@@ -39,7 +39,7 @@ class ServiceTest(unittest.TestCase):
         }
         with mock.patch("services.ai_usage.PROVIDER_FETCHERS", fetchers):  # noqa: SIM117
             with mock.patch(
-                "services.ai_usage.GLib.idle_add",
+                "services.ai_usage.idle_add",
                 side_effect=lambda callback, *args: callback(*args) or False,
             ):
                 service._refresh_sync(["claude", "codex", "unknown"])
@@ -80,7 +80,7 @@ class ServiceTest(unittest.TestCase):
             return callback(*args) or False
 
         with mock.patch("services.ai_usage.PROVIDER_FETCHERS", fetchers):  # noqa: SIM117
-            with mock.patch("services.ai_usage.GLib.idle_add", side_effect=idle_add):
+            with mock.patch("services.ai_usage.idle_add", side_effect=idle_add):
                 service.refresh(["claude"])
                 started.wait(1)
                 service.refresh(["claude"])

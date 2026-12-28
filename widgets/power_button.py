@@ -1,4 +1,4 @@
-from fabric.utils import Gdk, GLib, Gtk
+from fabric.utils import Gdk, Gtk, idle_add
 from fabric.widgets.box import Box
 from fabric.widgets.grid import Grid
 from fabric.widgets.label import Label
@@ -148,7 +148,7 @@ class PowerMenuPopup(PopupWindow):
                         window.set_visible(False)
                 return False
 
-            GLib.idle_add(hide_bars)
+            idle_add(hide_bars)
             return
 
         cached_visibility = list(self._bar_visibility)
@@ -159,7 +159,7 @@ class PowerMenuPopup(PopupWindow):
                 window.set_visible(was_visible)
             return False
 
-        GLib.idle_add(restore_bars)
+        idle_add(restore_bars)
 
     def on_key_release(self, _, event_key: Gdk.EventKey):
         if event_key.keyval == Gdk.KEY_Escape:

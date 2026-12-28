@@ -4,6 +4,7 @@ from datetime import datetime
 from fabric.utils import (
     GLib,
     cooldown,
+    idle_add,
     logger,
 )
 from fabric.widgets.label import Label
@@ -99,7 +100,7 @@ class UpdatesWidget(ButtonWidget):
         self.connect("button-press-event", self.on_click)
 
         # Defer the first check so bar startup is not blocked by subprocess work.
-        GLib.idle_add(lambda: (self._check_update(), False)[1])
+        idle_add(lambda: (self._check_update(), False)[1])
 
         # reusing the fabricator to call specified intervals
         self._add_delayed_repeater(1000, self._should_update)

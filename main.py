@@ -4,6 +4,7 @@ from fabric import Application
 from fabric.utils import (
     GLib,
     get_relative_path,
+    idle_add,
     logger,
     monitor_file,
     os,
@@ -82,7 +83,7 @@ def main():
                 logger.exception(f"[Main] Failed to load module '{name}'")
         return False
 
-    GLib.idle_add(_add_modules)
+    idle_add(_add_modules)
 
     if not general_options.get("debug", False):
         for log in [
