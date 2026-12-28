@@ -28,6 +28,7 @@ import utils.functions as helpers
 from services import notification_service
 from shared.buttons import HoverButton
 from shared.circle_image import CircularImage
+from shared.clippingbox import ClippingBox
 from shared.notification_card import (
     app_icon,
     close_button,
@@ -376,7 +377,7 @@ class NotificationWidget(EventBox, TeardownMixin):
         self.progress_timeout.set_size_request(-1, 2)
         self.progress_timeout.connect("draw", self._draw_progress)
 
-        self.notification_box = Box(
+        self.notification_box = ClippingBox(
             name="notification",
             orientation="v",
         )
