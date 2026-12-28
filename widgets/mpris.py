@@ -168,8 +168,7 @@ class MprisWidget(ButtonWidget, PopoverMixin):
             self.meta_box.v_align = "center"
             progress_pct = 0.0
         else:
-            title = (self.player.title or "").strip()
-            show_progress = playback_status in {"playing", "paused"} and bool(title)
+            show_progress = True
             try:
                 track_length = (
                     int(self.player.length) if self.player.length is not None else 0
@@ -349,14 +348,14 @@ class MprisWidget(ButtonWidget, PopoverMixin):
 
         self.show()
         title = NEWLINE_RE.sub(" ", self.player.title or "").strip()
-        bar_label = title or _("widget.mpris.nothing_playing")
+        title = title or _("widget.mpris.no_title")
 
         try:
             label_text = self.label_format.format(
                 title=title,
-                artist=self.player.artist or "",
-                album=self.player.album or "",
-                name=self.player.player_name or "",
+                artist=self.player.artist or _("widget.mpris.no_artist"),
+                album=self.player.album or _("widget.mpris.no_album"),
+                name=self.player.player_name or _("widget.mpris.no_player"),
             )
 
         except (KeyError, ValueError, IndexError):
@@ -368,7 +367,7 @@ class MprisWidget(ButtonWidget, PopoverMixin):
 
         self._update_progress()
 
-        self.set_tooltip_if_enabled(bar_label)
+        self.set_tooltip_if_enabled(title)
 
     def _set_default_values(self):
         self._last_progress_pct = None

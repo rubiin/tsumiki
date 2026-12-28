@@ -122,7 +122,9 @@
     "mpris": {
       "nothing_playing": "Nothing playing",
       "no_title": "No Title",
-      "no_artist": "No Artist"
+      "no_artist": "No Artist",
+      "no_album": "No Album",
+      "no_player": "No Player"
     },
     "network": {
       "upload": "Upload",
