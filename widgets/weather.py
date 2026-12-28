@@ -557,9 +557,11 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
         )
 
         GLib.idle_add(
-            lambda: False
-            if getattr(self, "_destroyed", False)
-            else (self._update_ui(forced=True), False)[1]
+            lambda: (
+                False
+                if getattr(self, "_destroyed", False)
+                else (self._update_ui(forced=True), False)[1]
+            )
         )
         self._add_delayed_repeater(60000, self._update_ui)
 

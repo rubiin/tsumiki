@@ -14,9 +14,7 @@ class FadeWidgetTest(unittest.TestCase):
         owner._schedule_repeater.return_value = True
 
         with mock.patch("shared.fade.monotonic", side_effect=[5.0, 5.05, 5.2]):
-            armed = fade_widget(
-                widget, 200, 16, on_complete=completed, owner=owner
-            )
+            armed = fade_widget(widget, 200, 16, on_complete=completed, owner=owner)
             step = owner._schedule_repeater.call_args.args[2]
             self.assertTrue(step())
             self.assertFalse(step())

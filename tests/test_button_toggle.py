@@ -163,9 +163,7 @@ class CaffeineSwitcherTest(unittest.TestCase):
 
     def test_both_subclasses_render_state_and_cache_changes_identically(self):
         command = _make_switcher(enabled_icon="idle", disabled_icon="idle")
-        caffeine = _make_caffeine_switcher(
-            enabled_icon="idle", disabled_icon="idle"
-        )
+        caffeine = _make_caffeine_switcher(enabled_icon="idle", disabled_icon="idle")
 
         for _tick in range(3):
             with mock.patch("utils.functions.is_app_running", return_value=False):

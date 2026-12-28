@@ -533,9 +533,8 @@ class Launcher(PopupWindow):
         if keyval == Gdk.KEY_Escape:
             self.close_launcher()
             return True
-        ctrl_space = (
-            keyval == Gdk.KEY_space
-            and bool(getattr(event, "state", 0) & Gdk.ModifierType.CONTROL_MASK)
+        ctrl_space = keyval == Gdk.KEY_space and bool(
+            getattr(event, "state", 0) & Gdk.ModifierType.CONTROL_MASK
         )
         if ctrl_space:
             self._autocomplete_query(1)

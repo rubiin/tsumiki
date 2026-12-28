@@ -50,9 +50,7 @@ def list_row_text(
         else None
     )
     labels = (
-        (title_label, subtitle_label)
-        if subtitle_label is not None
-        else (title_label,)
+        (title_label, subtitle_label) if subtitle_label is not None else (title_label,)
     )
     column = Box(
         orientation="v",
