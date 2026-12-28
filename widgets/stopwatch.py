@@ -1,6 +1,6 @@
 from time import monotonic
 
-from fabric.utils import GLib
+from fabric.utils import GLib, remove_handler
 from fabric.widgets.label import Label
 
 from shared.widget_container import ButtonWidget
@@ -47,7 +47,7 @@ class StopWatchWidget(ButtonWidget):
     def _stop_timer(self):
         if self.timeout_id is None:
             return
-        GLib.source_remove(self.timeout_id)
+        remove_handler(self.timeout_id)
         self.timeout_id = None
 
     def _on_unmap(self, *_):

@@ -1,6 +1,6 @@
 import typing
 
-from fabric.utils import Gdk, GLib, GObject, Gtk, bulk_connect, logger
+from fabric.utils import Gdk, GLib, GObject, Gtk, bulk_connect, logger, remove_handler
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.centerbox import CenterBox
@@ -167,7 +167,7 @@ class KanbanNote(EventBox):
 
     def _cancel_focus_timer(self):
         if self._focus_timer_id is not None:
-            GLib.source_remove(self._focus_timer_id)
+            remove_handler(self._focus_timer_id)
             self._focus_timer_id = None
 
     def start_edit(self):

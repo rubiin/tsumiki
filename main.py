@@ -7,6 +7,7 @@ from fabric.utils import (
     logger,
     monitor_file,
     os,
+    remove_handler,
 )
 
 import utils.functions as helpers
@@ -109,7 +110,7 @@ def main():
         def schedule_css_reload(*_):
             nonlocal css_reload_timeout_id
             if css_reload_timeout_id:
-                GLib.source_remove(css_reload_timeout_id)
+                remove_handler(css_reload_timeout_id)
 
             css_reload_timeout_id = GLib.timeout_add(
                 css_reload_debounce_ms,

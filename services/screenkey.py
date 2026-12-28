@@ -12,7 +12,7 @@ import re
 import threading
 
 from fabric.core.service import Signal
-from fabric.utils import GLib, logger
+from fabric.utils import GLib, logger, remove_handler
 
 from services.base import SingletonService
 from utils import process
@@ -649,5 +649,5 @@ class ScreenkeyService(SingletonService):
 
     def _cancel_fade(self):
         if self._fade_id:
-            GLib.source_remove(self._fade_id)
+            remove_handler(self._fade_id)
             self._fade_id = 0

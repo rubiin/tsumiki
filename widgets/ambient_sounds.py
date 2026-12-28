@@ -1,6 +1,6 @@
 from time import monotonic
 
-from fabric.utils import Gdk, GLib, Gtk, bulk_connect
+from fabric.utils import Gdk, GLib, Gtk, bulk_connect, remove_handler
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.entry import Entry
@@ -693,7 +693,7 @@ class AmbientSoundsWidget(ButtonWidget, PopoverMixin):
         self._overlay_until = monotonic() + _VOLUME_OVERLAY_MS / 1000
         self._render()
         if self._overlay_id is not None:
-            GLib.source_remove(self._overlay_id)
+            remove_handler(self._overlay_id)
         self._overlay_id = GLib.timeout_add(_VOLUME_OVERLAY_MS, self._hide_overlay)
 
     def _hide_overlay(self) -> bool:
@@ -704,5 +704,5 @@ class AmbientSoundsWidget(ButtonWidget, PopoverMixin):
 
     def _on_destroy(self, *_):
         if self._overlay_id is not None:
-            GLib.source_remove(self._overlay_id)
+            remove_handler(self._overlay_id)
             self._overlay_id = None

@@ -1,7 +1,7 @@
 from functools import partial
 
 import gi
-from fabric.utils import Gdk, GLib, Gtk, bulk_connect
+from fabric.utils import Gdk, GLib, Gtk, bulk_connect, remove_handler
 from gi.repository import PangoCairo
 
 from .animator import Animator, cubic_bezier
@@ -86,7 +86,7 @@ class ScrollingLabel(Gtk.DrawingArea):
         self.animator.max_value = current_min
 
         if self._pause_source_id:
-            GLib.source_remove(self._pause_source_id)
+            remove_handler(self._pause_source_id)
 
         self._pause_source_id = GLib.timeout_add(self.pause_ms, self._resume_animation)
 
@@ -98,7 +98,7 @@ class ScrollingLabel(Gtk.DrawingArea):
     def _reset_animation(self):
         self.animator.pause()
         if self._pause_source_id:
-            GLib.source_remove(self._pause_source_id)
+            remove_handler(self._pause_source_id)
             self._pause_source_id = None
         self.animator.value = 0.0
         self.animator.min_value = 0.0

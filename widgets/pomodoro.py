@@ -1,7 +1,7 @@
 import math
 from time import monotonic
 
-from fabric.utils import GLib, Gtk, bulk_connect
+from fabric.utils import GLib, Gtk, bulk_connect, remove_handler
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.label import Label
@@ -66,7 +66,7 @@ class CircularProgressWidget(Gtk.DrawingArea):
 
     def _on_destroy(self, *_):
         if self._anim_timer is not None:
-            GLib.source_remove(self._anim_timer)
+            remove_handler(self._anim_timer)
             self._anim_timer = None
             self._animating = False
 
@@ -316,7 +316,7 @@ class PomodoroMenu(Box, TeardownMixin):
         self._update_display()
 
         if self.timer_id:
-            GLib.source_remove(self.timer_id)
+            remove_handler(self.timer_id)
             self.timer_id = None
 
     def skip(self):

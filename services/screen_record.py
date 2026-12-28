@@ -10,6 +10,7 @@ from fabric.utils import (
     idle_add,
     logger,
     os,
+    remove_handler,
 )
 
 import utils.functions as helpers
@@ -88,7 +89,7 @@ class ScreenRecorderService(SingletonService):
         )
         if delayed:
             if self._start_recording_timer_id is not None:
-                GLib.source_remove(self._start_recording_timer_id)
+                remove_handler(self._start_recording_timer_id)
             self._start_recording_timer_id = GLib.timeout_add(
                 timeout, self.record_and_emit, command
             )
@@ -281,7 +282,7 @@ class ScreenRecorderService(SingletonService):
         if config.get("delayed", False):
             timeout = config.get("delayed_timeout", 5000)
             if self._screenshot_timer_id is not None:
-                GLib.source_remove(self._screenshot_timer_id)
+                remove_handler(self._screenshot_timer_id)
             self._screenshot_timer_id = GLib.timeout_add(timeout, take_screenshot)
         else:
             take_screenshot()

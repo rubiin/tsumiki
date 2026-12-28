@@ -1,6 +1,6 @@
 from time import monotonic
 
-from fabric.utils import GLib, logger
+from fabric.utils import GLib, logger, remove_handler
 from fabric.widgets.button import Button
 from fabric.widgets.image import Image
 
@@ -68,10 +68,10 @@ class TaskBarWidget(BoxWidget):
 
     def _on_destroy(self, *_):
         if self._sync_scheduled_id is not None:
-            GLib.source_remove(self._sync_scheduled_id)
+            remove_handler(self._sync_scheduled_id)
             self._sync_scheduled_id = None
         for source_id in self._fade_sources.values():
-            GLib.source_remove(source_id)
+            remove_handler(source_id)
         self._fade_sources.clear()
 
     # ── Event handlers ────────────────────────────────────────────
@@ -294,7 +294,7 @@ class TaskBarWidget(BoxWidget):
     def _cancel_fade(self, widget) -> None:
         source_id = self._fade_sources.pop(widget, None)
         if source_id is not None:
-            GLib.source_remove(source_id)
+            remove_handler(source_id)
 
     def _activate_client(self, address: str):
         """Activate a client by address at click time (avoids stale closure)."""

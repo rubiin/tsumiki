@@ -9,7 +9,7 @@ import json
 import os
 import uuid
 
-from fabric.utils import GLib, logger
+from fabric.utils import GLib, logger, remove_handler
 
 from utils.constants import DESKTOP_NOTES_FILE, NOTE_COLORS
 from utils.functions import source_is_alive, write_json_file
@@ -93,13 +93,13 @@ class NotesService:
 
     def save_soon(self) -> None:
         if self._save_id is not None and source_is_alive(self._save_id):
-            GLib.source_remove(self._save_id)
+            remove_handler(self._save_id)
         self._save_id = GLib.timeout_add(self.save_delay_ms, self._save)
 
     def flush(self) -> None:
         """Write pending changes now, for teardown and tests."""
         if self._save_id is not None and source_is_alive(self._save_id):
-            GLib.source_remove(self._save_id)
+            remove_handler(self._save_id)
         self._save_id = None
         self._write()
 

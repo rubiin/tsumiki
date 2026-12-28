@@ -135,9 +135,9 @@ class ServiceTest(unittest.TestCase):
     def test_stop_removes_timer_and_disconnects_are_not_service_responsibility(self):
         service = AIUsageService()
         service._timer_id = 123
-        with mock.patch("services.ai_usage.GLib.source_remove") as source_remove:
+        with mock.patch("services.ai_usage.remove_handler") as remove_handler:
             service.stop()
-        source_remove.assert_called_once_with(123)
+        remove_handler.assert_called_once_with(123)
         self.assertIsNone(service._timer_id)
         self.assertTrue(service._stopped)
 
