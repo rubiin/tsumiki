@@ -14,8 +14,10 @@ from fabric.widgets.stack import Stack
 
 from services import get_markets_service
 from services.markets import (
-    BASE_CURRENCIES,
-    CURRENCIES,
+    COIN_CURRENCIES,
+    CURRENCY_RATES,
+    EXCHANGE_CURRENCIES,
+    USD_CURRENCY,
     CurrencyRate,
     MarketAsset,
     format_change,
@@ -31,6 +33,14 @@ from utils.functions import get_defaults, safe_disconnect
 from utils.i18n import _
 
 _MARKETS_DEFAULTS = get_defaults("widgets.markets", {})
+_CURRENCY_METADATA = {
+    code: (code, name, symbol) for code, name, symbol in (*CURRENCY_RATES, USD_CURRENCY)
+}
+
+
+def _configured_symbol(config: dict | None) -> str:
+    value = (config or {}).get("symbol", _MARKETS_DEFAULTS.get("symbol", "BTC"))
+    return str(value or "BTC").upper()
 
 
 def _scroll_sign(event) -> int:
@@ -163,7 +173,9 @@ class MarketsMenu(PopoverContentMixin, Box):
         self._parent = parent
         self._service = service or get_markets_service()
         self._config = config if isinstance(config, dict) else {}
-        self._selected_symbol_provider = selected_symbol_provider or (lambda: "BTC")
+        self._selected_symbol_provider = selected_symbol_provider or (
+            lambda: _configured_symbol(self._config)
+        )
         self._query = ""
         self._currency_query = ""
 
@@ -244,15 +256,15 @@ class MarketsMenu(PopoverContentMixin, Box):
         )
         self.search_entry.connect("changed", self._on_search_changed)
         controls.add(self.search_entry)
-        self.display_currency_picker = CurrencyPicker(
-            "markets-display-currency",
-            [code.upper() for code in CURRENCIES],
-            self._on_display_currency_selected,
-            tooltip_text=_("widget.markets.display_currency"),
+        self.coin_currency_picker = CurrencyPicker(
+            "markets-coin-currency",
+            [code.upper() for code in COIN_CURRENCIES],
+            self._on_coin_currency_selected,
+            tooltip_text=_("widget.markets.coin_currency"),
             valign=Gtk.Align.CENTER,
         )
-        self.display_currency_picker.set_selected("USD")
-        controls.add(self.display_currency_picker)
+        self.coin_currency_picker.set_selected("USD")
+        controls.add(self.coin_currency_picker)
         tab.add(controls)
 
         self.market_rows = Box(
@@ -280,8 +292,8 @@ class MarketsMenu(PopoverContentMixin, Box):
             h_expand=True,
             v_expand=True,
         )
-        self.display_currency_picker.list.set_margin_top(40)
-        overlay.add_overlay(self.display_currency_picker.list)
+        self.coin_currency_picker.list.set_margin_top(40)
+        overlay.add_overlay(self.coin_currency_picker.list)
         return overlay
 
     def _build_currency_tab(self) -> Overlay:
@@ -297,21 +309,21 @@ class MarketsMenu(PopoverContentMixin, Box):
             spacing=8,
             h_expand=True,
         )
-        self.currency_base_label = Label(
-            label=_("widget.markets.currency_base", base="USD"),
+        self.exchange_base_label = Label(
+            label=_("widget.markets.exchange_base", base="USD"),
             style_classes=["markets-empty"],
             h_align="start",
             h_expand=True,
         )
-        base_row.add(self.currency_base_label)
-        self.base_currency_picker = CurrencyPicker(
-            "markets-base-currency",
-            BASE_CURRENCIES,
-            self._on_base_currency_selected,
+        base_row.add(self.exchange_base_label)
+        self.exchange_currency_picker = CurrencyPicker(
+            "markets-exchange-currency",
+            EXCHANGE_CURRENCIES,
+            self._on_exchange_currency_selected,
             valign=Gtk.Align.CENTER,
         )
-        self.base_currency_picker.set_selected("USD")
-        base_row.add(self.base_currency_picker)
+        self.exchange_currency_picker.set_selected("USD")
+        base_row.add(self.exchange_currency_picker)
         tab.add(base_row)
         self.currency_search_entry = Entry(
             name="markets-currency-search",
@@ -346,8 +358,8 @@ class MarketsMenu(PopoverContentMixin, Box):
             h_expand=True,
             v_expand=True,
         )
-        self.base_currency_picker.list.set_margin_top(38)
-        overlay.add_overlay(self.base_currency_picker.list)
+        self.exchange_currency_picker.list.set_margin_top(38)
+        overlay.add_overlay(self.exchange_currency_picker.list)
         return overlay
 
     def _build_footer(self) -> None:
@@ -362,8 +374,8 @@ class MarketsMenu(PopoverContentMixin, Box):
     def _set_tab(self, tab_name: str) -> None:
         if tab_name == "market":
             tab_name = "coins"
-        self.display_currency_picker.close()
-        self.base_currency_picker.close()
+        self.coin_currency_picker.close()
+        self.exchange_currency_picker.close()
         self.stack.set_visible_child_name(tab_name)
         if tab_name == "coins":
             self.coins_tab_button.add_style_class("active")
@@ -390,12 +402,12 @@ class MarketsMenu(PopoverContentMixin, Box):
         self._currency_query = entry.get_text()
         self.render()
 
-    def _on_display_currency_selected(self, currency: str) -> None:
-        self._service.set_currency(str(currency).lower())
+    def _on_coin_currency_selected(self, coin_currency: str) -> None:
+        self._service.set_coin_currency(str(coin_currency).lower())
         self.render()
 
-    def _on_base_currency_selected(self, currency: str) -> None:
-        self._service.set_base_currency(str(currency).upper())
+    def _on_exchange_currency_selected(self, exchange_currency: str) -> None:
+        self._service.set_exchange_currency(str(exchange_currency).upper())
         self.render()
 
     def _on_refresh_clicked(self, *_args):
@@ -607,19 +619,19 @@ class MarketsMenu(PopoverContentMixin, Box):
         selected_symbol = str(self._selected_symbol_provider() or "BTC").upper()
 
         filtered = self._filter_assets(snapshot.assets, self._query)
-        self._refresh_market_rows(filtered, snapshot.currency, selected_symbol)
+        self._refresh_market_rows(filtered, snapshot.coin_currency, selected_symbol)
         filtered_currencies = self._filter_currencies(
             snapshot.currencies, self._currency_query
         )
         self._refresh_currency_rows(filtered_currencies)
 
-        display_currency = str(snapshot.currency).upper()
-        self.display_currency_picker.set_selected(display_currency)
-        base_currency = getattr(snapshot, "base_currency", "USD")
-        self.currency_base_label.set_label(
-            _("widget.markets.currency_base", base=base_currency)
+        coin_currency = str(snapshot.coin_currency).upper()
+        self.coin_currency_picker.set_selected(coin_currency)
+        exchange_currency = str(snapshot.exchange_currency or "USD").upper()
+        self.exchange_base_label.set_label(
+            _("widget.markets.exchange_base", base=exchange_currency)
         )
-        self.base_currency_picker.set_selected(base_currency)
+        self.exchange_currency_picker.set_selected(exchange_currency)
         self.footer.set_label(
             _("widget.markets.last_updated", time=snapshot.last_updated)
         )
@@ -643,7 +655,9 @@ class DashboardButton(Button, PopoverMixin):
         )
         self.config = config if isinstance(config, dict) else {}
         self._service = service or get_markets_service()
-        self._selected_symbol_provider = selected_symbol_provider or (lambda: "BTC")
+        self._selected_symbol_provider = selected_symbol_provider or (
+            lambda: _configured_symbol(self.config)
+        )
         self._menu: MarketsMenu | None = None
 
         self.add(
@@ -696,12 +710,25 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
         self._service_handler = None
         self._menu: MarketsMenu | None = None
         self._assets: list[MarketAsset] = []
-        self._currency = str(self.config.get("currency", "usd")).lower()
+        self._currencies: list[CurrencyRate] = []
+        self._rates: dict[str, float] = {}
+        self._coin_currency = str(
+            self.config.get(
+                "coin_currency",
+                _MARKETS_DEFAULTS.get("coin_currency", "usd"),
+            )
+        ).lower()
+        self._label_currency = str(
+            self.config.get(
+                "label_currency",
+                _MARKETS_DEFAULTS.get("label_currency", "usd"),
+            )
+        ).lower()
         self.label_format = self.config.get(
             "label_format",
             _MARKETS_DEFAULTS.get("label_format", "{symbol} {price} {change}"),
         )
-        self._selected_symbol = "BTC"
+        self._selected_symbol = _configured_symbol(self.config)
 
         self._label = Label(style_classes=["panel-text", "markets-pill"])
         self.container_box.add(self._label)
@@ -710,6 +737,7 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
             _("widget.markets.tooltip"),
             default=self.config.get("tooltip", _MARKETS_DEFAULTS.get("tooltip", True)),
         )
+        self._ensure_service()
 
         self.setup_popover(self._make_popover, connect_clicked=False)
         self._press_handler = self.connect("button-press-event", self._on_button_press)
@@ -735,61 +763,93 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
         )
         return self._menu
 
-    def _asset_by_symbol(self, symbol: str) -> MarketAsset | None:
-        for asset in self._assets:
-            if asset.symbol == symbol:
-                return asset
-        return None
-
     def _selected_asset(self) -> MarketAsset | None:
-        asset = self._asset_by_symbol(self._selected_symbol)
-        if asset is not None:
-            return asset
-        return self._assets[0] if self._assets else None
+        return next(
+            (a for a in self._assets if a.symbol == self._selected_symbol), None
+        )
+
+    def _selected_currency(self) -> CurrencyRate | None:
+        return next(
+            (c for c in self._currencies if c.code == self._selected_symbol), None
+        )
+
+    def _scroll_symbols(self) -> list[str]:
+        symbols = [asset.symbol for asset in self._assets]
+        symbols.extend(
+            currency.code
+            for currency in self._currencies
+            if currency.code not in symbols
+        )
+        return symbols
+
+    def _label_price(self, asset: MarketAsset) -> str:
+        if self._label_currency == self._coin_currency:
+            return format_price(asset.price, self._label_currency)
+        rate = self._rates.get(self._label_currency)
+        if asset.base_usd_price is not None and rate:
+            return format_price(asset.base_usd_price * rate, self._label_currency)
+        return format_price(None, self._label_currency)
+
+    def _label_currency_price(self, code: str) -> str:
+        rate = self._rates.get(code.lower())
+        display_rate = self._rates.get(self._label_currency)
+        if rate and display_rate and rate > 0:
+            return format_price(display_rate / rate, self._label_currency)
+        return format_price(None, self._label_currency)
 
     def _sync_snapshot(self, snapshot) -> None:
         self._assets = list(snapshot.assets)
-        self._currency = snapshot.currency
-        if self._selected_symbol not in {asset.symbol for asset in self._assets}:
-            self._selected_symbol = self._assets[0].symbol if self._assets else "BTC"
+        currencies = list(snapshot.currencies)
+        existing = {currency.code for currency in currencies}
+        exchange_currency = str(snapshot.exchange_currency or "USD").upper()
+        currencies.extend(
+            CurrencyRate(*_CURRENCY_METADATA[code])
+            for code in dict.fromkeys((exchange_currency, USD_CURRENCY[0]))
+            if code not in existing and code in _CURRENCY_METADATA
+        )
+        self._currencies = currencies
+        self._rates = dict(snapshot.rates or {})
+        self._coin_currency = snapshot.coin_currency
+        symbols = self._scroll_symbols()
+        if self._selected_symbol not in symbols:
+            self._selected_symbol = symbols[0] if symbols else "BTC"
         self._update_ticker()
         if self._menu:
             self._menu.render(snapshot)
 
     def _update_ticker(self) -> None:
         asset = self._selected_asset()
+        currency = self._selected_currency() if asset is None else None
+        symbol, name, price, change = self._selected_symbol, "", None, None
+        if asset is not None:
+            symbol, name, change = asset.symbol, asset.name, asset.change_24h
+            price = self._label_price(asset)
+        elif currency is not None:
+            symbol, name, change = currency.code, currency.name, currency.change_24h
+            price = self._label_currency_price(currency.code)
+        if price is None:
+            price = format_price(None, self._label_currency)
+
         self._label.remove_style_class("up")
         self._label.remove_style_class("down")
-        if asset is None:
-            self._label.set_label(
-                format_panel_label(
-                    self.label_format,
-                    symbol=self._selected_symbol,
-                    name="",
-                    price=format_price(None, self._currency),
-                    change=format_change(None),
-                )
-            )
-            return
-
         self._label.set_label(
             format_panel_label(
                 self.label_format,
-                symbol=asset.symbol,
-                name=asset.name,
-                price=format_price(asset.price, self._currency),
-                change=format_change(asset.change_24h),
+                symbol=symbol,
+                name=name,
+                price=price,
+                change=format_change(change),
             )
         )
-        if asset.change_24h is not None:
-            if asset.change_24h > 0:
+        if change is not None:
+            if change > 0:
                 self._label.add_style_class("up")
-            elif asset.change_24h < 0:
+            elif change < 0:
                 self._label.add_style_class("down")
 
         if self.tooltips_enabled and self.config.get("tooltip", True):
             self.set_tooltip_text(
-                _("widget.markets.ticker_tooltip", coin=asset.name, symbol=asset.symbol)
+                _("widget.markets.ticker_tooltip", coin=name, symbol=symbol)
             )
 
     def _on_service_updated(self, *_args):
@@ -814,9 +874,9 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
         return changed
 
     def _scroll_selection(self, step: int) -> bool:
-        if not self._assets:
+        symbols = self._scroll_symbols()
+        if not symbols:
             return False
-        symbols = [asset.symbol for asset in self._assets]
         try:
             index = symbols.index(self._selected_symbol)
         except ValueError:

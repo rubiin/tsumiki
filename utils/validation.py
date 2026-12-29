@@ -478,6 +478,12 @@ _VALID_LABEL_FORMATS = {
     "github_tray": {
         "label_format": {"unread"},
     },
+    "markets": {
+        "label_format": {"symbol", "name", "price", "change"},
+    },
+    "ambient_sounds": {
+        "label_format": {"state", "volume", "count", "sound", "sounds"},
+    },
     # These take no field at all: the config author writes the glyph straight
     # into ``label_format``, so anything in braces there is a typo.
     "breathe": {
@@ -517,6 +523,9 @@ _VALID_LABEL_FORMATS = {
         "label_format": set(),
     },
     "screenshot": {
+        "label_format": set(),
+    },
+    "settings": {
         "label_format": set(),
     },
     "wallpaper": {

@@ -44,6 +44,9 @@ _EXPECTED_FIELDS = {
     "dns_switcher": {"current_dns"},
     "ocr": {"lang"},
     "keyboard": {"layout", "caps_state", "num_state"},
+    "markets": {"symbol", "name", "price", "change"},
+    "ambient_sounds": {"state", "volume", "count", "sound", "sounds"},
+    "settings": set(),
 }
 
 

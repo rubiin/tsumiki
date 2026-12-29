@@ -447,7 +447,10 @@ icon_muted = "󰝟"
 level_icons = ["󰕿", "󰖀", "󰕾", "󱄠"]
 
 [widgets.markets]
-currency = "usd"
+coin_currency = "usd"
+exchange_currency = "usd"
+label_currency = "npr"
+symbol = "nzd"
 interval = 60
 label_format = "{symbol} {price} {change}"
 tooltip = true

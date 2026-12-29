@@ -2,7 +2,7 @@ import unittest
 from unittest import mock
 
 from services.markets import CurrencyRate, MarketAsset
-from widgets.markets import MarketsMenu, MarketsWidget
+from widgets.markets import MarketsMenu, MarketsWidget, _configured_symbol
 
 
 class MarketsWidgetBehaviorTest(unittest.TestCase):
@@ -15,10 +15,51 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
             MarketAsset("solana", "SOL", "Solana", "currency-solana"),
         ]
 
+    def test_configured_symbol_is_normalized_and_defaults_to_btc(self):
+        self.assertEqual(_configured_symbol({}), "BTC")
+        self.assertEqual(_configured_symbol({"symbol": "eur"}), "EUR")
+
+    def test_sync_keeps_configured_currency_symbol(self):
+        widget = MarketsWidget.__new__(MarketsWidget)
+        widget._menu = None
+        widget._selected_symbol = "EUR"
+        widget._update_ticker = mock.Mock()
+        snapshot = mock.Mock(
+            assets=self._assets(),
+            currencies=[CurrencyRate("EUR", "Euro", "€", rate=0.92)],
+            rates={"usd": 1.0, "eur": 0.92},
+            coin_currency="usd",
+            exchange_currency="USD",
+        )
+
+        widget._sync_snapshot(snapshot)
+
+        self.assertEqual(widget._selected_symbol, "EUR")
+        self.assertIn("USD", [currency.code for currency in widget._currencies])
+
+    def test_sync_keeps_exchange_base_currency_as_symbol(self):
+        widget = MarketsWidget.__new__(MarketsWidget)
+        widget._menu = None
+        widget._selected_symbol = "NZD"
+        widget._update_ticker = mock.Mock()
+        snapshot = mock.Mock(
+            assets=self._assets(),
+            currencies=[CurrencyRate("NPR", "Nepalese Rupee", "Rs", rate=1.0)],
+            rates={"usd": 1.0, "nzd": 1.6, "npr": 133.0},
+            coin_currency="usd",
+            exchange_currency="NZD",
+        )
+
+        widget._sync_snapshot(snapshot)
+
+        self.assertEqual(widget._selected_symbol, "NZD")
+        self.assertIn("NZD", [currency.code for currency in widget._currencies])
+
     def test_scroll_wraps_without_persisting_selection(self):
         widget = MarketsWidget.__new__(MarketsWidget)
         widget.config = {}
         widget._assets = self._assets()
+        widget._currencies = []
         widget._selected_symbol = "BTC"
         widget._update_ticker = mock.Mock()
 
@@ -31,9 +72,65 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
 
         self.assertEqual(widget.config, {})
 
+    def test_scroll_includes_currencies(self):
+        widget = MarketsWidget.__new__(MarketsWidget)
+        widget.config = {}
+        widget._assets = self._assets()[:2]
+        widget._currencies = [CurrencyRate("EUR", "Euro", "€")]
+        widget._selected_symbol = "BTC"
+        widget._update_ticker = mock.Mock()
+
+        widget._scroll_selection(1)
+        self.assertEqual(widget._selected_symbol, "ETH")
+
+        widget._scroll_selection(1)
+        self.assertEqual(widget._selected_symbol, "EUR")
+
+        widget._scroll_selection(1)
+        self.assertEqual(widget._selected_symbol, "BTC")
+
+    def test_ticker_compares_asset_against_label_currency(self):
+        widget = MarketsWidget.__new__(MarketsWidget)
+        widget._assets = self._assets()
+        widget._assets[0].base_usd_price = 100
+        widget._assets[0].price = 92
+        widget._assets[0].change_24h = 2.5
+        widget._rates = {"usd": 1.0, "eur": 0.92, "nzd": 1.6}
+        widget._coin_currency = "eur"
+        widget._label_currency = "nzd"
+        widget._selected_symbol = "BTC"
+        widget._label = mock.Mock()
+        widget.label_format = "{symbol} {price} {change}"
+        widget.tooltips_enabled = False
+        widget.config = {"tooltip": False}
+
+        widget._update_ticker()
+
+        widget._label.set_label.assert_called_once_with("BTC NZ$160.00 +2.50%")
+        widget._label.add_style_class.assert_called_once_with("up")
+
+    def test_ticker_shows_selected_currency(self):
+        widget = MarketsWidget.__new__(MarketsWidget)
+        widget._assets = self._assets()
+        widget._currencies = [CurrencyRate("EUR", "Euro", "€", change_24h=1.5)]
+        widget._rates = {"usd": 1.0, "eur": 0.92}
+        widget._coin_currency = "usd"
+        widget._label_currency = "usd"
+        widget._selected_symbol = "EUR"
+        widget._label = mock.Mock()
+        widget.label_format = "{symbol} {price} {change}"
+        widget.tooltips_enabled = False
+        widget.config = {"tooltip": False}
+
+        widget._update_ticker()
+
+        widget._label.set_label.assert_called_once_with("EUR $1.09 +1.50%")
+        widget._label.add_style_class.assert_called_once_with("up")
+
     def test_empty_market_scroll_is_safe(self):
         widget = MarketsWidget.__new__(MarketsWidget)
         widget._assets = []
+        widget._currencies = []
         widget._selected_symbol = "BTC"
         widget._update_ticker = mock.Mock()
 
@@ -58,7 +155,8 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
         widget._assets = self._assets()
         widget._assets[1].price = 100
         widget._assets[1].change_24h = 2.5
-        widget._currency = "usd"
+        widget._coin_currency = "usd"
+        widget._label_currency = "usd"
         widget._selected_symbol = "ETH"
         widget._label = mock.Mock()
         widget.label_format = "{symbol} {price} {change}"
@@ -75,7 +173,8 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
         widget._assets = self._assets()
         widget._assets[1].price = 100
         widget._assets[1].change_24h = 2.5
-        widget._currency = "usd"
+        widget._coin_currency = "usd"
+        widget._label_currency = "usd"
         widget._selected_symbol = "ETH"
         widget._label = mock.Mock()
         widget.label_format = "{name}: {price}"
@@ -89,7 +188,9 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
     def test_ticker_empty_assets_resets_label_after_previous_selection(self):
         widget = MarketsWidget.__new__(MarketsWidget)
         widget._assets = self._assets()
-        widget._currency = "usd"
+        widget._currencies = []
+        widget._coin_currency = "usd"
+        widget._label_currency = "usd"
         widget._selected_symbol = "BTC"
         widget._label = mock.Mock()
         widget.label_format = "{symbol} {price} {change}"
@@ -105,13 +206,15 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
             mock.call("BTC -- --"),
         )
 
-    def test_service_starts_only_when_ensured(self):
+    def test_service_starts_once_when_ensured(self):
         widget = MarketsWidget.__new__(MarketsWidget)
         widget._service = None
         widget._service_handler = None
         widget._menu = None
         widget._assets = []
-        widget._currency = "usd"
+        widget._currencies = []
+        widget._coin_currency = "usd"
+        widget._label_currency = "usd"
         widget._selected_symbol = "BTC"
         widget._label = mock.Mock()
         widget.label_format = "{symbol} {price} {change}"
@@ -198,22 +301,22 @@ class MarketsMenuBehaviorTest(unittest.TestCase):
         menu.coins_tab_button = mock.Mock()
         menu.currency_tab_button = mock.Mock()
         menu.scan_button = mock.Mock()
-        menu.display_currency_picker = mock.Mock()
-        menu.base_currency_picker = mock.Mock()
+        menu.coin_currency_picker = mock.Mock()
+        menu.exchange_currency_picker = mock.Mock()
         menu.render = mock.Mock()
 
-        menu._on_display_currency_selected("EUR")
-        menu._on_base_currency_selected("NPR")
+        menu._on_coin_currency_selected("EUR")
+        menu._on_exchange_currency_selected("NPR")
         menu._on_refresh_clicked()
         menu._set_tab("currency")
 
-        menu._service.set_currency.assert_called_once_with("eur")
-        menu._service.set_base_currency.assert_called_once_with("NPR")
+        menu._service.set_coin_currency.assert_called_once_with("eur")
+        menu._service.set_exchange_currency.assert_called_once_with("NPR")
         menu._service.refresh.assert_called_once_with()
         menu.scan_button.play_animation.assert_called_once_with()
         menu.stack.set_visible_child_name.assert_called_once_with("currency")
-        menu.display_currency_picker.close.assert_called_once_with()
-        menu.base_currency_picker.close.assert_called_once_with()
+        menu.coin_currency_picker.close.assert_called_once_with()
+        menu.exchange_currency_picker.close.assert_called_once_with()
         menu.currency_tab_button.add_style_class.assert_called_once_with("active")
         menu.coins_tab_button.remove_style_class.assert_called_once_with("active")
 

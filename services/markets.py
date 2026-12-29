@@ -87,8 +87,12 @@ CURRENCY_RATES = (
     ("ZAR", "South African Rand", "R"),
 )
 USD_CURRENCY = ("USD", "US Dollar", "$")
-BASE_CURRENCIES = ("USD", *tuple(row[0] for row in CURRENCY_RATES))
-CURRENCIES = (*tuple(code.lower() for code in BASE_CURRENCIES), "usdt", "usdc")
+EXCHANGE_CURRENCIES = ("USD", *tuple(row[0] for row in CURRENCY_RATES))
+COIN_CURRENCIES = (
+    *tuple(code.lower() for code in EXCHANGE_CURRENCIES),
+    "usdt",
+    "usdc",
+)
 CURRENCY_SYMBOLS = {
     "USD": "$",
     "USDT": "$",
@@ -195,8 +199,8 @@ class MarketsSnapshot:
 
     assets: list[MarketAsset]
     currencies: list[CurrencyRate]
-    currency: str
-    base_currency: str
+    coin_currency: str
+    exchange_currency: str
     rates: dict[str, float]
     is_updating: bool
     last_updated: str
@@ -233,10 +237,10 @@ class MarketsService(Service):
         )
         self._assets = [MarketAsset(*coin) for coin in COINS]
         self._currencies = [CurrencyRate(*row) for row in CURRENCY_RATES]
-        self._rates = {code: 1.0 for code in CURRENCIES}
+        self._rates = {code: 1.0 for code in COIN_CURRENCIES}
         self._rates.update({"cny": 7.25, "eur": 0.92})
-        self._currency = "usd"
-        self._base_currency = "USD"
+        self._coin_currency = "usd"
+        self._exchange_currency = "USD"
         self._interval = 60
         self._market_due = self._rates_due = 0.0
         self._failures = 0
@@ -245,12 +249,13 @@ class MarketsService(Service):
         self._running = False
         self._in_flight = False
         self._generation = 0
-        self._saved_currency = False
+        self._saved_coin_currency = False
+        self._saved_exchange_currency = False
         self._load()
 
     @property
     def snapshot(self):
-        rate = self._rates[self._currency]
+        rate = self._rates[self._coin_currency]
         assets = [
             replace(
                 a,
@@ -270,15 +275,15 @@ class MarketsService(Service):
         return MarketsSnapshot(
             assets,
             self._snapshot_currencies(),
-            self._currency,
-            self._base_currency,
+            self._coin_currency,
+            self._exchange_currency,
             dict(self._rates),
             self._in_flight,
             self._last_updated,
         )
 
     def _snapshot_currencies(self):
-        base = self._base_currency
+        base = self._exchange_currency
         if base == "USD":
             return [
                 _currency_snapshot(c.code, c.name, c.symbol, c.rate, c.history)
@@ -331,16 +336,19 @@ class MarketsService(Service):
                 )
             )
         raw.sort(key=lambda row: row[0][0])
-        return [
-            _currency_snapshot(*meta, rate, history)
-            for meta, rate, history in raw
-        ]
+        return [_currency_snapshot(*meta, rate, history) for meta, rate, history in raw]
 
     def configure(self, config: dict) -> None:
         config = config or {}
-        currency = str(config.get("currency", "usd")).lower()
-        if not self._saved_currency and currency in CURRENCIES:
-            self._currency = currency
+        coin_currency = str(config.get("coin_currency", "usd")).lower()
+        if not self._saved_coin_currency and coin_currency in COIN_CURRENCIES:
+            self._coin_currency = coin_currency
+        exchange_currency = str(config.get("exchange_currency", "usd")).upper()
+        if (
+            not self._saved_exchange_currency
+            and exchange_currency in EXCHANGE_CURRENCIES
+        ):
+            self._exchange_currency = exchange_currency
         self._interval = self._bounded(config.get("interval"), 30, 600)
         if not self._running:
             self._running = True
@@ -377,9 +385,7 @@ class MarketsService(Service):
             fx = self._fetch_rates(client) if rates else None
             data = self._fetch_market(client)
             currency_data = self._fetch_currencies(client)
-            idle_add(
-                self._finish, generation, market, rates, fx, data, currency_data
-            )
+            idle_add(self._finish, generation, market, rates, fx, data, currency_data)
 
         Thread(target=worker, daemon=True).start()
 
@@ -447,9 +453,7 @@ class MarketsService(Service):
             )
         return {code: values for code, values in results if values}
 
-    def _finish(
-        self, generation, market, rates_requested, fx, data, currency_data
-    ):
+    def _finish(self, generation, market, rates_requested, fx, data, currency_data):
         if not self._running or generation != self._generation:
             return False
         self._in_flight = False
@@ -530,20 +534,23 @@ class MarketsService(Service):
         self.emit("updated")
         return False
 
-    def set_currency(self, currency: str) -> None:
-        currency = currency.lower() if isinstance(currency, str) else ""
-        if currency not in CURRENCIES:
+    def set_coin_currency(self, coin_currency: str) -> None:
+        coin_currency = coin_currency.lower() if isinstance(coin_currency, str) else ""
+        if coin_currency not in COIN_CURRENCIES:
             return
-        self._currency = currency
-        self._saved_currency = True
+        self._coin_currency = coin_currency
+        self._saved_coin_currency = True
         self._save()
         self.emit("updated")
 
-    def set_base_currency(self, currency: str) -> None:
-        currency = currency.upper() if isinstance(currency, str) else ""
-        if currency not in BASE_CURRENCIES:
+    def set_exchange_currency(self, exchange_currency: str) -> None:
+        exchange_currency = (
+            exchange_currency.upper() if isinstance(exchange_currency, str) else ""
+        )
+        if exchange_currency not in EXCHANGE_CURRENCIES:
             return
-        self._base_currency = currency
+        self._exchange_currency = exchange_currency
+        self._saved_exchange_currency = True
         self._save()
         self.emit("updated")
 
@@ -557,11 +564,11 @@ class MarketsService(Service):
 
     def _save(self):
         payload = {
-            "currency": self._currency,
-            "base_currency": self._base_currency,
+            "coin_currency": self._coin_currency,
+            "exchange_currency": self._exchange_currency,
             "rates": self._rates,
             "price_history": {a.id: a.history for a in self._assets},
-            "currency_history": {c.code: c.history for c in self._currencies},
+            "exchange_history": {c.code: c.history for c in self._currencies},
         }
         try:
             self._state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -576,14 +583,15 @@ class MarketsService(Service):
             return
         if not isinstance(data, dict):
             return
-        if data.get("currency") in CURRENCIES:
-            self._currency = data["currency"]
-            self._saved_currency = True
-        if data.get("base_currency") in BASE_CURRENCIES:
-            self._base_currency = data["base_currency"]
+        if data.get("coin_currency") in COIN_CURRENCIES:
+            self._coin_currency = data["coin_currency"]
+            self._saved_coin_currency = True
+        if data.get("exchange_currency") in EXCHANGE_CURRENCIES:
+            self._exchange_currency = data["exchange_currency"]
+            self._saved_exchange_currency = True
         rates = data.get("rates")
         if isinstance(rates, dict):
-            for currency in CURRENCIES:
+            for currency in COIN_CURRENCIES:
                 value = _number(rates.get(currency))
                 if value is not None and value > 0:
                     self._rates[currency] = value
@@ -595,10 +603,10 @@ class MarketsService(Service):
                     asset.history = [
                         n for v in values if (n := _number(v)) is not None and n >= 0
                     ][-36:]
-        currency_history = data.get("currency_history")
-        if isinstance(currency_history, dict):
+        exchange_history = data.get("exchange_history")
+        if isinstance(exchange_history, dict):
             for currency in self._currencies:
-                values = currency_history.get(currency.code)
+                values = exchange_history.get(currency.code)
                 if isinstance(values, list):
                     valid = [
                         n for v in values if (n := _number(v)) is not None and n > 0
