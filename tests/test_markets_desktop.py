@@ -2,10 +2,12 @@ import unittest
 
 from modules.markets_desktop import MarketsDesktop
 from services.markets import MarketAsset, MarketsSnapshot
+from widgets.markets import DashboardButton
 
 
 class MarketsDesktopTest(unittest.TestCase):
     """Desktop HUD rendering behavior."""
+
     def _snapshot(self, assets, total=123.45):
         return MarketsSnapshot(
             assets=assets,
@@ -53,9 +55,20 @@ class MarketsDesktopTest(unittest.TestCase):
         })
 
     def test_dashboard_button_uses_shared_menu(self):
-        self.assertEqual(
-            MarketsDesktop.dashboard_button_class().__name__, "DashboardButton"
+        self.assertIs(MarketsDesktop.dashboard_button_class(), DashboardButton)
+
+    def test_hud_zero_portfolio_total_is_rendered(self):
+        asset = MarketAsset(
+            "bitcoin",
+            "BTC",
+            "Bitcoin",
+            "currency-bitcoin",
+            price=100,
         )
+
+        values = MarketsDesktop.render_values(self._snapshot([asset], total=0), "BTC")
+
+        self.assertEqual(values["total"], "$0.00")
 
 
 if __name__ == "__main__":
