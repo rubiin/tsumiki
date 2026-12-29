@@ -17,7 +17,7 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
 
     def test_scroll_wraps_without_persisting_selection(self):
         widget = MarketsWidget.__new__(MarketsWidget)
-        widget.config = {"widget_coin": "BTC"}
+        widget.config = {}
         widget._assets = self._assets()
         widget._selected_symbol = "BTC"
         widget._update_ticker = mock.Mock()
@@ -29,7 +29,7 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
         widget._scroll_selection(1)
         self.assertEqual(widget._selected_symbol, "BTC")
 
-        self.assertEqual(widget.config["widget_coin"], "BTC")
+        self.assertEqual(widget.config, {})
 
     def test_empty_market_scroll_is_safe(self):
         widget = MarketsWidget.__new__(MarketsWidget)
@@ -61,6 +61,7 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
         widget._currency = "usd"
         widget._selected_symbol = "ETH"
         widget._label = mock.Mock()
+        widget.label_format = "{symbol} {price} {change}"
         widget.tooltips_enabled = False
         widget.config = {"tooltip": False}
 
@@ -69,12 +70,29 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
         widget._label.set_label.assert_called_once_with("ETH $100.00 +2.50%")
         widget._label.add_style_class.assert_called_once_with("up")
 
+    def test_ticker_uses_custom_label_format(self):
+        widget = MarketsWidget.__new__(MarketsWidget)
+        widget._assets = self._assets()
+        widget._assets[1].price = 100
+        widget._assets[1].change_24h = 2.5
+        widget._currency = "usd"
+        widget._selected_symbol = "ETH"
+        widget._label = mock.Mock()
+        widget.label_format = "{name}: {price}"
+        widget.tooltips_enabled = False
+        widget.config = {"tooltip": False}
+
+        widget._update_ticker()
+
+        widget._label.set_label.assert_called_once_with("Ethereum: $100.00")
+
     def test_ticker_empty_assets_resets_label_after_previous_selection(self):
         widget = MarketsWidget.__new__(MarketsWidget)
         widget._assets = self._assets()
         widget._currency = "usd"
         widget._selected_symbol = "BTC"
         widget._label = mock.Mock()
+        widget.label_format = "{symbol} {price} {change}"
         widget.tooltips_enabled = False
         widget.config = {"tooltip": False}
 
@@ -84,7 +102,7 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
 
         self.assertEqual(
             widget._label.set_label.call_args_list[-1],
-            mock.call("--"),
+            mock.call("BTC -- --"),
         )
 
     def test_service_starts_only_when_ensured(self):
@@ -96,6 +114,7 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
         widget._currency = "usd"
         widget._selected_symbol = "BTC"
         widget._label = mock.Mock()
+        widget.label_format = "{symbol} {price} {change}"
         widget.tooltips_enabled = False
         widget.config = {"tooltip": False}
         service = mock.Mock()

@@ -198,7 +198,6 @@ class MarketsSnapshot:
     currency: str
     base_currency: str
     rates: dict[str, float]
-    widget_coin: str
     is_updating: bool
     last_updated: str
 
@@ -238,7 +237,6 @@ class MarketsService(Service):
         self._rates.update({"cny": 7.25, "eur": 0.92})
         self._currency = "usd"
         self._base_currency = "USD"
-        self._widget_coin = "BTC"
         self._interval = 60
         self._market_due = self._rates_due = 0.0
         self._failures = 0
@@ -275,7 +273,6 @@ class MarketsService(Service):
             self._currency,
             self._base_currency,
             dict(self._rates),
-            self._widget_coin,
             self._in_flight,
             self._last_updated,
         )
@@ -344,8 +341,6 @@ class MarketsService(Service):
         currency = str(config.get("currency", "usd")).lower()
         if not self._saved_currency and currency in CURRENCIES:
             self._currency = currency
-        coin = str(config.get("widget_coin", "BTC")).upper()
-        self._widget_coin = coin if coin in {c[1] for c in COINS} else "BTC"
         self._interval = self._bounded(config.get("interval"), 30, 600)
         if not self._running:
             self._running = True

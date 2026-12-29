@@ -1163,7 +1163,7 @@ Markets = TypedDict(
     {
         "currency": str,
         "interval": int,
-        "widget_coin": str,
+        "label_format": str,
         "tooltip": bool,
     },
 )

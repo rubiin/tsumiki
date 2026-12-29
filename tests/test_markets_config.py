@@ -22,6 +22,10 @@ class MarketsConfigTest(unittest.TestCase):
         ).config
         self.assertEqual(config["widgets"]["markets"]["currency"], "eur")
         self.assertEqual(config["widgets"]["markets"]["interval"], 60)
+        self.assertEqual(
+            config["widgets"]["markets"]["label_format"],
+            "{symbol} {price} {change}",
+        )
         self.assertNotIn("wallet_interval", config["widgets"]["markets"])
         self.assertNotIn("notify_tx", config["widgets"]["markets"])
         self.assertNotIn("markets", config["modules"])
@@ -54,6 +58,8 @@ class MarketsConfigTest(unittest.TestCase):
         self.assertIn("nzd", fields["currency"]["enum"])
         self.assertIn("npr", fields["currency"]["enum"])
         self.assertIn("usdt", fields["currency"]["enum"])
+        self.assertIn("label_format", fields)
+        self.assertNotIn("widget_coin", fields)
         self.assertNotIn("wallet_interval", fields)
         self.assertNotIn("notify_tx", fields)
 
@@ -61,7 +67,11 @@ class MarketsConfigTest(unittest.TestCase):
         for path in ("config.toml", "example/config.toml"):
             with self.subTest(path=path):
                 config = tomllib.loads((ROOT / path).read_text())
-                self.assertEqual(config["widgets"]["markets"]["widget_coin"], "BTC")
+                self.assertEqual(
+                    config["widgets"]["markets"]["label_format"],
+                    "{symbol} {price} {change}",
+                )
+                self.assertNotIn("widget_coin", config["widgets"]["markets"])
                 self.assertNotIn("markets", config["modules"])
 
         example = tomllib.loads((ROOT / "example/config.toml").read_text())

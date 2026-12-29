@@ -26,7 +26,7 @@ from shared.buttons import ScanButton
 from shared.click_action import button_slot, dispatch_dropdown
 from shared.graph import Graph
 from shared.mixins import PopoverContentMixin, PopoverMixin
-from shared.widget_container import ButtonWidget
+from shared.widget_container import ButtonWidget, format_panel_label
 from utils.functions import get_defaults, safe_disconnect
 from utils.i18n import _
 
@@ -163,9 +163,7 @@ class MarketsMenu(PopoverContentMixin, Box):
         self._parent = parent
         self._service = service or get_markets_service()
         self._config = config if isinstance(config, dict) else {}
-        self._selected_symbol_provider = selected_symbol_provider or (
-            lambda: str(self._config.get("widget_coin", "BTC")).upper()
-        )
+        self._selected_symbol_provider = selected_symbol_provider or (lambda: "BTC")
         self._query = ""
         self._currency_query = ""
 
@@ -645,9 +643,7 @@ class DashboardButton(Button, PopoverMixin):
         )
         self.config = config if isinstance(config, dict) else {}
         self._service = service or get_markets_service()
-        self._selected_symbol_provider = selected_symbol_provider or (
-            lambda: str(self.config.get("widget_coin", "BTC")).upper()
-        )
+        self._selected_symbol_provider = selected_symbol_provider or (lambda: "BTC")
         self._menu: MarketsMenu | None = None
 
         self.add(
@@ -701,17 +697,13 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
         self._menu: MarketsMenu | None = None
         self._assets: list[MarketAsset] = []
         self._currency = str(self.config.get("currency", "usd")).lower()
-        self._selected_symbol = str(
-            self.config.get(
-                "widget_coin",
-                _MARKETS_DEFAULTS.get("widget_coin", "BTC"),
-            )
-        ).upper()
-
-        self._label = Label(
-            label=self._selected_symbol,
-            style_classes=["panel-text", "markets-pill"],
+        self.label_format = self.config.get(
+            "label_format",
+            _MARKETS_DEFAULTS.get("label_format", "{symbol} {price} {change}"),
         )
+        self._selected_symbol = "BTC"
+
+        self._label = Label(style_classes=["panel-text", "markets-pill"])
         self.container_box.add(self._label)
 
         self.set_tooltip_if_enabled(
@@ -759,11 +751,7 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
         self._assets = list(snapshot.assets)
         self._currency = snapshot.currency
         if self._selected_symbol not in {asset.symbol for asset in self._assets}:
-            self._selected_symbol = snapshot.widget_coin
-            if self._selected_symbol not in {asset.symbol for asset in self._assets}:
-                self._selected_symbol = (
-                    self._assets[0].symbol if self._assets else "BTC"
-                )
+            self._selected_symbol = self._assets[0].symbol if self._assets else "BTC"
         self._update_ticker()
         if self._menu:
             self._menu.render(snapshot)
@@ -773,16 +761,24 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
         self._label.remove_style_class("up")
         self._label.remove_style_class("down")
         if asset is None:
-            self._label.set_label("--")
+            self._label.set_label(
+                format_panel_label(
+                    self.label_format,
+                    symbol=self._selected_symbol,
+                    name="",
+                    price=format_price(None, self._currency),
+                    change=format_change(None),
+                )
+            )
             return
 
         self._label.set_label(
-            " ".join(
-                (
-                    asset.symbol,
-                    format_price(asset.price, self._currency),
-                    format_change(asset.change_24h),
-                )
+            format_panel_label(
+                self.label_format,
+                symbol=asset.symbol,
+                name=asset.name,
+                price=format_price(asset.price, self._currency),
+                change=format_change(asset.change_24h),
             )
         )
         if asset.change_24h is not None:
