@@ -168,6 +168,32 @@ show_when_no_windows = false
 icon_size = 40
 ```
 
+Markets HUD linkage:
+
+```toml
+[modules.markets]
+enabled = false # desktop HUD is opt-in
+anchor = "bottom-right"
+layer = "bottom"
+
+[widgets.markets]
+widget_coin = "BTC"
+currency = "usd"
+interval = 60
+wallet_interval = 60
+notify_tx = true
+```
+
+- `modules.markets` controls HUD placement (`anchor`, `layer`) and enablement.
+- `widgets.markets` controls the shared ticker/service behavior used by both the
+  bar widget and desktop HUD.
+- Supported assets: `BTC`, `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `USDT`, `USDC`.
+- Supported currencies: `usd`, `cny`, `eur`, `usdt`, `usdc`.
+- Supported wallet chains: `BTC`, `ETH`, `SOL`.
+- API sources: CoinGecko (`coins/markets`, `simple/price`), mempool.space (BTC),
+  ethereum-rpc.publicnode.com (ETH), api.mainnet-beta.solana.com (SOL).
+- Wallet tracking is read-only: no signing, transfers, or private-key use.
+
 See the [Modules Reference](/en/features/modules) for complete options.
 
 ### `widgets`
