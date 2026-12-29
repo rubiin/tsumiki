@@ -1390,10 +1390,10 @@
               "default": "usd"
             },
             "interval": { "type": "integer", "minimum": 30, "maximum": 600, "default": 60 },
-            "widget_coin": {
+            "label_format": {
               "type": "string",
-              "enum": ["BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "USDT", "USDC"],
-              "default": "BTC"
+              "default": "{symbol} {price} {change}",
+              "description": "Format string for the panel label. Available Fields: {symbol}, {name}, {price}, {change}."
             },
             "tooltip": { "type": "boolean", "default": true }
           }

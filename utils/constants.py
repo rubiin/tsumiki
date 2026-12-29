@@ -531,7 +531,7 @@ DEFAULT_CONFIG = {
         "markets": {
             "currency": "usd",
             "interval": 60,
-            "widget_coin": "BTC",
+            "label_format": "{symbol} {price} {change}",
             "tooltip": True,
         },
         "weather": {

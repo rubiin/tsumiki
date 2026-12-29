@@ -144,12 +144,12 @@ BitDjinn-style market tracker with an attached dashboard popover.
 [widgets.markets]
 currency = "usd" # coin display currency; accepts all supported currency codes
 interval = 60 # market and currency polling interval, clamped to 30-600 seconds
-widget_coin = "BTC" # BTC | ETH | SOL | BNB | XRP | DOGE | USDT | USDC
+label_format = "{symbol} {price} {change}" # {symbol}, {name}, {price}, {change}
 tooltip = true
 ```
 
 - Left click opens a 480×560 attached dashboard.
-- Scroll on the bar pill cycles through the fixed eight assets; this selection is runtime-only and does not overwrite `widget_coin`.
+- Scroll on the bar pill cycles through the fixed eight assets; this selection is runtime-only and does not change `label_format`.
 - Dashboard tabs:
   - **Coins**: search, price/change cards, and sparklines with a currency picker dropdown; prices are converted to the selected currency.
   - **Currency**: Wise exchange rates against a selectable base currency across major and regional currencies (including NZD and NPR) with search, rate cards, 24-hour change, and sparklines. The base currency is chosen from a dropdown of all supported currencies in the Currency tab and saved with the widget state.

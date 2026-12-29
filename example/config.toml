@@ -526,7 +526,7 @@ mise = false
 [widgets.markets]
 currency = "usd"
 interval = 60
-widget_coin = "BTC"
+label_format = "{symbol} {price} {change}"
 tooltip = true
 
 # --- Weather ---
