@@ -4,7 +4,6 @@
 import json
 import math
 import time
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from threading import Thread
@@ -81,7 +80,7 @@ CURRENCY_SYMBOLS = {
 }
 MARKETS_URL = "https://api.coingecko.com/api/v3/coins/markets"
 RATES_URL = "https://api.coingecko.com/api/v3/simple/price"
-WISE_HISTORY_URL = "https://wise.com/rates/history+live"
+FRANKFURTER_URL = "https://api.frankfurter.dev/v1"
 
 
 def _number(value):
@@ -399,39 +398,36 @@ class MarketsService(Service):
             },
         )
 
-    def _fetch_currency(self, client, code):
+    def _fetch_currencies(self, client):
+        from datetime import date, timedelta
+
+        end = date.today()
+        start = end - timedelta(days=10)
         data = self._request(
             client,
             "get",
-            WISE_HISTORY_URL,
-            params={
-                "source": "USD",
-                "target": code,
-                "length": 1,
-                "resolution": "hourly",
-                "unit": "day",
-            },
+            f"{FRANKFURTER_URL}/{start.isoformat()}..{end.isoformat()}",
+            params={"from": "USD"},
         )
-        if not isinstance(data, list):
-            return None
-        values = []
-        for item in data:
-            if not isinstance(item, dict):
-                continue
-            value = _number(item.get("value"))
-            if value is not None and value > 0:
-                values.append(value)
-        return values[-36:] if values else None
-
-    def _fetch_currencies(self, client):
-        with ThreadPoolExecutor(max_workers=8) as pool:
-            results = list(
-                pool.map(
-                    lambda row: (row[0], self._fetch_currency(client, row[0])),
-                    CURRENCY_RATES,
-                )
-            )
-        return {code: values for code, values in results if values}
+        if not isinstance(data, dict):
+            return {}
+        rates_by_date = data.get("rates")
+        if not isinstance(rates_by_date, dict):
+            return {}
+        ordered_dates = sorted(rates_by_date)
+        result = {}
+        for code, _name, _symbol in CURRENCY_RATES:
+            values = []
+            for day in ordered_dates:
+                day_rates = rates_by_date.get(day)
+                if not isinstance(day_rates, dict):
+                    continue
+                value = _number(day_rates.get(code))
+                if value is not None and value > 0:
+                    values.append(value)
+            if values:
+                result[code] = values[-36:]
+        return result
 
     def _finish(self, generation, market, rates_requested, fx, data, currency_data):
         if not self._running or generation != self._generation:

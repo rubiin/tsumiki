@@ -83,22 +83,30 @@ class ServiceTest(unittest.TestCase):
             return httpx.Response(200, json=self.rates)
         if "coins/markets" in url:
             return httpx.Response(200, json=self.market)
-        if "wise.com/rates/history+live" in url:
-            target = request.url.params.get("target")
-            values = self.wise.get(target)
-            if values is None:
-                return httpx.Response(404)
+        if "frankfurter" in url:
+            wise = self.wise
+            max_len = max(
+                (len(v) for v in wise.values() if isinstance(v, list)), default=0
+            )
+            if max_len == 0:
+                return httpx.Response(500)
+            rates = {}
+            for index in range(max_len):
+                day = f"2025-01-{index + 1:02d}"
+                day_rates = {}
+                for code, values in wise.items():
+                    if isinstance(values, list) and index < len(values):
+                        day_rates[code] = values[index]
+                rates[day] = day_rates
             return httpx.Response(
                 200,
-                json=[
-                    {
-                        "source": "USD",
-                        "target": target,
-                        "value": value,
-                        "time": index,
-                    }
-                    for index, value in enumerate(values)
-                ],
+                json={
+                    "amount": 1.0,
+                    "base": "USD",
+                    "start_date": "2025-01-01",
+                    "end_date": f"2025-01-{max_len:02d}",
+                    "rates": rates,
+                },
             )
         return httpx.Response(500)
 
