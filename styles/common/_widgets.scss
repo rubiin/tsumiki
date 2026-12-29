@@ -246,6 +246,14 @@ $widget-shell-widgets: (
     variable.$bar-widgets-bluetooth-spacing
   ),
   (
+    "markets",
+    variable.$bar-widgets-markets-border-radius,
+    variable.$bar-widgets-markets-border-enabled,
+    variable.$bar-widgets-markets-border-width,
+    variable.$bar-widgets-markets-icon_size,
+    variable.$bar-widgets-markets-spacing
+  ),
+  (
     "brightness",
     variable.$bar-widgets-brightness-border-radius,
     variable.$bar-widgets-brightness-border-enabled,

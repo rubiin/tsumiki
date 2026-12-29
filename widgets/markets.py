@@ -2,31 +2,35 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from fabric.utils import Gdk
+from fabric.utils import Gdk, Gtk
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.entry import Entry
 from fabric.widgets.image import Image
 from fabric.widgets.label import Label
+from fabric.widgets.overlay import Overlay
 from fabric.widgets.scrolledwindow import ScrolledWindow
 from fabric.widgets.stack import Stack
 
 from services import get_markets_service
-from services.markets import MarketAsset, WatchedWallet, format_change, format_price
+from services.markets import (
+    BASE_CURRENCIES,
+    CURRENCIES,
+    CurrencyRate,
+    MarketAsset,
+    format_change,
+    format_price,
+    format_rate,
+)
+from shared.buttons import ScanButton
 from shared.click_action import button_slot, dispatch_dropdown
 from shared.graph import Graph
 from shared.mixins import PopoverContentMixin, PopoverMixin
 from shared.widget_container import ButtonWidget
-from utils.functions import (
-    copy_to_clipboard,
-    get_defaults,
-    safe_disconnect,
-    send_notification,
-)
+from utils.functions import get_defaults, safe_disconnect
 from utils.i18n import _
 
 _MARKETS_DEFAULTS = get_defaults("widgets.markets", {})
-_CURRENCIES = ("usd", "cny", "eur", "usdt", "usdc")
 
 
 def _scroll_sign(event) -> int:
@@ -43,16 +47,96 @@ def _scroll_sign(event) -> int:
     return 0
 
 
-def _currency_symbol(currency: str) -> str:
-    return {"cny": "¥", "eur": "€"}.get((currency or "").lower(), "$")
+class CurrencyPicker(Box):
+    """Button that exposes a list widget for the parent tab overlay to show."""
 
+    def __init__(
+        self,
+        name: str,
+        codes: tuple[str, ...] | list[str],
+        on_changed: Callable[[str], None],
+        *,
+        tooltip_text: str | None = None,
+        **kwargs,
+    ):
+        super().__init__(name=name, orientation="v", spacing=4, **kwargs)
+        self._on_changed = on_changed
+        self._selected = ""
+        self._items: dict[str, Button] = {}
 
-def _format_total(total: float | None, currency: str) -> str:
-    if total is None:
-        return "--"
-    if total == 0:
-        return f"{_currency_symbol(currency)}0.00"
-    return format_price(total, currency)
+        self.button = Button(
+            name=f"{name}-button",
+            style_classes=["markets-picker-button"],
+            tooltip_text=tooltip_text,
+            h_align="start",
+        )
+        self.button.connect("clicked", self._toggle)
+        self.add(self.button)
+
+        items = Box(
+            name=f"{name}-items",
+            orientation="v",
+            spacing=2,
+            h_expand=True,
+        )
+        for code in codes:
+            item = Button(
+                label=code,
+                name=f"{name}-item",
+                style_classes=["markets-picker-item"],
+                h_align="fill",
+            )
+            item.connect("clicked", self._on_item_clicked, code)
+            self._items[code] = item
+            items.add(item)
+
+        self.list = ScrolledWindow(
+            name=f"{name}-list",
+            style_classes=["markets-picker-list"],
+            child=items,
+            min_content_size=(96, -1),
+            max_content_size=(160, 220),
+            h_scrollbar_policy="automatic",
+            v_scrollbar_policy="automatic",
+            h_align="end",
+            v_align="start",
+        )
+        self.list.set_no_show_all(True)
+        self.list.hide()
+        self.show_all()
+
+    def get_selected(self) -> str:
+        return self._selected
+
+    def set_selected(self, code: str) -> None:
+        code = str(code).upper()
+        if code not in self._items:
+            return
+        self._selected = code
+        self.button.set_label(f"{code} ▾")
+        for item_code, item in self._items.items():
+            if item_code == code:
+                item.add_style_class("selected")
+            else:
+                item.remove_style_class("selected")
+
+    def _toggle(self, *_args) -> None:
+        if self.list.get_visible():
+            self.close()
+        else:
+            self.list.set_no_show_all(False)
+            self.list.show_all()
+
+    def close(self) -> None:
+        self.list.hide()
+        self.list.set_no_show_all(True)
+
+    def _on_item_clicked(self, _button, code: str) -> None:
+        self.close()
+        if code == self._selected:
+            return
+        self.set_selected(code)
+        self._on_changed(code)
 
 
 class MarketsMenu(PopoverContentMixin, Box):
@@ -83,10 +167,10 @@ class MarketsMenu(PopoverContentMixin, Box):
             lambda: str(self._config.get("widget_coin", "BTC")).upper()
         )
         self._query = ""
+        self._currency_query = ""
 
         self._build_header()
         self._build_tab_switcher()
-        self._build_control_row()
         self._build_stack()
         self._build_footer()
 
@@ -100,85 +184,81 @@ class MarketsMenu(PopoverContentMixin, Box):
         header = Box(name="markets-header", orientation="h", spacing=8, h_expand=True)
         header.add(
             Label(
-                label="BitDjinn",
+                label="Markets",
                 name="markets-title",
                 style_classes=["markets-title"],
                 h_expand=True,
                 h_align="start",
             )
         )
-        header.add(self._icon_button("view-refresh-symbolic", self._on_refresh_clicked))
-        header.add(
-            self._icon_button("emblem-system-symbolic", self._on_settings_clicked)
+        self.scan_button = ScanButton(
+            h_align="end",
+            v_align="center",
+            size=16,
+            on_clicked=self._on_refresh_clicked,
         )
-        header.add(self._icon_button("window-close-symbolic", self.close))
+        header.add(self.scan_button)
         self.add(header)
 
     def _build_tab_switcher(self) -> None:
         tabs = Box(name="markets-tabs", orientation="h", spacing=6)
-        self.market_tab_button = Button(
-            label=_("widget.markets.market_tab"),
+        self.coins_tab_button = Button(
+            label=_("widget.markets.coins_tab"),
             style_classes=["markets-tab", "active"],
         )
-        self.wallets_tab_button = Button(
-            label=_("widget.markets.wallets_tab"), style_classes=["markets-tab"]
+        self.market_tab_button = self.coins_tab_button
+        self.currency_tab_button = Button(
+            label=_("widget.markets.currency_tab"), style_classes=["markets-tab"]
         )
-        self.market_tab_button.connect("clicked", lambda *_: self._set_tab("market"))
-        self.wallets_tab_button.connect("clicked", lambda *_: self._set_tab("wallets"))
-        tabs.add(self.market_tab_button)
-        tabs.add(self.wallets_tab_button)
+        self.coins_tab_button.connect("clicked", lambda *_: self._set_tab("coins"))
+        self.currency_tab_button.connect(
+            "clicked", lambda *_: self._set_tab("currency")
+        )
+        tabs.add(self.coins_tab_button)
+        tabs.add(self.currency_tab_button)
         self.add(tabs)
-
-    def _build_control_row(self) -> None:
-        row = Box(name="markets-controls", orientation="h", spacing=6)
-        row.add(
-            Label(label=_("widget.markets.currency"), style_classes=["markets-label"])
-        )
-
-        self.currency_buttons: dict[str, Button] = {}
-        for currency in _CURRENCIES:
-            button = Button(
-                label=currency.upper(),
-                style_classes=["markets-currency-button"],
-                tooltip_text=currency.upper(),
-            )
-            button.connect(
-                "clicked",
-                lambda *_args, code=currency: self._on_currency_selected(code),
-            )
-            self.currency_buttons[currency] = button
-            row.add(button)
-
-        self.alert_button = Button(
-            label=_("widget.markets.alerts_on"),
-            style_classes=["markets-toggle-button"],
-            h_expand=True,
-            h_align="end",
-        )
-        self.alert_button.connect("clicked", lambda *_: self._on_alert_toggle_clicked())
-        row.add(self.alert_button)
-        self.add(row)
 
     def _build_stack(self) -> None:
         self.stack = Stack(name="markets-stack", h_expand=True, v_expand=True)
-        self.stack.add_named(self._build_market_tab(), "market")
-        self.stack.add_named(self._build_wallets_tab(), "wallets")
-        self.stack.set_visible_child_name("market")
+        self.stack.add_named(self._build_coins_tab(), "coins")
+        self.stack.add_named(self._build_currency_tab(), "currency")
+        self.stack.set_visible_child_name("coins")
         self.add(self.stack)
 
-    def _build_market_tab(self) -> Box:
-        tab = Box(name="markets-market-tab", orientation="v", spacing=8, h_expand=True)
+    def _build_coins_tab(self) -> Overlay:
+        tab = Box(
+            name="markets-coins-content",
+            orientation="v",
+            spacing=8,
+            h_expand=True,
+        )
 
+        controls = Box(
+            name="markets-coins-controls",
+            orientation="h",
+            spacing=8,
+            h_expand=True,
+        )
         self.search_entry = Entry(
             name="markets-search",
             placeholder_text=_("widget.markets.search_placeholder"),
             h_expand=True,
         )
         self.search_entry.connect("changed", self._on_search_changed)
-        tab.add(self.search_entry)
+        controls.add(self.search_entry)
+        self.display_currency_picker = CurrencyPicker(
+            "markets-display-currency",
+            [code.upper() for code in CURRENCIES],
+            self._on_display_currency_selected,
+            tooltip_text=_("widget.markets.display_currency"),
+            valign=Gtk.Align.CENTER,
+        )
+        self.display_currency_picker.set_selected("USD")
+        controls.add(self.display_currency_picker)
+        tab.add(controls)
 
         self.market_rows = Box(
-            name="markets-market-rows",
+            name="markets-coin-rows",
             orientation="v",
             spacing=6,
             h_expand=True,
@@ -186,7 +266,7 @@ class MarketsMenu(PopoverContentMixin, Box):
         )
         tab.add(
             ScrolledWindow(
-                name="markets-market-scroll",
+                name="markets-coin-scroll",
                 child=self.market_rows,
                 min_content_size=(460, 300),
                 max_content_size=(460, 360),
@@ -196,50 +276,55 @@ class MarketsMenu(PopoverContentMixin, Box):
                 v_expand=True,
             )
         )
-        return tab
-
-    def _build_wallets_tab(self) -> Box:
-        tab = Box(name="markets-wallets-tab", orientation="v", spacing=8, h_expand=True)
-
-        self.wallet_total = Label(
-            label=_("widget.markets.total_prefix") + " --",
-            name="markets-wallet-total",
-            style_classes=["markets-wallet-total"],
-            h_align="start",
+        overlay = Overlay(
+            name="markets-coins-tab",
+            child=tab,
+            h_expand=True,
+            v_expand=True,
         )
-        tab.add(self.wallet_total)
+        self.display_currency_picker.list.set_margin_top(40)
+        overlay.add_overlay(self.display_currency_picker.list)
+        return overlay
 
-        form = Box(name="markets-wallet-form", orientation="h", spacing=6)
-        self.wallet_address = Entry(
-            name="markets-wallet-address",
-            placeholder_text=_("widget.markets.wallet_address"),
+    def _build_currency_tab(self) -> Overlay:
+        tab = Box(
+            name="markets-currency-content",
+            orientation="v",
+            spacing=8,
             h_expand=True,
         )
-        self.wallet_label = Entry(
-            name="markets-wallet-label",
-            placeholder_text=_("widget.markets.wallet_label"),
+        base_row = Box(
+            name="markets-base-row",
+            orientation="h",
+            spacing=8,
             h_expand=True,
         )
-        add_button = Button(
-            label=_("widget.markets.add_wallet"),
-            style_classes=["markets-action-button"],
-        )
-        add_button.connect("clicked", lambda *_: self._on_add_wallet_clicked())
-        form.add(self.wallet_address)
-        form.add(self.wallet_label)
-        form.add(add_button)
-        tab.add(form)
-
-        self.wallet_message = Label(
-            label="",
-            name="markets-wallet-message",
-            style_classes=["markets-wallet-message"],
+        self.currency_base_label = Label(
+            label=_("widget.markets.currency_base", base="USD"),
+            style_classes=["markets-empty"],
             h_align="start",
+            h_expand=True,
         )
-        tab.add(self.wallet_message)
+        base_row.add(self.currency_base_label)
+        self.base_currency_picker = CurrencyPicker(
+            "markets-base-currency",
+            BASE_CURRENCIES,
+            self._on_base_currency_selected,
+            valign=Gtk.Align.CENTER,
+        )
+        self.base_currency_picker.set_selected("USD")
+        base_row.add(self.base_currency_picker)
+        tab.add(base_row)
+        self.currency_search_entry = Entry(
+            name="markets-currency-search",
+            placeholder_text=_("widget.markets.currency_search_placeholder"),
+            h_expand=True,
+        )
+        self.currency_search_entry.connect("changed", self._on_currency_search_changed)
+        tab.add(self.currency_search_entry)
 
-        self.wallet_rows = Box(
-            name="markets-wallet-rows",
+        self.currency_rows = Box(
+            name="markets-currency-rows",
             orientation="v",
             spacing=6,
             h_expand=True,
@@ -247,17 +332,25 @@ class MarketsMenu(PopoverContentMixin, Box):
         )
         tab.add(
             ScrolledWindow(
-                name="markets-wallet-scroll",
-                child=self.wallet_rows,
-                min_content_size=(460, 220),
-                max_content_size=(460, 280),
+                name="markets-currency-scroll",
+                child=self.currency_rows,
+                min_content_size=(460, 270),
+                max_content_size=(460, 330),
                 h_scrollbar_policy="never",
                 v_scrollbar_policy="automatic",
                 h_expand=True,
                 v_expand=True,
             )
         )
-        return tab
+        overlay = Overlay(
+            name="markets-currency-tab",
+            child=tab,
+            h_expand=True,
+            v_expand=True,
+        )
+        self.base_currency_picker.list.set_margin_top(38)
+        overlay.add_overlay(self.base_currency_picker.list)
+        return overlay
 
     def _build_footer(self) -> None:
         self.footer = Label(
@@ -268,22 +361,23 @@ class MarketsMenu(PopoverContentMixin, Box):
         )
         self.add(self.footer)
 
-    def _icon_button(self, icon_name: str, action: Callable) -> Button:
-        button = Button(style_classes=["markets-icon-button"], size=(28, 28))
-        button.add(Image(icon_name=icon_name, icon_size=14))
-        button.connect("clicked", action)
-        return button
-
     def _set_tab(self, tab_name: str) -> None:
-        self.stack.set_visible_child_name(tab_name)
         if tab_name == "market":
-            self.market_tab_button.add_style_class("active")
-            self.wallets_tab_button.remove_style_class("active")
+            tab_name = "coins"
+        self.display_currency_picker.close()
+        self.base_currency_picker.close()
+        self.stack.set_visible_child_name(tab_name)
+        if tab_name == "coins":
+            self.coins_tab_button.add_style_class("active")
+            self.currency_tab_button.remove_style_class("active")
         else:
-            self.wallets_tab_button.add_style_class("active")
-            self.market_tab_button.remove_style_class("active")
+            self.currency_tab_button.add_style_class("active")
+            self.coins_tab_button.remove_style_class("active")
 
     def _on_service_updated(self, *_args):
+        scan_button = getattr(self, "scan_button", None)
+        if scan_button and not self._service.snapshot.is_updating:
+            scan_button.stop_animation()
         self.render()
 
     def _on_destroy(self, *_args):
@@ -294,45 +388,23 @@ class MarketsMenu(PopoverContentMixin, Box):
         self._query = entry.get_text()
         self.render()
 
-    def _on_currency_selected(self, currency: str) -> None:
+    def _on_currency_search_changed(self, entry):
+        self._currency_query = entry.get_text()
+        self.render()
+
+    def _on_display_currency_selected(self, currency: str) -> None:
         self._service.set_currency(str(currency).lower())
         self.render()
 
-    def _on_refresh_clicked(self, *_args):
-        self._service.refresh()
-
-    def _on_settings_clicked(self, *_args):
-        from modules.settings_gui import open_settings
-
-        open_settings()
-
-    def _on_add_wallet_clicked(self, *_args):
-        address = self.wallet_address.get_text()
-        label = self.wallet_label.get_text()
-        ok, reason = self._service.add_wallet(address, label)
-        if ok:
-            self.wallet_address.set_text("")
-            self.wallet_label.set_text("")
-            self._set_wallet_message(_("widget.markets.wallet_added"), success=True)
-        elif reason == "duplicate_address":
-            self._set_wallet_message(
-                _("widget.markets.wallet_duplicate"), success=False
-            )
-        else:
-            self._set_wallet_message(_("widget.markets.wallet_invalid"), success=False)
-        self._refresh_wallet_rows(
-            self._service.snapshot.wallets, self._service.snapshot
-        )
-
-    def _on_alert_toggle_clicked(self, *_args):
-        enabled = self._service.toggle_notifications()
-        self._set_wallet_message(
-            _("widget.markets.alerts_on")
-            if enabled
-            else _("widget.markets.alerts_off"),
-            success=True,
-        )
+    def _on_base_currency_selected(self, currency: str) -> None:
+        self._service.set_base_currency(str(currency).upper())
         self.render()
+
+    def _on_refresh_clicked(self, *_args):
+        scan_button = getattr(self, "scan_button", None)
+        if scan_button:
+            scan_button.play_animation()
+        self._service.refresh()
 
     @staticmethod
     def _filter_assets(assets: list[MarketAsset], query: str) -> list[MarketAsset]:
@@ -345,14 +417,18 @@ class MarketsMenu(PopoverContentMixin, Box):
             if needle in asset.symbol.lower() or needle in asset.name.lower()
         ]
 
-    def _set_wallet_message(self, message: str, *, success: bool) -> None:
-        self.wallet_message.set_label(message)
-        if success:
-            self.wallet_message.remove_style_class("error")
-            self.wallet_message.add_style_class("success")
-        else:
-            self.wallet_message.remove_style_class("success")
-            self.wallet_message.add_style_class("error")
+    @staticmethod
+    def _filter_currencies(
+        currencies: list[CurrencyRate], query: str
+    ) -> list[CurrencyRate]:
+        needle = str(query or "").strip().lower()
+        if not needle:
+            return list(currencies)
+        return [
+            currency
+            for currency in currencies
+            if needle in currency.code.lower() or needle in currency.name.lower()
+        ]
 
     def _refresh_market_rows(
         self,
@@ -373,6 +449,34 @@ class MarketsMenu(PopoverContentMixin, Box):
             ]
         self.market_rows.children = rows
 
+    def _graph(self, values: list[float] | None) -> Graph:
+        return Graph(
+            data=list(values or [0.5] * 4),
+            min_value=0,
+            max_value=1,
+            line_width=1.6,
+            fill=True,
+            smooth=True,
+            dynamic=False,
+            size=(112, 28),
+            style_classes=["graph", "markets-card-graph"],
+            paint_readout=False,
+        )
+
+    @staticmethod
+    def _change_label(change: float | None) -> Label:
+        label = Label(
+            label=format_change(change),
+            style_classes=["markets-card-change"],
+            h_align="end",
+        )
+        if change is not None:
+            if change > 0:
+                label.add_style_class("up")
+            elif change < 0:
+                label.add_style_class("down")
+        return label
+
     def _build_asset_row(
         self,
         asset: MarketAsset,
@@ -389,21 +493,27 @@ class MarketsMenu(PopoverContentMixin, Box):
         if asset.symbol == selected_symbol:
             row.add_style_class("selected")
 
-        row.add(
+        labels = Box(
+            orientation="h",
+            spacing=6,
+            h_expand=True,
+            v_align="center",
+        )
+        labels.add(
             Image(
                 icon_name=asset.glyph,
                 icon_size=18,
                 name="markets-card-icon",
                 style_classes=["markets-card-icon"],
+                v_align="center",
             )
         )
-
-        labels = Box(orientation="v", spacing=1, h_expand=True)
         labels.add(
             Label(
                 label=asset.symbol,
                 style_classes=["markets-card-symbol"],
                 h_align="start",
+                v_align="center",
             )
         )
         labels.add(
@@ -411,23 +521,11 @@ class MarketsMenu(PopoverContentMixin, Box):
                 label=asset.name,
                 style_classes=["markets-card-name"],
                 h_align="start",
+                v_align="center",
             )
         )
         row.add(labels)
-
-        graph = Graph(
-            data=list(asset.graph_values or [0.5] * 4),
-            min_value=0,
-            max_value=1,
-            line_width=1.6,
-            fill=True,
-            smooth=True,
-            dynamic=False,
-            size=(112, 28),
-            style_classes=["graph", "markets-card-graph"],
-            paint_readout=False,
-        )
-        row.add(graph)
+        row.add(self._graph(asset.graph_values))
 
         right = Box(orientation="v", spacing=1, h_align="end")
         right.add(
@@ -437,103 +535,74 @@ class MarketsMenu(PopoverContentMixin, Box):
                 h_align="end",
             )
         )
-        change = Label(
-            label=format_change(asset.change_24h),
-            style_classes=["markets-card-change"],
-            h_align="end",
-        )
-        if asset.change_24h is not None:
-            if asset.change_24h > 0:
-                change.add_style_class("up")
-            elif asset.change_24h < 0:
-                change.add_style_class("down")
-        right.add(change)
+        right.add(self._change_label(asset.change_24h))
         row.add(right)
         return row
 
-    def _refresh_wallet_rows(self, wallets: list[WatchedWallet], snapshot) -> None:
-        rows = [self._build_wallet_row(wallet, snapshot) for wallet in wallets]
+    def _refresh_currency_rows(self, currencies: list[CurrencyRate]) -> None:
+        rows = [self._build_currency_row(currency) for currency in currencies]
         if not rows:
             rows = [
                 Label(
-                    label=_("widget.markets.no_wallets"),
+                    label=_("widget.markets.no_currency_results"),
                     style_classes=["markets-empty"],
                     h_align="start",
                 )
             ]
-        self.wallet_rows.children = rows
+        self.currency_rows.children = rows
 
-    def _build_wallet_row(self, wallet: WatchedWallet, snapshot) -> Box:
+    def _build_currency_row(self, currency: CurrencyRate) -> Box:
         row = Box(
-            name="markets-wallet-row",
+            name="markets-currency-card",
             orientation="h",
             spacing=8,
-            style_classes=["markets-wallet-row"],
+            style_classes=["markets-card"],
             h_expand=True,
         )
-        info = Box(orientation="v", spacing=1, h_expand=True)
-        info.add(
+        labels = Box(
+            orientation="h",
+            spacing=6,
+            h_expand=True,
+            v_align="center",
+        )
+        labels.add(
             Label(
-                label=wallet.label,
-                style_classes=["markets-wallet-name"],
-                h_align="start",
+                label=currency.symbol,
+                style_classes=["markets-currency-glyph"],
+                h_align="center",
+                v_align="center",
             )
         )
-        info.add(
+        labels.add(
             Label(
-                label=f"{wallet.chain} · {wallet.address[:6]}...{wallet.address[-5:]}",
-                style_classes=["markets-wallet-address"],
+                label=currency.code,
+                style_classes=["markets-card-symbol"],
                 h_align="start",
+                v_align="center",
             )
         )
-        tx = "--" if wallet.tx_count is None else str(wallet.tx_count)
-        balance = f"{wallet.balance:.6f}".rstrip("0").rstrip(".")
-        value = _format_total(wallet.value, snapshot.currency)
-        info.add(
+        labels.add(
             Label(
-                label=_(
-                    "widget.markets.wallet_meta",
-                    balance=balance,
-                    value=value,
-                    tx=tx,
-                ),
-                style_classes=["markets-wallet-meta"],
+                label=currency.name,
+                style_classes=["markets-card-name"],
                 h_align="start",
+                v_align="center",
             )
         )
-        row.add(info)
+        row.add(labels)
+        row.add(self._graph(currency.graph_values))
 
-        copy_button = Button(
-            label=_("widget.markets.copy"), style_classes=["markets-mini"]
+        right = Box(orientation="v", spacing=1, h_align="end")
+        right.add(
+            Label(
+                label=format_rate(currency.rate),
+                style_classes=["markets-card-price"],
+                h_align="end",
+            )
         )
-        copy_button.connect("clicked", lambda *_: self._copy_wallet(wallet.address))
-        row.add(copy_button)
-
-        remove_button = Button(
-            label=_("widget.markets.remove"), style_classes=["markets-mini", "danger"]
-        )
-        remove_button.connect("clicked", lambda *_: self._remove_wallet(wallet.id))
-        row.add(remove_button)
+        right.add(self._change_label(currency.change_24h))
+        row.add(right)
         return row
-
-    def _copy_wallet(self, address: str) -> None:
-        copied = copy_to_clipboard(address, asynchronous=True)
-        if copied:
-            send_notification("BitDjinn", _("widget.markets.wallet_copied"))
-            self._set_wallet_message(_("widget.markets.wallet_copied"), success=True)
-        else:
-            self._set_wallet_message(
-                _("widget.markets.wallet_copy_failed"), success=False
-            )
-
-    def _remove_wallet(self, wallet_id: str) -> None:
-        if self._service.remove_wallet(wallet_id):
-            self._set_wallet_message(_("widget.markets.wallet_removed"), success=True)
-        else:
-            self._set_wallet_message(
-                _("widget.markets.wallet_remove_failed"), success=False
-            )
-        self.render()
 
     def render(self, snapshot=None) -> None:
         snapshot = snapshot or self._service.snapshot
@@ -541,26 +610,21 @@ class MarketsMenu(PopoverContentMixin, Box):
 
         filtered = self._filter_assets(snapshot.assets, self._query)
         self._refresh_market_rows(filtered, snapshot.currency, selected_symbol)
-        self._refresh_wallet_rows(snapshot.wallets, snapshot)
-
-        self.wallet_total.set_label(
-            _("widget.markets.total_prefix")
-            + " "
-            + _format_total(snapshot.total_valuation, snapshot.currency)
+        filtered_currencies = self._filter_currencies(
+            snapshot.currencies, self._currency_query
         )
+        self._refresh_currency_rows(filtered_currencies)
+
+        display_currency = str(snapshot.currency).upper()
+        self.display_currency_picker.set_selected(display_currency)
+        base_currency = getattr(snapshot, "base_currency", "USD")
+        self.currency_base_label.set_label(
+            _("widget.markets.currency_base", base=base_currency)
+        )
+        self.base_currency_picker.set_selected(base_currency)
         self.footer.set_label(
             _("widget.markets.last_updated", time=snapshot.last_updated)
         )
-        self.alert_button.set_label(
-            _("widget.markets.alerts_on")
-            if snapshot.notify_enabled
-            else _("widget.markets.alerts_off")
-        )
-        for currency, button in self.currency_buttons.items():
-            if currency == snapshot.currency:
-                button.add_style_class("active")
-            else:
-                button.remove_style_class("active")
 
 
 class DashboardButton(Button, PopoverMixin):
@@ -632,7 +696,8 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
 
     def __init__(self, **kwargs):
         super().__init__(name="markets", **kwargs)
-        self._service = get_markets_service()
+        self._service = None
+        self._service_handler = None
         self._menu: MarketsMenu | None = None
         self._assets: list[MarketAsset] = []
         self._currency = str(self.config.get("currency", "usd")).lower()
@@ -642,27 +707,12 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
                 _MARKETS_DEFAULTS.get("widget_coin", "BTC"),
             )
         ).upper()
-        self._ticker_icon_size = 14
 
-        self._icon = Image(
-            icon_name="image-missing",
-            icon_size=self._ticker_icon_size,
-            style_classes=["markets-pill-icon"],
+        self._label = Label(
+            label=self._selected_symbol,
+            style_classes=["panel-text", "markets-pill"],
         )
-        self._symbol_label = Label(
-            label="BTC", style_classes=["panel-text", "markets-pill-coin"]
-        )
-        self._price_label = Label(
-            label="--", style_classes=["panel-text", "markets-pill-price"]
-        )
-        self._change_label = Label(
-            label="--",
-            style_classes=["panel-text", "markets-pill-change"],
-        )
-        self.container_box.add(self._icon)
-        self.container_box.add(self._symbol_label)
-        self.container_box.add(self._price_label)
-        self.container_box.add(self._change_label)
+        self.container_box.add(self._label)
 
         self.set_tooltip_if_enabled(
             _("widget.markets.tooltip"),
@@ -672,18 +722,22 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
         self.setup_popover(self._make_popover, connect_clicked=False)
         self._press_handler = self.connect("button-press-event", self._on_button_press)
         self._scroll_handler = self.connect("scroll-event", self._on_scroll)
-        self._service_handler = self._service.connect(
-            "updated", self._on_service_updated
-        )
         self._destroy_handler = self.connect("destroy", self._on_destroy)
 
-        self._service.configure(self.config)
-        self._sync_snapshot(self._service.snapshot)
+    def _ensure_service(self):
+        if self._service is None:
+            self._service = get_markets_service()
+            self._service_handler = self._service.connect(
+                "updated", self._on_service_updated
+            )
+            self._service.configure(self.config)
+        return self._service
 
     def _make_popover(self) -> MarketsMenu:
+        service = self._ensure_service()
         self._menu = MarketsMenu(
             parent=self,
-            service=self._service,
+            service=service,
             config=self.config,
             selected_symbol_provider=lambda: self._selected_symbol,
         )
@@ -716,24 +770,26 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
 
     def _update_ticker(self) -> None:
         asset = self._selected_asset()
+        self._label.remove_style_class("up")
+        self._label.remove_style_class("down")
         if asset is None:
-            self._icon.set_from_icon_name("image-missing", self._ticker_icon_size)
-            self._symbol_label.set_label("--")
-            self._price_label.set_label("--")
-            self._change_label.set_label("--")
+            self._label.set_label("--")
             return
 
-        self._icon.set_from_icon_name(asset.glyph, self._ticker_icon_size)
-        self._symbol_label.set_label(asset.symbol)
-        self._price_label.set_label(format_price(asset.price, self._currency))
-        self._change_label.set_label(format_change(asset.change_24h))
-        self._change_label.remove_style_class("up")
-        self._change_label.remove_style_class("down")
+        self._label.set_label(
+            " ".join(
+                (
+                    asset.symbol,
+                    format_price(asset.price, self._currency),
+                    format_change(asset.change_24h),
+                )
+            )
+        )
         if asset.change_24h is not None:
             if asset.change_24h > 0:
-                self._change_label.add_style_class("up")
+                self._label.add_style_class("up")
             elif asset.change_24h < 0:
-                self._change_label.add_style_class("down")
+                self._label.add_style_class("down")
 
         if self.tooltips_enabled and self.config.get("tooltip", True):
             self.set_tooltip_text(
@@ -774,7 +830,8 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
         return True
 
     def _on_destroy(self, *_args):
-        safe_disconnect(self._service, getattr(self, "_service_handler", None))
+        if self._service is not None:
+            safe_disconnect(self._service, getattr(self, "_service_handler", None))
         safe_disconnect(self, getattr(self, "_press_handler", None))
         safe_disconnect(self, getattr(self, "_scroll_handler", None))
         safe_disconnect(self, getattr(self, "_destroy_handler", None))

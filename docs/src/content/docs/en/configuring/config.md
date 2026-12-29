@@ -150,7 +150,6 @@ Enables and configures larger UI modules such as:
 | OSD            | `modules.osd`            | On-screen display for volume, etc.                                  |
 | Launcher       | `modules.launcher`       | Application search & launch, slash commands (`/calc`, `/translate`) |
 | Desktop Clock  | `modules.desktop_clock`  | Decorative desktop clock                                            |
-| Markets HUD    | `modules.markets`        | Optional market and wallet overlay                                  |
 | Desktop Quotes | `modules.desktop_quotes` | Inspirational quote overlay                                         |
 | Desktop Notes  | `modules.desktop_notes`  | Sticky notes on the desktop                                         |
 | Screen Corners | `modules.screen_corners` | Hot corners                                                         |
@@ -167,32 +166,6 @@ behavior = "intellihide"
 show_when_no_windows = false
 icon_size = 40
 ```
-
-Markets HUD linkage:
-
-```toml
-[modules.markets]
-enabled = false # desktop HUD is opt-in
-anchor = "bottom-right"
-layer = "bottom"
-
-[widgets.markets]
-widget_coin = "BTC"
-currency = "usd"
-interval = 60
-wallet_interval = 60
-notify_tx = true
-```
-
-- `modules.markets` controls HUD placement (`anchor`, `layer`) and enablement.
-- `widgets.markets` controls the shared ticker/service behavior used by both the
-  bar widget and desktop HUD.
-- Supported assets: `BTC`, `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `USDT`, `USDC`.
-- Supported currencies: `usd`, `cny`, `eur`, `usdt`, `usdc`.
-- Supported wallet chains: `BTC`, `ETH`, `SOL`.
-- API sources: CoinGecko (`coins/markets`, `simple/price`), mempool.space (BTC),
-  ethereum-rpc.publicnode.com (ETH), api.mainnet-beta.solana.com (SOL).
-- Wallet tracking is read-only: no signing, transfers, or private-key use.
 
 See the [Modules Reference](/en/features/modules) for complete options.
 
@@ -215,7 +188,7 @@ Common widgets include:
 | `cpu`            | CPU usage monitor           |
 | `memory`         | Memory usage monitor        |
 | `network_usage`  | Network speed monitor       |
-| `markets`        | Market and wallet tracker   |
+| `markets`        | Market and currency tracker |
 | `weather`        | Weather conditions          |
 | `power`          | Power menu (shutdown, etc.) |
 | `quick_settings` | Quick settings panel        |

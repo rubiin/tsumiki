@@ -62,7 +62,6 @@ def main():
         "launcher": ("modules.launcher", "Launcher"),
         "dock": ("modules.dock", "Dock"),
         "desktop_clock": ("modules.desktop_clock", "DesktopClock"),
-        "markets": ("modules.markets_desktop", "MarketsDesktop"),
         "osd": ("modules.osd", "OSDContainer"),
         "screenkey": ("modules.screenkey", "ScreenkeyOverlay"),
         "polkit": ("modules.polkit", "PolkitAgentWindow"),
