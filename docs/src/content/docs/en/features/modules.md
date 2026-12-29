@@ -348,9 +348,21 @@ anchor = "bottom-right"
 layer = "bottom"
 ```
 
-The HUD uses `[widgets.markets]` for the selected coin, currency, polling
-intervals, wallet watchlist, and notification settings. It is read-only: it
-never signs transactions or sends funds.
+- **Disabled by default** (`enabled = false`).
+- **`anchor` / `layer`** control only the HUD window placement and stacking.
+- HUD width is fixed to **240px** with a **216×42** sparkline.
+- The HUD reuses `[widgets.markets]` for ticker/service settings (`widget_coin`,
+  `currency`, `interval`, `wallet_interval`, `notify_tx`) and the watchlist state.
+- Supported assets (fixed order): **BTC, ETH, SOL, BNB, XRP, DOGE, USDT, USDC**.
+- Supported currencies: **USD, CNY, EUR, USDT, USDC**.
+- Supported wallet chains: **BTC, ETH, SOL**.
+- API sources:
+  - CoinGecko `coins/markets` (prices, 24h change, sparkline)
+  - CoinGecko `simple/price` (USD/CNY/EUR FX reference)
+  - `mempool.space` BTC address API
+  - `ethereum-rpc.publicnode.com` ETH JSON-RPC
+  - `api.mainnet-beta.solana.com` SOL JSON-RPC
+- Wallet handling is **read-only**: no private keys, no signing, no transfers.
 
 ---
 
