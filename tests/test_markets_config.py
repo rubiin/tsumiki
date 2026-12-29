@@ -22,8 +22,9 @@ class MarketsConfigTest(unittest.TestCase):
         ).config
         self.assertEqual(config["widgets"]["markets"]["currency"], "eur")
         self.assertEqual(config["widgets"]["markets"]["interval"], 60)
-        self.assertEqual(config["widgets"]["markets"]["wallet_interval"], 60)
-        self.assertFalse(config["modules"]["markets"]["enabled"])
+        self.assertNotIn("wallet_interval", config["widgets"]["markets"])
+        self.assertNotIn("notify_tx", config["widgets"]["markets"])
+        self.assertNotIn("markets", config["modules"])
 
     def test_schema_registers_all_widget_enums_and_bounds(self):
         schema = json.loads((ROOT / "tsumiki.schema.json").read_text())
@@ -50,19 +51,19 @@ class MarketsConfigTest(unittest.TestCase):
         self.assertEqual(
             (fields["interval"]["minimum"], fields["interval"]["maximum"]), (30, 600)
         )
-        self.assertEqual(
-            (
-                fields["wallet_interval"]["minimum"],
-                fields["wallet_interval"]["maximum"],
-            ),
-            (15, 1800),
-        )
+        self.assertIn("nzd", fields["currency"]["enum"])
+        self.assertIn("npr", fields["currency"]["enum"])
+        self.assertIn("usdt", fields["currency"]["enum"])
+        self.assertNotIn("wallet_interval", fields)
+        self.assertNotIn("notify_tx", fields)
 
     def test_examples_are_opt_in(self):
         for path in ("config.toml", "example/config.toml"):
             with self.subTest(path=path):
                 config = tomllib.loads((ROOT / path).read_text())
                 self.assertEqual(config["widgets"]["markets"]["widget_coin"], "BTC")
-                self.assertFalse(config["modules"]["markets"]["enabled"])
-                for key in ("left_section", "middle_section", "right_section"):
-                    self.assertNotIn("markets", config["layout"][key])
+                self.assertNotIn("markets", config["modules"])
+
+        example = tomllib.loads((ROOT / "example/config.toml").read_text())
+        for key in ("left_section", "middle_section", "right_section"):
+            self.assertNotIn("markets", example["layout"][key])

@@ -263,10 +263,6 @@ DesktopClock = TypedDict(
     },
 )
 
-MarketsModule = TypedDict(
-    "MarketsModule", {"enabled": bool, "anchor": Anchor, "layer": Layer}
-)
-
 # Quotes configuration
 DesktopQuotes = TypedDict(
     "DesktopQuotes",
@@ -469,7 +465,6 @@ Modules = TypedDict(
         "wallpaper": WallPaperModule,
         "dock": Dock,
         "bar": Bar,
-        "markets": MarketsModule,
         "desktop_quotes": DesktopQuotes,
         "desktop_notes": DesktopNotes,
         "osd": OSD,
@@ -1168,8 +1163,6 @@ Markets = TypedDict(
     {
         "currency": str,
         "interval": int,
-        "wallet_interval": int,
-        "notify_tx": bool,
         "widget_coin": str,
         "tooltip": bool,
     },

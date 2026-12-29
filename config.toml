@@ -449,8 +449,6 @@ level_icons = ["󰕿", "󰖀", "󰕾", "󱄠"]
 [widgets.markets]
 currency = "usd"
 interval = 60
-wallet_interval = 60
-notify_tx = true
 widget_coin = "BTC"
 tooltip = true
 
@@ -1099,11 +1097,6 @@ cookie_show_hour_marks = false
 cookie_background_opacity = 1.0
 cookie_widget_scale = 1.0
 
-[modules.markets]
-enabled = false
-anchor = "bottom-right"
-layer = "bottom"
-
 [modules.desktop_quotes]
 enabled = false
 anchor = "bottom-right"
@@ -1129,7 +1122,7 @@ middle_section = [
     "date_time",
     "weather",
     "mpris",
-    "ambient_sounds"
+    "markets"
 ]
 right_section = ["@group:sys-group", "@group:utils-group", "system_tray", "power"]
 
@@ -1299,6 +1292,16 @@ icon_size = "12px"
 spacing = "0.125em"
 
 [styling.bar.widgets.dns_switcher.border]
+enabled = false
+radius = "16px"
+width = "1px"
+
+
+[styling.bar.widgets.markets]
+icon_size = "12px"
+spacing = "0.125em"
+
+[styling.bar.widgets.markets.border]
 enabled = false
 radius = "16px"
 width = "1px"

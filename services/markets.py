@@ -1,4 +1,4 @@
-"""Market prices and read-only wallet tracking for the markets widget.
+"""Market prices and Wise currency rates for the markets widget.
 
 Behavior adapted from BitDjinn, copyright (c) 2026 nirvam, MIT licensed:
 
@@ -23,11 +23,9 @@ SOFTWARE.
 
 import json
 import math
-import re
 import time
-import uuid
-from dataclasses import asdict, dataclass, field, replace
-from decimal import Decimal
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from threading import Thread
 
@@ -37,7 +35,7 @@ from fabric.core.service import Signal
 from fabric.utils import GLib, idle_add, logger
 
 from utils.constants import APPLICATION_NAME, USER_STATE_DIR
-from utils.functions import get_http_client, send_notification, write_json_file
+from utils.functions import get_http_client, write_json_file
 
 COINS = (
     ("bitcoin", "BTC", "Bitcoin", "currency-bitcoin"),
@@ -49,12 +47,57 @@ COINS = (
     ("tether", "USDT", "Tether", "currency-dollar"),
     ("usd-coin", "USDC", "USD Coin", "currency-dollar"),
 )
-CURRENCIES = ("usd", "cny", "eur", "usdt", "usdc")
+CURRENCY_RATES = (
+    ("AED", "UAE Dirham", "Dh"),
+    ("AUD", "Australian Dollar", "A$"),
+    ("BDT", "Bangladeshi Taka", "৳"),
+    ("BRL", "Brazilian Real", "R$"),
+    ("CAD", "Canadian Dollar", "C$"),
+    ("CHF", "Swiss Franc", "Fr"),
+    ("CNY", "Chinese Yuan", "¥"),
+    ("CZK", "Czech Koruna", "Kč"),
+    ("DKK", "Danish Krone", "kr"),
+    ("EGP", "Egyptian Pound", "E£"),
+    ("EUR", "Euro", "€"),
+    ("GBP", "British Pound", "£"),
+    ("HKD", "Hong Kong Dollar", "HK$"),
+    ("HUF", "Hungarian Forint", "Ft"),
+    ("IDR", "Indonesian Rupiah", "Rp"),
+    ("ILS", "Israeli New Shekel", "₪"),
+    ("INR", "Indian Rupee", "₹"),
+    ("JPY", "Japanese Yen", "¥"),
+    ("KES", "Kenyan Shilling", "KSh"),
+    ("KRW", "South Korean Won", "₩"),
+    ("LKR", "Sri Lankan Rupee", "Rs"),
+    ("MXN", "Mexican Peso", "MX$"),
+    ("MYR", "Malaysian Ringgit", "RM"),
+    ("NGN", "Nigerian Naira", "₦"),
+    ("NOK", "Norwegian Krone", "kr"),
+    ("NPR", "Nepalese Rupee", "Rs"),
+    ("NZD", "New Zealand Dollar", "NZ$"),
+    ("PHP", "Philippine Peso", "₱"),
+    ("PKR", "Pakistani Rupee", "Rs"),
+    ("PLN", "Polish Zloty", "zł"),
+    ("SAR", "Saudi Riyal", "SR"),
+    ("SEK", "Swedish Krona", "kr"),
+    ("SGD", "Singapore Dollar", "S$"),
+    ("THB", "Thai Baht", "฿"),
+    ("TRY", "Turkish Lira", "₺"),
+    ("VND", "Vietnamese Dong", "₫"),
+    ("ZAR", "South African Rand", "R"),
+)
+USD_CURRENCY = ("USD", "US Dollar", "$")
+BASE_CURRENCIES = ("USD", *tuple(row[0] for row in CURRENCY_RATES))
+CURRENCIES = (*tuple(code.lower() for code in BASE_CURRENCIES), "usdt", "usdc")
+CURRENCY_SYMBOLS = {
+    "USD": "$",
+    "USDT": "$",
+    "USDC": "$",
+    **{code: symbol for code, _name, symbol in CURRENCY_RATES},
+}
 MARKETS_URL = "https://api.coingecko.com/api/v3/coins/markets"
 RATES_URL = "https://api.coingecko.com/api/v3/simple/price"
-ETH_URL = "https://ethereum-rpc.publicnode.com"
-SOL_URL = "https://api.mainnet-beta.solana.com"
-BASE58 = r"[1-9A-HJ-NP-Za-km-z]"
+WISE_HISTORY_URL = "https://wise.com/rates/history+live"
 
 
 def _number(value):
@@ -71,7 +114,7 @@ def format_price(price, currency="usd"):
     price = _number(price)
     if price is None or price == 0:
         return "--"
-    symbol = {"cny": "¥", "eur": "€"}.get(str(currency).lower(), "$")
+    symbol = CURRENCY_SYMBOLS.get(str(currency).upper(), "$")
     if price >= 1000:
         whole = math.floor(price)
         cents = math.floor((price - whole) * 100 + 0.5)
@@ -81,6 +124,19 @@ def format_price(price, currency="usd"):
         return f"{symbol}{whole:,}.{cents:02d}"
     digits = 2 if price >= 1 else 4 if price >= 0.0001 else 6
     return f"{symbol}{price:,.{digits}f}"
+
+
+def format_rate(rate):
+    rate = _number(rate)
+    if rate is None or rate <= 0:
+        return "--"
+    if rate >= 1000:
+        return f"{rate:,.2f}"
+    if rate >= 100:
+        return f"{rate:,.3f}"
+    if rate >= 1:
+        return f"{rate:,.4f}"
+    return f"{rate:.6f}"
 
 
 def format_change(change):
@@ -102,31 +158,6 @@ def normalize_graph(history):
     return [0.08 + (value - low) / (high - low) * 0.84 for value in values]
 
 
-def detect_chain(address):
-    if not isinstance(address, str):
-        return "unknown"
-    address = address.strip()
-    if re.fullmatch(r"0[xX][0-9a-fA-F]{40}", address):
-        return "ETH"
-    if re.fullmatch(r"(?i:bc1)[a-zA-Z0-9]{39,59}", address):
-        return "BTC"
-    if re.fullmatch(rf"[13]{BASE58}{{25,34}}", address):
-        return "BTC"
-    if re.fullmatch(rf"{BASE58}{{32,44}}", address):
-        return "SOL"
-    return "unknown"
-
-
-def is_valid_address(address):
-    return detect_chain(address) != "unknown"
-
-
-def short_address(address):
-    if not isinstance(address, str):
-        return ""
-    return address if len(address) <= 12 else f"{address[:6]}...{address[-5:]}"
-
-
 @dataclass
 class MarketAsset:
     """One fixed market asset, with optional live data."""
@@ -146,64 +177,77 @@ class MarketAsset:
 
 
 @dataclass
-class WatchedWallet:
-    """A read-only wallet and its latest successful poll."""
+class CurrencyRate:
+    """One Wise exchange rate against USD, with optional history."""
 
-    id: str
-    address: str
-    chain: str
-    label: str
-    balance: float = 0.0
-    value: float | None = None
-    tx_count: int | None = None
-    initialized: bool = False
-    last_checked: str = "--"
+    code: str
+    name: str
+    symbol: str
+    rate: float | None = None
+    change_24h: float | None = None
+    history: list[float] = field(default_factory=list)
+    graph_values: list[float] = field(default_factory=lambda: [0.5] * 4)
 
 
 @dataclass
 class MarketsSnapshot:
-    """A detached view of current market and wallet state."""
+    """A detached view of current market and currency state."""
 
     assets: list[MarketAsset]
-    wallets: list[WatchedWallet]
+    currencies: list[CurrencyRate]
     currency: str
+    base_currency: str
     rates: dict[str, float]
-    notify_enabled: bool
     widget_coin: str
-    total_valuation: float | None
     is_updating: bool
     last_updated: str
 
 
+def _currency_snapshot(code, name, symbol, rate, history):
+    history = list(history)
+    change = None
+    if len(history) >= 2 and history[0] > 0:
+        change = _number((history[-1] - history[0]) / history[0] * 100)
+    return CurrencyRate(
+        code,
+        name,
+        symbol,
+        rate=_number(rate),
+        change_24h=change,
+        history=history,
+        graph_values=normalize_graph(history),
+    )
+
+
 class MarketsService(Service):
-    """Poll market and wallet data without blocking the GTK main loop."""
+    """Poll market and currency data without blocking the GTK main loop."""
 
     @Signal
     def updated(self) -> None:
         """Emitted on the GTK main loop after a snapshot changes."""
 
-    def __init__(self, *, client=None, state_path=None, notify=None):
+    def __init__(self, *, client=None, state_path=None):
         super().__init__()
         self._client = client
         self._state_path = Path(
             state_path or Path(USER_STATE_DIR) / APPLICATION_NAME / "markets_state.json"
         )
-        self._notify = notify or send_notification
         self._assets = [MarketAsset(*coin) for coin in COINS]
-        self._wallets = []
-        self._rates = {"usd": 1.0, "usdt": 1.0, "usdc": 1.0, "cny": 7.25, "eur": 0.92}
+        self._currencies = [CurrencyRate(*row) for row in CURRENCY_RATES]
+        self._rates = {code: 1.0 for code in CURRENCIES}
+        self._rates.update({"cny": 7.25, "eur": 0.92})
         self._currency = "usd"
-        self._notify_enabled = True
+        self._base_currency = "USD"
         self._widget_coin = "BTC"
-        self._interval = self._wallet_interval = 60
-        self._market_due = self._wallet_due = self._rates_due = 0.0
+        self._interval = 60
+        self._market_due = self._rates_due = 0.0
         self._failures = 0
         self._last_updated = "--"
         self._source = 0
         self._running = False
         self._in_flight = False
         self._generation = 0
-        self._saved_currency = self._saved_notify = False
+        self._saved_currency = False
         self._load()
 
     @property
@@ -225,41 +269,84 @@ class MarketsService(Service):
             )
             for a in self._assets
         ]
-        prices = {a.symbol: a.price for a in assets}
-        wallets = [
-            replace(
-                w,
-                value=_number(w.balance * prices[w.chain])
-                if prices.get(w.chain) is not None
-                else None,
-            )
-            for w in self._wallets
-        ]
-        values = [w.value for w in wallets if w.value is not None]
-        total = _number(sum(values)) if values or not wallets else None
         return MarketsSnapshot(
             assets,
-            wallets,
+            self._snapshot_currencies(),
             self._currency,
+            self._base_currency,
             dict(self._rates),
-            self._notify_enabled,
             self._widget_coin,
-            total,
             self._in_flight,
             self._last_updated,
         )
+
+    def _snapshot_currencies(self):
+        base = self._base_currency
+        if base == "USD":
+            return [
+                _currency_snapshot(c.code, c.name, c.symbol, c.rate, c.history)
+                for c in self._currencies
+            ]
+        base_item = next((c for c in self._currencies if c.code == base), None)
+        if base_item is None or base_item.rate is None or base_item.rate <= 0:
+            rows = [
+                USD_CURRENCY,
+                *[
+                    (c.code, c.name, c.symbol)
+                    for c in self._currencies
+                    if c.code != base
+                ],
+            ]
+            rows.sort(key=lambda row: row[0])
+            return [CurrencyRate(code, name, symbol) for code, name, symbol in rows]
+        base_rate = base_item.rate
+        base_history = [value for value in base_item.history if value > 0]
+        raw = [
+            (
+                USD_CURRENCY,
+                1.0 / base_rate,
+                [1.0 / value for value in base_history],
+            )
+        ]
+        for item in self._currencies:
+            if item.code == base:
+                continue
+            if item.rate is None or item.rate <= 0:
+                raw.append(((item.code, item.name, item.symbol), None, []))
+                continue
+            count = min(len(item.history), len(base_history))
+            history = (
+                [
+                    target / base_value
+                    for target, base_value in zip(
+                        item.history[-count:], base_history[-count:]
+                    )
+                    if base_value > 0
+                ]
+                if count
+                else []
+            )
+            raw.append(
+                (
+                    (item.code, item.name, item.symbol),
+                    item.rate / base_rate,
+                    history,
+                )
+            )
+        raw.sort(key=lambda row: row[0][0])
+        return [
+            _currency_snapshot(*meta, rate, history)
+            for meta, rate, history in raw
+        ]
 
     def configure(self, config: dict) -> None:
         config = config or {}
         currency = str(config.get("currency", "usd")).lower()
         if not self._saved_currency and currency in CURRENCIES:
             self._currency = currency
-        if not self._saved_notify and isinstance(config.get("notify_tx", True), bool):
-            self._notify_enabled = config.get("notify_tx", True)
         coin = str(config.get("widget_coin", "BTC")).upper()
         self._widget_coin = coin if coin in {c[1] for c in COINS} else "BTC"
         self._interval = self._bounded(config.get("interval"), 30, 600)
-        self._wallet_interval = self._bounded(config.get("wallet_interval"), 15, 1800)
         if not self._running:
             self._running = True
             self._source = GLib.timeout_add_seconds(1, self._tick)
@@ -275,32 +362,28 @@ class MarketsService(Service):
         if not self._running:
             return False
         now = time.monotonic()
-        self._start(now >= self._market_due, now >= self._wallet_due)
+        self._start(now >= self._market_due)
         return True
 
     def refresh(self) -> None:
         if self._running:
-            self._start(True, True)
+            self._start(True)
 
-    def _start(self, market, wallets):
-        if self._in_flight or not (market or wallets):
+    def _start(self, market):
+        if self._in_flight or not market:
             return
         self._in_flight = True
-        targets = [(w.id, w.address, w.chain) for w in self._wallets] if wallets else []
-        rates = market and time.monotonic() >= self._rates_due
+        rates = time.monotonic() >= self._rates_due
         generation = self._generation
         self.emit("updated")
 
         def worker():
             client = self._client or get_http_client()
             fx = self._fetch_rates(client) if rates else None
-            data = self._fetch_market(client) if market else None
-            results = [
-                (wid, self._fetch_wallet(client, address, chain))
-                for wid, address, chain in targets
-            ]
+            data = self._fetch_market(client)
+            currency_data = self._fetch_currencies(client)
             idle_add(
-                self._finish, generation, market, wallets, rates, fx, data, results
+                self._finish, generation, market, rates, fx, data, currency_data
             )
 
         Thread(target=worker, daemon=True).start()
@@ -335,82 +418,48 @@ class MarketsService(Service):
             },
         )
 
-    def _fetch_wallet(self, client, address, chain):
-        if detect_chain(address) != chain:
+    def _fetch_currency(self, client, code):
+        data = self._request(
+            client,
+            "get",
+            WISE_HISTORY_URL,
+            params={
+                "source": "USD",
+                "target": code,
+                "length": 1,
+                "resolution": "hourly",
+                "unit": "day",
+            },
+        )
+        if not isinstance(data, list):
             return None
-        if chain == "BTC":
-            data = self._request(
-                client, "get", f"https://mempool.space/api/address/{address}"
-            )
-            if not isinstance(data, dict):
-                return None
-            a, b = data.get("chain_stats"), data.get("mempool_stats")
-            if not isinstance(a, dict) or not isinstance(b, dict):
-                return None
-            nums = [
-                _number(x.get(k))
-                for x in (a, b)
-                for k in ("funded_txo_sum", "spent_txo_sum", "tx_count")
-            ]
-            if any(n is None or n < 0 for n in nums):
-                return None
-            return max(0, nums[0] - nums[1] + nums[3] - nums[4]) / 1e8, int(
-                nums[2] + nums[5]
-            )
-        url = ETH_URL if chain == "ETH" else SOL_URL
+        values = []
+        for item in data:
+            if not isinstance(item, dict):
+                continue
+            value = _number(item.get("value"))
+            if value is not None and value > 0:
+                values.append(value)
+        return values[-36:] if values else None
 
-        def rpc(method, params, ident):
-            return self._request(
-                client,
-                "post",
-                url,
-                json={
-                    "jsonrpc": "2.0",
-                    "id": ident,
-                    "method": method,
-                    "params": params,
-                },
+    def _fetch_currencies(self, client):
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(
+                pool.map(
+                    lambda row: (row[0], self._fetch_currency(client, row[0])),
+                    CURRENCY_RATES,
+                )
             )
+        return {code: values for code, values in results if values}
 
-        if chain == "ETH":
-            balance = rpc("eth_getBalance", [address, "latest"], 1)
-            count = rpc("eth_getTransactionCount", [address, "latest"], 2)
-            try:
-                value = int(balance["result"], 16)
-            except (TypeError, KeyError, ValueError, OverflowError):
-                return None
-            try:
-                tx = int(count["result"], 16)
-                if tx < 0:
-                    tx = None
-            except (TypeError, KeyError, ValueError, OverflowError):
-                tx = None
-            return (value / 1e18, tx) if value >= 0 else None
-        if chain == "SOL":
-            result = rpc("getBalance", [address], 1)
-            try:
-                value = _number(result["result"]["value"])
-                return (value / 1e9, None) if value is not None and value >= 0 else None
-            except (TypeError, KeyError):
-                return None
-        return None
-
-    def _finish(self, generation, market, wallets, rates_requested, fx, data, results):
+    def _finish(
+        self, generation, market, rates_requested, fx, data, currency_data
+    ):
         if not self._running or generation != self._generation:
             return False
         self._in_flight = False
         now = time.monotonic()
-        if rates_requested:
-            bitcoin = fx.get("bitcoin") if isinstance(fx, dict) else None
-            usd = _number(bitcoin.get("usd")) if isinstance(bitcoin, dict) else None
-            if usd and usd > 0:
-                for currency in ("cny", "eur"):
-                    value = _number(bitcoin.get(currency))
-                    if value and value > 0:
-                        ratio = _number(value / usd)
-                        if ratio and ratio > 0:
-                            self._rates[currency] = ratio
-                self._rates_due = now + 1800
+        updated = False
         if market:
             entries = (
                 {
@@ -421,7 +470,6 @@ class MarketsService(Service):
                 if isinstance(data, list)
                 else {}
             )
-            updated = False
             for asset in self._assets:
                 item = entries.get(asset.id)
                 if not item:
@@ -446,56 +494,43 @@ class MarketsService(Service):
                     asset.history = valid[-36:]
                 elif price is not None and price > 0:
                     asset.history = [*asset.history, price][-36:]
-            if updated:
-                self._failures = 0
-                self._market_due = now + self._interval
-                self._last_updated = time.strftime("%H:%M:%S")
-            else:
-                self._failures += 1
-                self._market_due = now + min(
-                    600, self._interval * 2 ** min(self._failures, 4)
-                )
-        if wallets:
-            self._wallet_due = now + self._wallet_interval
-            by_id = {wallet.id: wallet for wallet in self._wallets}
-            for wallet_id, result in results:
-                wallet = by_id.get(wallet_id)
-                if wallet is None or result is None:
+        currency_updated = False
+        wise_codes = set()
+        if isinstance(currency_data, dict):
+            for item in self._currencies:
+                values = currency_data.get(item.code)
+                if not values:
                     continue
-                balance, tx = result
-                delta = balance - wallet.balance
-                significant = abs(
-                    Decimal(str(balance)) - Decimal(str(wallet.balance))
-                ) > Decimal("0.000001")
-                new_tx = (
-                    tx is not None
-                    and wallet.tx_count is not None
-                    and tx > wallet.tx_count
-                )
-                if (
-                    wallet.initialized
-                    and self._notify_enabled
-                    and (significant or new_tx)
-                ):
-                    if significant:
-                        direction = "increased" if delta > 0 else "decreased"
-                        body = (
-                            f"{wallet.label}: {wallet.chain} balance {direction} "
-                            f"by {abs(delta):.4f}"
-                        )
-                    else:
-                        body = (
-                            f"{wallet.label}: new {wallet.chain} transaction detected"
-                        )
-                    try:
-                        self._notify("BitDjinn", body)
-                    except Exception as exc:
-                        logger.warning(f"[Markets] Notification failed: {exc}")
-                wallet.balance = balance
-                if tx is not None:
-                    wallet.tx_count = tx
-                wallet.initialized = True
-                wallet.last_checked = time.strftime("%H:%M:%S")
+                item.rate = values[-1]
+                item.history = list(values[-36:])
+                if len(values) >= 2 and values[0] > 0:
+                    item.change_24h = (item.rate - values[0]) / values[0] * 100
+                self._rates[item.code.lower()] = item.rate
+                wise_codes.add(item.code.lower())
+                currency_updated = True
+        if rates_requested:
+            bitcoin = fx.get("bitcoin") if isinstance(fx, dict) else None
+            usd = _number(bitcoin.get("usd")) if isinstance(bitcoin, dict) else None
+            if usd and usd > 0:
+                for currency in ("cny", "eur"):
+                    if currency in wise_codes:
+                        continue
+                    value = _number(bitcoin.get(currency))
+                    if value and value > 0:
+                        ratio = _number(value / usd)
+                        if ratio and ratio > 0:
+                            self._rates[currency] = ratio
+                self._rates_due = now + 1800
+        if updated or currency_updated:
+            self._last_updated = time.strftime("%H:%M:%S")
+        if updated:
+            self._failures = 0
+            self._market_due = now + self._interval
+        else:
+            self._failures += 1
+            self._market_due = now + min(
+                600, self._interval * 2 ** min(self._failures, 4)
+            )
         self._save()
         self.emit("updated")
         return False
@@ -509,43 +544,13 @@ class MarketsService(Service):
         self._save()
         self.emit("updated")
 
-    def add_wallet(self, address: str, label: str = "") -> tuple[bool, str | None]:
-        address = address.strip() if isinstance(address, str) else ""
-        chain = detect_chain(address)
-        if chain == "unknown":
-            return False, "invalid_address"
-        if any(w.address.lower() == address.lower() for w in self._wallets):
-            return False, "duplicate_address"
-        label = label.strip() if isinstance(label, str) else ""
-        self._wallets.append(
-            WatchedWallet(
-                uuid.uuid4().hex,
-                address,
-                chain,
-                label or f"{chain} ({short_address(address)})",
-            )
-        )
+    def set_base_currency(self, currency: str) -> None:
+        currency = currency.upper() if isinstance(currency, str) else ""
+        if currency not in BASE_CURRENCIES:
+            return
+        self._base_currency = currency
         self._save()
         self.emit("updated")
-        self._wallet_due = 0
-        return True, None
-
-    def remove_wallet(self, address_or_id: str) -> bool:
-        target = address_or_id.strip() if isinstance(address_or_id, str) else ""
-        for wallet in self._wallets:
-            if wallet.id == target or wallet.address.lower() == target.lower():
-                self._wallets.remove(wallet)
-                self._save()
-                self.emit("updated")
-                return True
-        return False
-
-    def toggle_notifications(self) -> bool:
-        self._notify_enabled = not self._notify_enabled
-        self._saved_notify = True
-        self._save()
-        self.emit("updated")
-        return self._notify_enabled
 
     def stop(self) -> None:
         self._running = False
@@ -558,10 +563,10 @@ class MarketsService(Service):
     def _save(self):
         payload = {
             "currency": self._currency,
-            "notify_enabled": self._notify_enabled,
+            "base_currency": self._base_currency,
             "rates": self._rates,
-            "wallets": [asdict(w) for w in self._wallets],
             "price_history": {a.id: a.history for a in self._assets},
+            "currency_history": {c.code: c.history for c in self._currencies},
         }
         try:
             self._state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -579,12 +584,11 @@ class MarketsService(Service):
         if data.get("currency") in CURRENCIES:
             self._currency = data["currency"]
             self._saved_currency = True
-        if isinstance(data.get("notify_enabled"), bool):
-            self._notify_enabled = data["notify_enabled"]
-            self._saved_notify = True
+        if data.get("base_currency") in BASE_CURRENCIES:
+            self._base_currency = data["base_currency"]
         rates = data.get("rates")
         if isinstance(rates, dict):
-            for currency in ("cny", "eur"):
+            for currency in CURRENCIES:
                 value = _number(rates.get(currency))
                 if value is not None and value > 0:
                     self._rates[currency] = value
@@ -596,49 +600,14 @@ class MarketsService(Service):
                     asset.history = [
                         n for v in values if (n := _number(v)) is not None and n >= 0
                     ][-36:]
-        wallets = data.get("wallets")
-        if not isinstance(wallets, list):
-            return
-        seen = set()
-        for entry in wallets:
-            if not isinstance(entry, dict):
-                continue
-            address, chain = entry.get("address"), entry.get("chain")
-            if (
-                not isinstance(address, str)
-                or chain not in ("BTC", "ETH", "SOL")
-                or detect_chain(address) != chain
-                or address.lower() in seen
-            ):
-                continue
-            wid, label = entry.get("id"), entry.get("label")
-            balance = _number(entry.get("balance"))
-            tx = entry.get("tx_count")
-            if (
-                not isinstance(wid, str)
-                or not wid
-                or not isinstance(label, str)
-                or balance is None
-                or balance < 0
-            ):
-                continue
-            if tx is not None and (
-                not isinstance(tx, int) or isinstance(tx, bool) or tx < 0
-            ):
-                continue
-            initialized = entry.get("initialized") is True
-            checked = entry.get("last_checked")
-            self._wallets.append(
-                WatchedWallet(
-                    wid,
-                    address,
-                    chain,
-                    label,
-                    balance,
-                    None,
-                    tx,
-                    initialized,
-                    checked if isinstance(checked, str) else "--",
-                )
-            )
-            seen.add(address.lower())
+        currency_history = data.get("currency_history")
+        if isinstance(currency_history, dict):
+            for currency in self._currencies:
+                values = currency_history.get(currency.code)
+                if isinstance(values, list):
+                    valid = [
+                        n for v in values if (n := _number(v)) is not None and n > 0
+                    ][-36:]
+                    if valid:
+                        currency.history = valid
+                        currency.rate = valid[-1]

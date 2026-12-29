@@ -1,19 +1,8 @@
 import unittest
 from unittest import mock
 
-from services.markets import MarketAsset
+from services.markets import CurrencyRate, MarketAsset
 from widgets.markets import MarketsMenu, MarketsWidget
-
-
-class _Entry:
-    def __init__(self, value: str = ""):
-        self._value = value
-
-    def get_text(self):
-        return self._value
-
-    def set_text(self, value):
-        self._value = value
 
 
 class MarketsWidgetBehaviorTest(unittest.TestCase):
@@ -64,33 +53,28 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
         safe_disconnect.assert_any_call(widget, 202)
         widget._service.stop.assert_not_called()
 
-    def test_ticker_glyph_follows_selected_asset(self):
+    def test_ticker_single_label_shows_selected_asset(self):
         widget = MarketsWidget.__new__(MarketsWidget)
         widget._assets = self._assets()
+        widget._assets[1].price = 100
+        widget._assets[1].change_24h = 2.5
         widget._currency = "usd"
         widget._selected_symbol = "ETH"
-        widget._ticker_icon_size = 14
-        widget._icon = mock.Mock()
-        widget._symbol_label = mock.Mock()
-        widget._price_label = mock.Mock()
-        widget._change_label = mock.Mock()
+        widget._label = mock.Mock()
         widget.tooltips_enabled = False
         widget.config = {"tooltip": False}
 
         widget._update_ticker()
 
-        widget._icon.set_from_icon_name.assert_called_once_with("currency-ethereum", 14)
+        widget._label.set_label.assert_called_once_with("ETH $100.00 +2.50%")
+        widget._label.add_style_class.assert_called_once_with("up")
 
-    def test_ticker_empty_assets_resets_icon_after_previous_selection(self):
+    def test_ticker_empty_assets_resets_label_after_previous_selection(self):
         widget = MarketsWidget.__new__(MarketsWidget)
         widget._assets = self._assets()
         widget._currency = "usd"
         widget._selected_symbol = "BTC"
-        widget._ticker_icon_size = 14
-        widget._icon = mock.Mock()
-        widget._symbol_label = mock.Mock()
-        widget._price_label = mock.Mock()
-        widget._change_label = mock.Mock()
+        widget._label = mock.Mock()
         widget.tooltips_enabled = False
         widget.config = {"tooltip": False}
 
@@ -98,24 +82,33 @@ class MarketsWidgetBehaviorTest(unittest.TestCase):
         widget._assets = []
         widget._update_ticker()
 
-        widget._icon.set_from_icon_name.assert_has_calls(
-            [
-                mock.call("currency-bitcoin", 14),
-                mock.call("image-missing", 14),
-            ]
-        )
         self.assertEqual(
-            widget._symbol_label.set_label.call_args_list[-1],
+            widget._label.set_label.call_args_list[-1],
             mock.call("--"),
         )
-        self.assertEqual(
-            widget._price_label.set_label.call_args_list[-1],
-            mock.call("--"),
-        )
-        self.assertEqual(
-            widget._change_label.set_label.call_args_list[-1],
-            mock.call("--"),
-        )
+
+    def test_service_starts_only_when_ensured(self):
+        widget = MarketsWidget.__new__(MarketsWidget)
+        widget._service = None
+        widget._service_handler = None
+        widget._menu = None
+        widget._assets = []
+        widget._currency = "usd"
+        widget._selected_symbol = "BTC"
+        widget._label = mock.Mock()
+        widget.tooltips_enabled = False
+        widget.config = {"tooltip": False}
+        service = mock.Mock()
+
+        with mock.patch(
+            "widgets.markets.get_markets_service", return_value=service
+        ) as getter:
+            widget._ensure_service()
+            widget._ensure_service()
+
+        getter.assert_called_once_with()
+        service.configure.assert_called_once_with(widget.config)
+        self.assertIs(widget._service, service)
 
 
 class MarketsMenuBehaviorTest(unittest.TestCase):
@@ -137,26 +130,73 @@ class MarketsMenuBehaviorTest(unittest.TestCase):
         self.assertEqual([asset.symbol for asset in by_symbol], ["ETH"])
         self.assertEqual([asset.symbol for asset in by_name], ["DOGE"])
 
-    def test_currency_refresh_wallet_and_alert_actions_delegate_to_service(self):
+    def test_currency_filter_matches_code_and_name_case_insensitively(self):
+        menu = MarketsMenu.__new__(MarketsMenu)
+        currencies = [
+            CurrencyRate("EUR", "Euro", "€"),
+            CurrencyRate("GBP", "British Pound", "£"),
+            CurrencyRate("JPY", "Japanese Yen", "¥"),
+            CurrencyRate("NPR", "Nepalese Rupee", "Rs"),
+            CurrencyRate("NZD", "New Zealand Dollar", "NZ$"),
+        ]
+
+        by_code = menu._filter_currencies(currencies, "gbp")
+        by_name = menu._filter_currencies(currencies, "JAPANESE")
+        by_nzd = menu._filter_currencies(currencies, "nzd")
+        by_npr = menu._filter_currencies(currencies, "nepalese")
+
+        self.assertEqual([item.code for item in by_code], ["GBP"])
+        self.assertEqual([item.code for item in by_name], ["JPY"])
+        self.assertEqual([item.code for item in by_nzd], ["NZD"])
+        self.assertEqual([item.code for item in by_npr], ["NPR"])
+
+    def test_currency_picker_selection_closes_list_and_notifies(self):
+        from widgets.markets import CurrencyPicker
+
+        picker = CurrencyPicker.__new__(CurrencyPicker)
+        picker._selected = "USD"
+        picker._on_changed = mock.Mock()
+        picker.button = mock.Mock()
+        picker.list = mock.Mock()
+        picker._items = {
+            "USD": mock.Mock(),
+            "EUR": mock.Mock(),
+        }
+
+        picker._on_item_clicked(None, "EUR")
+
+        picker.list.hide.assert_called_once_with()
+        picker._on_changed.assert_called_once_with("EUR")
+        self.assertEqual(picker.get_selected(), "EUR")
+        picker.button.set_label.assert_called_with("EUR ▾")
+        picker._items["EUR"].add_style_class.assert_called_once_with("selected")
+        picker._items["USD"].remove_style_class.assert_called_once_with("selected")
+
+    def test_currency_refresh_and_tab_actions_delegate(self):
         menu = MarketsMenu.__new__(MarketsMenu)
         menu._service = mock.Mock()
-        menu._service.add_wallet.return_value = (True, None)
-        menu._service.toggle_notifications.return_value = True
-        menu.wallet_address = _Entry("0x" + "a" * 40)
-        menu.wallet_label = _Entry("Main")
-        menu._set_wallet_message = mock.Mock()
-        menu._refresh_wallet_rows = mock.Mock()
+        menu.stack = mock.Mock()
+        menu.coins_tab_button = mock.Mock()
+        menu.currency_tab_button = mock.Mock()
+        menu.scan_button = mock.Mock()
+        menu.display_currency_picker = mock.Mock()
+        menu.base_currency_picker = mock.Mock()
         menu.render = mock.Mock()
 
-        menu._on_currency_selected("eur")
+        menu._on_display_currency_selected("EUR")
+        menu._on_base_currency_selected("NPR")
         menu._on_refresh_clicked()
-        menu._on_add_wallet_clicked()
-        menu._on_alert_toggle_clicked()
+        menu._set_tab("currency")
 
         menu._service.set_currency.assert_called_once_with("eur")
+        menu._service.set_base_currency.assert_called_once_with("NPR")
         menu._service.refresh.assert_called_once_with()
-        menu._service.add_wallet.assert_called_once_with("0x" + "a" * 40, "Main")
-        menu._service.toggle_notifications.assert_called_once_with()
+        menu.scan_button.play_animation.assert_called_once_with()
+        menu.stack.set_visible_child_name.assert_called_once_with("currency")
+        menu.display_currency_picker.close.assert_called_once_with()
+        menu.base_currency_picker.close.assert_called_once_with()
+        menu.currency_tab_button.add_style_class.assert_called_once_with("active")
+        menu.coins_tab_button.remove_style_class.assert_called_once_with("active")
 
 
 if __name__ == "__main__":

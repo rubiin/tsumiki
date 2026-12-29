@@ -531,8 +531,6 @@ DEFAULT_CONFIG = {
         "markets": {
             "currency": "usd",
             "interval": 60,
-            "wallet_interval": 60,
-            "notify_tx": True,
             "widget_coin": "BTC",
             "tooltip": True,
         },
@@ -766,7 +764,6 @@ DEFAULT_CONFIG = {
             "cookie_background_opacity": 1.0,
             "cookie_widget_scale": 1.0,
         },
-        "markets": {"enabled": False, "anchor": "bottom-right", "layer": "bottom"},
         "desktop_quotes": {
             "enabled": False,
             "anchor": "bottom-right",

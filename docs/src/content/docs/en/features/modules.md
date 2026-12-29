@@ -335,37 +335,6 @@ The `cookie_*` options configure the visual style of the analog clock widget.
 
 ---
 
-## Markets HUD
-
-An optional desktop market overlay showing the configured coin, price, 24-hour
-change, sparkline, and total watched-wallet value. Click **Dashboard** to open
-the same Market and Wallets dashboard used by the bar widget.
-
-```toml
-[modules.markets]
-enabled = false
-anchor = "bottom-right"
-layer = "bottom"
-```
-
-- **Disabled by default** (`enabled = false`).
-- **`anchor` / `layer`** control only the HUD window placement and stacking.
-- HUD width is fixed to **240px** with a **216×42** sparkline.
-- The HUD reuses `[widgets.markets]` for ticker/service settings (`widget_coin`,
-  `currency`, `interval`, `wallet_interval`, `notify_tx`) and the watchlist state.
-- Supported assets (fixed order): **BTC, ETH, SOL, BNB, XRP, DOGE, USDT, USDC**.
-- Supported currencies: **USD, CNY, EUR, USDT, USDC**.
-- Supported wallet chains: **BTC, ETH, SOL**.
-- API sources:
-  - CoinGecko `coins/markets` (prices, 24h change, sparkline)
-  - CoinGecko `simple/price` (USD/CNY/EUR FX reference)
-  - `mempool.space` BTC address API
-  - `ethereum-rpc.publicnode.com` ETH JSON-RPC
-  - `api.mainnet-beta.solana.com` SOL JSON-RPC
-- Wallet handling is **read-only**: no private keys, no signing, no transfers.
-
----
-
 ## Desktop Quotes
 
 Displays rotating inspirational quotes on the desktop.
