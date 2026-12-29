@@ -98,6 +98,7 @@ LAZY_WIDGETS_LIST = {
     "todoist": "widgets.todoist.TodoistWidget",
     "keyboard": "widgets.keyboard_widget.KeyboardWidget",
     "language": "widgets.language.LanguageWidget",
+    "markets": "widgets.markets.MarketsWidget",
     "memory": "widgets.stats.MemoryWidget",
     "microphone": "widgets.microphone.MicrophoneIndicatorWidget",
     "mpris": "widgets.mpris.MprisWidget",

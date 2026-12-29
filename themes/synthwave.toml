@@ -453,6 +453,18 @@ foreground = "#2f263d"
 background = "#39a0db"
 foreground = "#2f263d"
 
+[dark.widgets.markets]
+background = "#b046b2"
+foreground = "#ffffff"
+
+[dark.widgets.markets.hover]
+background = "#f7a8b8"
+foreground = "#2f263d"
+
+[dark.widgets.markets.active]
+background = "#39a0db"
+foreground = "#2f263d"
+
 [dark.widgets.ocr]
 background = "#b046b2"
 foreground = "#ffffff"
@@ -1193,6 +1205,18 @@ background = "#085747"
 foreground = "#d0d9c2"
 
 [light.widgets.network_usage.active]
+background = "#c65f24"
+foreground = "#000000"
+
+[light.widgets.markets]
+background = "#4fb94d"
+foreground = "#000000"
+
+[light.widgets.markets.hover]
+background = "#085747"
+foreground = "#d0d9c2"
+
+[light.widgets.markets.active]
 background = "#c65f24"
 foreground = "#000000"
 

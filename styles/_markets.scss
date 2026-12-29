@@ -1,0 +1,254 @@
+@use "sass:color";
+@use "theme";
+@use "variable";
+
+#markets-menu {
+  min-width: 480px;
+  min-height: 560px;
+  padding: 8px;
+  border: 1px solid theme.$surface-neutral;
+  border-radius: variable.$radius-xl;
+  background-color: theme.$background-dark;
+}
+
+#markets-header {
+  min-height: 32px;
+}
+
+.markets-title {
+  color: theme.$text-main;
+  font-size: variable.$font-size-3xl;
+  font-weight: variable.$font-weight-bold;
+}
+
+.markets-icon-button {
+  min-width: 28px;
+  min-height: 28px;
+  border: 1px solid theme.$surface-neutral;
+  border-radius: variable.$radius-md;
+  background-color: theme.$background-main;
+  color: theme.$text-muted;
+
+  &:hover {
+    background-color: theme.$surface-highlight;
+    color: theme.$text-main;
+  }
+}
+
+#markets-tabs {
+  padding: 2px 0;
+}
+
+.markets-tab {
+  min-width: 90px;
+  padding: 4px 10px;
+  border: 1px solid theme.$surface-neutral;
+  border-radius: variable.$radius-large;
+  background-color: theme.$background-main;
+  color: theme.$text-muted;
+  font-size: variable.$font-size-sm;
+  font-weight: variable.$font-weight-semibold;
+
+  &.active {
+    border-color: color.adjust(theme.$accent-purple, $alpha: -0.4);
+    background-color: color.adjust(theme.$accent-purple, $alpha: -0.8);
+    color: theme.$accent-purple;
+  }
+}
+
+#markets-controls {
+  padding: 2px 0;
+}
+
+.markets-label {
+  color: theme.$text-muted;
+  font-size: variable.$font-size-sm;
+}
+
+.markets-currency-button {
+  min-width: 46px;
+  min-height: 26px;
+  border: 1px solid theme.$surface-neutral;
+  border-radius: variable.$radius-md;
+  background-color: theme.$background-main;
+  color: theme.$text-muted;
+  font-size: variable.$font-size-xs;
+
+  &.active {
+    border-color: color.adjust(theme.$accent-purple, $alpha: -0.4);
+    background-color: color.adjust(theme.$accent-purple, $alpha: -0.78);
+    color: theme.$accent-purple;
+  }
+}
+
+.markets-toggle-button,
+.markets-action-button {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid theme.$surface-neutral;
+  border-radius: variable.$radius-md;
+  background-color: theme.$background-main;
+  color: theme.$text-main;
+}
+
+#markets-search,
+#markets-wallet-address,
+#markets-wallet-label {
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid theme.$surface-neutral;
+  border-radius: variable.$radius-md;
+  background-color: theme.$background-main;
+  color: theme.$text-main;
+}
+
+.markets-card {
+  min-height: 54px;
+  padding: 6px 8px;
+  border: 1px solid theme.$surface-neutral;
+  border-radius: variable.$radius-lg;
+  background-color: theme.$background-alt;
+
+  &.selected {
+    border-color: color.adjust(theme.$accent-purple, $alpha: -0.48);
+    background-color: color.adjust(theme.$accent-purple, $alpha: -0.9);
+  }
+}
+
+.markets-card-symbol,
+.markets-card-price,
+.markets-wallet-name,
+.markets-wallet-total {
+  color: theme.$text-main;
+  font-weight: variable.$font-weight-semibold;
+}
+
+.markets-card-name,
+.markets-wallet-address,
+.markets-wallet-meta,
+.markets-footer,
+.markets-wallet-message,
+.markets-empty {
+  color: theme.$text-muted;
+  font-size: variable.$font-size-sm;
+}
+
+.markets-card-change {
+  color: theme.$text-muted;
+  font-size: variable.$font-size-sm;
+  font-weight: variable.$font-weight-semibold;
+
+  &.up {
+    color: theme.$accent-green;
+  }
+
+  &.down {
+    color: theme.$accent-red;
+  }
+}
+
+.markets-card-graph {
+  min-width: 112px;
+  color: theme.$accent-purple;
+}
+
+.markets-wallet-row {
+  min-height: 54px;
+  padding: 6px 8px;
+  border: 1px solid theme.$surface-neutral;
+  border-radius: variable.$radius-lg;
+  background-color: theme.$background-alt;
+}
+
+.markets-mini {
+  min-width: 44px;
+  min-height: 24px;
+  border: 1px solid theme.$surface-neutral;
+  border-radius: variable.$radius-md;
+  background-color: theme.$background-main;
+  color: theme.$text-main;
+  font-size: variable.$font-size-xs;
+
+  &.danger {
+    color: theme.$accent-red;
+  }
+}
+
+.markets-wallet-message {
+  &.success {
+    color: theme.$accent-green;
+  }
+
+  &.error {
+    color: theme.$accent-red;
+  }
+}
+
+.markets-dashboard-button {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid theme.$surface-neutral;
+  border-radius: variable.$radius-md;
+  background-color: theme.$background-main;
+  color: theme.$text-main;
+}
+
+.markets-pill-icon,
+.markets-pill-coin,
+.markets-pill-price,
+.markets-pill-change {
+  color: theme.$text-main;
+}
+
+.markets-pill-change {
+  color: theme.$text-muted;
+
+  &.up {
+    color: theme.$accent-green;
+  }
+
+  &.down {
+    color: theme.$accent-red;
+  }
+}
+
+#markets-desktop {
+  min-width: 240px;
+  padding: 10px;
+  border: 1px solid theme.$surface-neutral;
+  border-radius: variable.$radius-xl;
+  background-color: theme.$background-dark;
+}
+
+#markets-desktop-header {
+  min-height: 28px;
+}
+
+.markets-desktop-symbol,
+.markets-desktop-price {
+  color: theme.$text-main;
+  font-weight: variable.$font-weight-semibold;
+}
+
+.markets-desktop-change {
+  color: theme.$text-muted;
+  font-weight: variable.$font-weight-semibold;
+
+  &.up {
+    color: theme.$accent-green;
+  }
+
+  &.down {
+    color: theme.$accent-red;
+  }
+}
+
+.markets-desktop-graph {
+  min-width: 216px;
+  color: theme.$accent-purple;
+}
+
+.markets-desktop-total {
+  color: theme.$text-muted;
+  font-size: variable.$font-size-sm;
+}

@@ -150,6 +150,7 @@ Enables and configures larger UI modules such as:
 | OSD            | `modules.osd`            | On-screen display for volume, etc.                                  |
 | Launcher       | `modules.launcher`       | Application search & launch, slash commands (`/calc`, `/translate`) |
 | Desktop Clock  | `modules.desktop_clock`  | Decorative desktop clock                                            |
+| Markets HUD    | `modules.markets`        | Optional market and wallet overlay                                  |
 | Desktop Quotes | `modules.desktop_quotes` | Inspirational quote overlay                                         |
 | Desktop Notes  | `modules.desktop_notes`  | Sticky notes on the desktop                                         |
 | Screen Corners | `modules.screen_corners` | Hot corners                                                         |
@@ -188,6 +189,7 @@ Common widgets include:
 | `cpu`            | CPU usage monitor           |
 | `memory`         | Memory usage monitor        |
 | `network_usage`  | Network speed monitor       |
+| `markets`        | Market and wallet tracker   |
 | `weather`        | Weather conditions          |
 | `power`          | Power menu (shutdown, etc.) |
 | `quick_settings` | Quick settings panel        |
