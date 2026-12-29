@@ -136,6 +136,27 @@ antigravity = true
 
 Credentials come from provider environment variables or existing CLI logins; see `docs/superpowers/specs/2026-12-07-ai-usage-design.md` for provider-specific keys. `{worst}` renders highest available usage percentage; `{worst_provider}` renders its provider; `{available}` renders available provider count. Unknown fields render empty. Panel label percentages show **used**; the popover shows **remaining** and selects one provider at a time. Balance-only providers render money in the popover. Add `ai_usage` to a bar `layout` section to show it.
 
+### Markets
+
+BitDjinn-style market tracker with an attached dashboard popover.
+
+```toml
+[widgets.markets]
+currency = "usd" # "usd" | "cny" | "eur" | "usdt" | "usdc"
+interval = 60 # market polling interval, clamped to 30-600 seconds
+wallet_interval = 60 # wallet polling interval, clamped to 15-1800 seconds
+notify_tx = true # balance / transaction change notifications
+widget_coin = "BTC" # BTC | ETH | SOL | BNB | XRP | DOGE | USDT | USDC
+tooltip = true
+```
+
+- Left click opens a 480×560 attached dashboard titled **BitDjinn**.
+- Scroll on the bar pill cycles through the fixed eight assets; this selection is runtime-only and does not overwrite `widget_coin`.
+- Dashboard tabs:
+  - **Market**: search, price/change cards, and sparklines.
+  - **Wallets**: portfolio valuation, add/copy/remove read-only wallets, and alert toggle.
+- Currency switching and refresh actions delegate to the shared markets service used by the bar widget and desktop HUD.
+
 ### Updates
 
 Checks for system package updates (Arch Linux, Flatpak, Snap, Homebrew).

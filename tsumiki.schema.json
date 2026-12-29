@@ -1340,6 +1340,25 @@
           },
           "required": ["tooltip", "label_format", "quiet"]
         },
+        "markets": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string",
+              "enum": ["usd", "cny", "eur", "usdt", "usdc"],
+              "default": "usd"
+            },
+            "interval": { "type": "integer", "minimum": 30, "maximum": 600, "default": 60 },
+            "wallet_interval": { "type": "integer", "minimum": 15, "maximum": 1800, "default": 60 },
+            "notify_tx": { "type": "boolean", "default": true },
+            "widget_coin": {
+              "type": "string",
+              "enum": ["BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "USDT", "USDC"],
+              "default": "BTC"
+            },
+            "tooltip": { "type": "boolean", "default": true }
+          }
+        },
         "weather": {
           "type": "object",
           "properties": {
@@ -2727,6 +2746,7 @@
                   "updates",
                   "volume",
                   "weather",
+                  "markets",
                   "window_title",
                   "workspaces",
                   "window_count",
@@ -2818,6 +2838,7 @@
                   "updates",
                   "volume",
                   "weather",
+                  "markets",
                   "window_title",
                   "workspaces",
                   "window_count",
@@ -2909,6 +2930,7 @@
                   "updates",
                   "volume",
                   "weather",
+                  "markets",
                   "window_title",
                   "workspaces",
                   "window_count",
@@ -3008,6 +3030,7 @@
                     "updates",
                     "volume",
                     "weather",
+                    "markets",
                     "window_title",
                     "workspaces",
                     "window_count",
@@ -3135,6 +3158,7 @@
                     "updates",
                     "volume",
                     "weather",
+                    "markets",
                     "window_title",
                     "workspaces",
                     "window_count",
@@ -3619,6 +3643,33 @@
               "enum": ["top", "overlay", "bottom", "background"],
               "description": "Layer on which the bar is displayed.",
               "default": "top"
+            }
+          }
+        },
+        "markets": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean", "default": false },
+            "anchor": {
+              "type": "string",
+              "enum": [
+                "center-left",
+                "center",
+                "center-right",
+                "top",
+                "top-right",
+                "top-center",
+                "top-left",
+                "bottom-left",
+                "bottom-center",
+                "bottom-right"
+              ],
+              "default": "bottom-right"
+            },
+            "layer": {
+              "type": "string",
+              "enum": ["background", "bottom", "top", "overlay"],
+              "default": "bottom"
             }
           }
         },
