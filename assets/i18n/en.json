@@ -116,6 +116,34 @@
     "language": {
       "tooltip": "Language: {lang}"
     },
+    "markets": {
+      "tooltip": "Markets",
+      "ticker_tooltip": "{coin} ({symbol})",
+      "dashboard": "Dashboard",
+      "market_tab": "Market",
+      "wallets_tab": "Wallets",
+      "currency": "Currency",
+      "alerts_on": "Alerts on",
+      "alerts_off": "Alerts off",
+      "search_placeholder": "Search coins",
+      "total_prefix": "Portfolio",
+      "wallet_address": "Wallet address",
+      "wallet_label": "Label",
+      "add_wallet": "Add",
+      "wallet_added": "Wallet added",
+      "wallet_duplicate": "Wallet already tracked",
+      "wallet_invalid": "Invalid wallet address",
+      "wallet_copied": "Address copied",
+      "wallet_copy_failed": "Clipboard unavailable",
+      "wallet_removed": "Wallet removed",
+      "wallet_remove_failed": "Wallet not found",
+      "wallet_meta": "Bal {balance} · Val {value} · Tx {tx}",
+      "copy": "Copy",
+      "remove": "Remove",
+      "no_results": "No assets match your search.",
+      "no_wallets": "No wallets tracked.",
+      "last_updated": "Last updated {time}"
+    },
     "launcher_button": {
       "tooltip": "Open Application Launcher"
     },

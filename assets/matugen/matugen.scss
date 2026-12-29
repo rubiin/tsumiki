@@ -295,6 +295,13 @@ $widgets-launcher_button-hover-foreground: _readable-on($surface-highlight);
 $widgets-launcher_button-active-background: $accent-blue;
 $widgets-launcher_button-active-foreground: _readable-on($accent-blue);
 
+$widgets-markets-background: $accent-purple;
+$widgets-markets-foreground: _readable-on($accent-purple);
+$widgets-markets-hover-background: $surface-highlight;
+$widgets-markets-hover-foreground: _readable-on($surface-highlight);
+$widgets-markets-active-background: $accent-blue;
+$widgets-markets-active-foreground: _readable-on($accent-blue);
+
 $widgets-memory-background: $accent-green;
 $widgets-memory-foreground: _readable-on($accent-green);
 $widgets-memory-hover-background: $surface-highlight;
