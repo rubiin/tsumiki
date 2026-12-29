@@ -263,6 +263,10 @@ DesktopClock = TypedDict(
     },
 )
 
+MarketsModule = TypedDict(
+    "MarketsModule", {"enabled": bool, "anchor": Anchor, "layer": Layer}
+)
+
 # Quotes configuration
 DesktopQuotes = TypedDict(
     "DesktopQuotes",
@@ -465,6 +469,7 @@ Modules = TypedDict(
         "wallpaper": WallPaperModule,
         "dock": Dock,
         "bar": Bar,
+        "markets": MarketsModule,
         "desktop_quotes": DesktopQuotes,
         "desktop_notes": DesktopNotes,
         "osd": OSD,
@@ -1158,6 +1163,19 @@ Breathe = TypedDict(
 )
 
 
+Markets = TypedDict(
+    "Markets",
+    {
+        "currency": str,
+        "interval": int,
+        "wallet_interval": int,
+        "notify_tx": bool,
+        "widget_coin": str,
+        "tooltip": bool,
+    },
+)
+
+
 class Widgets(TypedDict):
     """Configuration for all widgets in the bar"""
 
@@ -1207,6 +1225,7 @@ class Widgets(TypedDict):
     usb_manager: USBManager
     updates: Updates
     volume: Volume
+    markets: Markets
     weather: Weather
     window_title: WindowTitle
     window_count: WindowCount

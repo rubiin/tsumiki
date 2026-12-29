@@ -164,6 +164,13 @@ def get_recorder_service():
     return _get_service("recorder", ScreenRecorderService)
 
 
+def get_markets_service():
+    """Get the shared market and wallet service."""
+    from .markets import MarketsService
+
+    return _get_service("markets", MarketsService)
+
+
 def get_weather_service():
     """Get the weather service (lazy-loaded)."""
     from .weather import WeatherService

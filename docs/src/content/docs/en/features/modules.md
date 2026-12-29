@@ -335,6 +335,25 @@ The `cookie_*` options configure the visual style of the analog clock widget.
 
 ---
 
+## Markets HUD
+
+An optional desktop market overlay showing the configured coin, price, 24-hour
+change, sparkline, and total watched-wallet value. Click **Dashboard** to open
+the same Market and Wallets dashboard used by the bar widget.
+
+```toml
+[modules.markets]
+enabled = false
+anchor = "bottom-right"
+layer = "bottom"
+```
+
+The HUD uses `[widgets.markets]` for the selected coin, currency, polling
+intervals, wallet watchlist, and notification settings. It is read-only: it
+never signs transactions or sends funds.
+
+---
+
 ## Desktop Quotes
 
 Displays rotating inspirational quotes on the desktop.
