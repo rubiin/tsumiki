@@ -138,7 +138,7 @@ Credentials come from provider environment variables or existing CLI logins; see
 
 ### Markets
 
-BitDjinn-style market tracker with an attached dashboard popover.
+A market tracker with an attached dashboard popover.
 
 ```toml
 [widgets.markets]

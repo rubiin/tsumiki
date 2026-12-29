@@ -150,7 +150,7 @@ class CurrencyPicker(Box):
 
 
 class MarketsMenu(PopoverContentMixin, Box):
-    """BitDjinn-style markets dashboard attached to the bar widget."""
+    """markets dashboard attached to the bar widget."""
 
     def __init__(
         self,
