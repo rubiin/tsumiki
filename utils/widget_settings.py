@@ -1161,7 +1161,10 @@ Breathe = TypedDict(
 Markets = TypedDict(
     "Markets",
     {
-        "currency": str,
+        "coin_currency": str,
+        "exchange_currency": str,
+        "label_currency": str,
+        "symbol": str,
         "interval": int,
         "label_format": str,
         "tooltip": bool,

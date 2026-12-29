@@ -142,18 +142,38 @@ BitDjinn-style market tracker with an attached dashboard popover.
 
 ```toml
 [widgets.markets]
-currency = "usd" # coin display currency; accepts all supported currency codes
+coin_currency = "usd" # currency for dashboard coin prices; accepts all codes listed below
+exchange_currency = "usd" # base currency for exchange rates; accepts codes below except USDT and USDC
+label_currency = "usd" # currency used to compare {symbol} in the bar label
+symbol = "BTC" # initial {symbol} value; coin symbol or currency code
 interval = 60 # market and currency polling interval, clamped to 30-600 seconds
-label_format = "{symbol} {price} {change}" # {symbol}, {name}, {price}, {change}
+label_format = "{symbol} {price} {change}" # any literal text plus the fields below
 tooltip = true
 ```
 
+`coin_currency` sets the currency for coin prices in the dashboard. `exchange_currency` sets the base currency for the Currency tab. `label_currency` sets the currency used to compare the selected symbol in the bar label. The old `currency` key is removed; use these keys instead.
+
+`symbol` sets the initial coin or currency used by `{symbol}`, `{name}`, `{price}`, and `{change}`. Use an uppercase coin symbol or a currency code from the lists below. Currency codes can be uppercase or lowercase, for example `NPR` or `npr`. Scroll changes it for the current session.
+
+`label_format` fields for the selected coin or currency:
+
+- `{symbol}` — coin ticker or currency code, for example `BTC` or `EUR`.
+- `{name}` — coin or currency name, for example `Bitcoin` or `Euro`.
+- `{price}` — value of one unit in `label_currency`, for example `$48,360.00` for a coin or `$1.09` for `EUR`.
+- `{change}` — 24-hour change, for example `+2.50%` or `-1.20%`.
+
+Missing values show `--`. The default template is `"{symbol} {price} {change}"`. Any other text is kept as written, for example `label_format = "{name}: {price}"`.
+
 - Left click opens a 480×560 attached dashboard.
-- Scroll on the bar pill cycles through the fixed eight assets; this selection is runtime-only and does not change `label_format`.
+- Scroll on the bar pill cycles through the fixed eight coins and supported currencies; this selection is runtime-only and does not change the `symbol` config or `label_format`.
 - Dashboard tabs:
   - **Coins**: search, price/change cards, and sparklines with a currency picker dropdown; prices are converted to the selected currency.
-  - **Currency**: Wise exchange rates against a selectable base currency across major and regional currencies (including NZD and NPR) with search, rate cards, 24-hour change, and sparklines. The base currency is chosen from a dropdown of all supported currencies in the Currency tab and saved with the widget state.
+  - **Currency**: Wise exchange rates against a selectable base currency across major and regional currencies (including NZD and NPR) with search, rate cards, 24-hour change, and sparklines. The base currency starts from `exchange_currency`, can be changed from a dropdown in the Currency tab, and is saved with the widget state.
 - Refresh actions delegate to the shared markets service.
+
+Valid `coin_currency` and `label_currency` codes and their display symbols: `USD` ($), `AED` (Dh), `AUD` (A$), `BDT` (৳), `BRL` (R$), `CAD` (C$), `CHF` (Fr), `CNY` (¥), `CZK` (Kč), `DKK` (kr), `EGP` (E£), `EUR` (€), `GBP` (£), `HKD` (HK$), `HUF` (Ft), `IDR` (Rp), `ILS` (₪), `INR` (₹), `JPY` (¥), `KES` (KSh), `KRW` (₩), `LKR` (Rs), `MXN` (MX$), `MYR` (RM), `NGN` (₦), `NOK` (kr), `NPR` (Rs), `NZD` (NZ$), `PHP` (₱), `PKR` (Rs), `PLN` (zł), `SAR` (SR), `SEK` (kr), `SGD` (S$), `THB` (฿), `TRY` (₺), `VND` (₫), `ZAR` (R), `USDT` ($), `USDC` ($).
+
+Valid `symbol` values and `{symbol}` values: coin symbols `BTC`, `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `USDT`, `USDC`, plus all currency codes listed above in uppercase or lowercase.
 
 ### Updates
 

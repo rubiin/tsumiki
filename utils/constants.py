@@ -529,7 +529,10 @@ DEFAULT_CONFIG = {
             "level_icons": ["󰕿", "󰖀", "󰕾", "󱄠"],
         },
         "markets": {
-            "currency": "usd",
+            "coin_currency": "usd",
+            "exchange_currency": "usd",
+            "label_currency": "usd",
+            "symbol": "BTC",
             "interval": 60,
             "label_format": "{symbol} {price} {change}",
             "tooltip": True,

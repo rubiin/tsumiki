@@ -56,9 +56,7 @@ class ServiceTest(unittest.TestCase):
             }
         ]
         self.rates = {"bitcoin": {"usd": 100, "cny": 700, "eur": 90}}
-        self.wise = {
-            code: [0.9, 0.95, 1.0] for code, _name, _symbol in CURRENCY_RATES
-        }
+        self.wise = {code: [0.9, 0.95, 1.0] for code, _name, _symbol in CURRENCY_RATES}
         self.client = httpx.Client(transport=httpx.MockTransport(self.respond))
         self.addCleanup(self.client.close)
         self.patches = [
@@ -120,16 +118,28 @@ class ServiceTest(unittest.TestCase):
         self.service.refresh()
         self.assertEqual(self.service.snapshot.assets[0].price, 100)
 
+    def test_configure_applies_coin_and_exchange_currencies(self):
+        self.service.configure({"coin_currency": "eur", "exchange_currency": "npr"})
+        self.assertEqual(self.service.snapshot.coin_currency, "eur")
+        self.assertEqual(self.service.snapshot.exchange_currency, "NPR")
+
+    def test_saved_dashboard_currency_overrides_config(self):
+        self.service.set_coin_currency("cny")
+        self.service.set_exchange_currency("GBP")
+        self.service.configure({"coin_currency": "eur", "exchange_currency": "npr"})
+        self.assertEqual(self.service.snapshot.coin_currency, "cny")
+        self.assertEqual(self.service.snapshot.exchange_currency, "GBP")
+
     def test_stablecoin_rates_are_one_to_one(self):
         self.service.refresh()
         for currency in ("usd", "usdt", "usdc"):
-            self.service.set_currency(currency)
+            self.service.set_coin_currency(currency)
             self.assertEqual(self.service.snapshot.assets[0].price, 100)
 
     def test_display_currency_converts_using_wise_rate(self):
         self.wise["NZD"] = [1.5, 1.6, 1.7]
         self.service.refresh()
-        self.service.set_currency("nzd")
+        self.service.set_coin_currency("nzd")
         self.assertEqual(self.service.snapshot.assets[0].price, 170)
 
     def test_missing_fiat_rates_use_cached_fallback(self):
@@ -137,7 +147,7 @@ class ServiceTest(unittest.TestCase):
         self.rates = {"bitcoin": {"usd": 100, "cny": 700}}
         self.service._rates_due = 0
         self.service.refresh()
-        self.service.set_currency("cny")
+        self.service.set_coin_currency("cny")
         self.assertEqual(self.service.snapshot.assets[0].price, 700)
         self.rates = {"bitcoin": {"usd": 100}}
         self.service._rates_due = 0
@@ -154,15 +164,15 @@ class ServiceTest(unittest.TestCase):
         self.assertNotEqual(eur.graph_values, [0.5] * 4)
         self.assertIn("NZD", currencies)
         self.assertIn("NPR", currencies)
-        self.assertEqual(self.service.snapshot.base_currency, "USD")
+        self.assertEqual(self.service.snapshot.exchange_currency, "USD")
 
-    def test_base_currency_converts_rates_and_includes_usd(self):
+    def test_exchange_currency_converts_rates_and_includes_usd(self):
         self.wise["EUR"] = [0.5, 0.5, 0.5]
         self.wise["GBP"] = [1.0, 2.0, 1.0]
         self.service.refresh()
-        self.service.set_base_currency("EUR")
+        self.service.set_exchange_currency("EUR")
         snapshot = self.service.snapshot
-        self.assertEqual(snapshot.base_currency, "EUR")
+        self.assertEqual(snapshot.exchange_currency, "EUR")
         currencies = {c.code: c for c in snapshot.currencies}
         self.assertNotIn("EUR", currencies)
         self.assertAlmostEqual(currencies["USD"].rate, 2.0)
@@ -170,9 +180,9 @@ class ServiceTest(unittest.TestCase):
         self.assertEqual(currencies["GBP"].history, [2.0, 4.0, 2.0])
         self.assertAlmostEqual(currencies["GBP"].change_24h, 0.0)
 
-    def test_invalid_base_currency_is_ignored(self):
-        self.service.set_base_currency("XYZ")
-        self.assertEqual(self.service.snapshot.base_currency, "USD")
+    def test_invalid_exchange_currency_is_ignored(self):
+        self.service.set_exchange_currency("XYZ")
+        self.assertEqual(self.service.snapshot.exchange_currency, "USD")
 
     def test_wise_failure_keeps_last_good_currency_rate(self):
         self.service.refresh()
@@ -191,20 +201,20 @@ class ServiceTest(unittest.TestCase):
 
     def test_state_round_trip_and_stop(self):
         self.service.refresh()
-        self.service.set_currency("eur")
-        self.service.set_base_currency("NPR")
+        self.service.set_coin_currency("eur")
+        self.service.set_exchange_currency("NPR")
         self.service.stop()
         other = MarketsService(client=self.client, state_path=self.path)
         self.addCleanup(other.stop)
-        self.assertEqual(other.snapshot.currency, "eur")
-        self.assertEqual(other.snapshot.base_currency, "NPR")
+        self.assertEqual(other.snapshot.coin_currency, "eur")
+        self.assertEqual(other.snapshot.exchange_currency, "NPR")
         self.assertIn("USD", {c.code for c in other.snapshot.currencies})
         self.assertTrue(self.remove_source.called)
 
     def test_non_finite_fx_ratio_preserves_cached_rate(self):
         self.wise["CNY"] = []
         self.service._rates["cny"] = 7
-        self.service.set_currency("cny")
+        self.service.set_coin_currency("cny")
         self.rates = {"bitcoin": {"usd": 1e-300, "cny": 1e300}}
         self.service._rates_due = 0
         self.service.refresh()
@@ -214,7 +224,7 @@ class ServiceTest(unittest.TestCase):
         self.market = [{"id": "bitcoin", "current_price": 1e308}]
         self.wise["CNY"] = [7.0]
         self.service.refresh()
-        self.service.set_currency("cny")
+        self.service.set_coin_currency("cny")
         self.assertIsNone(self.service.snapshot.assets[0].price)
 
     def test_stopped_service_discards_pending_worker_result(self):
@@ -232,5 +242,5 @@ class ServiceTest(unittest.TestCase):
     def test_state_file_can_be_loaded_as_json(self):
         self.service.refresh()
         payload = json.loads(self.path.read_text())
-        self.assertIn("currency_history", payload)
+        self.assertIn("exchange_history", payload)
         self.assertNotIn("wallets", payload)
