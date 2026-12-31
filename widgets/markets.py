@@ -1,10 +1,9 @@
-from __future__ import annotations
-
 from collections.abc import Callable
 
 from fabric.utils import Gdk, Gtk
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
+from fabric.widgets.centerbox import CenterBox
 from fabric.widgets.entry import Entry
 from fabric.widgets.image import Image
 from fabric.widgets.label import Label
@@ -216,7 +215,6 @@ class MarketsMenu(PopoverContentMixin, Box):
             label=_("widget.markets.coins_tab"),
             style_classes=["markets-tab", "active"],
         )
-        self.market_tab_button = self.coins_tab_button
         self.currency_tab_button = Button(
             label=_("widget.markets.currency_tab"), style_classes=["markets-tab"]
         )
@@ -224,8 +222,8 @@ class MarketsMenu(PopoverContentMixin, Box):
         self.currency_tab_button.connect(
             "clicked", lambda *_: self._set_tab("currency")
         )
-        tabs.add(self.coins_tab_button)
         tabs.add(self.currency_tab_button)
+        tabs.add(self.coins_tab_button)
         self.add(tabs)
 
     def _build_stack(self) -> None:
@@ -249,13 +247,13 @@ class MarketsMenu(PopoverContentMixin, Box):
             spacing=8,
             h_expand=True,
         )
-        self.search_entry = Entry(
-            name="markets-search",
-            placeholder_text=_("widget.markets.search_placeholder"),
+        self.coin_base_label = Label(
+            label=_("widget.markets.exchange_base", base="USD"),
+            style_classes=["markets-empty"],
+            h_align="start",
             h_expand=True,
         )
-        self.search_entry.connect("changed", self._on_search_changed)
-        controls.add(self.search_entry)
+        controls.add(self.coin_base_label)
         self.coin_currency_picker = CurrencyPicker(
             "markets-coin-currency",
             [code.upper() for code in COIN_CURRENCIES],
@@ -266,6 +264,14 @@ class MarketsMenu(PopoverContentMixin, Box):
         self.coin_currency_picker.set_selected("USD")
         controls.add(self.coin_currency_picker)
         tab.add(controls)
+
+        self.search_entry = Entry(
+            name="markets-search",
+            placeholder_text=_("widget.markets.search_placeholder"),
+            h_expand=True,
+        )
+        self.search_entry.connect("changed", self._on_search_changed)
+        tab.add(self.search_entry)
 
         self.market_rows = Box(
             name="markets-coin-rows",
@@ -325,6 +331,7 @@ class MarketsMenu(PopoverContentMixin, Box):
         self.exchange_currency_picker.set_selected("USD")
         base_row.add(self.exchange_currency_picker)
         tab.add(base_row)
+
         self.currency_search_entry = Entry(
             name="markets-currency-search",
             placeholder_text=_("widget.markets.currency_search_placeholder"),
@@ -492,21 +499,12 @@ class MarketsMenu(PopoverContentMixin, Box):
         asset: MarketAsset,
         currency: str,
         selected_symbol: str,
-    ) -> Box:
-        row = Box(
-            name="markets-card",
-            orientation="h",
-            spacing=8,
-            style_classes=["markets-card"],
-            h_expand=True,
-        )
-        if asset.symbol == selected_symbol:
-            row.add_style_class("selected")
-
+    ) -> CenterBox:
         labels = Box(
+            name="markets-card-labels",
             orientation="h",
             spacing=6,
-            h_expand=True,
+            h_expand=False,
             v_align="center",
         )
         labels.add(
@@ -526,18 +524,17 @@ class MarketsMenu(PopoverContentMixin, Box):
                 v_align="center",
             )
         )
-        labels.add(
-            Label(
-                label=asset.name,
-                style_classes=["markets-card-name"],
-                h_align="start",
-                v_align="center",
-            )
+        name = Label(
+            label=asset.name,
+            style_classes=["markets-card-name"],
+            h_align="start",
+            v_align="center",
         )
-        row.add(labels)
-        row.add(self._graph(asset.graph_values))
+        name.set_ellipsize(3)
+        labels.add(name)
 
         right = Box(orientation="v", spacing=1, h_align="end")
+        right.set_size_request(80, -1)
         right.add(
             Label(
                 label=format_price(asset.price, currency),
@@ -546,7 +543,21 @@ class MarketsMenu(PopoverContentMixin, Box):
             )
         )
         right.add(self._change_label(asset.change_24h))
-        row.add(right)
+
+        end = Box(orientation="h", spacing=8, v_align="center")
+        end.add(self._graph(asset.graph_values))
+        end.add(right)
+
+        row = CenterBox(
+            name="markets-card",
+            orientation="h",
+            style_classes=["markets-card"],
+            h_expand=True,
+            start_children=[labels],
+            end_children=[end],
+        )
+        if asset.symbol == selected_symbol:
+            row.add_style_class("selected")
         return row
 
     def _refresh_currency_rows(self, currencies: list[CurrencyRate]) -> None:
@@ -561,48 +572,33 @@ class MarketsMenu(PopoverContentMixin, Box):
             ]
         self.currency_rows.children = rows
 
-    def _build_currency_row(self, currency: CurrencyRate) -> Box:
-        row = Box(
-            name="markets-currency-card",
-            orientation="h",
-            spacing=8,
-            style_classes=["markets-card"],
-            h_expand=True,
-        )
+    def _build_currency_row(self, currency: CurrencyRate) -> CenterBox:
         labels = Box(
+            name="markets-card-labels",
             orientation="h",
             spacing=6,
-            h_expand=True,
+            h_expand=False,
             v_align="center",
         )
         labels.add(
             Label(
-                label=currency.symbol,
-                style_classes=["markets-currency-glyph"],
-                h_align="center",
-                v_align="center",
-            )
-        )
-        labels.add(
-            Label(
                 label=currency.code,
-                style_classes=["markets-card-symbol"],
+                style_classes=["markets-currency-glyph"],
                 h_align="start",
                 v_align="center",
             )
         )
-        labels.add(
-            Label(
-                label=currency.name,
-                style_classes=["markets-card-name"],
-                h_align="start",
-                v_align="center",
-            )
+        name = Label(
+            label=currency.name,
+            style_classes=["markets-card-name"],
+            h_align="start",
+            v_align="center",
         )
-        row.add(labels)
-        row.add(self._graph(currency.graph_values))
+        name.set_ellipsize(3)
+        labels.add(name)
 
         right = Box(orientation="v", spacing=1, h_align="end")
+        right.set_size_request(80, -1)
         right.add(
             Label(
                 label=format_rate(currency.rate),
@@ -611,8 +607,19 @@ class MarketsMenu(PopoverContentMixin, Box):
             )
         )
         right.add(self._change_label(currency.change_24h))
-        row.add(right)
-        return row
+
+        end = Box(orientation="h", spacing=6, v_align="center")
+        end.add(self._graph(currency.graph_values))
+        end.add(right)
+
+        return CenterBox(
+            name="markets-currency-card",
+            orientation="h",
+            style_classes=["markets-card"],
+            h_expand=True,
+            start_children=[labels],
+            end_children=[end],
+        )
 
     def render(self, snapshot=None) -> None:
         snapshot = snapshot or self._service.snapshot
@@ -626,6 +633,9 @@ class MarketsMenu(PopoverContentMixin, Box):
         self._refresh_currency_rows(filtered_currencies)
 
         coin_currency = str(snapshot.coin_currency).upper()
+        self.coin_base_label.set_label(
+            _("widget.markets.exchange_base", base=coin_currency)
+        )
         self.coin_currency_picker.set_selected(coin_currency)
         exchange_currency = str(snapshot.exchange_currency or "USD").upper()
         self.exchange_base_label.set_label(

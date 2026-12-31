@@ -34,6 +34,12 @@
   color: theme.$text-muted;
   font-size: variable.$font-size-sm;
   font-weight: variable.$font-weight-semibold;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+
+  &:hover {
+    background-color: theme.$background-alt;
+    color: theme.$text-main;
+  }
 
   &.active {
     border-color: color.adjust(theme.$accent-purple, $alpha: -0.4);
@@ -44,12 +50,26 @@
 
 #markets-search,
 #markets-currency-search {
-  min-height: 28px;
-  padding: 0 8px;
+  min-height: 30px;
+  padding: 0 10px;
   border: 1px solid theme.$surface-neutral;
   border-radius: variable.$radius-md;
   background-color: theme.$background-main;
   color: theme.$text-main;
+  transition: border-color 120ms ease;
+
+  &:focus {
+    border-color: color.adjust(theme.$accent-purple, $alpha: -0.35);
+  }
+}
+
+#markets-coins-controls,
+#markets-base-row {
+  min-height: 30px;
+}
+
+#markets-card-labels {
+  min-width: 190px;
 }
 
 #markets-display-currency,
@@ -66,20 +86,26 @@
 
 .markets-picker-button {
   min-height: 28px;
-  padding: 0 8px;
+  padding: 0 10px;
   border: 1px solid theme.$surface-neutral;
   border-radius: variable.$radius-md;
   background-color: theme.$background-main;
   color: theme.$text-main;
+  transition: background-color 120ms ease, border-color 120ms ease;
+
+  &:hover {
+    background-color: theme.$background-alt;
+  }
 }
 
 .markets-picker-item {
-  min-height: 24px;
+  min-height: 26px;
   padding: 2px 8px;
   border: 1px solid transparent;
   border-radius: variable.$radius-md;
   background-color: transparent;
   color: theme.$text-main;
+  transition: background-color 120ms ease, border-color 120ms ease;
 
   &:hover {
     background-color: theme.$background-alt;
@@ -94,10 +120,15 @@
 
 .markets-card {
   min-height: 54px;
-  padding: 6px 8px;
+  padding: 8px 10px;
   border: 1px solid theme.$surface-neutral;
   border-radius: variable.$radius-lg;
   background-color: theme.$background-alt;
+  transition: background-color 120ms ease, border-color 120ms ease;
+
+  &:hover {
+    background-color: color.adjust(theme.$background-alt, $lightness: 2%);
+  }
 
   &.selected {
     border-color: color.adjust(theme.$accent-purple, $alpha: -0.48);
@@ -119,8 +150,9 @@
 }
 
 .markets-currency-glyph {
-  min-width: 28px;
+  min-width: 34px;
   min-height: 28px;
+  padding: 0 4px;
   border: 1px solid theme.$surface-neutral;
   border-radius: variable.$radius-md;
   background-color: theme.$background-main;
@@ -155,6 +187,11 @@
   border-radius: variable.$radius-md;
   background-color: theme.$background-main;
   color: theme.$text-main;
+  transition: background-color 120ms ease, border-color 120ms ease;
+
+  &:hover {
+    background-color: theme.$background-alt;
+  }
 }
 
 .markets-pill {
