@@ -1,5 +1,4 @@
-"""Market prices and Wise currency rates for the markets widget.
-"""
+"""Market prices and Wise currency rates for the markets widget."""
 
 import json
 import math
