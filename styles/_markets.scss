@@ -1,215 +1,182 @@
 @use "sass:color";
+@use "common";
 @use "theme";
 @use "variable";
+
+%trend-colors {
+  &.up {
+    color: theme.$accent-green;
+  }
+
+  &.down {
+    color: theme.$accent-red;
+  }
+}
 
 #markets-menu {
   min-width: 480px;
   min-height: 560px;
   padding: 8px;
-  border: 1px solid theme.$surface-neutral;
-  border-radius: variable.$radius-xl;
-  background-color: theme.$background-dark;
-}
+  @include common.surface(variable.$radius-xl, theme.$background-dark);
 
-#markets-header {
-  min-height: 32px;
-}
+  #markets-header {
+    min-height: 32px;
+  }
 
-.markets-title {
-  color: theme.$text-main;
-  font-size: variable.$font-size-3xl;
-  font-weight: variable.$font-weight-bold;
-}
-
-#markets-tabs {
-  padding: 2px 0;
-}
-
-.markets-tab {
-  min-width: 90px;
-  padding: 4px 10px;
-  border: 1px solid theme.$surface-neutral;
-  border-radius: variable.$radius-large;
-  background-color: theme.$background-main;
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
-  font-weight: variable.$font-weight-semibold;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
-
-  &:hover {
-    background-color: theme.$background-alt;
+  .markets-title {
     color: theme.$text-main;
+    font-size: variable.$font-size-3xl;
+    font-weight: variable.$font-weight-bold;
   }
 
-  &.active {
-    border-color: color.adjust(theme.$accent-purple, $alpha: -0.4);
-    background-color: color.adjust(theme.$accent-purple, $alpha: -0.8);
-    color: theme.$accent-purple;
-  }
-}
-
-#markets-search,
-#markets-currency-search {
-  min-height: 30px;
-  padding: 0 10px;
-  border: 1px solid theme.$surface-neutral;
-  border-radius: variable.$radius-md;
-  background-color: theme.$background-main;
-  color: theme.$text-main;
-  transition: border-color 120ms ease;
-
-  &:focus {
-    border-color: color.adjust(theme.$accent-purple, $alpha: -0.35);
-  }
-}
-
-#markets-coins-controls,
-#markets-base-row {
-  min-height: 30px;
-}
-
-#markets-card-labels {
-  min-width: 190px;
-}
-
-#markets-display-currency,
-#markets-base-currency {
-  min-width: 92px;
-}
-
-.markets-picker-list {
-  padding: 4px;
-  border: 1px solid theme.$surface-neutral;
-  border-radius: variable.$radius-md;
-  background-color: theme.$background-dark;
-}
-
-.markets-picker-button {
-  min-height: 28px;
-  padding: 0 10px;
-  border: 1px solid theme.$surface-neutral;
-  border-radius: variable.$radius-md;
-  background-color: theme.$background-main;
-  color: theme.$text-main;
-  transition: background-color 120ms ease, border-color 120ms ease;
-
-  &:hover {
-    background-color: theme.$background-alt;
-  }
-}
-
-.markets-picker-item {
-  min-height: 26px;
-  padding: 2px 8px;
-  border: 1px solid transparent;
-  border-radius: variable.$radius-md;
-  background-color: transparent;
-  color: theme.$text-main;
-  transition: background-color 120ms ease, border-color 120ms ease;
-
-  &:hover {
-    background-color: theme.$background-alt;
+  #markets-tabs {
+    padding: 2px 0;
   }
 
-  &.selected {
-    border-color: color.adjust(theme.$accent-purple, $alpha: -0.4);
-    background-color: color.adjust(theme.$accent-purple, $alpha: -0.8);
-    color: theme.$accent-purple;
-  }
-}
+  .markets-tab {
+    min-width: 90px;
+    padding: 4px 10px;
+    @include common.surface(variable.$radius-large);
+    color: theme.$text-muted;
+    font-size: variable.$font-size-sm;
+    font-weight: variable.$font-weight-semibold;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 
-.markets-card {
-  min-height: 54px;
-  padding: 8px 10px;
-  border: 1px solid theme.$surface-neutral;
-  border-radius: variable.$radius-lg;
-  background-color: theme.$background-alt;
-  transition: background-color 120ms ease, border-color 120ms ease;
+    &:hover {
+      background-color: theme.$background-alt;
+      color: theme.$text-main;
+    }
 
-  &:hover {
-    background-color: color.adjust(theme.$background-alt, $lightness: 2%);
-  }
-
-  &.selected {
-    border-color: color.adjust(theme.$accent-purple, $alpha: -0.48);
-    background-color: color.adjust(theme.$accent-purple, $alpha: -0.9);
-  }
-}
-
-.markets-card-symbol,
-.markets-card-price {
-  color: theme.$text-main;
-  font-weight: variable.$font-weight-semibold;
-}
-
-.markets-card-name,
-.markets-footer,
-.markets-empty {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
-}
-
-.markets-currency-glyph {
-  min-width: 34px;
-  min-height: 28px;
-  padding: 0 4px;
-  border: 1px solid theme.$surface-neutral;
-  border-radius: variable.$radius-md;
-  background-color: theme.$background-main;
-  color: theme.$accent-purple;
-  font-size: variable.$font-size-lg;
-  font-weight: variable.$font-weight-semibold;
-}
-
-.markets-card-change {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
-  font-weight: variable.$font-weight-semibold;
-
-  &.up {
-    color: theme.$accent-green;
+    &.active {
+      border-color: color.adjust(theme.$accent-purple, $alpha: -0.4);
+      background-color: color.adjust(theme.$accent-purple, $alpha: -0.8);
+      color: theme.$accent-purple;
+    }
   }
 
-  &.down {
-    color: theme.$accent-red;
+  #markets-search,
+  #markets-currency-search {
+    min-height: 30px;
+    padding: 0 10px;
+    @include common.surface(variable.$radius-md);
+    color: theme.$text-main;
+    transition: border-color 120ms ease;
+
+    &:focus {
+      border-color: color.adjust(theme.$accent-purple, $alpha: -0.35);
+    }
   }
-}
 
-.markets-card-graph {
-  min-width: 112px;
-  color: theme.$accent-purple;
-
-  &.up {
-    color: theme.$accent-green;
+  #markets-coins-controls,
+  #markets-base-row {
+    min-height: 30px;
   }
 
-  &.down {
-    color: theme.$accent-red;
+  #markets-card-labels {
+    min-width: 190px;
+  }
+
+  #markets-display-currency,
+  #markets-base-currency {
+    min-width: 92px;
+  }
+
+  .markets-picker-list {
+    padding: 4px;
+    @include common.surface(variable.$radius-md, theme.$background-dark);
+  }
+
+  .markets-picker-button {
+    min-height: 28px;
+    padding: 0 10px;
+    @include common.surface(variable.$radius-md);
+    color: theme.$text-main;
+    @include common.hover-transition;
+    @include common.hover-bg;
+  }
+
+  .markets-picker-item {
+    min-height: 26px;
+    padding: 2px 8px;
+    border: 1px solid transparent;
+    border-radius: variable.$radius-md;
+    background-color: transparent;
+    color: theme.$text-main;
+    @include common.hover-transition;
+    @include common.hover-bg;
+
+    &.selected {
+      border-color: color.adjust(theme.$accent-purple, $alpha: -0.4);
+      background-color: color.adjust(theme.$accent-purple, $alpha: -0.8);
+      color: theme.$accent-purple;
+    }
+  }
+
+  .markets-card {
+    min-height: 54px;
+    padding: 8px 10px;
+    @include common.surface(variable.$radius-lg, theme.$background-alt);
+    @include common.hover-transition;
+
+    &:hover {
+      background-color: color.adjust(theme.$background-alt, $lightness: 2%);
+    }
+
+    &.selected {
+      border-color: color.adjust(theme.$accent-purple, $alpha: -0.48);
+      background-color: color.adjust(theme.$accent-purple, $alpha: -0.9);
+    }
+
+    .markets-card-symbol,
+    .markets-card-price {
+      color: theme.$text-main;
+      font-weight: variable.$font-weight-semibold;
+    }
+
+    .markets-card-name {
+      @include common.muted-sm;
+    }
+
+    .markets-currency-glyph {
+      min-width: 34px;
+      min-height: 28px;
+      padding: 0 4px;
+      @include common.surface(variable.$radius-md);
+      color: theme.$accent-purple;
+      font-size: variable.$font-size-lg;
+      font-weight: variable.$font-weight-semibold;
+    }
+
+    .markets-card-change {
+      color: theme.$text-muted;
+      font-size: variable.$font-size-sm;
+      font-weight: variable.$font-weight-semibold;
+      @extend %trend-colors;
+    }
+
+    .markets-card-graph {
+      min-width: 112px;
+      color: theme.$accent-purple;
+      @extend %trend-colors;
+    }
+  }
+
+  .markets-footer,
+  .markets-empty {
+    @include common.muted-sm;
   }
 }
 
 .markets-dashboard-button {
   min-height: 28px;
   padding: 0 10px;
-  border: 1px solid theme.$surface-neutral;
-  border-radius: variable.$radius-md;
-  background-color: theme.$background-main;
+  @include common.surface(variable.$radius-md);
   color: theme.$text-main;
-  transition: background-color 120ms ease, border-color 120ms ease;
-
-  &:hover {
-    background-color: theme.$background-alt;
-  }
+  @include common.hover-transition;
+  @include common.hover-bg;
 }
 
 .markets-pill {
   color: theme.$text-main;
-
-  &.up {
-    color: theme.$accent-green;
-  }
-
-  &.down {
-    color: theme.$accent-red;
-  }
+  @extend %trend-colors;
 }

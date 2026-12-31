@@ -1,15 +1,7 @@
 @use "sass:color";
+@use "common";
 @use "theme";
 @use "variable";
-
-/// The raised panel surface shared by every tray element: a card, a chip, the
-/// tab strip and the toast all sit on the same background-alt fill with the
-/// same hairline border, and differ only in corner radius.
-@mixin tray-surface($radius) {
-  background-color: theme.$background-alt;
-  border: 1px solid theme.$surface-disabled;
-  border-radius: $radius;
-}
 
 /* Popover shell */
 #github-tray-window {
@@ -91,7 +83,7 @@
 
 .github-tray-chip {
   padding: 2px 6px;
-  @include tray-surface(variable.$radius-lg);
+  @include common.surface(variable.$radius-lg, theme.$background-alt, theme.$surface-disabled);
 }
 
 .github-tray-chip-icon {
@@ -116,7 +108,7 @@
 /* Tabs */
 #github-tray-tabs {
   padding: 3px;
-  @include tray-surface(variable.$radius-4xl);
+  @include common.surface(variable.$radius-4xl, theme.$background-alt, theme.$surface-disabled);
 }
 
 /* Segmented tabs - scoped under the container so the generic card chrome
@@ -176,7 +168,7 @@
 
 /* Cards */
 .github-tray-card {
-  @include tray-surface(variable.$radius-lg);
+  @include common.surface(variable.$radius-lg, theme.$background-alt, theme.$surface-disabled);
   color: theme.$text-main;
   padding: 6px 8px;
 
@@ -461,7 +453,7 @@
 /* Toast */
 #github-tray-toast {
   padding: 4px 10px;
-  @include tray-surface(variable.$radius-lg);
+  @include common.surface(variable.$radius-lg, theme.$background-alt, theme.$surface-disabled);
   color: theme.$text-main;
   font-size: variable.$font-size-sm;
 }

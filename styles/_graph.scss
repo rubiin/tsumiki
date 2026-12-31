@@ -1,3 +1,4 @@
+@use "common";
 @use "theme";
 @use "variable";
 
@@ -72,9 +73,7 @@
 .network-usage-metric {
   min-width: 164px;
   padding: 10px 12px;
-  border: 1px solid theme.$surface-neutral;
-  border-radius: variable.$radius-md;
-  background-color: theme.$background-alt;
+  @include common.surface(variable.$radius-md, theme.$background-alt);
 }
 
 .network-usage-metric-label {
@@ -99,9 +98,7 @@
 .network-usage-chart {
   min-width: 360px;
   min-height: 144px;
-  border: 1px solid theme.$surface-neutral;
-  border-radius: variable.$radius-md;
-  background-color: theme.$background-dark;
+  @include common.surface(variable.$radius-md, theme.$background-dark);
 }
 
 .network-usage-chart .graph {

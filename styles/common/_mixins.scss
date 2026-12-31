@@ -30,6 +30,53 @@
   box-shadow: none;
 }
 
+/// Destructive action button state machine; $labels is a selector for label children.
+@mixin destructive-button-state($labels) {
+  &:hover,
+  &:focus {
+    background-color: theme.$surface-highlight;
+  }
+
+  &:active {
+    background-color: theme.$accent-red;
+
+    #{$labels} {
+      color: theme.$background-main;
+    }
+  }
+}
+
+/// Surface panel: border + radius + background.
+@mixin surface(
+  $radius: variable.$radius-md,
+  $bg: theme.$background-main,
+  $border: theme.$surface-neutral
+) {
+  border: 1px solid $border;
+  border-radius: $radius;
+  background-color: $bg;
+}
+
+/// Hover background helper.
+@mixin hover-bg($bg: theme.$background-alt) {
+  &:hover {
+    background-color: $bg;
+  }
+}
+
+/// Common hover transition for background/border changes.
+@mixin hover-transition($duration: 120ms, $timing: ease) {
+  transition:
+    background-color $duration $timing,
+    border-color $duration $timing;
+}
+
+/// Muted small text.
+@mixin muted-sm {
+  color: theme.$text-muted;
+  font-size: variable.$font-size-sm;
+}
+
 /// Adds a red debug border for troubleshooting layout issues
 %debug {
   border: 1px solid red;

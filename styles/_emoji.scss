@@ -3,23 +3,6 @@
 @use "common";
 @use "variable";
 
-/// The destructive close-button state machine, shared by the clipboard and
-/// emoji popovers. Identical behaviour; only the label selectors differ.
-@mixin destructive-button-state($labels) {
-  &:hover,
-  &:focus {
-    background-color: theme.$surface-highlight;
-  }
-
-  &:active {
-    background-color: theme.$accent-red;
-
-    #{$labels} {
-      color: theme.$background-main;
-    }
-  }
-}
-
 #emoji_picker {
   // Animations
   @keyframes loadEmojiSlot {
@@ -59,7 +42,7 @@
       border-radius: variable.$radius-3xl;
       padding: 10px;
 
-      @include destructive-button-state("#close-label");
+      @include common.destructive-button-state("#close-label");
     }
 
     #close-label {
