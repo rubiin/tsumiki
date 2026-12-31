@@ -178,6 +178,14 @@
 .markets-card-graph {
   min-width: 112px;
   color: theme.$accent-purple;
+
+  &.up {
+    color: theme.$accent-green;
+  }
+
+  &.down {
+    color: theme.$accent-red;
+  }
 }
 
 .markets-dashboard-button {

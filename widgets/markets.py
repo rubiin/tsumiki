@@ -466,7 +466,13 @@ class MarketsMenu(PopoverContentMixin, Box):
             ]
         self.market_rows.children = rows
 
-    def _graph(self, values: list[float] | None) -> Graph:
+    def _graph(self, values: list[float] | None, change: float | None = None) -> Graph:
+        classes = ["graph", "markets-card-graph"]
+        if change is not None:
+            if change > 0:
+                classes.append("up")
+            elif change < 0:
+                classes.append("down")
         return Graph(
             data=list(values or [0.5] * 4),
             min_value=0,
@@ -476,7 +482,7 @@ class MarketsMenu(PopoverContentMixin, Box):
             smooth=True,
             dynamic=False,
             size=(112, 28),
-            style_classes=["graph", "markets-card-graph"],
+            style_classes=classes,
             paint_readout=False,
         )
 
@@ -544,8 +550,8 @@ class MarketsMenu(PopoverContentMixin, Box):
         )
         right.add(self._change_label(asset.change_24h))
 
-        end = Box(orientation="h", spacing=8, v_align="center")
-        end.add(self._graph(asset.graph_values))
+        end = Box(orientation="h", spacing=10, v_align="center")
+        end.add(self._graph(asset.graph_values, asset.change_24h))
         end.add(right)
 
         row = CenterBox(
@@ -608,8 +614,8 @@ class MarketsMenu(PopoverContentMixin, Box):
         )
         right.add(self._change_label(currency.change_24h))
 
-        end = Box(orientation="h", spacing=6, v_align="center")
-        end.add(self._graph(currency.graph_values))
+        end = Box(orientation="h", spacing=10, v_align="center")
+        end.add(self._graph(currency.graph_values, currency.change_24h))
         end.add(right)
 
         return CenterBox(
