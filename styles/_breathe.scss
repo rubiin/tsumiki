@@ -21,9 +21,7 @@
   }
 
   .status-card {
-    background-color: theme.$background-alt;
-    border-radius: variable.$radius-xl;
-    border: 1px solid theme.$surface-disabled;
+    @include common.surface(variable.$radius-xl, theme.$background-alt, theme.$surface-disabled);
   }
 
   .phase-label {
@@ -49,9 +47,7 @@
   }
 
   .exercise-btn {
-    background-color: theme.$background-alt;
-    border-radius: variable.$radius-lg;
-    border: 1px solid theme.$surface-disabled;
+    @include common.surface(variable.$radius-lg, theme.$background-alt, theme.$surface-disabled);
     color: theme.$text-main;
     padding: 0;
     transition:
@@ -87,9 +83,7 @@
   }
 
   .dur-spin {
-    background-color: theme.$background-alt;
-    border-radius: variable.$radius-sm;
-    border: 1px solid theme.$surface-disabled;
+    @include common.surface(variable.$radius-sm, theme.$background-alt, theme.$surface-disabled);
     color: theme.$text-muted;
     font-size: variable.$font-size-lg;
     padding: 6px;
@@ -103,9 +97,8 @@
     }
 
     button {
-      background: theme.$background-main;
-      border: 1px solid theme.$surface-disabled;
-      border-radius: variable.$radius-xs;
+
+      @include common.surface(variable.$radius-xs, theme.$background-main, theme.$surface-disabled);
       padding: 0 variable.$spacing-xs;
       margin: 2px;
       color: theme.$text-muted;

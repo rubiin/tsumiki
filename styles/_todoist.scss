@@ -22,9 +22,7 @@
   }
 
   #todoist-target {
-    background-color: rgba(theme.$accent-blue, 0.12);
-    border: 1px solid rgba(theme.$accent-blue, 0.35);
-    border-radius: variable.$radius-xl;
+    @include common.surface(variable.$radius-xl, rgba(theme.$accent-blue, 0.12), rgba(theme.$accent-blue, 0.35));
     padding: 2px 8px;
     min-height: 28px;
   }
@@ -55,9 +53,7 @@
   }
 
   #todoist-entry {
-    background-color: theme.$surface-disabled;
-    border: 1px solid transparent;
-    border-radius: variable.$radius-md;
+    @include common.surface(variable.$radius-md, theme.$surface-disabled, transparent);
     padding: 8px 12px;
     min-height: 24px;
     color: theme.$text-main;
@@ -90,9 +86,7 @@
   #todoist-chip {
     min-height: 28px;
     padding: 0 variable.$spacing-xs;
-    border: 1px solid theme.$surface-highlight;
-    border-radius: variable.$radius-md;
-    background-color: theme.$surface-neutral;
+    @include common.surface(variable.$radius-md, theme.$surface-neutral, theme.$surface-highlight);
     box-shadow: none;
     color: theme.$text-main;
     font-size: variable.$font-size-sm;
@@ -229,9 +223,7 @@
   #todoist-clear {
     min-height: variable.$control-size-md;
     padding: 0 10px;
-    border: 1px solid theme.$surface-highlight;
-    border-radius: variable.$radius-md;
-    background-color: transparent;
+    @include common.surface(variable.$radius-md, transparent, theme.$surface-highlight);
     box-shadow: none;
     color: theme.$text-main;
     font-size: variable.$font-size-sm;

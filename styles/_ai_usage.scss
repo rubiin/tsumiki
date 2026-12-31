@@ -31,9 +31,7 @@
   min-width: 30px;
   min-height: variable.$control-size-md;
   padding: 0 6px;
-  border: 1px solid theme.$surface-disabled;
-  border-radius: variable.$radius-md;
-  background-color: theme.$background-alt;
+  @include common.surface(variable.$radius-md, theme.$background-alt, theme.$surface-disabled);
   color: theme.$text-muted;
   transition:
     background-color 120ms ease,
@@ -59,9 +57,7 @@
 
 #ai-usage-card {
   padding: 12px;
-  border: 1px solid theme.$surface-disabled;
-  border-radius: variable.$radius-xl;
-  background-color: theme.$background-alt;
+  @include common.surface(variable.$radius-xl, theme.$background-alt, theme.$surface-disabled);
 }
 
 .ai-usage-provider-title {
@@ -73,9 +69,7 @@
   min-width: 30px;
   min-height: variable.$control-size-md;
   padding: 0;
-  border: 1px solid theme.$surface-disabled;
-  border-radius: variable.$radius-lg;
-  background-color: theme.$background-main;
+  @include common.surface(variable.$radius-lg, theme.$background-main, theme.$surface-disabled);
   color: theme.$text-disabled;
   transition:
     background-color 120ms ease,

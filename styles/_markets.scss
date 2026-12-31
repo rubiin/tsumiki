@@ -99,9 +99,7 @@
   .markets-picker-item {
     min-height: 26px;
     padding: 2px 8px;
-    border: 1px solid transparent;
-    border-radius: variable.$radius-md;
-    background-color: transparent;
+    @include common.surface(variable.$radius-md, transparent, transparent);
     color: theme.$text-main;
     @include common.hover-transition;
     @include common.hover-bg;

@@ -50,9 +50,10 @@
 @mixin surface(
   $radius: variable.$radius-md,
   $bg: theme.$background-main,
-  $border: theme.$surface-neutral
+  $border: theme.$surface-neutral,
+  $border-width: variable.$border-width
 ) {
-  border: 1px solid $border;
+  border: $border-width solid $border;
   border-radius: $radius;
   background-color: $bg;
 }

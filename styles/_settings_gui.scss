@@ -159,9 +159,7 @@ switch {
 }
 
 spinbutton {
-  border-radius: variable.$radius;
-  background-color: theme.$surface-neutral;
-  border: 1px solid theme.$surface-disabled;
+  @include common.surface(variable.$radius, theme.$surface-neutral, theme.$surface-disabled);
   color: theme.$text-main;
   min-width: 80px;
 
@@ -186,9 +184,7 @@ spinbutton {
 }
 
 combobox {
-  border-radius: variable.$radius;
-  background-color: theme.$surface-neutral;
-  border: 1px solid theme.$surface-disabled;
+  @include common.surface(variable.$radius, theme.$surface-neutral, theme.$surface-disabled);
   color: theme.$text-main;
   min-width: 120px;
   transition:
@@ -205,9 +201,7 @@ combobox {
 
 entry {
   padding: 6px 10px;
-  border-radius: variable.$radius;
-  background-color: theme.$surface-neutral;
-  border: 1px solid theme.$surface-disabled;
+  @include common.surface(variable.$radius, theme.$surface-neutral, theme.$surface-disabled);
   color: theme.$text-main;
   transition:
     border-color variable.$duration-fast variable.$ease-standard,

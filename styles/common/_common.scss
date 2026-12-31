@@ -187,9 +187,9 @@ entry image.left {
 menu {
   margin: functions.toEm(6);
   padding: functions.toEm(6);
-  background-color: theme.$background-alt;
   background-clip: border-box;
   border-radius: variable.$radius-xl;
+  background-color: theme.$background-alt;
   border: variable.$border;
 
   > menuitem {
@@ -485,10 +485,8 @@ scrolledwindow {
 
 #dialog {
   &-wrapper {
-    background-color: theme.$background-alt;
-    border-radius: variable.$radius;
+    @include mixins.surface(variable.$radius, theme.$background-alt, theme.$accent-blue);
     padding: 1rem 2.5rem;
-    border: 1px solid theme.$accent-blue;
   }
 
   &-title {

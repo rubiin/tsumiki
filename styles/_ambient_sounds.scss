@@ -12,9 +12,7 @@
   }
 
   .ambient-preset-button {
-    background-color: color.adjust(theme.$surface-neutral, $alpha: -0.25);
-    border: 1px solid color.adjust(theme.$surface-highlight, $alpha: -0.55);
-    border-radius: variable.$radius-xl;
+    @include common.surface(variable.$radius-xl, color.adjust(theme.$surface-neutral, $alpha: -0.25), color.adjust(theme.$surface-highlight, $alpha: -0.55));
     min-height: 34px;
     padding: 0 12px;
     transition: background-color variable.$duration-fast variable.$ease-standard;
@@ -33,9 +31,7 @@
   }
 
   .ambient-preset-list {
-    background-color: theme.$background-alt;
-    border: 1px solid color.adjust(theme.$surface-highlight, $alpha: -0.35);
-    border-radius: variable.$radius-lg;
+    @include common.surface(variable.$radius-lg, theme.$background-alt, color.adjust(theme.$surface-highlight, $alpha: -0.35));
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     padding: 4px;
   }
@@ -104,9 +100,7 @@
   }
 
   #ambient-rename-entry {
-    background-color: color.adjust(theme.$surface-neutral, $alpha: -0.25);
-    border: 1px solid color.adjust(theme.$surface-highlight, $alpha: -0.55);
-    border-radius: variable.$radius-xl;
+    @include common.surface(variable.$radius-xl, color.adjust(theme.$surface-neutral, $alpha: -0.25), color.adjust(theme.$surface-highlight, $alpha: -0.55));
     color: theme.$text-main;
     font-size: variable.$font-size-base;
     min-height: 34px;

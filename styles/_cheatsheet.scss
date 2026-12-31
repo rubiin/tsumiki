@@ -12,9 +12,7 @@
 // share this name, so any background here would dim the whole desktop.
 #cheatsheet-window {
   #cheatsheet-card {
-    background-color: color.change(theme.$background-dark, $alpha: 0.96);
-    border: 1px solid color.mix(theme.$surface-disabled, transparent, 40%);
-    border-radius: variable.$radius-xl;
+    @include common.surface(variable.$radius-xl, color.change(theme.$background-dark, $alpha: 0.96), color.mix(theme.$surface-disabled, transparent, 40%));
     padding: 12px 18px 16px;
   }
 
@@ -67,9 +65,7 @@
 
     #cheatsheet-entry {
       .cheatsheet-key {
-        background-color: theme.$surface-neutral;
-        border: 1px solid color.mix(theme.$surface-neutral, white, 22%);
-        border-radius: variable.$radius-2xs;
+        @include common.surface(variable.$radius-2xs, theme.$surface-neutral, color.mix(theme.$surface-neutral, white, 22%));
         color: theme.$text-main;
         font-family: "JetBrainsMono Nerd Font Mono", monospace;
         font-size: variable.$font-size-xs;
@@ -99,9 +95,7 @@
     margin-top: 12px;
 
     .cheatsheet-page-btn {
-      background-color: color.mix(theme.$surface-disabled, transparent, 60%);
-      border: 1px solid color.mix(theme.$surface-disabled, transparent, 45%);
-      border-radius: variable.$radius-xs;
+      @include common.surface(variable.$radius-xs, color.mix(theme.$surface-disabled, transparent, 60%), color.mix(theme.$surface-disabled, transparent, 45%));
       min-height: variable.$control-size-sm;
       min-width: 24px;
       padding: 1px 6px;

@@ -162,9 +162,7 @@ $search-bg-focus: color.mix(theme.$surface-disabled, theme.$background-alt, 80%)
   );
 
   &-contents {
-    border-radius: variable.$radius-3xl;
-    border: 1px solid color.adjust(theme.$surface-neutral, $alpha: -0.7);
-    background-color: theme.$background-alt;
+    @include common.surface(variable.$radius-3xl, theme.$background-alt, color.adjust(theme.$surface-neutral, $alpha: -0.7));
     padding: 14px 16px 10px;
   }
 
@@ -173,9 +171,8 @@ $search-bg-focus: color.mix(theme.$surface-disabled, theme.$background-alt, 80%)
     font-weight: variable.$font-weight-medium;
     font-size: variable.$font-size-lg;
     color: theme.$text-main;
-    background-color: $search-bg;
-    border: 1px solid color.adjust(theme.$surface-neutral, $alpha: -0.6);
-    border-radius: variable.$radius-large;
+
+    @include common.surface(variable.$radius-large, $search-bg, color.adjust(theme.$surface-neutral, $alpha: -0.6));
     min-height: 38px;
     padding: 0 12px;
     margin: 2px 2px 12px;

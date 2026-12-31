@@ -1,5 +1,6 @@
 @use "variable";
 @use "theme";
+@use "common";
 
 // Sticky notes palette follows the theme accents, so notes recolour with the
 // rest of the desktop instead of pinning their own pastels.
@@ -82,9 +83,9 @@
     min-width: 6px;
     min-height: 6px;
     margin: 6px;
-    border: 1.5px solid rgba(theme.$background-dark, 0.55);
-    border-radius: variable.$radius-large;
-    background-color: transparent;
+
+    @include common.surface(variable.$radius-large, transparent, rgba(theme.$background-dark, 0.55), 1.5px);
+
 
     &:hover {
       background-color: rgba(theme.$background-dark, 0.25);
