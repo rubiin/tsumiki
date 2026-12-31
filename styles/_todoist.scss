@@ -17,12 +17,15 @@
   }
 
   #todoist-details {
-    font-size: variable.$font-size-sm;
-    color: theme.$text-muted;
+    @include common.muted-sm;
   }
 
   #todoist-target {
-    @include common.surface(variable.$radius-xl, rgba(theme.$accent-blue, 0.12), rgba(theme.$accent-blue, 0.35));
+    @include common.surface(
+      variable.$radius-xl,
+      rgba(theme.$accent-blue, 0.12),
+      rgba(theme.$accent-blue, 0.35)
+    );
     padding: 2px 8px;
     min-height: 28px;
   }
@@ -94,7 +97,9 @@
       background-color variable.$duration-fast variable.$ease-standard,
       color variable.$duration-fast variable.$ease-standard;
 
-    @include common.hover-bg(theme.$surface-highlight);
+    &:hover {
+      background-color: theme.$surface-highlight;
+    }
 
     &.active {
       background-color: theme.$accent-blue;
@@ -215,8 +220,7 @@
   }
 
   #todoist-empty {
-    color: theme.$text-muted;
-    font-size: variable.$font-size-sm;
+    @include common.muted-sm;
     padding: 20px 0;
   }
 
@@ -228,6 +232,8 @@
     color: theme.$text-main;
     font-size: variable.$font-size-sm;
 
-    @include common.hover-bg(theme.$surface-highlight);
+    &:hover {
+      background-color: theme.$surface-highlight;
+    }
   }
 }

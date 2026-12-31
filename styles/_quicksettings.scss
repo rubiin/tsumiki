@@ -23,10 +23,12 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
 }
 
 @mixin setting-slider($min-length) {
-  @include common.slider($highlight-color: theme.$accent-blue,
+  @include common.slider(
+    $highlight-color: theme.$accent-blue,
     $knob: variable.$bar-widgets-quick_settings-sliders-knob,
     $min-length: $min-length,
-    $height: variable.$bar-widgets-quick_settings-sliders-height );
+    $height: variable.$bar-widgets-quick_settings-sliders-height
+  );
 
   @include common.slider-states(true);
 }
@@ -78,7 +80,11 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
           min-width: 30px;
           min-height: variable.$control-size-md;
           padding: 0;
-          @include common.surface(variable.$radius, theme.$background-alt, color.mix(theme.$surface-disabled, white, 90%));
+          @include common.surface(
+            variable.$radius,
+            theme.$background-alt,
+            color.mix(theme.$surface-disabled, white, 90%)
+          );
           font-weight: variable.$font-weight-semibold;
           transition:
             background-color variable.$duration-normal variable.$ease-standard,
@@ -108,8 +114,11 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
         font-size: 0.92rem;
         color: theme.$text-main;
 
-
-        @include common.surface(variable.$radius-3xl, color.adjust(theme.$surface-neutral, $alpha: -0.65), color.adjust(theme.$surface-neutral, $alpha: -0.65));
+        @include common.surface(
+          variable.$radius-3xl,
+          color.adjust(theme.$surface-neutral, $alpha: -0.65),
+          color.adjust(theme.$surface-neutral, $alpha: -0.65)
+        );
 
         padding: common.toEm(3) common.toEm(10);
         font-weight: variable.$font-weight-semibold;
@@ -216,7 +225,11 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
     #submenu {
       margin-top: 10px;
       min-height: 100px;
-      @include common.surface(variable.$radius, theme.$background-alt, color.adjust(theme.$surface-neutral, $alpha: -0.6));
+      @include common.surface(
+        variable.$radius,
+        theme.$background-alt,
+        color.adjust(theme.$surface-neutral, $alpha: -0.6)
+      );
       padding: common.toEm(10);
 
       .submenu-title-box {
@@ -289,7 +302,7 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
         &:active {
           background-color: theme.$text-main;
 
-          &>* {
+          & > * {
             color: theme.$background-main;
           }
         }
@@ -305,8 +318,11 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
     // Simple toggle tiles (hypridle, notification, dark mode, recorder, ...).
 
     #quicksettings-togglebutton {
-
-      @include common.surface($toggler-radius,theme.$background-main, color.adjust(theme.$surface-neutral, $alpha: -0.75));
+      @include common.surface(
+        $toggler-radius,
+        theme.$background-main,
+        color.adjust(theme.$surface-neutral, $alpha: -0.75)
+      );
       margin: common.toEm(2) 0;
       transition:
         background-color variable.$duration-normal variable.$ease-standard,
@@ -368,7 +384,6 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
 
       &.active,
       &.submenu-open {
-
         /* Edge fills must follow the rounder tile or hover/focus shows two
            curves at the corners. */
         .quicksettings-toggle-action {
@@ -527,10 +542,12 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
 }
 
 #nightlight-sub-menu {
-  @include common.slider($highlight-color: theme.$accent-blue,
+  @include common.slider(
+    $highlight-color: theme.$accent-blue,
     $knob: variable.$bar-widgets-quick_settings-sliders-knob,
     $min-length: 320px,
-    $height: variable.$bar-widgets-quick_settings-sliders-height );
+    $height: variable.$bar-widgets-quick_settings-sliders-height
+  );
 }
 
 #quicksettings-menu #app-list {
@@ -570,8 +587,12 @@ $qs-press-bg: color.adjust(theme.$surface-neutral, $alpha: -0.85);
   }
 
   #wifi-pw-card {
-    @include common.surface(variable.$radius-2xl, color.change(color.mix(theme.$accent-purple, theme.$background-main, 8%),
-        $alpha: 0.92), theme.$accent-purple,2px);
+    @include common.surface(
+      variable.$radius-2xl,
+      color.change(color.mix(theme.$accent-purple, theme.$background-main, 8%), $alpha: 0.92),
+      theme.$accent-purple,
+      2px
+    );
     min-width: 503px;
     padding: 0;
     box-shadow: none;

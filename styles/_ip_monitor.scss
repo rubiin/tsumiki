@@ -1,3 +1,4 @@
+@use "common";
 @use "theme";
 @use "variable";
 
@@ -84,7 +85,6 @@
   }
 
   .ip-monitor-last-updated {
-    color: theme.$text-muted;
-    font-size: variable.$font-size-sm;
+    @include common.muted-sm;
   }
 }

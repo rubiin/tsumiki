@@ -84,8 +84,12 @@
     min-height: 6px;
     margin: 6px;
 
-    @include common.surface(variable.$radius-large, transparent, rgba(theme.$background-dark, 0.55), 1.5px);
-
+    @include common.surface(
+      variable.$radius-large,
+      transparent,
+      rgba(theme.$background-dark, 0.55),
+      1.5px
+    );
 
     &:hover {
       background-color: rgba(theme.$background-dark, 0.25);

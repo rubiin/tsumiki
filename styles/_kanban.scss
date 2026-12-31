@@ -55,7 +55,9 @@
         background-color variable.$duration-fast variable.$ease-standard,
         color variable.$duration-fast variable.$ease-standard;
 
-      @include common.hover-bg(theme.$surface-highlight);
+      &:hover {
+        background-color: theme.$surface-highlight;
+      }
 
       &:active {
         background-color: theme.$text-main;

@@ -16,8 +16,7 @@
   }
 
   .subtitle-label {
-    font-size: variable.$font-size-sm;
-    color: theme.$text-muted;
+    @include common.muted-sm;
   }
 
   .status-card {
@@ -97,7 +96,6 @@
     }
 
     button {
-
       @include common.surface(variable.$radius-xs, theme.$background-main, theme.$surface-disabled);
       padding: 0 variable.$spacing-xs;
       margin: 2px;

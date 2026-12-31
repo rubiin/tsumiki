@@ -12,12 +12,18 @@
   }
 
   .ambient-preset-button {
-    @include common.surface(variable.$radius-xl, color.adjust(theme.$surface-neutral, $alpha: -0.25), color.adjust(theme.$surface-highlight, $alpha: -0.55));
+    @include common.surface(
+      variable.$radius-xl,
+      color.adjust(theme.$surface-neutral, $alpha: -0.25),
+      color.adjust(theme.$surface-highlight, $alpha: -0.55)
+    );
     min-height: 34px;
     padding: 0 12px;
     transition: background-color variable.$duration-fast variable.$ease-standard;
 
-    @include common.hover-bg(theme.$surface-highlight);
+    &:hover {
+      background-color: theme.$surface-highlight;
+    }
   }
 
   .ambient-preset-name {
@@ -31,7 +37,11 @@
   }
 
   .ambient-preset-list {
-    @include common.surface(variable.$radius-lg, theme.$background-alt, color.adjust(theme.$surface-highlight, $alpha: -0.35));
+    @include common.surface(
+      variable.$radius-lg,
+      theme.$background-alt,
+      color.adjust(theme.$surface-highlight, $alpha: -0.35)
+    );
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     padding: 4px;
   }
@@ -42,7 +52,9 @@
     font-size: variable.$font-size-base;
     padding: 6px 10px;
 
-    @include common.hover-bg(theme.$surface-highlight);
+    &:hover {
+      background-color: theme.$surface-highlight;
+    }
 
     &.active {
       background-color: color.adjust(theme.$accent-teal, $alpha: -0.25);
@@ -51,8 +63,7 @@
   }
 
   .ambient-preset-empty {
-    color: theme.$text-muted;
-    font-size: variable.$font-size-sm;
+    @include common.muted-sm;
     padding: 6px 10px;
   }
 
@@ -64,7 +75,9 @@
     padding: 0;
     transition: background-color variable.$duration-fast variable.$ease-standard;
 
-    @include common.hover-bg(theme.$surface-highlight);
+    &:hover {
+      background-color: theme.$surface-highlight;
+    }
 
     &.active {
       background-color: theme.$accent-teal;
@@ -100,7 +113,11 @@
   }
 
   #ambient-rename-entry {
-    @include common.surface(variable.$radius-xl, color.adjust(theme.$surface-neutral, $alpha: -0.25), color.adjust(theme.$surface-highlight, $alpha: -0.55));
+    @include common.surface(
+      variable.$radius-xl,
+      color.adjust(theme.$surface-neutral, $alpha: -0.25),
+      color.adjust(theme.$surface-highlight, $alpha: -0.55)
+    );
     color: theme.$text-main;
     font-size: variable.$font-size-base;
     min-height: 34px;
@@ -199,7 +216,9 @@
     padding: 2px 10px;
     transition: background-color variable.$duration-fast variable.$ease-standard;
 
-    @include common.hover-bg(theme.$surface-highlight);
+    &:hover {
+      background-color: theme.$surface-highlight;
+    }
 
     &.active {
       background-color: theme.$accent-teal;

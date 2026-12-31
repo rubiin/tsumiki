@@ -12,7 +12,11 @@
 // share this name, so any background here would dim the whole desktop.
 #cheatsheet-window {
   #cheatsheet-card {
-    @include common.surface(variable.$radius-xl, color.change(theme.$background-dark, $alpha: 0.96), color.mix(theme.$surface-disabled, transparent, 40%));
+    @include common.surface(
+      variable.$radius-xl,
+      color.change(theme.$background-dark, $alpha: 0.96),
+      color.mix(theme.$surface-disabled, transparent, 40%)
+    );
     padding: 12px 18px 16px;
   }
 
@@ -37,7 +41,9 @@
       border-radius: variable.$radius-xs;
       padding: 3px 6px;
 
-      @include common.hover-bg(theme.$surface-highlight);
+      &:hover {
+        background-color: theme.$surface-highlight;
+      }
 
       &:active {
         background-color: theme.$surface-neutral;
@@ -65,7 +71,11 @@
 
     #cheatsheet-entry {
       .cheatsheet-key {
-        @include common.surface(variable.$radius-2xs, theme.$surface-neutral, color.mix(theme.$surface-neutral, white, 22%));
+        @include common.surface(
+          variable.$radius-2xs,
+          theme.$surface-neutral,
+          color.mix(theme.$surface-neutral, white, 22%)
+        );
         color: theme.$text-main;
         font-family: "JetBrainsMono Nerd Font Mono", monospace;
         font-size: variable.$font-size-xs;
@@ -95,7 +105,11 @@
     margin-top: 12px;
 
     .cheatsheet-page-btn {
-      @include common.surface(variable.$radius-xs, color.mix(theme.$surface-disabled, transparent, 60%), color.mix(theme.$surface-disabled, transparent, 45%));
+      @include common.surface(
+        variable.$radius-xs,
+        color.mix(theme.$surface-disabled, transparent, 60%),
+        color.mix(theme.$surface-disabled, transparent, 45%)
+      );
       min-height: variable.$control-size-sm;
       min-width: 24px;
       padding: 1px 6px;
@@ -119,15 +133,13 @@
     }
 
     #cheatsheet-page-label {
-      color: theme.$text-muted;
-      font-size: variable.$font-size-sm;
+      @include common.muted-sm;
       min-width: 36px;
     }
   }
 
   #cheatsheet-empty {
-    color: theme.$text-muted;
-    font-size: variable.$font-size-sm;
+    @include common.muted-sm;
     padding: 12px 4px;
   }
 }

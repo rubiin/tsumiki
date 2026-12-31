@@ -120,7 +120,9 @@
   background-color: transparent;
   color: theme.$text-muted;
 
-  @include common.hover-bg(theme.$surface-highlight);
+  &:hover {
+    background-color: theme.$surface-highlight;
+  }
 
   &.active {
     background-color: theme.$accent-teal;
@@ -167,7 +169,9 @@
   color: theme.$text-main;
   padding: 6px 8px;
 
-  @include common.hover-bg(theme.$surface-highlight);
+  &:hover {
+    background-color: theme.$surface-highlight;
+  }
 
   &.busy {
     opacity: variable.$opacity-muted;
@@ -183,7 +187,9 @@
   border-radius: variable.$radius-md;
   padding: 0;
 
-  @include common.hover-bg(theme.$surface-highlight);
+  &:hover {
+    background-color: theme.$surface-highlight;
+  }
 
   &.busy {
     opacity: variable.$opacity-muted;

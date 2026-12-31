@@ -131,7 +131,9 @@
       background-color: theme.$background-alt;
       color: theme.$text-main;
 
-      @include common.hover-bg;
+      &:hover {
+        background-color: theme.$background-alt;
+      }
     }
 
     .dns-btn-icon {

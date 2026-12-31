@@ -58,13 +58,6 @@
   background-color: $bg;
 }
 
-/// Hover background helper.
-@mixin hover-bg($bg: theme.$background-alt) {
-  &:hover {
-    background-color: $bg;
-  }
-}
-
 /// Common hover transition for background/border changes.
 @mixin hover-transition($duration: 120ms, $timing: ease) {
   transition:

@@ -38,10 +38,12 @@
     min-width: 90px;
     padding: 4px 10px;
     @include common.surface(variable.$radius-large);
-    color: theme.$text-muted;
-    font-size: variable.$font-size-sm;
+    @include common.muted-sm;
     font-weight: variable.$font-weight-semibold;
-    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease;
 
     &:hover {
       background-color: theme.$background-alt;
@@ -93,7 +95,9 @@
     @include common.surface(variable.$radius-md);
     color: theme.$text-main;
     @include common.hover-transition;
-    @include common.hover-bg;
+    &:hover {
+      background-color: theme.$background-alt;
+    }
   }
 
   .markets-picker-item {
@@ -102,7 +106,9 @@
     @include common.surface(variable.$radius-md, transparent, transparent);
     color: theme.$text-main;
     @include common.hover-transition;
-    @include common.hover-bg;
+    &:hover {
+      background-color: theme.$background-alt;
+    }
 
     &.selected {
       border-color: color.adjust(theme.$accent-purple, $alpha: -0.4);
@@ -147,8 +153,7 @@
     }
 
     .markets-card-change {
-      color: theme.$text-muted;
-      font-size: variable.$font-size-sm;
+      @include common.muted-sm;
       font-weight: variable.$font-weight-semibold;
       @extend %trend-colors;
     }
@@ -172,7 +177,9 @@
   @include common.surface(variable.$radius-md);
   color: theme.$text-main;
   @include common.hover-transition;
-  @include common.hover-bg;
+  &:hover {
+    background-color: theme.$background-alt;
+  }
 }
 
 .markets-pill {

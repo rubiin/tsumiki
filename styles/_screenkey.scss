@@ -27,7 +27,11 @@
 #screenkey-card {
   padding: 12px 18px;
   margin: variable.$modules-screenkey-margin_size * 1px;
-  @include common.surface(variable.$radius-2xl, rgba(30, 35, 38, variable.$modules-screenkey-overlay_opacity * 0.0085), rgba(theme.$accent-blue, 0.18));
+  @include common.surface(
+    variable.$radius-2xl,
+    rgba(30, 35, 38, variable.$modules-screenkey-overlay_opacity * 0.0085),
+    rgba(theme.$accent-blue, 0.18)
+  );
 }
 
 #screenkey-history {

@@ -96,7 +96,11 @@
 
 /* right-click monitor menu on a card */
 .wallpaper-monitor-menu {
-  @include common.surface(variable.$radius-lg, theme.$background-dark, variable.$popover-border-color);
+  @include common.surface(
+    variable.$radius-lg,
+    theme.$background-dark,
+    variable.$popover-border-color
+  );
   padding: 4px;
 
   menuitem {

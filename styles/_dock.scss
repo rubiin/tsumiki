@@ -127,7 +127,6 @@
   }
 
   #dock-preview-title {
-    color: theme.$text-muted;
-    font-size: variable.$font-size-sm;
+    @include common.muted-sm;
   }
 }

@@ -58,8 +58,12 @@
   }
 
   #polkit-password-field {
-
-    @include common.surface(variable.$radius-3xl, theme.$background-dark, theme.$accent-green,1.5px);
+    @include common.surface(
+      variable.$radius-3xl,
+      theme.$background-dark,
+      theme.$accent-green,
+      1.5px
+    );
     min-height: 50px;
     padding: 2px 6px 2px 14px;
 

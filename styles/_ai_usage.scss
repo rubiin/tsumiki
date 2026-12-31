@@ -33,11 +33,11 @@
   padding: 0 6px;
   @include common.surface(variable.$radius-md, theme.$background-alt, theme.$surface-disabled);
   color: theme.$text-muted;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+  @include common.hover-transition;
 
-  @include common.hover-bg(theme.$surface-highlight);
+  &:hover {
+    background-color: theme.$surface-highlight;
+  }
 
   &.selected {
     background-color: color.adjust(theme.$accent-blue, $alpha: -0.84);
