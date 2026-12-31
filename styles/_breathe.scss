@@ -38,8 +38,7 @@
   }
 
   .info-label {
-    font-size: variable.$font-size-base;
-    color: theme.$text-muted;
+    @include common.muted-text(theme.$text-muted, variable.$font-size-base);
   }
 
   .section-label {
@@ -84,8 +83,7 @@
   }
 
   .exercise-desc {
-    font-size: variable.$font-size-sm;
-    color: theme.$text-disabled;
+    @include common.disabled-sm;
   }
 
   .dur-spin {
@@ -153,7 +151,6 @@
   }
 
   .hint-label {
-    font-size: variable.$font-size-sm;
-    color: theme.$text-disabled;
+    @include common.disabled-sm;
   }
 }

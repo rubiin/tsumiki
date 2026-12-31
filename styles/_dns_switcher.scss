@@ -109,8 +109,7 @@
       }
 
       .dns-provider-ip {
-        font-size: variable.$font-size-sm;
-        color: theme.$text-disabled;
+        @include common.disabled-sm;
       }
     }
   }
@@ -132,9 +131,7 @@
       background-color: theme.$background-alt;
       color: theme.$text-main;
 
-      &:hover {
-        background-color: theme.$background-alt;
-      }
+      @include common.hover-bg;
     }
 
     .dns-btn-icon {

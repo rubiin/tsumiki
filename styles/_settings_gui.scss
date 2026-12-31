@@ -1,4 +1,5 @@
 @use "theme";
+@use "common";
 @use "variable";
 
 #settings-window {
@@ -21,9 +22,7 @@
       background-color variable.$duration-fast variable.$ease-standard,
       color variable.$duration-fast variable.$ease-standard;
 
-    &:hover {
-      background-color: theme.$surface-highlight;
-    }
+    @include common.hover-bg(theme.$surface-highlight);
 
     &:checked {
       background-color: theme.$surface-disabled;
@@ -111,9 +110,7 @@ grid {
     background-color variable.$duration-fast variable.$ease-standard,
     color variable.$duration-fast variable.$ease-standard;
 
-  &:hover {
-    background-color: theme.$surface-highlight;
-  }
+  @include common.hover-bg(theme.$surface-highlight);
 }
 
 #settings-save-btn,
@@ -184,9 +181,7 @@ spinbutton {
       background-color variable.$duration-fast variable.$ease-standard,
       color variable.$duration-fast variable.$ease-standard;
 
-    &:hover {
-      background-color: theme.$surface-highlight;
-    }
+    @include common.hover-bg(theme.$surface-highlight);
   }
 }
 
@@ -205,9 +200,7 @@ combobox {
     background-color: transparent;
   }
 
-  &:hover {
-    background-color: theme.$surface-highlight;
-  }
+  @include common.hover-bg(theme.$surface-highlight);
 }
 
 entry {

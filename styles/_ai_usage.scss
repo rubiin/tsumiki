@@ -1,4 +1,5 @@
 @use "sass:color";
+@use "common";
 @use "theme";
 @use "variable";
 
@@ -38,9 +39,7 @@
     background-color 120ms ease,
     border-color 120ms ease;
 
-  &:hover {
-    background-color: theme.$surface-highlight;
-  }
+  @include common.hover-bg(theme.$surface-highlight);
 
   &.selected {
     background-color: color.adjust(theme.$accent-blue, $alpha: -0.84);
@@ -49,8 +48,7 @@
 }
 
 .ai-usage-metric-label {
-  color: theme.$text-disabled;
-  font-size: variable.$font-size-sm;
+  @include common.disabled-sm;
 }
 
 .ai-usage-metric-value {
@@ -67,8 +65,7 @@
 }
 
 .ai-usage-provider-title {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include common.muted-sm;
   font-weight: variable.$font-weight-bold;
 }
 
@@ -98,8 +95,7 @@
 }
 
 .ai-usage-entry-name {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include common.muted-sm;
 }
 
 .ai-usage-entry-value {
@@ -109,23 +105,19 @@
 }
 
 .ai-usage-entry-suffix {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-base;
+  @include common.muted-text(theme.$text-muted, variable.$font-size-base);
 }
 
 .ai-usage-detail {
-  color: theme.$text-disabled;
-  font-size: variable.$font-size-sm;
+  @include common.disabled-sm;
 }
 
 .ai-usage-reset {
-  color: theme.$text-disabled;
-  font-size: variable.$font-size-sm;
+  @include common.disabled-sm;
 }
 
 .ai-usage-message {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-base;
+  @include common.muted-text(theme.$text-muted, variable.$font-size-base);
 }
 
 #ai-usage-progress {

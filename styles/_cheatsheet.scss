@@ -1,4 +1,5 @@
 @use "sass:color";
+@use "common";
 @use "theme";
 @use "variable";
 
@@ -38,9 +39,7 @@
       border-radius: variable.$radius-xs;
       padding: 3px 6px;
 
-      &:hover {
-        background-color: theme.$surface-highlight;
-      }
+      @include common.hover-bg(theme.$surface-highlight);
 
       &:active {
         background-color: theme.$surface-neutral;

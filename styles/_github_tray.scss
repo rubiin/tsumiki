@@ -87,8 +87,7 @@
 }
 
 .github-tray-chip-icon {
-  color: theme.$text-disabled;
-  font-size: variable.$font-size-sm;
+  @include common.disabled-sm;
 }
 
 .github-tray-chip-value {
@@ -99,8 +98,7 @@
 
 /* Section headings */
 .github-tray-section-label {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include common.muted-sm;
   font-weight: variable.$font-weight-bold;
   letter-spacing: 1px;
 }
@@ -122,9 +120,7 @@
   background-color: transparent;
   color: theme.$text-muted;
 
-  &:hover {
-    background-color: theme.$surface-highlight;
-  }
+  @include common.hover-bg(theme.$surface-highlight);
 
   &.active {
     background-color: theme.$accent-teal;
@@ -132,8 +128,7 @@
 }
 
 #github-tray-tabs .github-tray-tab-icon {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include common.muted-sm;
 }
 
 #github-tray-tabs .github-tray-tab-label {
@@ -172,9 +167,7 @@
   color: theme.$text-main;
   padding: 6px 8px;
 
-  &:hover {
-    background-color: theme.$surface-highlight;
-  }
+  @include common.hover-bg(theme.$surface-highlight);
 
   &.busy {
     opacity: variable.$opacity-muted;
@@ -190,9 +183,7 @@
   border-radius: variable.$radius-md;
   padding: 0;
 
-  &:hover {
-    background-color: theme.$surface-highlight;
-  }
+  @include common.hover-bg(theme.$surface-highlight);
 
   &.busy {
     opacity: variable.$opacity-muted;
@@ -216,8 +207,7 @@
 
 .github-tray-notification-repo,
 .github-tray-notification-meta {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include common.muted-sm;
 }
 
 /* Repo cards */
@@ -247,8 +237,7 @@
 }
 
 .github-tray-repo-description {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include common.muted-sm;
 }
 
 /* Metrics */
@@ -260,13 +249,11 @@
   border: 1px solid transparent;
 
   .github-tray-metric-icon {
-    color: theme.$text-disabled;
-    font-size: variable.$font-size-sm;
+    @include common.disabled-sm;
   }
 
   .github-tray-metric-value {
-    color: theme.$text-muted;
-    font-size: variable.$font-size-sm;
+    @include common.muted-sm;
     font-weight: variable.$font-weight-semibold;
   }
 
@@ -337,14 +324,12 @@
 }
 
 .github-tray-empty-title {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-base;
+  @include common.muted-text(theme.$text-muted, variable.$font-size-base);
   font-weight: variable.$font-weight-bold;
 }
 
 .github-tray-empty-subtitle {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include common.muted-sm;
 }
 
 .github-tray-skeleton {
@@ -357,8 +342,7 @@
 }
 
 .github-tray-sort-label {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include common.muted-sm;
 }
 
 /* Pager */
@@ -367,8 +351,7 @@
 }
 
 .github-tray-pager-label {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include common.muted-sm;
 }
 
 /* Error card */
@@ -388,8 +371,7 @@
 }
 
 .github-tray-error-message {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include common.muted-sm;
 }
 
 /* Detail views */
@@ -400,13 +382,11 @@
 }
 
 .github-tray-detail-subtitle {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include common.muted-sm;
 }
 
 .github-tray-detail-number {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-base;
+  @include common.muted-text(theme.$text-muted, variable.$font-size-base);
   font-weight: variable.$font-weight-bold;
 }
 
@@ -442,8 +422,7 @@
 }
 
 .github-tray-detail-meta {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include common.muted-sm;
 }
 
 .github-tray-detail-card {

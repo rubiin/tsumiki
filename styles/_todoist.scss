@@ -1,4 +1,5 @@
 @use "sass:color";
+@use "common";
 @use "theme";
 @use "variable";
 
@@ -99,9 +100,7 @@
       background-color variable.$duration-fast variable.$ease-standard,
       color variable.$duration-fast variable.$ease-standard;
 
-    &:hover {
-      background-color: theme.$surface-highlight;
-    }
+    @include common.hover-bg(theme.$surface-highlight);
 
     &.active {
       background-color: theme.$accent-blue;
@@ -237,8 +236,6 @@
     color: theme.$text-main;
     font-size: variable.$font-size-sm;
 
-    &:hover {
-      background-color: theme.$surface-highlight;
-    }
+    @include common.hover-bg(theme.$surface-highlight);
   }
 }

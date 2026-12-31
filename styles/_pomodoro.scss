@@ -1,4 +1,5 @@
 @use "sass:color";
+@use "common";
 @use "theme";
 @use "variable";
 
@@ -7,8 +8,7 @@
     padding: 16px;
 
     #pomodoro-session {
-      color: theme.$text-muted;
-      font-size: variable.$font-size-base;
+      @include common.muted-text(theme.$text-muted, variable.$font-size-base);
       margin-bottom: 8px;
     }
 

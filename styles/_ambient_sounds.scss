@@ -19,9 +19,7 @@
     padding: 0 12px;
     transition: background-color variable.$duration-fast variable.$ease-standard;
 
-    &:hover {
-      background-color: theme.$surface-highlight;
-    }
+    @include common.hover-bg(theme.$surface-highlight);
   }
 
   .ambient-preset-name {
@@ -48,9 +46,7 @@
     font-size: variable.$font-size-base;
     padding: 6px 10px;
 
-    &:hover {
-      background-color: theme.$surface-highlight;
-    }
+    @include common.hover-bg(theme.$surface-highlight);
 
     &.active {
       background-color: color.adjust(theme.$accent-teal, $alpha: -0.25);
@@ -72,9 +68,7 @@
     padding: 0;
     transition: background-color variable.$duration-fast variable.$ease-standard;
 
-    &:hover {
-      background-color: theme.$surface-highlight;
-    }
+    @include common.hover-bg(theme.$surface-highlight);
 
     &.active {
       background-color: theme.$accent-teal;
@@ -170,8 +164,7 @@
   }
 
   .ambient-tile-title {
-    color: theme.$text-muted;
-    font-size: variable.$font-size-base;
+    @include common.muted-text(theme.$text-muted, variable.$font-size-base);
   }
 
   .ambient-tile.active .ambient-tile-icon,
@@ -212,9 +205,7 @@
     padding: 2px 10px;
     transition: background-color variable.$duration-fast variable.$ease-standard;
 
-    &:hover {
-      background-color: theme.$surface-highlight;
-    }
+    @include common.hover-bg(theme.$surface-highlight);
 
     &.active {
       background-color: theme.$accent-teal;

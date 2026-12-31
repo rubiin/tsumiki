@@ -1,4 +1,5 @@
 @use "sass:color";
+@use "common";
 @use "theme";
 @use "variable";
 
@@ -118,8 +119,7 @@
 
   // ── Footer ───────────────────────────────────────────────
   #polkit-hint {
-    color: theme.$text-muted;
-    font-size: variable.$font-size-base;
+    @include common.muted-text(theme.$text-muted, variable.$font-size-base);
     font-weight: variable.$font-weight-regular;
     margin-top: 4px;
   }

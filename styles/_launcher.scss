@@ -112,8 +112,7 @@ $search-bg-focus: color.mix(theme.$surface-disabled, theme.$background-alt, 80%)
 }
 
 .launcher-item-subtitle {
-  font-size: variable.$font-size-base;
-  color: theme.$text-muted;
+  @include common.muted-text(theme.$text-muted, variable.$font-size-base);
 }
 
 // Port rows mirror a port table: monospaced so the port, protocol and
@@ -220,8 +219,7 @@ $search-bg-focus: color.mix(theme.$surface-disabled, theme.$background-alt, 80%)
 
     .launcher-footer-hint {
       font-family: "JetBrainsMono Nerd Font", monospace;
-      font-size: variable.$font-size-sm;
-      color: theme.$text-disabled;
+      @include common.disabled-sm;
       transition: color variable.$duration-fast variable.$ease-standard;
 
       &:hover {

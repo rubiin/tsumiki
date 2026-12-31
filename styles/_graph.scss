@@ -53,8 +53,7 @@
 }
 
 .network-usage-subtitle {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include common.muted-sm;
 }
 
 .network-usage-live {

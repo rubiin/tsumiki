@@ -35,8 +35,7 @@
     }
 
     .warp-mode-text {
-      font-size: variable.$font-size-base;
-      color: theme.$text-muted;
+      @include common.muted-text(theme.$text-muted, variable.$font-size-base);
     }
   }
 

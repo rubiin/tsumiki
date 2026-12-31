@@ -71,10 +71,20 @@
     border-color $duration $timing;
 }
 
+/// Muted/secondary small text.
+@mixin muted-text($color: theme.$text-muted, $size: variable.$font-size-sm) {
+  color: $color;
+  font-size: $size;
+}
+
 /// Muted small text.
 @mixin muted-sm {
-  color: theme.$text-muted;
-  font-size: variable.$font-size-sm;
+  @include muted-text;
+}
+
+/// Disabled small text.
+@mixin disabled-sm {
+  @include muted-text(theme.$text-disabled, variable.$font-size-sm);
 }
 
 /// Adds a red debug border for troubleshooting layout issues

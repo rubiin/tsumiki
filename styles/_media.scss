@@ -1,4 +1,5 @@
 @use "sass:color";
+@use "common";
 @use "theme";
 @use "variable";
 
@@ -187,8 +188,7 @@
 
       #player-time {
         font-weight: variable.$font-weight-regular;
-        font-size: variable.$font-size-base;
-        color: theme.$text-muted;
+        @include common.muted-text(theme.$text-muted, variable.$font-size-base);
         margin-top: 3px;
       }
     }
