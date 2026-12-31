@@ -17,7 +17,8 @@
   min-width: 480px;
   min-height: 560px;
   padding: 8px;
-  @include common.surface(variable.$radius-xl, theme.$background-dark);
+  @include common.surface(variable.$radius-xl, transparent);
+  border: none;
 
   #markets-header {
     min-height: 32px;
