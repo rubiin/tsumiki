@@ -213,10 +213,11 @@ class MarketsMenu(PopoverContentMixin, Box):
         tabs = Box(name="markets-tabs", orientation="h", spacing=6)
         self.coins_tab_button = Button(
             label=_("widget.markets.coins_tab"),
-            style_classes=["markets-tab", "active"],
+            style_classes=["markets-tab"],
         )
         self.currency_tab_button = Button(
-            label=_("widget.markets.currency_tab"), style_classes=["markets-tab"]
+            label=_("widget.markets.currency_tab"),
+            style_classes=["markets-tab", "active"],
         )
         self.coins_tab_button.connect("clicked", lambda *_: self._set_tab("coins"))
         self.currency_tab_button.connect(
@@ -230,7 +231,7 @@ class MarketsMenu(PopoverContentMixin, Box):
         self.stack = Stack(name="markets-stack", h_expand=True, v_expand=True)
         self.stack.add_named(self._build_coins_tab(), "coins")
         self.stack.add_named(self._build_currency_tab(), "currency")
-        self.stack.set_visible_child_name("coins")
+        self.stack.set_visible_child_name("currency")
         self.add(self.stack)
 
     def _build_coins_tab(self) -> Overlay:
