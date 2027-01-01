@@ -1,0 +1,63 @@
+@use "sass:color";
+@use "../theme";
+@use "../common";
+@use "../variable";
+
+/* OSD widget*/
+
+#osd-container {
+  background-color: theme.$general-shadow-color;
+  // Inner margin, not a layer-shell one: it already widens the window.
+  padding: variable.$modules-osd-padding_y variable.$modules-osd-padding_x;
+  margin: 0 variable.$modules-osd-margin_x variable.$modules-osd-margin_y 0;
+  opacity: variable.$modules-osd-opacity * 0.01;
+
+  @include common.widget-shell(
+    variable.$modules-osd-border-radius,
+    variable.$modules-osd-border-enabled,
+    variable.$modules-osd-border-width
+  );
+
+  @include common.module-shadow(
+    variable.$modules-osd-shadow-enabled,
+    variable.$modules-osd-shadow-offset,
+    variable.$modules-osd-shadow-blur,
+    variable.$modules-osd-shadow-spread,
+    variable.$modules-osd-shadow-opacity
+  );
+
+  @include common.widget_style(variable.$modules-osd-widget_style);
+
+  #osd-level {
+    font-weight: variable.$font-weight-semibold;
+    min-width: 35px;
+    padding-left: common.toEm(5);
+    color: theme.$text-main;
+  }
+
+  @include common.slider-states;
+
+  @include common.slider(
+    $knob: variable.$modules-osd-sliders-knob,
+    $min-length: 150px,
+    $height: variable.$modules-osd-sliders-height
+  );
+}
+
+#osd-container.vertical {
+  padding: common.toEm(20) common.toEm(12);
+}
+
+// Structural presets from modules.osd.style; styling...widget_style stays the
+// skin knob. Declared after .vertical so their padding wins the specificity tie.
+#osd-container.bar {
+  padding-top: common.toEm(6);
+  padding-bottom: common.toEm(6);
+}
+
+#osd-container.minimal {
+  background-color: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}

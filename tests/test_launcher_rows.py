@@ -250,7 +250,10 @@ class SelectableRowTest(unittest.TestCase):
 
     def test_port_rows_keep_application_list_vertical_metrics(self):
         styles = (
-            Path(__file__).resolve().parent.parent / "styles" / "_launcher.scss"
+            Path(__file__).resolve().parent.parent
+            / "styles"
+            / "widgets"
+            / "_launcher.scss"
         ).read_text(encoding="utf-8")
 
         port_block = styles.split(".launcher-list-item.launcher-port-row {", 1)[

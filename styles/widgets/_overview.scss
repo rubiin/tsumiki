@@ -1,0 +1,53 @@
+@use "sass:color";
+@use "../theme";
+@use "../common";
+@use "../variable";
+
+// The panel button is styled by the generated widget shell in
+// common/_widgets.scss, which already emits #overview_button from the
+// $bar-widgets-overview-* variables. Only the popup lives here: OverViewOverlay
+// is its own layer-shell window named "overview", so #overview-menu is not a
+// descendant of #overview_button and must be selected through the window.
+#overview {
+  #overview-menu {
+    padding: 5px;
+
+    #overview-client-box,
+    #overview-workspace-bg {
+      border-radius: variable.$radius;
+      transition: background-color 0.1s ease;
+    }
+
+    #overview-client-box {
+      background-color: color.mix(theme.$surface-disabled, transparent, 40%);
+
+      #overview-icon {
+        margin: common.toEm(5);
+        background-color: theme.$general-shadow-color;
+        border-color: theme.$surface-disabled;
+        border-radius: variable.$radius-3xl;
+        border-width: 2px;
+        border-style: solid;
+        padding: common.toEm(5);
+      }
+
+      &:hover {
+        background-color: color.mix(theme.$surface-disabled, transparent, 70%);
+      }
+
+      &:active {
+        background-color: color.mix(theme.$surface-disabled, transparent, 100%);
+      }
+    }
+
+    #overview-workspace-bg {
+      background-color: color.mix(theme.$surface-disabled, transparent, 40%);
+
+      #overview-add-label {
+        font-size: 2rem;
+        font-weight: variable.$font-weight-regular;
+        color: theme.$text-muted;
+      }
+    }
+  }
+}

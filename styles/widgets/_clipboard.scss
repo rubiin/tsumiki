@@ -1,0 +1,68 @@
+@use "sass:color";
+@use "../theme";
+@use "../common";
+@use "../variable";
+
+#clipboard {
+  @keyframes loadSlot {
+    0% {
+      opacity: 0;
+    }
+
+    100% {
+      opacity: 1;
+    }
+  }
+
+  &-menu {
+    #search-entry {
+      @extend %entry-default;
+      margin-top: 5px;
+    }
+
+    #close-button,
+    #clear-button,
+    #sync-button {
+      margin: 2px 0;
+      padding: 2px 8px;
+      border-radius: variable.$radius-large;
+
+      @include common.destructive-button-state("#close-label, #clear-label");
+    }
+
+    #close-label,
+    #clear-label {
+      color: theme.$accent-red;
+      font-size: variable.$font-size-base;
+    }
+
+    #scrolled-window {
+      border-radius: variable.$radius-xl;
+      min-height: 300px;
+    }
+
+    #slot-button {
+      border-radius: variable.$radius-lg;
+      padding: variable.$spacing-sm;
+      transition: padding 0.1s ease;
+      animation: loadSlot 0.5s ease;
+
+      &:active {
+        background-color: theme.$background-main;
+      }
+
+      &:hover,
+      &:focus,
+      &:selected,
+      &.selected {
+        background-color: theme.$accent-purple;
+        color: theme.$general-shadow-color;
+      }
+    }
+
+    #clip-label {
+      font-weight: variable.$font-weight-bold;
+      font-size: variable.$font-size-base;
+    }
+  }
+}

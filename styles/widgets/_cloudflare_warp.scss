@@ -1,0 +1,55 @@
+@use "../theme";
+@use "../common";
+@use "../variable";
+
+#cloudflare_warp {
+  @include common.widget-shell(
+    variable.$bar-widgets-cloudflare_warp-border-radius,
+    variable.$bar-widgets-cloudflare_warp-border-enabled,
+    variable.$bar-widgets-cloudflare_warp-border-width
+  );
+}
+
+#cloudflare-warp-popover {
+  min-width: 220px;
+  padding: 16px;
+  border-radius: variable.$radius-2xl;
+
+  #warp-status-box {
+    .warp-status-icon {
+      font-size: 32px;
+    }
+
+    .warp-connected {
+      color: theme.$accent-green;
+    }
+
+    .warp-disconnected {
+      color: theme.$text-disabled;
+    }
+
+    #warp-status-label {
+      font-size: variable.$font-size-2xl;
+      font-weight: variable.$font-weight-bold;
+      color: theme.$text-main;
+    }
+
+    .warp-mode-text {
+      @include common.muted-text(theme.$text-muted, variable.$font-size-base);
+    }
+  }
+
+  #warp-toggle-btn {
+    min-height: 36px;
+    padding: 0 24px;
+    border-radius: variable.$radius-4xl;
+    background-color: theme.$accent-blue;
+    color: theme.$background-dark;
+    font-weight: variable.$font-weight-bold;
+    font-size: variable.$font-size-lg;
+
+    &:hover {
+      background-color: theme.$accent-lavender;
+    }
+  }
+}

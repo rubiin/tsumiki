@@ -1,0 +1,239 @@
+@use "sass:color";
+@use "../common";
+@use "../theme";
+@use "../variable";
+
+#todoist-menu {
+  padding: 4px;
+
+  #todoist-header {
+    margin-bottom: 2px;
+  }
+
+  #todoist-title {
+    font-size: variable.$font-size-lg;
+    font-weight: variable.$font-weight-bold;
+    color: theme.$text-main;
+  }
+
+  #todoist-details {
+    @include common.muted-sm;
+  }
+
+  #todoist-target {
+    @include common.surface(
+      variable.$radius-xl,
+      rgba(theme.$accent-blue, 0.12),
+      rgba(theme.$accent-blue, 0.35)
+    );
+    padding: 2px 8px;
+    min-height: 28px;
+  }
+
+  #todoist-target-icon {
+    color: theme.$accent-blue;
+    font-size: variable.$font-size-lg;
+  }
+
+  #todoist-target-text {
+    color: theme.$accent-blue;
+    font-size: variable.$font-size-sm;
+  }
+
+  #todoist-target-close {
+    min-width: 22px;
+    min-height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 11px;
+    background-color: transparent;
+    box-shadow: none;
+    color: theme.$accent-blue;
+
+    &:hover {
+      background-color: theme.$surface-neutral;
+    }
+  }
+
+  #todoist-entry {
+    @include common.surface(variable.$radius-md, theme.$surface-disabled, transparent);
+    padding: 8px 12px;
+    min-height: 24px;
+    color: theme.$text-main;
+
+    &:focus {
+      border-color: theme.$accent-blue;
+    }
+  }
+
+  #todoist-add {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: variable.$radius-md;
+    background-color: rgba(theme.$accent-blue, 0.2);
+    box-shadow: none;
+    color: theme.$accent-blue;
+    font-size: variable.$font-size-4xl;
+    transition:
+      background-color variable.$duration-fast variable.$ease-standard,
+      color variable.$duration-fast variable.$ease-standard;
+
+    &:hover {
+      background-color: theme.$accent-blue;
+      color: theme.$background-dark;
+    }
+  }
+
+  #todoist-chip {
+    min-height: 28px;
+    padding: 0 variable.$spacing-xs;
+    @include common.surface(variable.$radius-md, theme.$surface-neutral, theme.$surface-highlight);
+    box-shadow: none;
+    color: theme.$text-main;
+    font-size: variable.$font-size-sm;
+    transition:
+      background-color variable.$duration-fast variable.$ease-standard,
+      color variable.$duration-fast variable.$ease-standard;
+
+    &:hover {
+      background-color: theme.$surface-highlight;
+    }
+
+    &.active {
+      background-color: theme.$accent-blue;
+      border-color: theme.$accent-blue;
+      color: theme.$background-dark;
+      font-weight: variable.$font-weight-bold;
+    }
+  }
+
+  #todoist-scroll {
+    border: none;
+    background-color: transparent;
+  }
+
+  #todoist-rows {
+    padding-right: 2px;
+  }
+
+  #todoist-row {
+    background-color: transparent;
+  }
+
+  #todoist-card {
+    background-color: theme.$surface-disabled;
+    border-radius: variable.$radius-sm;
+    padding: 4px 6px;
+    min-height: 36px;
+    transition: background-color variable.$duration-fast variable.$ease-standard;
+
+    &.hovered {
+      background-color: theme.$surface-highlight;
+    }
+
+    &.dragging {
+      opacity: variable.$opacity-faint;
+      border: 1px solid theme.$accent-blue;
+    }
+
+    &.drop-child {
+      background-color: rgba(theme.$accent-blue, 0.2);
+    }
+
+    &.drop-before {
+      box-shadow: inset 0 2px 0 0 theme.$accent-blue;
+    }
+
+    &.drop-after {
+      box-shadow: inset 0 -2px 0 0 theme.$accent-blue;
+    }
+  }
+
+  #todoist-text {
+    color: theme.$text-main;
+    font-size: variable.$font-size-base;
+
+    &.completed {
+      color: theme.$text-muted;
+      text-decoration-line: line-through;
+      text-decoration-color: theme.$text-muted;
+    }
+  }
+
+  #todoist-handle {
+    min-width: 20px;
+    min-height: variable.$control-size-sm;
+    border-radius: variable.$radius-lg;
+
+    &:hover {
+      background-color: theme.$surface-neutral;
+    }
+  }
+
+  #todoist-handle-icon {
+    color: theme.$text-muted;
+    font-size: variable.$font-size-2xl;
+  }
+
+  #todoist-toggle,
+  #todoist-edit,
+  #todoist-subtask,
+  #todoist-delete {
+    min-width: 26px;
+    min-height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 13px;
+    background-color: transparent;
+    box-shadow: none;
+    color: theme.$text-muted;
+    font-size: variable.$font-size-2xl;
+    transition:
+      background-color variable.$duration-fast variable.$ease-standard,
+      color variable.$duration-fast variable.$ease-standard;
+
+    &:hover {
+      color: theme.$text-main;
+    }
+  }
+
+  #todoist-toggle {
+    font-size: variable.$font-size-3xl;
+    color: theme.$text-muted;
+
+    .completed {
+      color: theme.$accent-blue;
+    }
+  }
+
+  #todoist-edit:hover,
+  #todoist-subtask:hover {
+    background-color: rgba(theme.$accent-blue, 0.2);
+    color: theme.$accent-blue;
+  }
+
+  #todoist-delete:hover {
+    background-color: rgba(theme.$accent-red, 0.2);
+    color: theme.$accent-red;
+  }
+
+  #todoist-empty {
+    @include common.muted-sm;
+    padding: 20px 0;
+  }
+
+  #todoist-clear {
+    min-height: variable.$control-size-md;
+    padding: 0 10px;
+    @include common.surface(variable.$radius-md, transparent, theme.$surface-highlight);
+    box-shadow: none;
+    color: theme.$text-main;
+    font-size: variable.$font-size-sm;
+
+    &:hover {
+      background-color: theme.$surface-highlight;
+    }
+  }
+}

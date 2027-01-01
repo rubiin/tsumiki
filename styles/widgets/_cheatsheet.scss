@@ -1,0 +1,145 @@
+@use "sass:color";
+@use "../common";
+@use "../theme";
+@use "../variable";
+
+// The panel button keeps its generated shell (border + icon) from
+// common/_widgets.scss; only the overlay lives here. CheatSheetWindow is its
+// own layer-shell window named "cheatsheet-window", so it is not a descendant
+// of #cheatsheet.
+
+// The overlay paints no scrim: the window, its padding and the revealer all
+// share this name, so any background here would dim the whole desktop.
+#cheatsheet-window {
+  #cheatsheet-card {
+    @include common.surface(
+      variable.$radius-xl,
+      color.change(theme.$background-dark, $alpha: 0.96),
+      color.mix(theme.$surface-disabled, transparent, 40%)
+    );
+    padding: 12px 18px 16px;
+  }
+
+  #cheatsheet-header {
+    border-bottom: 1px solid color.mix(theme.$surface-disabled, transparent, 55%);
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+
+    #cheatsheet-title {
+      color: theme.$accent-yellow;
+      font-size: variable.$font-size-lg;
+      font-weight: variable.$font-weight-bold;
+    }
+
+    #cheatsheet-title-icon {
+      color: theme.$accent-yellow;
+      font-size: variable.$font-size-lg;
+    }
+
+    .cheatsheet-action {
+      background-color: transparent;
+      border-radius: variable.$radius-xs;
+      padding: 3px 6px;
+
+      &:hover {
+        background-color: theme.$surface-highlight;
+      }
+
+      &:active {
+        background-color: theme.$surface-neutral;
+      }
+
+      label {
+        color: theme.$text-muted;
+        font-size: variable.$font-size-md;
+        transition: color variable.$duration-fast variable.$ease-standard;
+      }
+
+      &:hover label {
+        color: theme.$accent-yellow;
+      }
+    }
+  }
+
+  #cheatsheet-section {
+    #cheatsheet-section-title {
+      color: theme.$accent-yellow;
+      font-size: variable.$font-size-sm;
+      font-weight: variable.$font-weight-bold;
+      margin-bottom: variable.$spacing-xs;
+    }
+
+    #cheatsheet-entry {
+      .cheatsheet-key {
+        @include common.surface(
+          variable.$radius-2xs,
+          theme.$surface-neutral,
+          color.mix(theme.$surface-neutral, white, 22%)
+        );
+        color: theme.$text-main;
+        font-family: "JetBrainsMono Nerd Font Mono", monospace;
+        font-size: variable.$font-size-xs;
+        padding: 1px 5px;
+
+        &.accent {
+          background-color: theme.$accent-yellow;
+          border-color: color.mix(theme.$accent-yellow, black, 20%);
+          color: theme.$background-dark;
+          font-weight: variable.$font-weight-bold;
+        }
+      }
+
+      #cheatsheet-description {
+        color: theme.$text-secondary;
+        font-family: "JetBrainsMono Nerd Font Mono", monospace;
+        font-size: variable.$font-size-xs;
+      }
+    }
+  }
+
+  #cheatsheet-stack {
+    margin: 0;
+  }
+
+  #cheatsheet-pagination {
+    margin-top: 12px;
+
+    .cheatsheet-page-btn {
+      @include common.surface(
+        variable.$radius-xs,
+        color.mix(theme.$surface-disabled, transparent, 60%),
+        color.mix(theme.$surface-disabled, transparent, 45%)
+      );
+      min-height: variable.$control-size-sm;
+      min-width: 24px;
+      padding: 1px 6px;
+
+      &:hover:not(.disabled) {
+        background-color: theme.$surface-highlight;
+      }
+
+      &:active:not(.disabled) {
+        background-color: theme.$surface-neutral;
+      }
+
+      &.disabled {
+        opacity: variable.$opacity-disabled;
+      }
+
+      label {
+        color: theme.$text-main;
+        font-size: variable.$font-size-sm;
+      }
+    }
+
+    #cheatsheet-page-label {
+      @include common.muted-sm;
+      min-width: 36px;
+    }
+  }
+
+  #cheatsheet-empty {
+    @include common.muted-sm;
+    padding: 12px 4px;
+  }
+}

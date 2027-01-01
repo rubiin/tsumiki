@@ -105,7 +105,7 @@ Architecture notes worth knowing before editing:
 | Add new module    | See §11                                              |
 | Add new service   | Create in `services/`, register in `main.py`         |
 | Add config option | Update schema, add to `utils/config.py`, update docs |
-| Style changes     | Edit relevant SCSS, test theme variants              |
+| Style changes     | Edit relevant SCSS in `styles/widgets/`, test theme variants |
 | Fix UI bug        | See §13                                              |
 
 ## 10. Adding a New Widget (panel-based, toggleable)
@@ -198,7 +198,7 @@ Otherwise config loading rejects `invalid enum value`. Also register
 `$widget-color-types`, matugen palette entries, and per-theme palettes when
 schema-wide theme checks require them.
 
-**Step 4 — Styling** (`styles/_my_widget.scss`, imported via `@use` in
+**Step 4 — Styling** (`styles/widgets/_my_widget.scss`, imported via `@use` in
 `styles/main.scss`):
 
 ```scss
@@ -207,13 +207,12 @@ schema-wide theme checks require them.
 }
 
 #my-widget-menu-label {
-  color: #ffffff;
-  font-size: 12px;
+  color: theme.$text-main;
+  font-size: variable.$font-size-base;
 }
 ```
 
-Follow the GTK3 CSS rules in §12 (`text-align`, `margin: auto`, `transition`,
-etc. are not supported — use `h_align="center"` in Python instead).
+Follow the SCSS/GTK3 rules in §12.
 
 ## 11. Adding a New Module (standalone overlay/popup)
 
@@ -349,28 +348,32 @@ anchor = "center"
 layer = "overlay"
 ```
 
-**Step 6 — Styling** (`styles/_my_module.scss`, always nested to avoid global
-selectors, imported via `@use` in `styles/main.scss`):
+**Step 6 — Styling** (`styles/widgets/_my_module.scss`, always nested to avoid
+global selectors, imported via `@use` in `styles/main.scss`):
 
 ```scss
+@use "../theme";
+@use "../variable";
+@use "../common";
+
 #my-module {
-  background-color: rgba(40, 40, 50, 0.95);
-  border-radius: 16px;
-  padding: 16px;
-  border: 1px solid rgba(200, 200, 220, 0.2);
+  background-color: theme.$background-main;
+  border-radius: variable.$radius-3xl;
+  padding: variable.$spacing-lg;
+  border: variable.$border;
 }
 
 #my-module-popover {
-  padding: 12px;
+  padding: variable.$spacing-md;
 }
 
 #my-module-title {
-  color: #ffffff;
-  font-size: 14px;
+  color: theme.$text-main;
+  font-size: variable.$font-size-lg;
 }
 ```
 
-Follow the GTK3 CSS rules in §12.
+Follow the SCSS/GTK3 rules in §12.
 
 **Step 7 — Sanity check:**
 
@@ -403,15 +406,60 @@ python3 -c "from widgets.my_module import MyModuleWidget; print('OK: widget')"
   and safer refactors.
 - Debounce noisy event streams to limit redundant relayout/repaint work.
 
-**GTK3 CSS (SCSS) rules:**
+**SCSS structure (this repo):**
+
+```text
+styles/
+├── main.scss            # entry point; imports only
+├── _variable.scss       # design tokens (spacing/radius/font/opacity/transitions)
+├── _theme.scss          # generated theme colors (matugen); do not hand-edit
+├── _settings.scss       # generated from config.toml styling; do not hand-edit
+├── common/              # shared mixins/functions/widgets
+│   ├── _index.scss
+│   ├── _common.scss
+│   ├── _mixins.scss
+│   ├── _functions.scss
+│   └── _widgets.scss
+└── widgets/             # one file per widget/module
+    └── _*.scss
+```
+
+- Use `@use` (not deprecated `@import`). Keep `main.scss` as import-only.
+- One component/widget per file in `styles/widgets/`; name `_my_widget.scss`.
+- Shared/repeated patterns go in `styles/common/` (mixins/functions), not copied.
+- Do not move/rename `_theme.scss` or `_settings.scss` (generated/referenced by code).
+
+**SCSS conventions:**
+
+- Kebab-case for classes, variables, mixins, functions. Semantic, namespaced names
+  (e.g. `#my-widget-menu`, `.panel-font-icon`), avoid generic collisions.
+- Centralize reusable values in `styles/_variable.scss` and theme colors in
+  `styles/_theme.scss`; avoid hardcoded repeated values. Prefer theme tokens
+  (`theme.$...`) and `variable.$...` over literals.
+- Keep nesting shallow (max 2–3 levels). Do not mirror widget trees in selectors.
+- Keep selector specificity low; avoid broad global overrides and `!important`.
+- Scope styles to the widget's root ID/class; avoid leaking globals.
+- Mixins only for genuinely repeated patterns; keep them small.
+- Support hover/active/disabled/checked/focus states where GTK3 supports them and
+  keep them visually consistent.
+
+**GTK3 CSS compatibility (critical — GTK CSS is not browser CSS):**
 
 - Only use properties [GTK3 CSS supports](https://docs.gtk.org/gtk3/css-properties.html).
 - Not supported — do not use: `text-align`, `align-items`, `justify-content`,
-  `margin: auto`.
-- `transition` and `animation`/`@keyframes` **are** supported by GTK3 (they are
-  documented in the official CSS properties table).
-- To center a label, use `h_align="center"` in Python, not CSS.
-- To center a box, use the `h_align="center"` Python property, not CSS.
+  `margin: auto`, flexbox/grid, or other web-only layout/features.
+- `transition` and `animation`/`@keyframes` **are** supported by GTK3.
+- Centering: use `h_align` / `v_align` in Python, not CSS.
+- Use GTK CSS node names/selectors; verify against GTK3. Use GTK Inspector to
+  inspect nodes/states/classes when debugging.
+- Successful Sass compilation does not guarantee GTK3 CSS compatibility; test in app.
+
+**Theme support:**
+
+- Themes are matugen-driven (`services/matugen.py`) and hot-reloadable.
+- Prefer theme variables (`theme.$...`) over hardcoded colors so light/dark and
+  generated palettes stay correct.
+- Keep custom overrides isolated; ensure readable contrast on all surfaces.
 
 ## 13. Bug-Fixing Checklist
 

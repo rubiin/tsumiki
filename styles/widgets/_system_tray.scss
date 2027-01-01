@@ -1,0 +1,67 @@
+@use "sass:color";
+@use "../theme";
+@use "../variable";
+@use "../common";
+
+/* system tray widget*/
+#system_tray {
+  @include common.widget-shell(
+    variable.$bar-widgets-system_tray-border-radius,
+    variable.$bar-widgets-system_tray-border-enabled,
+    variable.$bar-widgets-system_tray-border-width
+  );
+
+  padding: 0 variable.$bar-widgets-system_tray-spacing;
+
+  &:hover {
+    #system_tray-box {
+      button {
+        image {
+          -gtk-icon-effect: highlight;
+        }
+      }
+    }
+  }
+
+  .toggle-icon,
+  .panel-font-icon {
+    margin: 0;
+    padding: 0;
+    transition:
+      background-color variable.$duration-fast variable.$ease-standard,
+      box-shadow variable.$duration-fast variable.$ease-standard;
+
+    &.active {
+      background-color: theme.$background-alt;
+    }
+  }
+
+  /* system tray widget*/
+  &-menu {
+    padding: 0.5em 0.25em;
+    color: theme.$text-main;
+    border-radius: variable.$radius;
+    min-width: 200px;
+    min-height: 50px;
+    background-color: theme.$background-alt;
+
+    grid {
+      & > button {
+        margin: 0 0.1em;
+        padding: 0 0.15em;
+        border-radius: variable.$radius-large;
+        transition:
+          background-color variable.$duration-fast variable.$ease-standard,
+          box-shadow variable.$duration-fast variable.$ease-standard;
+
+        &:hover {
+          background-color: theme.$surface-disabled;
+        }
+
+        &:active {
+          background-color: color.adjust(theme.$accent-purple, $alpha: -0.7);
+        }
+      }
+    }
+  }
+}

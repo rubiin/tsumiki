@@ -1,0 +1,190 @@
+@use "sass:color";
+@use "../theme";
+@use "../common";
+@use "../variable";
+
+#usb-manager-menu {
+  min-width: 300px;
+  min-height: 350px;
+  padding: variable.$spacing-sm;
+
+  .usb-manager-btn {
+    background-color: theme.$accent-purple;
+    color: theme.$background-dark;
+    border: variable.$border;
+    border-width: 2px;
+    border-radius: variable.$radius-large;
+    padding: 4px 10px;
+
+    .operation-all {
+      padding-right: common.toEm(8);
+    }
+
+    &:hover {
+      @extend %widget-hover;
+    }
+  }
+
+  #usb-manager-title,
+  .title-icon {
+    font-size: variable.$font-size-xl;
+    font-weight: variable.$font-weight-semibold;
+  }
+
+  #usb-manager-header {
+    margin-bottom: variable.$spacing-xs;
+  }
+
+  #usb-manager-title {
+    font-weight: variable.$font-weight-semibold;
+  }
+
+  #usb-manager-list {
+    min-height: 160px;
+
+    row {
+      background-color: transparent;
+      border: none;
+    }
+  }
+
+  #usb-manager-content {
+    min-height: 160px;
+  }
+
+  #usb-manager-status-view {
+    padding: 8px 4px;
+
+    .usb-manager-status-icon {
+      font-size: variable.$font-size-5xl;
+      opacity: variable.$opacity-faint;
+    }
+
+    .usb-manager-status-title {
+      font-size: variable.$font-size-2xl;
+      font-weight: variable.$font-weight-semibold;
+    }
+
+    .usb-manager-status-subtitle {
+      opacity: variable.$opacity-subtle;
+    }
+  }
+
+  @keyframes usbItemFade {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  #usb-manager-item {
+    padding: variable.$spacing-sm;
+    border-radius: variable.$radius-xl;
+    animation: usbItemFade 200ms ease-out both;
+    background-color: color.adjust(theme.$text-main, $alpha: -0.955);
+    margin-top: 8px;
+    border: 1px solid color.adjust(theme.$text-main, $alpha: -0.92);
+
+    &-header {
+      margin-bottom: 1px;
+    }
+
+    .usb-manager-device-name {
+      font-size: variable.$font-size-lg;
+      font-weight: variable.$font-weight-semibold;
+    }
+
+    .usb-manager-device-meta {
+      font-size: variable.$font-size-base;
+      opacity: variable.$opacity-faint;
+    }
+
+    .usb-manager-device-path {
+      font-size: variable.$font-size-base;
+      color: color.adjust(theme.$accent-purple, $lightness: 18%);
+      margin: 1px 0;
+    }
+
+    #usb-manager-usage-progress {
+      min-height: 5px;
+      margin: 2px 0 3px;
+
+      trough,
+      progress {
+        border-radius: variable.$radius-large;
+        min-height: 5px;
+      }
+
+      trough {
+        background-color: color.adjust(theme.$text-main, $alpha: -0.86);
+      }
+
+      progress {
+        background-color: theme.$accent-purple;
+      }
+    }
+
+    .usb-manager-device-usage {
+      font-size: variable.$font-size-sm;
+      opacity: variable.$opacity-subtle;
+      margin-bottom: variable.$spacing-xs;
+    }
+
+    .usb-manager-status-badge {
+      background-color: color.adjust(theme.$text-main, $alpha: -0.05);
+      color: theme.$background-dark;
+      border-radius: variable.$radius-large;
+      padding: 1px 7px;
+      font-size: variable.$font-size-xs;
+      font-weight: variable.$font-weight-bold;
+    }
+
+    #usb-manager-device-actions {
+      margin-top: 2px;
+
+      #usb-manager-action-primary {
+        min-height: 26px;
+      }
+
+      .usb-manager-primary-btn {
+        padding: 0 8px;
+        font-weight: variable.$font-weight-bold;
+      }
+
+      .usb-manager-icon-btn {
+        min-width: 26px;
+        min-height: 26px;
+        padding: 0 5px;
+      }
+
+      #usb-manager-action-eject {
+        transition:
+          background-color variable.$duration-fast variable.$ease-standard,
+          color variable.$duration-fast variable.$ease-standard;
+
+        &:hover {
+          background-color: theme.$accent-red;
+        }
+      }
+    }
+  }
+
+  #usb-manager-refresh {
+    padding: 3px 4px;
+    transition:
+      background-color variable.$duration-fast variable.$ease-standard,
+      color variable.$duration-fast variable.$ease-standard;
+  }
+
+  #usb-manager-footer {
+    margin-top: 6px;
+    padding-top: 4px;
+  }
+
+  .btn-icon {
+    font-size: variable.$font-size-xl;
+  }
+}

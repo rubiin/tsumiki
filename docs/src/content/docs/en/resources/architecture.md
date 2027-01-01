@@ -174,7 +174,7 @@ class MyWidget(ButtonWidget, PopoverMixin):
 3. Add default config in `utils/constants.py`
 4. Add schema entry in `tsumiki.schema.json`
 5. Register in `modules/bar.py` widget map
-6. Add SCSS styles in `styles/_my_widget.scss`
+6. Add SCSS styles in `styles/widgets/_my_widget.scss`
 7. Reference in layout: `left_section = ["my_widget"]`
 
 ## Adding a New Module

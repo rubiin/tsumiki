@@ -146,7 +146,7 @@ foreground = "background-dark"
 
 Type-level colors are dropped when `[styling.bar] monochrome = true`. The popover
 the button expands (`.panel-collapsible-group`) is styled in
-`styles/_collapsible_group.scss`; its row spacing comes from the `spacing` field
+`styles/widgets/_collapsible_group.scss`; its row spacing comes from the `spacing` field
 of the `[[collapsible_groups]]` entry, not from `[styling]`.
 
 ### Custom Widget Variables
