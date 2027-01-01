@@ -1,6 +1,8 @@
+import colorsys
 import copy
 import hashlib
 import json
+import re
 import threading
 from collections.abc import Callable
 from typing import Any
@@ -38,6 +40,50 @@ from .base import SingletonService
 # Memoized raw TOML theme data (static files — safe to cache forever).
 _MAX_CACHED_THEMES = 64
 _theme_file_cache: dict[str, dict] = {}
+
+_HSL_RE = re.compile(
+    r"hsla?\(\s*([0-9.+-]+(?:deg)?)\s*[, ]\s*"
+    r"([0-9.+-]+)%\s*[, ]\s*"
+    r"([0-9.+-]+)%\s*"
+    r"(?:[,/]\s*([0-9.+-]+%?)\s*)?\)",
+    re.IGNORECASE,
+)
+
+
+def _hsl_to_rgb_css(match: re.Match[str]) -> str:
+    h_raw, s_raw, l_raw, a_raw = match.groups()
+    h = (float(h_raw.strip().removesuffix("deg")) % 360) / 360
+    s = max(0.0, min(1.0, float(s_raw) / 100))
+    lightness = max(0.0, min(1.0, float(l_raw) / 100))
+    r, g, b = (round(c * 255) for c in colorsys.hls_to_rgb(h, lightness, s))
+    if a_raw is None:
+        return f"rgb({r},{g},{b})"
+    alpha = a_raw.strip()
+    if alpha.endswith("%"):
+        alpha_val = max(0.0, min(1.0, float(alpha[:-1]) / 100))
+    else:
+        alpha_val = max(0.0, min(1.0, float(alpha)))
+    return f"rgba({r},{g},{b},{alpha_val:.4g})"
+
+
+_GTK_ICON_TRANSFORM_RE = re.compile(r"(-gtk-icon-transform:[^;{}]+)\}")
+
+
+def _gtk_safe_css(content: str) -> str:
+    """Normalize CSS for GTK3's parser (no @charset, no hsl()/hsla())."""
+    if "@charset" in content:
+        content = "\n".join(
+            line
+            for line in content.splitlines()
+            if not line.lstrip().startswith("@charset")
+        )
+    if "hsl(" in content.lower():
+        content = _HSL_RE.sub(_hsl_to_rgb_css, content)
+    # GTK3 can reject -gtk-icon-transform when it is the last declaration
+    # before '}' without a trailing semicolon (common in minified output).
+    if "-gtk-icon-transform:" in content:
+        content = _GTK_ICON_TRANSFORM_RE.sub(r"\1;}", content)
+    return content
 
 
 def _run_inline(callback: Callable[..., None], *args) -> None:
@@ -348,17 +394,11 @@ class StyleService(SingletonService):
             if file:
                 with open(file, encoding="utf-8") as handle:
                     content = handle.read()
-                # Belt-and-braces: GTK3 rejects @charset as an unknown @ rule,
-                # but the compile passes --no-charset, so skip the rewrite.
-                if "@charset" in content:
-                    stripped = "\n".join(
-                        line
-                        for line in content.splitlines()
-                        if not line.lstrip().startswith("@charset")
-                    )
-                    if stripped != content:
-                        with open(file, "w", encoding="utf-8") as handle:
-                            handle.write(stripped)
+                # GTK3 rejects @charset and does not support hsl()/hsla().
+                safe = _gtk_safe_css(content)
+                if safe != content:
+                    with open(file, "w", encoding="utf-8") as handle:
+                        handle.write(safe)
             app = Application.get_default()
             if app:
                 app.set_stylesheet_from_file(file)
@@ -439,7 +479,7 @@ class StyleService(SingletonService):
         # --no-charset: dart-sass emits @charset, which GTK3 rejects.
         output = exec_shell_command(
             "sass styles/main.scss "
-            f"{CSS_PATH} --no-source-map --no-charset --style=compressed"
+            f"{CSS_PATH} --no-source-map --no-charset"
         )
 
         if output == "":

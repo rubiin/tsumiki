@@ -342,12 +342,6 @@ switch {
   }
 }
 
-@keyframes spin {
-  to {
-    -gtk-icon-transform: rotate(1turn);
-  }
-}
-
 /* GTK3 has no `transform` for widgets, so badge motion uses only the
    animatable opacity and box-shadow ring. */
 @keyframes badgeAppear {
@@ -436,7 +430,6 @@ spinner {
 
   &:checked {
     opacity: 1;
-    animation: spin 1s linear infinite;
   }
 }
 
