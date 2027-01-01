@@ -438,7 +438,8 @@ class StyleService(SingletonService):
         logger.debug("[Theme] Recompiling CSS")
         # --no-charset: dart-sass emits @charset, which GTK3 rejects.
         output = exec_shell_command(
-            f"sass styles/main.scss {CSS_PATH} --no-source-map --no-charset"
+            "sass styles/main.scss "
+            f"{CSS_PATH} --no-source-map --no-charset --style=compressed"
         )
 
         if output == "":
