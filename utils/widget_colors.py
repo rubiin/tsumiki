@@ -21,10 +21,6 @@ _RGB_RE = re.compile(r"^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$")
 _RGBA_RE = re.compile(
     rf"^rgba\(\s*\d{{1,3}}\s*,\s*\d{{1,3}}\s*,\s*\d{{1,3}}\s*,\s*{_ALPHA_RE}\s*\)$"
 )
-_HSL_RE = re.compile(r"^hsl\(\s*\d{1,3}\s*,\s*\d{1,3}%\s*,\s*\d{1,3}%\s*\)$")
-_HSLA_RE = re.compile(
-    rf"^hsla\(\s*\d{{1,3}}\s*,\s*\d{{1,3}}%\s*,\s*\d{{1,3}}%\s*,\s*{_ALPHA_RE}\s*\)$"
-)
 _TOKEN_RE = re.compile(r"^[a-z0-9_-]+$")
 _SCSS_VAR_RE = re.compile(r"^\s*\$([a-zA-Z0-9_-]+)\s*:\s*([^;]+);\s*$")
 
@@ -40,8 +36,6 @@ def is_color_literal(value: Any) -> bool:
         _HEX_RE.match(value)
         or _RGB_RE.match(value)
         or _RGBA_RE.match(value)
-        or _HSL_RE.match(value)
-        or _HSLA_RE.match(value)
     )
 
 

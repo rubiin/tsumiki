@@ -1265,7 +1265,7 @@ gap = "2px"
 [styling.bar.widgets.battery]
 icon_size = "14px"
 spacing = "0.125em"
-# Per-widget colors (optional). Values: theme token names or literal colors (#hex/rgb(a)/hsl(a)).
+# Per-widget colors (optional). Values: theme token names or literal colors (#hex/rgb(a)).
 # [styling.bar.widgets.battery.colors]
 # background = "surface-neutral"
 # foreground = "text-main"
@@ -1331,7 +1331,7 @@ width = "1px"
 [styling.bar.widgets.collapsible_group]
 icon_size = "12px"
 spacing = "0.125em"
-# Per-widget colors (optional). Values: theme token names or literal colors (#hex/rgb(a)/hsl(a)).
+# Per-widget colors (optional). Values: theme token names or literal colors (#hex/rgb(a)).
 # [styling.bar.widgets.collapsible_group.colors]
 # background = "surface-neutral"
 # foreground = "text-main"
@@ -1415,7 +1415,7 @@ width = "1px"
 [styling.bar.widgets.custom_widget]
 icon_size = "12px"
 spacing = "0.125em"
-# Per-widget colors (optional). Values: theme token names or literal colors (#hex/rgb(a)/hsl(a)).
+# Per-widget colors (optional). Values: theme token names or literal colors (#hex/rgb(a)).
 # [styling.bar.widgets.custom_widget.colors]
 # background = "surface-neutral"
 # foreground = "text-main"

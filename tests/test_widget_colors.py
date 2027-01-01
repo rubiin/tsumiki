@@ -20,7 +20,6 @@ class WidgetColorDetectionTest(unittest.TestCase):
             "#1e66f580",
             "rgb(0,0,0)",
             "rgba(0,0,0,0.5)",
-            "hsl(0,0%,0%)",
         ):
             with self.subTest(value=value):
                 self.assertTrue(is_color_literal(value))
@@ -51,6 +50,8 @@ class WidgetColorDetectionTest(unittest.TestCase):
             "rgb()",
             "rgba(0,0,0)",
             "hsl(0,0,0)",
+            "hsl(0,0%,0%)",
+            "hsla(0,0%,0%,0.5)",
             "Accent-Blue",
             "accent blue",
             "has.dot",

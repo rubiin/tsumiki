@@ -973,7 +973,7 @@ disconnected_icon = ""
 # ── Per-widget colors (styling, optional) ────────────
 # Configure under styling.bar.widgets.<type>.colors and, for id'd instances,
 # styling.bar.widgets.<type>.overrides."<id>".colors.
-# Values: theme palette token names or literal colors (#hex/rgb(a)/hsl(a)).
+# Values: theme palette token names or literal colors (#hex/rgb(a)).
 #
 # [styling.bar]
 # monochrome = false  # If true, all bar widgets use the same panel/button colors.

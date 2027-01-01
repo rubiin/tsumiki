@@ -4921,7 +4921,7 @@
     },
     "widgetColors": {
       "type": "object",
-      "description": "Per-widget color overrides. Values are theme palette token names or literal colors (#hex/rgb(a)/hsl(a)).",
+      "description": "Per-widget color overrides. Values are theme palette token names or literal colors (#hex/rgb(a)).",
       "properties": {
         "background": {
           "type": "string"
@@ -4964,7 +4964,7 @@
         "properties": {
           "colors": {
             "type": "object",
-            "description": "Per-widget color overrides. Values are theme palette token names or literal colors (#hex/rgb(a)/hsl(a)).",
+            "description": "Per-widget color overrides. Values are theme palette token names or literal colors (#hex/rgb(a)).",
             "properties": {
               "background": {
                 "type": "string"
