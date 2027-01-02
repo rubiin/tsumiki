@@ -1,6 +1,6 @@
 from collections.abc import Callable
 
-from fabric.utils import Gdk, Gtk
+from fabric.utils import Gdk, Gtk, bulk_connect
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.centerbox import CenterBox
@@ -750,6 +750,18 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
         self._label = Label(style_classes=["panel-text", "markets-pill"])
         self.container_box.add(self._label)
 
+        self._hovered = False
+        self._hover_color = "#000000"
+        self._label_text = ""
+
+        bulk_connect(
+            self,
+            {
+                "enter-notify-event": self._on_hover_enter,
+                "leave-notify-event": self._on_hover_leave,
+            },
+        )
+
         self.set_tooltip_if_enabled(
             _("widget.markets.tooltip"),
             default=self.config.get("tooltip", _MARKETS_DEFAULTS.get("tooltip", True)),
@@ -849,15 +861,15 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
 
         self._label.remove_style_class("up")
         self._label.remove_style_class("down")
-        self._label.set_label(
-            format_panel_label(
-                self.label_format,
-                symbol=symbol,
-                name=name,
-                price=price,
-                change=format_change(change),
-            )
+        self._label_text = format_panel_label(
+            self.label_format,
+            symbol=symbol,
+            name=name,
+            price=price,
+            change=format_change(change),
         )
+        self._render_label()
+
         if change is not None:
             if change > 0:
                 self._label.add_style_class("up")
@@ -868,6 +880,25 @@ class MarketsWidget(ButtonWidget, PopoverMixin):
             self.set_tooltip_text(
                 _("widget.markets.ticker_tooltip", coin=name, symbol=symbol)
             )
+
+    def _render_label(self):
+        if getattr(self, "_hovered", False):
+            hover_color = getattr(self, "_hover_color", "#000000")
+            self._label.set_markup(
+                f'<span foreground="{hover_color}">{self._label_text}</span>'
+            )
+        else:
+            self._label.set_label(self._label_text)
+
+    def _on_hover_enter(self, *_args):
+        """Switch label color to hover-friendly color."""
+        self._hovered = True
+        self._render_label()
+
+    def _on_hover_leave(self, *_args):
+        """Restore label to default/trend color."""
+        self._hovered = False
+        self._render_label()
 
     def _on_service_updated(self, *_args):
         self._sync_snapshot(self._service.snapshot)

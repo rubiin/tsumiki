@@ -32,11 +32,7 @@ def is_color_literal(value: Any) -> bool:
     """Return True if value is a supported literal color string."""
     if not isinstance(value, str):
         return False
-    return bool(
-        _HEX_RE.match(value)
-        or _RGB_RE.match(value)
-        or _RGBA_RE.match(value)
-    )
+    return bool(_HEX_RE.match(value) or _RGB_RE.match(value) or _RGBA_RE.match(value))
 
 
 def is_theme_token(value: Any, theme_tokens: set[str] | None = None) -> bool:
