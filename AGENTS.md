@@ -99,14 +99,14 @@ Architecture notes worth knowing before editing:
 
 ## 9. Common Tasks
 
-| Task              | Approach                                             |
-| ----------------- | ---------------------------------------------------- |
-| Add new widget    | See §10                                              |
-| Add new module    | See §11                                              |
-| Add new service   | Create in `services/`, register in `main.py`         |
-| Add config option | Update schema, add to `utils/config.py`, update docs |
+| Task              | Approach                                                     |
+| ----------------- | ------------------------------------------------------------ |
+| Add new widget    | See §10                                                      |
+| Add new module    | See §11                                                      |
+| Add new service   | Create in `services/`, register in `main.py`                 |
+| Add config option | Update schema, add to `utils/config.py`, update docs         |
 | Style changes     | Edit relevant SCSS in `styles/widgets/`, test theme variants |
-| Fix UI bug        | See §13                                              |
+| Fix UI bug        | See §13                                                      |
 
 ## 10. Adding a New Widget (panel-based, toggleable)
 
