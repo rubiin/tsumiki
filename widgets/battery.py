@@ -78,7 +78,7 @@ class BatteryWidget(ButtonWidget):
         self.client = battery_service
 
         self._battery_color: str | None = None
-        self._hover_color = "#FAFAFA"
+        self._hover_color = "#000000"
         self._hovered = False
         self._last_state: dict | None = None
 

@@ -518,7 +518,7 @@ class WeatherWidget(ButtonWidget, BaseWeatherWidget, PopoverMixin):
             "hover_reveal", _WEATHER_DEFAULTS["hover_reveal"]
         )
         self._weather_color = None
-        self._hover_color = "#FAFAFA"
+        self._hover_color = "#000000"
         self._hovered = False
 
         # A revealed label shows only text, so it keeps the normal panel size;
