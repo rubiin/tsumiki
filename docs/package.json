@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.4",
-    "astro": "^7.5.3",
+    "astro": "^7.5.8",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
